@@ -21,13 +21,13 @@
 // engineFor(engines, mm, fallback) is the engine to look back at a match of mm with,
 // at once when it is already made (always so for the newest),
 // else a promise of it; `fallback` (the Game's engine) when there is no registry.
-export const majorMinor = (version) =>
+export const majorMinor = (version: string | null | undefined) =>
   typeof version === "string" && /^\d+\.\d+/.test(version)
     ? version.split(".").slice(0, 2).join(".")
     : null;
 
 // "0.10" after "0.9".
-export function compareMinor(a, b) {
+export function compareMinor(a: string, b: string) {
   const [am, an] = a.split(".").map(Number);
   const [bm, bn] = b.split(".").map(Number);
   return am - bm || an - bn;
@@ -82,22 +82,26 @@ export function makeRegistry({
       top
         ? [top, ...list.filter((mm) => mm !== top && engines[mm].live === true)]
         : [],
-    has: (mm) => Boolean(mm && engines[mm]),
-    version: (mm) => engines[mm]?.version ?? null,
+    has: (mm: string) => Boolean(mm && engines[mm]),
+    version: (mm: string) => engines[mm]?.version ?? null,
     loadEngine,
     loaded: (mm = top) => ready.get(mm) ?? null,
-    pick: (mm) => {
+    pick: (mm: string | null) => {
       const want = majorMinor(mm);
       return want && engines[want] ? want : top;
     },
-    onLoad(fn) {
+    onLoad(fn: (...args: any[]) => any) {
       listeners.push(fn);
       for (const [mm, engine] of ready) fn(engine, mm);
     },
   };
 }
 
-export function engineFor(engines, mm, fallback: any = null) {
+export function engineFor(
+  engines: Record<string, any> | null,
+  mm: string,
+  fallback: any = null,
+) {
   if (!engines?.newest) return fallback;
   const use = engines.pick(mm);
   return engines.loaded(use) ?? engines.loadEngine(use);
@@ -105,7 +109,12 @@ export function engineFor(engines, mm, fallback: any = null) {
 
 // Run fn with the engine for mm: at once when it is ready, after it loads otherwise.
 // Returns fn's result, or a promise of it.
-export function withEngineFor(engines, mm, fallback, fn) {
+export function withEngineFor(
+  engines: Record<string, any> | null,
+  mm: string,
+  fallback: any,
+  fn: (...args: any[]) => any,
+) {
   const e = engineFor(engines, mm, fallback);
   return typeof e?.then === "function" ? e.then(fn) : fn(e);
 }

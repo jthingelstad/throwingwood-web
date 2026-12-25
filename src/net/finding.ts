@@ -17,6 +17,8 @@
 // The words a person reads are FIND_WORDS, in one place (docs/SYSTEM.md "Words").
 // "Bot" is the word in these new pieces (Jamie, 2026-12-08: "'bot' is a better name than
 // 'computer'"); the rest of the game says "computer" until the rename lands everywhere.
+import type { Sides } from "../engine/answers.ts";
+import type { Frame, Member } from "./types.ts";
 import type { ApiAnswers, OwnGame } from "./api-answers.ts";
 import { localeFor, phrase, sentence, wordTable } from "../game/translate.ts";
 import { apiCall, ApiError } from "./api.ts";
@@ -48,15 +50,15 @@ export const CARD_RENEW_MS = 5 * 60 * 1000;
 export const CARD_LEAD_MS = 60 * 1000;
 
 // "today", "yesterday", "Sunday" within the week, else "3 Jan": when a pitch's last game was
-export function dayWords(at, now = Date.now()) {
+export function dayWords(at: number | string, now = Date.now()) {
   const d = new Date(at);
   if (Number.isNaN(d.getTime())) return "";
-  const day = (x) => {
+  const day = (x: number) => {
     const t = new Date(x);
     t.setHours(0, 0, 0, 0);
     return t.getTime();
   };
-  const days = Math.round((day(now) - day(at)) / 86400000);
+  const days = Math.round((day(now) - day(at as number)) / 86400000);
   if (days <= 0) return phrase("today");
   if (days === 1) return phrase("yesterday");
   if (days < 7)
@@ -72,9 +74,9 @@ export const FIND_WORDS = wordTable({
   houseTitle: "House pitches",
   houseLead:
     "Always open, with bots ready at each level. Open one and play at once; people play together and bots fill the empty seats.",
-  houseLine: (name, level) =>
-    name ? `${name} · ${LEVEL_WORD[level]}` : LEVEL_WORD[level],
-  onNow: (n) =>
+  houseLine: (name: string, level: string | undefined) =>
+    name ? `${name} · ${LEVEL_WORD[level!]}` : LEVEL_WORD[level!],
+  onNow: (n: number | string) =>
     n === 0
       ? phrase("Nobody on now")
       : n === 1
@@ -84,12 +86,14 @@ export const FIND_WORDS = wordTable({
   joinNone: "No open games want players right now.",
   watchTitle: "Watch a pitch",
   watchNone: "No open games are under way right now.",
-  seatsFree: (n) =>
+  seatsFree: (n: number | string) =>
     n === 1 ? phrase("1 seat free") : sentence`${n} seats free`,
-  bots: (level) =>
+  bots: (level: string) =>
     level ? sentence`${LEVEL_WORD[level] ?? level} bots` : phrase("No bots"),
-  score: (s) => (s ? sentence`${s.A} to ${s.B}` : phrase("Score not shown")),
-  players: (n) => (n === 1 ? phrase("1 player") : sentence`${n} players`),
+  score: (s: Sides<number | string> | null) =>
+    s ? sentence`${s.A} to ${s.B}` : phrase("Score not shown"),
+  players: (n: number | string) =>
+    n === 1 ? phrase("1 player") : sentence`${n} players`,
   get open() {
     return phrase("Open", "action");
   },
@@ -98,9 +102,9 @@ export const FIND_WORDS = wordTable({
   // the States board's lines (the same on the web and iPhone)
   offline: "Couldn't load pitches.",
   offlineNow: "You're offline. Practice and bots still work.",
-  staleSince: (at) =>
+  staleSince: (at: Record<string, any>) =>
     at instanceof Date
-      ? sentence`Couldn't load pitches. This list is from ${at.toLocaleTimeString(localeFor([]), { hour: "numeric", minute: "2-digit" })}.`
+      ? sentence`Couldn't load pitches. This list is from ${at.toLocaleTimeString(localeFor([] as any), { hour: "numeric", minute: "2-digit" })}.`
       : phrase("Couldn't load pitches."),
   tryAgain: "TRY AGAIN",
   nobodyOn:
@@ -117,7 +121,7 @@ export const FIND_WORDS = wordTable({
   nearDenied:
     "The browser did not share your location. Allow it for this site, or add a city to your profile in Settings to search from it.",
   nearNoFix: "Your location could not be found just now. Try again.",
-  nearLine: (p) =>
+  nearLine: (p: Record<string, any>) =>
     [
       typeof p.km === "number" ? `${Math.max(1, Math.round(p.km))} km` : null,
       p.regulars === 1
@@ -134,7 +138,7 @@ export const FIND_WORDS = wordTable({
   yourNone:
     "No pitches yet. START A PITCH, or play on one signed in, and it shows here.",
   yourMade: "YOURS",
-  yourLine: (p) =>
+  yourLine: (p: Record<string, any>) =>
     [
       p.last ? sentence`Last game ${dayWords(p.last)}` : phrase("No games yet"),
       p.plays === 1
@@ -198,19 +202,21 @@ export const FIND_WORDS = wordTable({
     "Pitches you play on are followed for you, so you can find them again. Tap FOLLOWING to unfollow.",
 });
 
-const whole = (n, max = 1e6) =>
+const whole = (n: number | undefined, max = 1e6) =>
   Number.isInteger(n) && n >= 0 && n <= max ? n : null;
-const levelOf = (v) => (HOUSE_LEVELS.includes(v) || v === "mixed" ? v : null);
-const countryOf = (v) => (typeof v === "string" && COUNTRY.test(v) ? v : null);
+const levelOf = (v: string | undefined) =>
+  HOUSE_LEVELS.includes(v) || v === "mixed" ? v : null;
+const countryOf = (v: string | undefined) =>
+  typeof v === "string" && COUNTRY.test(v) ? v : null;
 
-function scoreOf(s) {
+function scoreOf(s: Sides<number>) {
   if (!s || typeof s !== "object") return null;
   const A = whole(s.A, 999);
   const B = whole(s.B, 999);
   return A === null || B === null ? null : { A, B };
 }
 
-function rowOf(r) {
+function rowOf(r: Record<string, any>) {
   if (!r || typeof r !== "object" || !CODE.test(r.pitch ?? "")) return null;
   const players = whole(r.players, 64) ?? 0;
   const seats = whole(r.seats, 64) ?? 0;
@@ -236,7 +242,7 @@ function rowOf(r) {
 // GET /open's answer, checked row by row: anything not as PROTOCOL.md says is left out.
 // `house` holds the three houses in order when the server sent them (each the copy a
 // newcomer should open), else null; `join` and `watch` likewise.
-export function readOpen(msg) {
+export function readOpen(msg: Frame) {
   const out: Record<string, any> = {
     now: null,
     games: [],
@@ -248,8 +254,11 @@ export function readOpen(msg) {
   out.now = whole(msg.now, 2 ** 53);
   if (Array.isArray(msg.games))
     out.games = msg.games
-      .filter((g) => g && CODE.test(g.pitch ?? ""))
-      .map((g) => ({
+      .filter(
+        (g: { made: number; pitch: string; players: number; seats: number }) =>
+          g && CODE.test(g.pitch ?? ""),
+      )
+      .map((g: Record<string, any>) => ({
         ...rowOf(g),
         state: g.state === "playing" ? "playing" : "waiting",
       }));
@@ -272,10 +281,10 @@ export function readOpen(msg) {
     out.house = HOUSE_LEVELS.filter((l) => by.has(l)).map((l) => by.get(l));
   }
   if (Array.isArray(msg.join))
-    out.join = msg.join.map(rowOf).filter((r) => r && r.free > 0);
+    out.join = msg.join.map(rowOf).filter((r: any) => r && r.free > 0);
   if (Array.isArray(msg.watch))
     out.watch = msg.watch
-      .map((r) => {
+      .map((r: Record<string, any>) => {
         const row = rowOf(r);
         return row && { ...row, score: scoreOf(r.score) };
       })
@@ -284,7 +293,7 @@ export function readOpen(msg) {
 }
 
 // The list's address from the socket's: wss://host -> https://host/open.
-export const openUrlOf = (pitchUrl) =>
+export const openUrlOf = (pitchUrl: string) =>
   String(pitchUrl).replace(/^ws/, "http").replace(/\/+$/, "") + "/open";
 
 export async function fetchOpen({
@@ -314,7 +323,7 @@ export async function fetchOpen({
 
 // The house pitches' names, the engine's (2.1: pitch.houseNames): { beginner, club,
 // pro }, or {} from an engine without them.
-export function houseNames(engine) {
+export function houseNames(engine: any) {
   try {
     const v = engine?.call("pitch.houseNames", {})?.value;
     const out: Record<string, any> = {};
@@ -330,17 +339,17 @@ export function houseNames(engine) {
 // tag, or a name given to them. Never the name generator."): the name its maker typed
 // (the api answers a spun one as null, backend/pitch-shown.ts), else its tag, else
 // "A pitch". Its tag goes under it only under a name: one known by its tag shows it once.
-export const pitchTitle = (p) =>
+export const pitchTitle = (p: Record<string, any>) =>
   (typeof p?.name === "string" && p.name) ||
   (typeof p?.tag === "string" && p.tag) ||
   FIND_WORDS.aPitch;
-export const tagUnderTitle = (p) =>
+export const tagUnderTitle = (p: { name: string; tag: string }) =>
   typeof p?.name === "string" && p.name ? (p.tag ?? null) : null;
 
 // A pitch's generated name (2.1: pitch.name, themed to its scene): { name, parts } or
 // null. seed: a whole number; parts and lock hold words the maker kept.
 export function pitchName(
-  engine,
+  engine: any,
   {
     scene,
     seed,
@@ -378,7 +387,7 @@ export function findingApi({
       credentials: "same-origin",
       ...opts,
     });
-  const path = (code) => `pitch/${encodeURIComponent(code)}/place`;
+  const path = (code: string) => `pitch/${encodeURIComponent(code)}/place`;
   return {
     // POST account/card-token: { card, expires }; `pitch`, the pitch it is for (API.md
     // "The device in use": an act there keeps this device the one in use)
@@ -398,7 +407,7 @@ export function findingApi({
       });
     },
     // GET pitch/<code>/place: the place, or null before it has one
-    async place(code) {
+    async place(code: string) {
       try {
         return (
           (await call<"GET /pitch/{code}/place">(path(code))).place ?? null
@@ -419,7 +428,7 @@ export function findingApi({
     // PUT pitch/<code>/place: { name, scene, point: { lat, lon }, listed, proof? }
     // -> the place
     async setPlace(
-      code,
+      code: string,
       {
         name,
         scene,
@@ -445,7 +454,7 @@ export function findingApi({
     // POST pitches (3.0, API.md "The pitch record"): a lasting pitch, signed in,
     // { name, scene, mode, point?, pin? }, or a Quick Pitch, { name, scene, quick: true }
     // -> the pitch, its `code` the api's
-    async makePitch(body) {
+    async makePitch(body: Record<string, any>) {
       return (
         (await call<"POST /pitches">("pitches", { method: "POST", body }))
           .pitch ?? null
@@ -456,7 +465,7 @@ export function findingApi({
     // the status decides, not the body.
     // `variant`: a game mode's id, or "any" (API.md "Modes"); without it a mode's pitch
     // answers as a code with none
-    async pitchRecord(code, variant: any = null) {
+    async pitchRecord(code: string, variant: any = null) {
       try {
         return (
           (
@@ -500,7 +509,7 @@ export function findingApi({
       return cache.read("account/pitches", ask, { onFresh, wait: !cached });
     },
     // The account's pitches and matches of a game mode, on every device (API.md "Modes")
-    async modePitches(variant) {
+    async modePitches(variant: any) {
       const r = await call<"GET /account/pitches">("account/pitches", {
         query: { variant },
       });
@@ -511,7 +520,7 @@ export function findingApi({
     // The newest first, `pages` of them at most (20 games each): a game that waits for
     // this player may have begun long before the last ones. A later page that fails
     // leaves the list at what came.
-    async modeGames(variant, { pages = 5 }: { pages?: number } = {}) {
+    async modeGames(variant: string, { pages = 5 }: { pages?: number } = {}) {
       const games: OwnGame[] = [];
       let cursor: string | undefined;
       for (let i = 0; i < pages; i++) {
@@ -539,7 +548,7 @@ export function findingApi({
     },
     // PUT pitch/<code>/scene (3.0): the owner changes the pitch's scene -> the pitch
     // as its owner reads it
-    async setScene(code, scene) {
+    async setScene(code: string, scene: string) {
       return (
         (
           await call<"PUT /pitch/{code}/scene">(
@@ -554,13 +563,13 @@ export function findingApi({
     },
     // DELETE pitch/<code> (3.0): the owner pulls up stakes. The pitch fades at once;
     // its games stay.
-    pullUpStakes(code) {
+    pullUpStakes(code: string) {
       return call(`pitch/${encodeURIComponent(code)}`, { method: "DELETE" });
     },
     // GET pitch/<code>/players (the 3.0 polish): who played here, 20 a page, the maker
     // first; sort "games" or "last" -> { players, total, next }
     async pitchPlayers(
-      code,
+      code: string,
       { sort = "games", cursor = null }: { sort?: string; cursor?: any } = {},
     ) {
       const query: Record<string, any> = { sort };
@@ -581,7 +590,7 @@ export function findingApi({
     },
     // POST pitch/<code>/open-again (the 3.0 polish): the owner opens a faded pitch
     // again -> the pitch as its owner reads it
-    async openAgain(code) {
+    async openAgain(code: string) {
       return (
         (
           await call<"POST /pitch/{code}/open-again">(
@@ -595,7 +604,7 @@ export function findingApi({
       );
     },
     // GET tag/<TAG>: a player's, pitch's or game's public card (src/net/tags.ts)
-    lookup(tag) {
+    lookup(tag: string) {
       return tagApi({ base, fetch, credentials: "same-origin" }).lookup(tag);
     },
     // GET account/watch: the pitches the player follows (401 signed out)
@@ -605,7 +614,7 @@ export function findingApi({
         ? r.watching.filter((w) => CODE.test(w?.code ?? ""))
         : [];
     },
-    watch(code) {
+    watch(code: string) {
       return call<"PUT /account/watch/{code}">(
         `account/watch/${encodeURIComponent(code)}`,
         {
@@ -613,7 +622,7 @@ export function findingApi({
         },
       );
     },
-    unwatch(code) {
+    unwatch(code: string) {
       return call(`account/watch/${encodeURIComponent(code)}`, {
         method: "DELETE",
       });
@@ -636,8 +645,8 @@ export function cardKeeper({
   watch = false,
   now = () => Date.now(),
   timers = {
-    set: (fn, ms) => setTimeout(fn, ms),
-    clear: (t) => clearTimeout(t),
+    set: (fn: (...args: any[]) => any, ms: number) => setTimeout(fn, ms),
+    clear: (t: any) => clearTimeout(t),
   },
 }: {
   api?: any;
@@ -725,12 +734,12 @@ export function cardKeeper({
 
 // ---------- the maker's proof (API.md "Pitch places") ----------
 
-const hex = (buf) =>
+const hex = (buf: ArrayBuffer) =>
   Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join(
     "",
   );
 
-async function sha256(text) {
+async function sha256(text: string) {
   const bytes = new TextEncoder().encode(text);
   return hex(await globalThis.crypto.subtle.digest("SHA-256", bytes));
 }
@@ -738,7 +747,7 @@ async function sha256(text) {
 // sha256, hex, of `throwing-wood maker <code> <member key>`: what proves this device
 // holds the key of the member whose join made the pitch. The key never leaves the device;
 // the api keeps the hash of this proof as the commitment and compares.
-export function makerProof(code, key) {
+export function makerProof(code: string, key: string | null) {
   if (!CODE.test(code ?? "") || typeof key !== "string" || !key)
     return Promise.resolve(null);
   return sha256(`throwing-wood maker ${code} ${key}`);
@@ -746,7 +755,7 @@ export function makerProof(code, key) {
 
 // A member's card as another sees it (PROTOCOL.md 3b): { name, king, country,
 // signedIn, city?, badges?, pitches? } or null.
-export function cardOf(member) {
+export function cardOf(member: Member | undefined) {
   const c = member?.card;
   if (!c || typeof c !== "object" || c.signedIn !== true) return null;
   const out: Record<string, any> = {
@@ -768,18 +777,19 @@ export function cardOf(member) {
   // the pitches they play on most (3.0: Open pitches only, names only), when the card
   // carries them
   const pitches = Array.isArray(c.pitches)
-    ? c.pitches.filter((x) => shortText(x) && x).slice(0, 3)
+    ? c.pitches.filter((x: number | string) => shortText(x) && x).slice(0, 3)
     : [];
   if (pitches.length) out.pitches = pitches;
   return out;
 }
 
-const shortText = (v) => typeof v === "string" && v.length <= 80;
-function cityOf(v) {
+const shortText = (v: number | string) =>
+  typeof v === "string" && v.length <= 80;
+function cityOf(v: any) {
   if (!v || typeof v !== "object" || !shortText(v.name) || !v.name) return null;
   return { name: v.name, region: shortText(v.region) ? v.region : "" };
 }
-function badgesOf(v) {
+function badgesOf(v: any) {
   if (!v || typeof v !== "object" || Array.isArray(v)) return null;
   const out: Record<string, any> = {};
   let n = 0;
@@ -798,7 +808,7 @@ function badgesOf(v) {
 // What a card token says (its payload, PROTOCOL.md 3b), read only for the player's own
 // name on the pitch: { name, king, country } or null. The token stays opaque otherwise;
 // the pitch checks its mac.
-export function cardPayload(token) {
+export function cardPayload(token: string | null) {
   if (typeof token !== "string") return null;
   const part = token.split(".")[1];
   if (!part) return null;

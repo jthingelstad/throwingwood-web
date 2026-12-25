@@ -30,7 +30,7 @@ function LessonActions({
 
 // Before the game exists. No timer, network turn, saved match or shared
 // pitch can be advanced by a lesson throw.
-export function teachHand(game, ui) {
+export function teachHand(game: Record<string, any>, ui: Record<string, any>) {
   return new Promise<void>((resolve) => {
     function finish(done = false) {
       if (!game.lesson || game.phase === "play") return;
@@ -45,7 +45,7 @@ export function teachHand(game, ui) {
       game.stop();
       resolve();
     }
-    function start(stage) {
+    function start(stage: string) {
       game.cancelSwipe();
       game.timedLast = game.comparison = game.result = null;
       game.fumbles = 0;
@@ -55,7 +55,7 @@ export function teachHand(game, ui) {
     }
     const actions = element(LessonActions, { start, finish });
     ui.append(actions.el);
-    let last;
+    let last: any;
     game.updateLesson = () => {
       const busy = game.phase !== "aim" || !!game.modal;
       const retry = game.lesson === "field" && game.fumbles >= 2;
@@ -64,7 +64,7 @@ export function teachHand(game, ui) {
       last = state;
       actions.update({ start, finish, busy, retry });
     };
-    game.lessonDone = (down) => {
+    game.lessonDone = (down: any) => {
       if (game.lesson === "guided") start("field");
       else if (down) finish(true);
     };

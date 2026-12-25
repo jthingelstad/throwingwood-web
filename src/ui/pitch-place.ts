@@ -25,10 +25,12 @@ export const VISIBILITY = [
   ["open", W.visOpen],
   ["nearby", W.visNearby],
 ];
-export const visibilityOf = (open, place) =>
-  !open ? "invite" : place?.listed ? "nearby" : "open";
+export const visibilityOf = (
+  open: boolean,
+  place: { listed: boolean } | null,
+) => (!open ? "invite" : place?.listed ? "nearby" : "open");
 
-export function placeLine(place) {
+export function placeLine(place: Record<string, any> | null) {
   if (!place) return W.placeNone;
   // its name, or its tag for a pitch with none (3.0: an unnamed pitch goes by its tag,
   // as the iPhone shows it); whether it is listed is Who can find it's
@@ -130,7 +132,9 @@ export function pitchPlace({
     }
     if (signedIn) {
       try {
-        watching = (await api.watching()).some((w) => w.code === code);
+        watching = (await api.watching()).some(
+          (w: Record<string, any>) => w.code === code,
+        );
       } catch {
         // the list could not be read: the button stays as it was
       }

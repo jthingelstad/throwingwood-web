@@ -2,6 +2,7 @@
 // faces beside each name, the player sheet, following, and the house copy that opens
 // in place of a full one. Methods of Pitch (src/net/pitch.ts mixes them in), so `this`
 // is the pitch.
+import type { Need } from "../engine/answers.ts";
 import type { Pitch } from "./pitch.ts";
 
 import { PitchError, PITCH_CODE } from "./pitch-client.ts";
@@ -26,7 +27,7 @@ export class PitchCards {
 
   // A house copy that would make this player wait named the next: the page opens it,
   // with the same name and options, and nothing else is said (PROTOCOL.md 4b).
-  toHouseCopy(this: Pitch, go) {
+  toHouseCopy(this: Pitch, go: any) {
     if (this.wentOn || !PITCH_CODE.test(go ?? "")) return;
     this.wentOn = true;
     clearTimeout(this.stuckTimer);
@@ -42,7 +43,7 @@ export class PitchCards {
 
   // The card's name, everywhere this page shows the player's own (the lobby's and the
   // welcome card's You row, ownName and what is sent as me.name).
-  setCardName(this: Pitch, n) {
+  setCardName(this: Pitch, n: string | null) {
     this.cardName = n;
     this.lobby?.setProfile?.(n);
     this.welcome?.setProfile?.(n);
@@ -54,7 +55,7 @@ export class PitchCards {
   // The card asked for at the join came after the wait (tune.cardWaitMs): its name, and
   // the pitch joined again with it, so the others see the card and its games carry the
   // account.
-  cardCame(this: Pitch, token) {
+  cardCame(this: Pitch, token: string | null) {
     // refused after the wait because another device is in use (Codex on #556): the
     // guest joined meanwhile does not play on, the player is told, with USE HERE
     if (
@@ -103,7 +104,7 @@ export class PitchCards {
 
   // joined's answer about the card: one that ran out is asked for again, once, and the
   // player joins again with it; any other refusal leaves them a guest on this pitch.
-  async onCard(this: Pitch, c) {
+  async onCard(this: Pitch, c: Record<string, any>) {
     this.note("card", c?.taken ? "taken" : (c?.why ?? "?"));
     if (c?.taken || c?.why !== "expired" || this.cardRenewed || !this.cardKeep)
       return;
@@ -114,8 +115,10 @@ export class PitchCards {
 
   // A member's card as the lobby shows it: { king, country } or null; the lobby draws
   // the avatar (`king`, src/ui/art.ts) before the name, not its words (3.0).
-  cardShown(this: Pitch, id) {
-    const c = cardOf(this.room?.members.find((m) => m.id === id));
+  cardShown(this: Pitch, id: string) {
+    const c = cardOf(
+      this.room?.members.find((m: Record<string, any>) => m.id === id),
+    );
     if (!c) return null;
     return { king: c.king ?? null, country: c.country ?? null };
   }
@@ -124,12 +127,12 @@ export class PitchCards {
   // Wood 3.0): { card } a signed-in member's, { bot: level } a bot seat's, {} a guest's
   // grey mark. A match keeps each of its players' as it was at START (takeFaces), so
   // one who drops keeps theirs to the winner card. Only while socialOn("pitches").
-  faceOf(this: Pitch, id, level: any = null) {
+  faceOf(this: Pitch, id: string | null, level: any = null) {
     if (!this.pitches || !id) return null;
     return this.liveFace(id, level) ?? this.faces?.get(id) ?? {};
   }
 
-  liveFace(this: Pitch, id, level: any = null) {
+  liveFace(this: Pitch, id: string, level: any = null) {
     if (isSeat(id))
       return {
         bot:
@@ -138,12 +141,14 @@ export class PitchCards {
           this.botLevel() ??
           "club",
       };
-    const card = cardOf(this.room?.members.find((m) => m.id === id));
+    const card = cardOf(
+      this.room?.members.find((m: Record<string, any>) => m.id === id),
+    );
     return card ? { card } : null;
   }
 
   // Each player's picture as the match starts, by `match.players` id.
-  takeFaces(this: Pitch, match) {
+  takeFaces(this: Pitch, match: Record<string, any>) {
     this.faces = new Map<any, any>();
     for (const side of sidesIn(match?.players))
       for (const p of match?.players?.[side] ?? [])
@@ -157,7 +162,11 @@ export class PitchCards {
   // the one player of a side that raises or places; none for a side of several that
   // acts together. With owner, the thrower's own picture even when someone throws for
   // them: the header and the moment row name the throw's owner (Session:railName).
-  actorFace(this: Pitch, need, { owner = false }: { owner?: boolean } = {}) {
+  actorFace(
+    this: Pitch,
+    need: Need,
+    { owner = false }: { owner?: boolean } = {},
+  ) {
     if (!this.pitches || this.mode !== "match" || !need) return null;
     if (need.kind === "over" || need.kind === "togo") return null;
     const th = need.kind === "throw" ? need.setup?.thrower : null;
@@ -174,13 +183,13 @@ export class PitchCards {
     const actor = shownActor(need, ctx);
     if (!actor) return null;
     if (actor === "cpu") return { bot: this.botLevel() ?? "club" };
-    if (need.kind !== "throw" && ctx.players[need.side]?.length > 1)
+    if (need.kind !== "throw" && ctx.players[need.side!]?.length > 1)
       return null;
     return this.faceOf(actor);
   }
 
   // The picture of a side's first player, for the score strip (game.ts sideLook).
-  sideFace(this: Pitch, X) {
+  sideFace(this: Pitch, X: string) {
     if (!this.pitches || this.mode !== "match") return null;
     const p = this.match?.players?.[X]?.[0];
     return p ? this.faceOf(p.id, p.level ?? null) : null;
@@ -203,7 +212,7 @@ export class PitchCards {
   // what the pitch already shows of them (PROTOCOL.md 3b).
   openPlayer(
     this: Pitch,
-    id,
+    id: string,
     {
       side = null,
       level = null,
@@ -227,7 +236,9 @@ export class PitchCards {
     else if (!this.pitches)
       who = { kind: "plain", name: this.lobbyNameOf(id), team };
     else {
-      const card = cardOf(this.room?.members.find((m) => m.id === id));
+      const card = cardOf(
+        this.room?.members.find((m: Record<string, any>) => m.id === id),
+      );
       const name = this.lobbyNameOf(id);
       who = card
         ? { kind: "player", name, card, team }
@@ -372,11 +383,13 @@ export class PitchCards {
               : T.followQuiet;
     } catch (err) {
       this.followSaid =
-        {
-          "too-many": T.followTooMany,
-          pin: T.followPin,
-          "taken-off": T.followOff,
-        }[err?.code] ?? T.followFailed;
+        (
+          {
+            "too-many": T.followTooMany,
+            pin: T.followPin,
+            "taken-off": T.followOff,
+          } as Record<string, any>
+        )[err?.code] ?? T.followFailed;
     } finally {
       this.followBusy = false;
       this.renderLobby();
@@ -410,7 +423,9 @@ export class PitchCards {
     }
     try {
       const list = await this.finding.watching();
-      this.following = list.some((w) => w.code === this.code);
+      this.following = list.some(
+        (w: Record<string, any>) => w.code === this.code,
+      );
     } catch {
       this.following = null;
     }

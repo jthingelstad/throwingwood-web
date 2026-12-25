@@ -9,7 +9,7 @@ const GO_MS = 900; // how long GO stands
 // What the lights show at `t` ms since GO: 0 READY, 1 to 3 the count, 4 GO.
 export function countAt(
   { phase, countdown = 3000 }: { phase?: any; countdown?: number },
-  t,
+  t: number,
 ) {
   if (phase === "ready") return 0;
   if (t >= 0) return 4;
@@ -21,7 +21,7 @@ export function countAt(
 
 // ctx: the HUD's. tick(view, t) each frame.
 export function countdown(
-  ctx,
+  ctx: Record<string, any>,
   now: (...args: any[]) => any = () => performance.now(),
 ) {
   // (said at once: the race starts on it)
@@ -37,7 +37,7 @@ export function countdown(
   let counted = false; // saw the count: GO shows; joined partway, it does not
   return {
     el,
-    tick(view, t) {
+    tick(view: Record<string, any>, t: number) {
       const counting =
         view.phase === "ready" || view.phase === "countdown" || t < 0;
       if (counting) {

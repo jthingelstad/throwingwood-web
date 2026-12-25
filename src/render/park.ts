@@ -13,6 +13,8 @@
 // A look only: nothing here is in the physics. Everything stands outside the field
 // (past |x| 3.5 or y 10.5) and takes its variety from the renderer's own hash.
 // With prefers-reduced-motion the clouds and the kite are still and no birds fly.
+import type { Camera } from "../engine/answers.ts";
+import type { Ctx, Edges, Ground, Scene } from "./types.ts";
 import { projectPoly } from "./camera.ts";
 import {
   PARK,
@@ -136,7 +138,12 @@ const CLOUDS = (() => {
   return out;
 })();
 
-function cloud(ctx, cam, c, az) {
+function cloud(
+  ctx: Ctx,
+  cam: Camera,
+  c: { az: number; el: number; seed: number; size: number },
+  az: number,
+) {
   const p = skyPoint(cam, az, c.el);
   if (!p) return;
   const r = c.size * deg * cam.f; // its half width in frame px
@@ -146,7 +153,7 @@ function cloud(ctx, cam, c, az) {
     [0.24, -0.2, 0.42],
     [0.6, -0.02, 0.32],
   ];
-  const draw = (dy, color) => {
+  const draw = (dy: number, color: string) => {
     ctx.fillStyle = color;
     ctx.beginPath();
     for (const [ox, oy, rr] of puffs) {
@@ -165,7 +172,7 @@ function cloud(ctx, cam, c, az) {
   ctx.fillRect(p[0] - r * 0.9, p[1] + r * 0.12, r * 1.8, r * 0.14);
 }
 
-function kite(ctx, cam, kx, t) {
+function kite(ctx: Ctx, cam: Camera, kx: number, t: number) {
   const az = 14 + Math.sin(t * 0.21) * 2.5,
     el = 8.5 + Math.sin(t * 0.37) * 0.8;
   const p = skyPoint(cam, az, el);
@@ -192,7 +199,7 @@ function kite(ctx, cam, kx, t) {
     ctx.lineTo(Math.sin(t * 3 + i) * s * 0.25, s * (0.9 + i * 0.4));
   ctx.stroke();
   // the diamond, in two colours
-  const half = (dx, color) =>
+  const half = (dx: number, color: string) =>
     inked(
       ctx,
       () => {
@@ -210,7 +217,7 @@ function kite(ctx, cam, kx, t) {
   ctx.restore();
 }
 
-function birds(ctx, cam, kx, t) {
+function birds(ctx: Ctx, cam: Camera, kx: number, t: number) {
   const phase = t % tune.birdEvery;
   if (phase > tune.birdCross) return;
   const n = Math.floor(t / tune.birdEvery);
@@ -239,7 +246,15 @@ function birds(ctx, cam, kx, t) {
   ctx.stroke();
 }
 
-function drawSky(ctx, cam, kx, B, G, scene, reduced) {
+function drawSky(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  B: Edges,
+  G: Ground,
+  scene: Scene,
+  reduced: boolean,
+) {
   // only the rows over the horizon (the ground covers the rest): a full-frame
   // gradient is what costs a slow canvas (docs/SCENES.md "Frame cost")
   const hz = horizon(cam);
@@ -262,14 +277,22 @@ function drawSky(ctx, cam, kx, B, G, scene, reduced) {
 
 // ---------- the things standing round the pitch ----------
 
-function shadowUnder(ctx, at, wide) {
+function shadowUnder(
+  ctx: Ctx,
+  at: { d: number; s: number; x: number; y: number },
+  wide: number,
+) {
   ctx.fillStyle = PARK.shadow;
   ctx.beginPath();
   ctx.ellipse(at.x, at.y, wide * at.s, wide * at.s * 0.22, 0, 0, Math.PI * 2);
   ctx.fill();
 }
 
-function bench(ctx, at, kx) {
+function bench(
+  ctx: Ctx,
+  at: { d: number; s: number; x: number; y: number },
+  kx: number,
+) {
   const s = at.s;
   if (s * 1.6 * kx < 4) return;
   const w = inkFor(s, kx);
@@ -308,7 +331,11 @@ function bench(ctx, at, kx) {
   );
 }
 
-function bin(ctx, at, kx) {
+function bin(
+  ctx: Ctx,
+  at: { d: number; s: number; x: number; y: number },
+  kx: number,
+) {
   const s = at.s;
   if (s * kx < 4) return;
   const w = inkFor(s, kx);
@@ -336,7 +363,11 @@ function bin(ctx, at, kx) {
   );
 }
 
-function lamp(ctx, at, kx) {
+function lamp(
+  ctx: Ctx,
+  at: { d: number; s: number; x: number; y: number },
+  kx: number,
+) {
   const s = at.s;
   if (s * 3.6 * kx < 5) return;
   const w = inkFor(s * 3.6, kx);
@@ -376,7 +407,11 @@ function lamp(ctx, at, kx) {
   );
 }
 
-function cooler(ctx, at, kx) {
+function cooler(
+  ctx: Ctx,
+  at: { d: number; s: number; x: number; y: number },
+  kx: number,
+) {
   const s = at.s;
   if (s * kx < 4) return;
   const w = inkFor(s, kx);
@@ -398,7 +433,11 @@ function cooler(ctx, at, kx) {
 }
 
 // The kubb box, open: a low crate with the tops of a few kubbs showing.
-function crate(ctx, at, kx) {
+function crate(
+  ctx: Ctx,
+  at: { d: number; s: number; x: number; y: number },
+  kx: number,
+) {
   const s = at.s;
   if (s * kx < 4) return;
   const w = inkFor(s, kx);
@@ -422,7 +461,7 @@ function crate(ctx, at, kx) {
 }
 
 // The picnic blanket: a gingham cloth on the grass, three by four squares.
-function blanket(ctx, cam, kx) {
+function blanket(ctx: Ctx, cam: Camera, kx: number) {
   const { x0, y0, x1, y1 } = BLANKET;
   const nx = 4,
     ny = 3;
@@ -457,7 +496,7 @@ function blanket(ctx, cam, kx) {
   ctx.stroke();
 }
 
-function path(ctx, cam, kx) {
+function path(ctx: Ctx, cam: Camera, kx: number) {
   const p = projectPoly(cam, PATH.xs, PATH.ys, null, PATH.xs.length);
   if (p.length < 6) return;
   ctx.beginPath();
@@ -473,7 +512,7 @@ const FAR_OAKS = TREES.filter((t) => t.far && t.kind === "oak");
 const STANDING = [...TREES.filter((t) => !FAR_OAKS.includes(t)), ...THINGS];
 const SIZE = { bench: 2, bin: 1, lamp: 4, cooler: 1, crate: 1 };
 
-function drawThings(ctx, cam, kx, B) {
+function drawThings(ctx: Ctx, cam: Camera, kx: number, B: Edges) {
   const nearest = middleDepth(cam);
   path(ctx, cam, kx);
   // the blanket lies on the grass: only past the pitch's middle, as the rest
@@ -494,7 +533,9 @@ function drawThings(ctx, cam, kx, B) {
       t.y,
       B,
       nearest,
-      t.kind === "oak" || t.kind === "pine" ? t.h * 0.6 : SIZE[t.kind],
+      t.kind === "oak" || t.kind === "pine"
+        ? t.h * 0.6
+        : (SIZE as Record<string, any>)[t.kind],
     );
     if (!at) continue;
     if (t.kind === "oak") oak(ctx, at, t.h, kx, PARK.oak, t.seed);
@@ -518,8 +559,14 @@ export function makePark({ reduced = false }: { reduced?: boolean } = {}) {
     light: DAYLIGHT,
     paint: PAINTS.day.paint,
     clearing: null,
-    sky: (ctx, cam, kx, B, G, scene) =>
-      drawSky(ctx, cam, kx, B, G, scene, reduced),
+    sky: (
+      ctx: Ctx,
+      cam: Camera,
+      kx: number,
+      B: Edges,
+      G: Ground,
+      scene: Scene,
+    ) => drawSky(ctx, cam, kx, B, G, scene, reduced),
     scenery: drawThings,
   };
 }

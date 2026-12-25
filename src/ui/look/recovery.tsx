@@ -64,17 +64,17 @@ export function Recovery({
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [said, say] = useState("");
-  const method = methods[step];
+  const method = (methods as Record<string, any>)[step];
   const recovery = socialOn("accountRecovery");
   const name = a.card?.name ?? phrase("your player");
   const player = a.tag ? name + " " + a.tag : name;
 
-  function show(to, message = "") {
+  function show(to: any, message = "") {
     setStep(to);
     setCode("");
     say(message);
   }
-  async function copy(value) {
+  async function copy(value: string) {
     try {
       await navigator.clipboard.writeText(value);
       say(phrase("Email copied."));
@@ -82,7 +82,7 @@ export function Recovery({
       say(phrase("Select the address to copy it."));
     }
   }
-  async function manage(key) {
+  async function manage(key: string) {
     if (busy) return;
     setBusy(true);
     say(phrase("Checking sign-in methods…"));

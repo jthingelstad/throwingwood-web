@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { esc } from "./layout.ts";
 
 // A WebP's width and height from its header (VP8X, VP8 or VP8L).
-export function webpSize(buf) {
+export function webpSize(buf: any) {
   if (buf.toString("ascii", 0, 4) !== "RIFF")
     throw new Error("not a RIFF file");
   if (buf.toString("ascii", 8, 12) !== "WEBP") throw new Error("not a WebP");
@@ -29,8 +29,8 @@ const PUBLIC = new URL("../../public/", import.meta.url);
 // <img> for public/landing/<name>.webp, its size read from the file.
 // eager: the hero's picture, loaded at once; every other one waits.
 export function img(
-  name,
-  alt,
+  name: string,
+  alt: string,
   { eager = false, cls = "shot" }: { eager?: boolean; cls?: string } = {},
 ) {
   const src = `/landing/${name}.webp`;
@@ -44,7 +44,7 @@ export function img(
 // it): nothing is fetched but the poster until a reader presses play (preload "none"),
 // so a page of nine clips weighs nine pictures. The alt words label the player and,
 // for a browser that plays no video, the link to the file.
-export function clip(alt, src) {
+export function clip(alt: string, src: string) {
   const poster = src.replace(/\.mp4$/, ".webp");
   const { width, height } = webpSize(
     fs.readFileSync(new URL(poster.slice(1), PUBLIC)),

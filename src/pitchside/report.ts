@@ -1,5 +1,6 @@
 // GameStats, GameStatsView, ScoreSheet and NotationReader in Kubb: Pitchside
 // supply the words and two derived figures. All other counts are kubb.js's.
+import type { Action, Sides } from "../engine/answers.ts";
 import { analyze } from "../../vendor/pk-kubb-score/kubb.js";
 import { parse } from "../../vendor/pk-kubb-score/notation-parser.js";
 import { MAX_BYTES, MAX_LINE_BYTES, TOO_LARGE } from "./read.ts";
@@ -9,12 +10,13 @@ const oneDecimal = new Intl.NumberFormat("en", {
   maximumFractionDigits: 1,
   roundingMode: "halfEven",
 });
-const other = (side) => (side === "A" ? "B" : "A");
-const percent = (fraction) =>
+const other = (side: string) => (side === "A" ? "B" : "A");
+const percent = (fraction: number | null) =>
   fraction == null ? "-" : Math.round(fraction * 100) + "%";
-const countOf = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+const countOf = (n: number, word: string) =>
+  n + " " + word + (n === 1 ? "" : "s");
 
-function checkText(text) {
+function checkText(text: string) {
   if (typeof text !== "string")
     throw new Error("Choose a UTF-8 Planet Kubb Notation file.");
   if (text.length > MAX_BYTES) throw new Error(TOO_LARGE);
@@ -44,14 +46,14 @@ function resultDetail({ winHow, endTurn }: { winHow?: any; endTurn?: any }) {
     : "Over" + turn + (winHow ? " · " + winHow : "");
 }
 
-function thrown(b) {
+function thrown(b: Action) {
   return !b.void && !["unthrown", "win", "resign"].includes(b.kind);
 }
-function hit(b) {
+function hit(b: Action) {
   return b.kind === "king" || (b.kind === "hit" && !b.e);
 }
 
-function turnReport(row, extra) {
+function turnReport(row: Record<string, any>, extra: Record<string, any>) {
   const first: any[] = [],
     felled: any[] = [];
   if (row.inkast > 0) first.push(row.inkast + " in");
@@ -94,24 +96,24 @@ function turnReport(row, extra) {
         ? countOf(knockedBase, "base kubb")
         : knockedBase + " base",
     );
-  if (batons.some((b) => b.kind === "king")) felled.push("king");
-  if (batons.some((b) => b.kind === "illegalking" || b.e))
+  if (batons.some((b: Action) => b.kind === "king")) felled.push("king");
+  if (batons.some((b: Action) => b.kind === "illegalking" || b.e))
     felled.push("king felled early");
-  const missedKing = batons.filter((b) => b.kind === "kingmiss").length;
+  const missedKing = batons.filter((b: Action) => b.kind === "kingmiss").length;
   if (missedKing)
     felled.push(
       missedKing === 1
         ? "missed king shot"
         : countOf(missedKing, "missed king shot"),
     );
-  const illegal = batons.filter((b) => b.kind === "illegal").length;
+  const illegal = batons.filter((b: Action) => b.kind === "illegal").length;
   if (illegal)
     felled.push(
       illegal === 1 ? "illegal throw" : countOf(illegal, "illegal throw"),
     );
-  if (row.batons.some((b) => !b.void && b.kind === "resign"))
+  if (row.batons.some((b: Action) => !b.void && b.kind === "resign"))
     felled.push("resigned");
-  if (row.batons.some((b) => !b.void && b.kind === "win"))
+  if (row.batons.some((b: Action) => !b.void && b.kind === "win"))
     felled.push("game called");
   if (!felled.length && !row.ink?.E) felled.push("nothing felled");
   const parts = [
@@ -129,32 +131,34 @@ function turnReport(row, extra) {
   };
 }
 
-function metrics(a, extra) {
-  function metric(label, help, value) {
+function metrics(a: Record<string, any>, extra: Sides<Record<string, any>>) {
+  function metric(label: string, help: string, value: (...args: any[]) => any) {
     return { label, help, A: value(a.stats.A, "A"), B: value(a.stats.B, "B") };
   }
   return [
     metric(
       "Hit %",
       "Batons that hit, of batons thrown.",
-      (s) => `${s.hits} of ${s.batons} · ${percent(s.hitPct)}`,
+      (s: Record<string, any>) =>
+        `${s.hits} of ${s.batons} · ${percent(s.hitPct)}`,
     ),
     metric(
       "1st baton efficiency",
       "Field kubbs felled by the first baton, of kubbs thrown in.",
-      (s) => `${s.effF} of ${s.effI} · ${percent(s.efficiency)}`,
+      (s: Record<string, any>) =>
+        `${s.effF} of ${s.effI} · ${percent(s.efficiency)}`,
     ),
     metric(
       "Zero B @ T#",
       "The throw that felled the last base kubb.",
-      (s, side) => {
+      (s: Record<string, any>, side: string) => {
         if (s.zeroBaseAt == null)
           return (
             "Not reached. " +
             countOf(a.rows.at(-1).base[other(side)], "base kubb") +
             " left."
           );
-        const spot = extra[side].zero;
+        const spot = (extra as Record<string, any>)[side].zero;
         return (
           "T" +
           s.zeroBaseAt +
@@ -165,11 +169,11 @@ function metrics(a, extra) {
     metric(
       "Rethrows",
       "Kubbs thrown a second time, of kubbs thrown in.",
-      (s) =>
+      (s: Record<string, any>) =>
         `${s.R} of ${s.I + s.Y}` +
         (s.P ? ", and " + countOf(s.P, "punishment kubb") : ""),
     ),
-    metric("Batons to clear the field", "", (s) => {
+    metric("Batons to clear the field", "", (s: Record<string, any>) => {
       const count = s.btc.length + s.uncleared;
       if (!count) return "No field kubbs to clear";
       const avg =
@@ -186,8 +190,8 @@ function metrics(a, extra) {
     metric(
       "From 8 metres",
       "Batons at a base kubb or the king from the baseline. Worked out by Pitchside from the turns.",
-      (_s, side) => {
-        const { hits, batons } = extra[side];
+      (_s: Record<string, any>, side: string) => {
+        const { hits, batons } = (extra as Record<string, any>)[side];
         return batons
           ? `${hits} of ${batons} · ${percent(hits / batons)}`
           : "None thrown";
@@ -198,7 +202,7 @@ function metrics(a, extra) {
 
 // A Throwing Wood one-player roster has no baton prefixes. Only credit a side
 // if the header names exactly one player and no player is already attributed.
-function players(a) {
+function players(a: Record<string, any>) {
   const list = a.players.map(
     ({
       id,
@@ -225,7 +229,7 @@ function players(a) {
   );
   if (!/^Throwing Wood(?: |$)/.test(a.headers["Scored by"] || "")) return list;
   for (const side of sides) {
-    if (list.some((p) => p.side === side)) continue;
+    if (list.some((p: Record<string, any>) => p.side === side)) continue;
     const roster = a.headers["Team " + side + " Players"] || "";
     const open = roster.indexOf("(");
     if (open < 1 || !roster.endsWith(")")) continue;
@@ -246,10 +250,10 @@ function players(a) {
   return list;
 }
 
-export function analyzeReport(text) {
+export function analyzeReport(text: string) {
   checkText(text);
   const a = analyze(text);
-  if (/^\s*kid\b/i.test(a.headers.Rules || ""))
+  if (/^\s*kid\b/i.test((a.headers as Record<string, any>).Rules || ""))
     throw new Error(
       "Pitchside reads standard-rules score sheets. This game uses Kid rules.",
     );
@@ -273,18 +277,23 @@ export function analyzeReport(text) {
     A: { batons: 0, hits: 0, zero: null },
     B: { batons: 0, hits: 0, zero: null },
   };
-  const turns = a.rows.map((r) => turnReport(r, extra[r.team]));
+  const turns = a.rows.map((r) =>
+    turnReport(r, (extra as Record<string, any>)[r.team]),
+  );
   const warnings = [
     ...a.warnings,
     ...a.rows.flatMap((r) =>
-      r.warnings.map((w) => "Turn " + r.turn + ": " + w),
+      r.warnings.map((w: string) => "Turn " + r.turn + ": " + w),
     ),
   ];
   if (grammarWarning) warnings.push(grammarWarning);
   return {
     teams: a.teamName,
     winner: a.winner,
-    result: a.teamName[a.winner] + " beat " + a.teamName[other(a.winner)],
+    result:
+      (a.teamName as Record<string, any>)[a.winner] +
+      " beat " +
+      a.teamName[other(a.winner)],
     detail: resultDetail(a),
     turnCount: turns.length,
     metrics: metrics(a, extra),

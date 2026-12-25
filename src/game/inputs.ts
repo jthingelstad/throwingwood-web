@@ -91,22 +91,22 @@ const keyMap = new Map(
 );
 
 // The keys of an action; an action not in the table is a mistake, not "no keys".
-export function keysFor(action) {
+export function keysFor(action: string) {
   const keys = keyMap.get(action);
   if (!keys) throw new Error(`no key action "${action}"`);
   return keys;
 }
 
 // Whether a keyboard event (or a code) is one of the action's keys, by its place.
-export function keyIs(action, e) {
+export function keyIs(action: string, e: Record<string, any>) {
   return keysFor(action).includes(typeof e === "string" ? e : e?.code);
 }
 
 // The same by KeyboardEvent.key, for a handler that reads what the key means rather
 // than where it is. Only for keys whose name is their code, and Space (" "); never for
 // letter keys, whose name depends on the layout.
-const KEY_NAMES = { Space: " " };
-export function keyNamed(action, e) {
+const KEY_NAMES: Record<string, string> = { Space: " " };
+export function keyNamed(action: string, e: Record<string, any>) {
   return keysFor(action).some((code) => (KEY_NAMES[code] ?? code) === e?.key);
 }
 
@@ -117,7 +117,7 @@ export const menuKeys = Object.fromEntries(
   ),
 );
 
-export function familyOf(id) {
+export function familyOf(id: string) {
   if (
     /playstation|dualshock|dualsense|sony|054c|wireless controller.*ps[345]/i.test(
       id,
@@ -129,7 +129,7 @@ export function familyOf(id) {
   return "plain";
 }
 
-export function glyph(family, action) {
+export function glyph(family: string, action: string) {
   if (family === "keys")
     return {
       throw: "Space",
@@ -145,13 +145,17 @@ export function glyph(family, action) {
   const row = controls.find(
     ([, play, menu]) => play === action || menu === action,
   );
-  return row?.[{ xbox: 3, ps: 4, switch: 5, plain: 6 }[family]] ?? row?.[3];
+  return row?.[{ xbox: 3, ps: 4, switch: 5, plain: 6 }[family]!] ?? row?.[3];
 }
 
 // Gamepad.timestamp is the latest state update, in milliseconds. Some
 // devices give zero, a stale sample or a clock with a different origin.
-export function sampleTime(stamp, previous, received) {
-  return stamp > 0 &&
+export function sampleTime(
+  stamp: number | undefined,
+  previous: number | undefined,
+  received: number,
+) {
+  return stamp! > 0 &&
     Number.isFinite(stamp) &&
     (previous == null || stamp > previous) &&
     stamp <= received &&
@@ -160,7 +164,7 @@ export function sampleTime(stamp, previous, received) {
     : received;
 }
 
-function stick(axes, index) {
+function stick(axes: number[], index: number) {
   const x = axes[index] || 0,
     y = axes[index + 1] || 0;
   const r = Math.hypot(x, y);
@@ -189,7 +193,7 @@ export function controllerReader(
   clock: (...args: any[]) => any = () => performance.now(),
 ) {
   const states = new Map<any, any>();
-  return function read(menu, muted = false) {
+  return function read(menu: any, muted = false) {
     let pads;
     try {
       pads = source.getGamepads?.();

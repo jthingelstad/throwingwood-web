@@ -55,7 +55,7 @@ export function profileSignedIn() {
   return signedIn;
 }
 
-export function setProfile(account) {
+export function setProfile(account: Record<string, any> | null) {
   const was = signedIn;
   const previous = id;
   id = account?.id ?? null;
@@ -72,19 +72,19 @@ export function setProfile(account) {
   for (const f of [...watch]) f(name);
 }
 
-export function onSignedIn(f) {
+export function onSignedIn(f: (account: any) => void) {
   arrivals.add(f);
   return () => arrivals.delete(f);
 }
 
-export function onProfile(f) {
+export function onProfile(f: (...args: any[]) => any) {
   watch.add(f);
   return () => watch.delete(f);
 }
 
 // Asked once at the page's start. An api that does not answer leaves the page signed out
 // (the guest's view), never stuck.
-export async function loadProfile(api) {
+export async function loadProfile(api: Record<string, any>) {
   if (!api) return name;
   try {
     setProfile((await api.me()) ?? null);
@@ -98,7 +98,7 @@ export async function loadProfile(api) {
 // when the engine takes it (a generated name always; a typed one from engine 3.0.1, whose
 // names.typed checks the shape the api already judged), else the device's name, as a
 // guest would play. names: src/game/names.js.
-export function playedName(names, profile, device) {
+export function playedName(names: any, profile: string | null, device: string) {
   if (typeof profile !== "string" || !profile) return device;
   try {
     if (names.passes("player", profile)) return profile;

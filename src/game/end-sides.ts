@@ -11,7 +11,7 @@ import { botName, saysBot, seatLabel, sideNamesOf } from "../ui/bot-words.ts";
 const LEVELS = new Set(["beginner", "club", "pro"]);
 
 export function soloSides(
-  start,
+  start: any,
   {
     name,
     short = null,
@@ -72,7 +72,7 @@ export function soloSides(
 }
 
 // The scene a match was played in, from its start ("day" when it names none).
-export function startScene(start) {
+export function startScene(start: any) {
   try {
     const s = typeof start === "string" ? JSON.parse(start) : start;
     const o = s?.opts && typeof s.opts === "object" ? s.opts : s;

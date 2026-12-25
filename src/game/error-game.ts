@@ -7,7 +7,7 @@
 import { LEVELS, placeholderGame } from "../net/error-detail.ts";
 
 const LOWER = /^[a-z0-9_.-]{1,24}$/;
-const parse = (text) => {
+const parse = (text: string) => {
   try {
     return typeof text === "string" ? JSON.parse(text) : null;
   } catch {
@@ -18,7 +18,7 @@ const parse = (text) => {
 // tags: the match's tags from where they are known (main.js): `pitchTag` and `gameTag`
 // on a pitch (src/net/pitch.ts); a solo match's own `gameTag` is its trail's, once the
 // api kept it (src/net/record.ts). Never a player's tag.
-export function errorDetailOf(game, tags: any = {}) {
+export function errorDetailOf(game: Record<string, any>, tags: any = {}) {
   const context: Record<string, any> = {};
   const trail = game?.trail ?? null;
   try {
@@ -36,7 +36,7 @@ export function errorDetailOf(game, tags: any = {}) {
       context.scene = opts.scene;
     if (LEVELS.includes(opts?.level)) context.level = opts.level;
     const settings: Record<string, any> = {};
-    const put = (k, v) => {
+    const put = (k: string, v: boolean | number | string | undefined) => {
       if (
         typeof v === "boolean" ||
         Number.isFinite(v) ||

@@ -28,7 +28,8 @@ import { sheetOf } from "./sheet.ts";
 import { checkSection } from "./sections.ts";
 import { majorMinor, parseEngines } from "./tag.ts";
 
-const here = (name) => fileURLToPath(new URL(`./${name}`, import.meta.url));
+const here = (name: string) =>
+  fileURLToPath(new URL(`./${name}`, import.meta.url));
 
 // The engines in a package's engines/ folder: mm -> { engine, sources } | null, each
 // read the first time it is asked for.
@@ -40,7 +41,7 @@ export function packageEngines(dir = here("engines")) {
       .filter(Boolean),
   );
   const read = new Map<any, any>();
-  const carried = (mm) => {
+  const carried = (mm: any) => {
     if (!names.has(mm)) return null;
     if (!read.has(mm)) {
       const lua = JSON.parse(fs.readFileSync(`${dir}/${mm}.json`, "utf8"));
@@ -60,7 +61,7 @@ export function packageEngines(dir = here("engines")) {
 // A check, answered to the api function that waits for it. Logged: the step that
 // failed, the engine and the size, never a name.
 export async function checkHandler(
-  event,
+  event: any,
   {
     carried,
     sources,
@@ -73,7 +74,7 @@ export async function checkHandler(
     g: event.check,
     // the signed-in sharer's card name, from the api (backend/api/core.ts share)
     vouched: Array.isArray(event.vouched)
-      ? event.vouched.filter((n) => typeof n === "string")
+      ? event.vouched.filter((n: any) => typeof n === "string")
       : [],
     carried,
     sources,
@@ -87,7 +88,7 @@ export async function checkHandler(
     // the engine it was checked on, or null when it was none this function carries
     engine:
       carriedLookup({ carried, engine, sources })(
-        majorMinor(event.check?.engine),
+        majorMinor(event.check?.engine)!,
       )?.engine ?? null,
     played:
       typeof event.check?.engine === "string"
@@ -102,7 +103,7 @@ export async function checkHandler(
 // A finished pitch match's result checked, answered to the api function that waits for
 // it. Logged: the step that failed, the engine and the size, never a name.
 export async function verifyHandler(
-  event,
+  event: any,
   {
     carried,
     sources,
@@ -147,7 +148,7 @@ export async function verifyHandler(
 // waits for it (backend/api/API.md "Badges"). Logged: the kind, the answer's why and the
 // time, never a name or an account.
 export async function badgesHandler(
-  event,
+  event: any,
   {
     carried,
     sources,
@@ -184,7 +185,7 @@ export async function badgesHandler(
 // API.md "A game's score sheet"). Logged: the answer's why, the engine, the size and
 // the time, never a name or the sheet.
 export async function sheetHandler(
-  event,
+  event: any,
   {
     carried,
     sources,
@@ -214,7 +215,7 @@ export async function sheetHandler(
 // (API.md "Checked in sections"). Logged: the step that failed, the engine and the size,
 // never a name.
 export async function sectionHandler(
-  event,
+  event: any,
   { carried, engines }: { carried?: any; engines?: any },
 ) {
   const t0 = Date.now();
@@ -241,7 +242,7 @@ const JOBS: [string, (...args: any[]) => any][] = [
   ["check", checkHandler],
   ["section", sectionHandler],
 ];
-export async function handler(event) {
+export async function handler(event: any) {
   const job =
     event && typeof event === "object"
       ? JOBS.find(([key]) => key in event)

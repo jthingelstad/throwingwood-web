@@ -21,7 +21,7 @@ export const PLAY_LIVE =
   ).playHost === true;
 // Where the game's links on the reading pages point: the game's host in the deploy
 // build once it is live, else this host (every local build, the preview, the tests).
-export const gameBase = (production) =>
+export const gameBase = (production: boolean) =>
   production && PLAY_LIVE ? PLAY_ORIGIN : "";
 export const SITE_NAME = "Kubb: Throwing Wood";
 export const SITE_TITLE = "Kubb: Throwing Wood";
@@ -68,11 +68,11 @@ export const TURNSTILE_ORIGIN = "https://challenges.cloudflare.com";
 export const TURNSTILE_SCRIPT = `${TURNSTILE_ORIGIN}/turnstile/v0/api.js?render=explicit`;
 export const TURNSTILE_SITE_KEY = "0x4AAAAAAGmVeO0s1WPMrcf5";
 export const TURNSTILE_TEST_KEY = "1x00000000000000000000AA";
-export const turnstileKey = (production) =>
+export const turnstileKey = (production: boolean) =>
   production ? TURNSTILE_SITE_KEY : TURNSTILE_TEST_KEY;
 
 // The pitch server's https origin, for GET /open: the same host as its socket.
-export const httpOrigin = (wsUrl) =>
+export const httpOrigin = (wsUrl: string) =>
   wsUrl ? new URL(String(wsUrl).replace(/^ws/, "http")).origin : null;
 
 // A pitch's code: 12 characters from an alphabet with no look-alikes (no i, l,
@@ -98,14 +98,16 @@ export const OWNER = {
 };
 // The Weekly Thing, Jamie's newsletter, from the same list: the footer names it and
 // /engine/ points at the issue that tells how the game was built (WEEKLY_BUILD_ISSUE).
-const weekly = shared.sites.find((site) => site.id === "weekly");
+const weekly = shared.sites.find(
+  (site: Record<string, any>) => site.id === "weekly",
+);
 export const WEEKLY = { name: weekly.name, url: weekly.url };
 export const WEEKLY_BUILD_ISSUE = `${weekly.url}archive/356/`;
 
 // Links to Jamie's other sites carry ?ref=kubb-<placement>, so Tinylytics'
 // Sources report on the far side shows where a click came from. Identity
 // links (the h-card, rel=me) stay clean.
-export const ref = (url, placement) =>
+export const ref = (url: string, placement: string) =>
   `${url}${url.includes("?") ? "&" : "?"}ref=kubb-${placement}`;
 
 // The other places the game lives (the /ios/ and /playdate/ pages).

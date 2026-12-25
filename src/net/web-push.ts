@@ -31,7 +31,7 @@ export function pushSupported({ nav, win }: { nav?: any; win?: any } = env()) {
 }
 
 // the api's base64url key as the bytes subscribe() takes
-function keyBytes(key) {
+function keyBytes(key: Record<string, any>) {
   const b64 = key.replace(/-/g, "+").replace(/_/g, "/");
   const bin = atob(b64 + "=".repeat((4 - (b64.length % 4)) % 4));
   return Uint8Array.from(bin, (c) => c.charCodeAt(0));
@@ -50,7 +50,7 @@ export function webPush({
   win?: any;
   waitMs?: number;
 } = {}) {
-  const call = (name, opts: any = {}) =>
+  const call = (name: string, opts: any = {}) =>
     apiCall({ base, call: name, fetch, credentials: "same-origin", ...opts });
   const supported = () => pushSupported({ nav, win });
 
@@ -64,7 +64,7 @@ export function webPush({
     ]);
   }
 
-  async function register(sub) {
+  async function register(sub: Record<string, any>) {
     const json = sub.toJSON?.() ?? {};
     await call("account/device", {
       method: "PUT",

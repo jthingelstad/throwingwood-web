@@ -7,7 +7,7 @@ export function stepTarget(
     kingShot,
     screenOf,
   }: { items?: any; aim?: any; kingShot?: any; screenOf?: any },
-  step,
+  step: number,
 ) {
   const m = aim.marker;
   if (!m) return null;
@@ -19,27 +19,33 @@ export function stepTarget(
   }
   const targets = items
     .filter(
-      (it) =>
+      (it: Record<string, any>) =>
         it.kind === (kingShot ? "king" : "kubb") &&
         it.y > Math.max(0.5, aim.forwardY ?? 0) &&
         !it.toppled &&
         1 - 2 * ((it.qx ?? 0) ** 2 + (it.qy ?? 0) ** 2) > 0.9,
     )
-    .map((it) => ({
+    .map((it: { kind: string; x: number; y: number }) => ({
       ...it,
       screen: screenOf(it)?.x,
       dist: Math.hypot(it.x - m.x, it.y - m.y),
     }))
-    .filter((it) => it.screen != null)
-    .sort((a, b) => a.screen - b.screen);
+    .filter((it: Record<string, any>) => it.screen != null)
+    .sort(
+      (a: Record<string, any>, b: Record<string, any>) => a.screen - b.screen,
+    );
   const n = targets.length;
   if (!n) return null;
-  const near = targets.reduce((a, b) => (a.dist < b.dist ? a : b));
+  const near = targets.reduce(
+    (a: Record<string, any>, b: Record<string, any>) =>
+      a.dist < b.dist ? a : b,
+  );
   const next =
     near.dist < 0.3
       ? targets[(targets.indexOf(near) + step + n) % n]
       : step > 0
-        ? (targets.find((t) => t.screen > x) ?? targets[0])
-        : (targets.findLast((t) => t.screen < x) ?? targets.at(-1));
+        ? (targets.find((t: Record<string, any>) => t.screen > x) ?? targets[0])
+        : (targets.findLast((t: Record<string, any>) => t.screen < x) ??
+          targets.at(-1));
   return [next.x, next.y, true];
 }

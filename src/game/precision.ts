@@ -1,6 +1,7 @@
 // Ground metres per CSS pixel. Match AimDrag.swift. Slow down smoothly
 // over the final 15 cm, only when the player slows down too.
-export function aimScale(items, m, speed) {
+import type { Spot } from "../engine/answers.ts";
+export function aimScale(items: Record<string, any>[], m: Spot, speed: number) {
   let nearest = Infinity;
   for (const p of items)
     if ((p.kind === "kubb" || p.kind === "king") && !p.toppled)
@@ -14,16 +15,16 @@ export function aimScale(items, m, speed) {
 
 // Same basis for moving the marker and drawing the angled inset. Freeze
 // it on press so the following camera cannot steer the player's drag.
-export function aimAxes(cam) {
+export function aimAxes(cam: { rx: number; ry: number }) {
   const d = Math.hypot(cam.rx, cam.ry);
   return d > 0.2 ? { x: cam.rx / d, y: cam.ry / d } : { x: 1, y: 0 };
 }
 
 export function lensPlace(
-  w,
-  h,
-  at,
-  finger,
+  w: number,
+  h: number,
+  at: Spot,
+  finger: Spot,
   pitch: any = { x0: 0, x1: w, y1: h },
 ) {
   const r = Math.min(75, (pitch.x1 - pitch.x0) / 5, h / 5);
@@ -31,7 +32,8 @@ export function lensPlace(
     right = pitch.x1 - r - 14;
   const top = Math.min(h / 2, r + Math.min(230, h * 0.3)),
     bottom = Math.max(top, Math.min(h - 134, pitch.y1 - 12) - r);
-  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const clamp = (v: number, a: number, b: number) =>
+    Math.min(b, Math.max(a, v));
   const x = clamp(at.x, left, right),
     y = clamp(at.y, top, bottom);
   const choices = [

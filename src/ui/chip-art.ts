@@ -21,10 +21,10 @@ export const CHIP_ICONS = [
 const RATIOS = [1, 2, 3, 4];
 
 // The smallest file that covers `px` device pixels.
-const fileFor = (files, px) =>
+const fileFor = (files: any[][], px: number) =>
   (files.find(([size]) => size >= px) ?? files[files.length - 1])[1];
 
-const attrs = (files, cssPx) => ({
+const attrs = (files: any[][], cssPx: number) => ({
   src: fileFor(files, cssPx),
   srcset: RATIOS.map((d) => `${fileFor(files, cssPx * d)} ${d}x`).join(", "),
   width: cssPx,
@@ -32,8 +32,8 @@ const attrs = (files, cssPx) => ({
   alt: "",
 });
 
-export const chipArt = (cssPx) => attrs(CHIP_COUNTERS, cssPx);
-export const chipIcon = (cssPx) => attrs(CHIP_ICONS, cssPx);
+export const chipArt = (cssPx: number) => attrs(CHIP_COUNTERS, cssPx);
+export const chipIcon = (cssPx: number) => attrs(CHIP_ICONS, cssPx);
 
 // The sizes the game draws in CSS pixels: the lines and lists, the bars and end card, the
 // Locker and gift card; the prices.

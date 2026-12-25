@@ -20,7 +20,7 @@ export const KID = "kid";
 export const KID_FALLBACK = "beginner";
 
 // An options card's rows (pitch.optionRows' `rows`) without Kid on the Computer row.
-export function withoutKid(rows) {
+export function withoutKid(rows: any[][] | null) {
   if (!Array.isArray(rows)) return rows;
   return rows.map((row) =>
     row[0] === "computer" && Array.isArray(row[2])
@@ -30,11 +30,12 @@ export function withoutKid(rows) {
 }
 
 // A computer level a card may show or a new pitch may take: a kept "kid" is Beginner.
-export const levelShown = (level) => (level === KID ? KID_FALLBACK : level);
+export const levelShown = (level: string | undefined) =>
+  level === KID ? KID_FALLBACK : level;
 
 // Whether a match's first snapshot (a trail's `start`, JSON text or the parsed object)
 // is a Kid match: the session keeps `opts.rules = "kid"` in it only then.
-export function kidStart(start) {
+export function kidStart(start: any) {
   try {
     const s = typeof start === "string" ? JSON.parse(start) : start;
     return s?.opts?.rules === KID;

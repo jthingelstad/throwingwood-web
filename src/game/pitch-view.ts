@@ -107,7 +107,13 @@ function keepPoints() {
 
 // A level camera at eye (x, ey, ez) fitted to the box: { f, cx, cy } in frame px, the
 // pitch (pts) between box.top and box.bottom, the horizon and its sky under box.skyTop.
-function fitLevel(x, ey, ez, pts, box) {
+function fitLevel(
+  x: number,
+  ey: number,
+  ez: number,
+  pts: number[][],
+  box: Record<string, any>,
+) {
   let umin = huge,
     umax = -huge,
     vmin = huge,
@@ -144,7 +150,7 @@ function fitLevel(x, ey, ez, pts, box) {
 // The pitch camera (the thrower's view frame) for a canvas of W x H CSS px,
 // drawn with the renderer's own scale rule (view.fit null). `into` is filled and
 // returned (a new camera when omitted).
-export function pitchCamera(W, H, into: any = {}) {
+export function pitchCamera(W: number, H: number, into: any = {}) {
   const t = tune;
   const x = 0;
   const y = 0;
@@ -192,9 +198,14 @@ export function pitchCamera(W, H, into: any = {}) {
 // principal point, the eyes and the look point straight), written into `into`. The
 // side view (the engine's shoulder camera while ARC or TILT is open) swings out from the
 // pitch camera and back this way.
-export function blendCams(into, a, b, e) {
+export function blendCams(
+  into: any,
+  a: Record<string, any>,
+  b: Record<string, any>,
+  e: number,
+) {
   const k = e <= 0 ? 0 : e >= 1 ? 1 : e;
-  const m = (p, q) => p + (q - p) * k;
+  const m = (p: number, q: number) => p + (q - p) * k;
   const c = lookAt(
     into,
     m(a.px, b.px),
@@ -214,11 +225,12 @@ export function blendCams(into, a, b, e) {
 
 // The side view's swing (s, the engine's shoulder.time) and its ease (camera.smooth).
 export const planSwing = 0.4;
-export const smooth = (s) => (s <= 0 ? 0 : s >= 1 ? 1 : s * s * (3 - 2 * s));
+export const smooth = (s: number) =>
+  s <= 0 ? 0 : s >= 1 ? 1 : s * s * (3 - 2 * s);
 
 // Is this engine camera one the pitch camera stands in for? The thrower's own aim and
 // throw (the aim, follow and impact cameras carry no kind); never the end camera (the
 // other side's throws, the throw to go's), the raise's or one already the pitch's.
-export function standsInFor(c) {
+export function standsInFor(c: Record<string, any> | null) {
   return !!c && c.kind == null;
 }

@@ -21,6 +21,7 @@
 //   anything that fails                       -> { type: "error", gen, message }
 // `text` is the engine's own JSON answer, passed on as it came: the page parses it
 // once, and its length is the message's size.
+import type { Action } from "./answers.ts";
 import { Engine } from "./index.ts";
 
 export const BUDGET_MS = 2;
@@ -53,7 +54,7 @@ export function neighboursHost({
   let engine: any = null;
   let making: any = null;
   let chain: Promise<any> = Promise.resolve();
-  const answer = async (m) => {
+  const answer = async (m: Action) => {
     const gen = m?.gen ?? 0;
     try {
       switch (m?.type) {
@@ -95,14 +96,14 @@ export function neighboursHost({
     }
   };
   // one at a time, in the order they came: an advance never runs inside an open
-  return (m) => {
+  return (m: Action) => {
     const next = chain.then(() => answer(m));
     chain = next.catch(() => {});
     return next;
   };
 }
 
-function errorOf(text, gen) {
+function errorOf(text: string, gen: number) {
   if (!text.startsWith('{"error":')) return null;
   return { type: "error", gen, message: JSON.parse(text).error };
 }

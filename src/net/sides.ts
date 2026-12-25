@@ -2,7 +2,7 @@
 // sides, or in a game with a lane for each player (Kubb 99, docs/MODES.md "With a friend")
 // the lanes A to H it names.
 export const LANE = /^[A-H]$/;
-export const sidesIn = (lists) => [
+export const sidesIn = (lists: any) => [
   "A",
   "B",
   ...Object.keys(lists ?? {})

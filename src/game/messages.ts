@@ -144,7 +144,14 @@ const hand = {
   ],
 };
 
-function label(context, en, sv, de, es, placeholders: any = {}) {
+function label(
+  context: string,
+  en: string,
+  sv: string,
+  de: string,
+  es: string,
+  placeholders: any = {},
+) {
   return {
     context,
     placeholders,
@@ -337,7 +344,7 @@ export const messages = {
           ? "Throw control button and accessible label"
           : "Throw lesson, visible cue and spoken prompt",
         english,
-        ...(hand[key] as [string, string, string]),
+        ...((hand as Record<string, any>)[key] as [string, string, string]),
       ),
     ]),
   ),
@@ -375,12 +382,13 @@ for (const [code, words] of files())
       ? entry.locales.en.other
       : words.messages?.[id];
     if (text)
-      entry.locales[code] = typeof text === "string" ? { other: text } : text;
+      (entry.locales as Record<string, any>)[code] =
+        typeof text === "string" ? { other: text } : text;
   }
 
 // Look up a whole message at a time. Keep engine-side data locale neutral.
-export function message(id, args: any = {}, locale = "en") {
-  const { placeholders, locales } = messages[id];
+export function message(id: string, args: any = {}, locale = "en") {
+  const { placeholders, locales } = (messages as Record<string, any>)[id];
   const base = Object.hasOwn(locales, locale)
     ? locale
     : new Intl.Locale(locale).language;
@@ -393,15 +401,18 @@ export function message(id, args: any = {}, locale = "en") {
   if (!Object.keys(placeholders).length) return forms.other;
   const form =
     forms.one == null ? "other" : new Intl.PluralRules(key).select(args.count);
-  return (forms[form] ?? forms.other).replace(/\{(\w+)\}/g, (_, name) => {
-    if (placeholders[name] === "string" && typeof args[name] === "string")
-      return args[name];
-    if (placeholders[name] !== "integer" || !Number.isSafeInteger(args[name]))
-      throw new TypeError(id + " requires integer " + name);
-    return new Intl.NumberFormat(key).format(args[name]);
-  });
+  return (forms[form] ?? forms.other).replace(
+    /\{(\w+)\}/g,
+    (_: string, name: string) => {
+      if (placeholders[name] === "string" && typeof args[name] === "string")
+        return args[name];
+      if (placeholders[name] !== "integer" || !Number.isSafeInteger(args[name]))
+        throw new TypeError(id + " requires integer " + name);
+      return new Intl.NumberFormat(key).format(args[name]);
+    },
+  );
 }
 
-export function localize(id, args?) {
+export function localize(id: string, args?: Record<string, any>) {
   return message(id, args, language.code);
 }

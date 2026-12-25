@@ -3,6 +3,8 @@
 // holding the baton (or the kubb) hangs from a shoulder nobody sees, swings back to the
 // white stripes and forward to the gold. The marks stand at the tip, so the hand never
 // covers them, and a thin line from the tip says exactly where it is.
+import type { Ctx } from "./types.ts";
+import type { Layout } from "../game/types.ts";
 import { phrase } from "../game/translate.ts";
 import { FONT, WOOD } from "./palette.ts";
 import { hudTune } from "./throw-hud.ts";
@@ -33,12 +35,12 @@ const RAD = Math.PI / 180;
 // Where the swing stands on a screen laid out by layout.ts (L). Upright: the middle of the
 // pitch, over the controls. Wide: beside the pitch, over the THROW button in the rail at the
 // meter's edge, a little wider than the rail where the grass has the room.
-export function handBox(L, lesson = false) {
+export function handBox(L: Layout, lesson = false) {
   const t = handTune;
   const reach = t.tip + t.gap + t.band;
   const s = L.safe;
   if (L.rail) {
-    const floor = L.hint.y - 12;
+    const floor = L.hint!.y - 12;
     const half = Math.min(L.rail.width * 0.66, (floor - s.top - 8) / 2);
     const k = Math.min(1.25, half / reach);
     const r = reach * k;
@@ -65,35 +67,42 @@ export function handBox(L, lesson = false) {
 
 // A point `r` px (at full size) from the shoulder at arm angle `a`: 0 hangs down, back is
 // to the left, forward to the right.
-export const handAt = (b, a, r) => [
+export const handAt = (b: Record<string, any>, a: number, r: number) => [
   b.x + Math.sin(a * RAD) * r * b.k,
   b.y + Math.cos(a * RAD) * r * b.k,
 ];
 
-const canvasAngle = (a) => (90 - a) * RAD;
+const canvasAngle = (a: number) => (90 - a) * RAD;
 
 // What a tap was worth against its band.
-export const inBand = (v, lo, hi) => v >= lo && v <= hi;
+export const inBand = (v: number, lo: number, hi: number) => v >= lo && v <= hi;
 
 // st: the dial's state (game.ts timedDial), with `live` (a swing is on), `miss`
 // ("power", "release", "soon": where a let-down swing was missed), `thrown` (s since the
 // release tap), `kubb` (a kubb is thrown). mono: Black & White.
 export function drawThrowHand(
-  ctx,
-  box,
-  st,
+  ctx: Ctx,
+  box: Record<string, any>,
+  st: Record<string, any>,
   { alpha = 1, mono = false }: { alpha?: number; mono?: boolean } = {},
 ) {
   const t = handTune;
   const swinging = st.live || st.miss || st.thrown != null;
   const b = box;
   const ink = mono ? "#000000" : t.ink;
-  const px = (v) => v * b.k;
+  const px = (v: number) => v * b.k;
   const arm = st.arm ?? 0;
   const mark = t.tip + t.gap + t.band / 2;
   ctx.save();
   ctx.lineJoin = "round";
-  const arc = (r, a1, a2, width, color, a) => {
+  const arc = (
+    r: number,
+    a1: number,
+    a2: number,
+    width: number,
+    color: string | CanvasGradient | CanvasPattern,
+    a: number,
+  ) => {
     if (st.layer && st.thrown != null) return;
     ctx.globalAlpha = a;
     ctx.lineCap = "butt";
@@ -103,7 +112,12 @@ export function drawThrowHand(
     ctx.arc(b.x, b.y, px(r), canvasAngle(a2), canvasAngle(a1));
     ctx.stroke();
   };
-  const word = (text, [x, y]: any[], size, fill = "#ffffff") => {
+  const word = (
+    text: string,
+    [x, y]: any[],
+    size: number,
+    fill = "#ffffff",
+  ) => {
     ctx.globalAlpha = alpha;
     ctx.font = `${size}px ${FONT.display}`;
     ctx.textAlign = "center";
@@ -119,7 +133,7 @@ export function drawThrowHand(
   const front = Math.min(120, (st.releaseHi ?? 70) + 25);
   arc(mark, -back, front, px(9), ink, alpha * (mono ? 1 : 0.25));
   arc(mark, -back, front, px(5), "#ffffff", alpha * (mono ? 1 : 0.6));
-  const zone = (lo, hi, color, hot) => {
+  const zone = (lo: number, hi: number, color: string, hot: any) => {
     const edge = 3 / px(mark) / RAD;
     const depth = px(t.band) + (hot ? 8 : 0);
     arc(mark, lo - edge, hi + edge, depth + 6, ink, alpha);
@@ -139,8 +153,8 @@ export function drawThrowHand(
       ctx.strokeStyle = ink;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(...p);
-      ctx.lineTo(...q);
+      ctx.moveTo(...(p as [number, number]));
+      ctx.lineTo(...(q as [number, number]));
       ctx.stroke();
     }
   }
@@ -177,18 +191,18 @@ export function drawThrowHand(
     for (const [w, c] of [
       [6, ink],
       [2.5, "#ffffff"],
-    ]) {
+    ] as [number, string][]) {
       ctx.lineCap = "round";
       ctx.lineWidth = w;
       ctx.strokeStyle = c;
       ctx.beginPath();
-      ctx.moveTo(...p);
-      ctx.lineTo(...q);
+      ctx.moveTo(...(p as [number, number]));
+      ctx.lineTo(...(q as [number, number]));
       ctx.stroke();
     }
   }
   // where each tap fell: a tick in its mark, or a cross
-  const dot = (a, ok) => {
+  const dot = (a: number, ok: boolean) => {
     const [x, y] = handAt(b, a, mark);
     ctx.globalAlpha = alpha;
     ctx.beginPath();
@@ -224,7 +238,7 @@ export function drawThrowHand(
     dot(arm, inBand(arm, st.releaseLo, st.releaseHi));
   if (st.miss) dot(arm, false);
   // the marks' names, inside the path, the next one larger
-  const name = (text, a, on) =>
+  const name = (text: any, a: number, on: boolean) =>
     word(
       text,
       handAt(b, a, t.tip - (on ? 34 : 30)),
@@ -261,7 +275,7 @@ export function drawThrowHand(
 }
 
 // What a let-down swing was, and what to do about it; the timing of a throw made.
-export function handWords(st) {
+export function handWords(st: Record<string, any>) {
   if (st.miss === "power")
     return [phrase("NO POWER TAP"), phrase("TAP AT THE WHITE")];
   if (st.miss === "release")
@@ -289,7 +303,12 @@ export function handWords(st) {
 // Paint the whole grip before blending it over the pitch. Otherwise each
 // overlapping finger, outline and shadow would make the target more opaque.
 // Only a palm-sized surface is repainted, never a second full-size pitch.
-function glassGrip(ctx, st, opts, angle) {
+function glassGrip(
+  ctx: Ctx,
+  st: Record<string, any>,
+  opts: Record<string, any>,
+  angle: any,
+) {
   const layer = st.layer;
   const c = layer.getContext("2d");
   c.setTransform(3, 0, 0, 3, 120, 240);
@@ -303,13 +322,22 @@ function glassGrip(ctx, st, opts, angle) {
 // Project an inclined cylinder or squared post along the grip. The end
 // tilts toward us through the swing, keeping its far edge at the cursor.
 // Use the same birch highlights, grain and hard shadows as the pitch.
-function heldWood(ctx, kubb, angle, ink) {
+function heldWood(
+  ctx: Ctx,
+  kubb: boolean,
+  angle: number,
+  ink: string | CanvasGradient | CanvasPattern,
+) {
   const tilt = (16 + 8 * Math.cos(angle * RAD)) * RAD;
   const w = kubb ? 15 : 9;
   const d = w * Math.sin(tilt);
   const y = 87 - d;
   const light = Math.cos((angle - 35) * RAD);
-  const fill = (path, color, edge = 0) => {
+  const fill = (
+    path: any,
+    color: string | CanvasGradient | CanvasPattern,
+    edge = 0,
+  ) => {
     const p = new Path2D(path);
     ctx.fillStyle = color;
     ctx.fill(p);
@@ -353,7 +381,7 @@ function heldWood(ctx, kubb, angle, ink) {
 // behind it, four fingers across it and the thumb over them. Every part is solid, each in a
 // light and a shaded tone as the game's own pieces are. Exported for its picture.
 export function grip(
-  ctx,
+  ctx: Ctx,
   {
     ink,
     mono,
@@ -371,10 +399,10 @@ export function grip(
   },
 ) {
   const t = handTune;
-  const tone = (c) => (mono ? "#ffffff" : c);
+  const tone = (c: any) => (mono ? "#ffffff" : c);
   const part = (
-    d,
-    color,
+    d: any,
+    color: string,
     {
       width = 3,
       shade = null,

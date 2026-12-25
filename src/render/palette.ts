@@ -131,7 +131,11 @@ const DAY_SKIN = {
   burst: { ...BURST },
   aim: { ...AIM },
 };
-function reskin(into, day, over) {
+function reskin(
+  into: Record<string, any>,
+  day: Record<string, any>,
+  over: Record<string, any> | undefined,
+) {
   for (const k of Object.keys(into)) if (!(k in day)) delete into[k];
   Object.assign(into, day, over);
 }
@@ -152,18 +156,21 @@ export const FONT = {
   label: 'Inter, system-ui, -apple-system, "Segoe UI", sans-serif',
 };
 
-export function groundOf(surface) {
-  return GROUND[surface] || GROUND.grass;
+export function groundOf(surface: string) {
+  return (GROUND as Record<string, any>)[surface] || GROUND.grass;
 }
 
 // A scene's minimap paint: its ground (read through, so a served look reaches it) and
 // the minimap's own colours (Court's other half, the fixtures).
-export function mapPaint(ground, own) {
+export function mapPaint(
+  ground: Record<string, any>,
+  own: Record<string, any>,
+) {
   return Object.assign(Object.create(ground), own);
 }
 
-export function setOf(name) {
-  return SETS[name] || null;
+export function setOf(name: string | undefined) {
+  return (SETS as Record<string, any>)[name!] || null;
 }
 
 // ---------- the night scene (src/render/night.ts) ----------

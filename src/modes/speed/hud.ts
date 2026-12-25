@@ -6,6 +6,7 @@
 //     0.8 s ahead               who leads, in kubbs or, level on kubbs, in seconds
 //   You   ▮▮▮▯▯ ♛  12           your five and the king, your batons
 //   Rob   ▮▮▯▯▯ ♛  14           theirs, smaller
+import type { ModeContext } from "../types.ts";
 import { phrase, sentence } from "../../game/translate.ts";
 import { h } from "../../ui/dom.ts";
 import { batonGlyph, kingGlyph, kubbGlyph } from "./glyphs.ts";
@@ -14,14 +15,14 @@ import { laneName } from "./race.ts";
 import { countdown } from "./countdown.ts";
 import { pausedCard } from "./paused.ts";
 
-const html = (tag, cls, inner) => {
+const html = (tag: string, cls: string, inner: string) => {
   const el = h(`${tag}.${cls}`);
   el.innerHTML = inner;
   return el;
 };
 
 // A lane in words: "You: 3 of 5 kubbs down, 7 batons", then the king's state.
-export function laneWords(label, lane) {
+export function laneWords(label: string, lane: Record<string, any>) {
   const n = Math.min(5, progressOf(lane));
   const b = lane?.batons ?? 0;
   const king =
@@ -35,7 +36,7 @@ export function laneWords(label, lane) {
   return sentence`${label}: ${n} of 5 kubbs down, ${b} baton${b === 1 ? "" : "s"}${king}`;
 }
 
-function laneRow(who) {
+function laneRow(who: string) {
   const pips: any[] = [];
   const row = h(`div.sp-lane.sp-${who}`, { "data-test": `speed-lane-${who}` });
   const name = h("span.sp-who.sp-word");
@@ -59,7 +60,7 @@ function laneRow(who) {
   let shown = -1;
   return {
     row,
-    update(lane, label) {
+    update(lane: Record<string, any>, label: string) {
       name.textContent = label;
       const n = progressOf(lane);
       pips.forEach((p, i) => p.classList.toggle("down", i < n));
@@ -78,7 +79,7 @@ function laneRow(who) {
   };
 }
 
-export function makeHud(ctx, race) {
+export function makeHud(ctx: ModeContext, race: Record<string, any>) {
   const root = h("div.sp", { "data-test": "speed-hud" });
   const time = h("b.sp-time.sp-word", { "data-test": "speed-clock" });
   const gap = h("p.sp-gap.sp-word", { "aria-live": "polite" });
@@ -124,7 +125,7 @@ export function makeHud(ctx, race) {
     lights.tick(v, t);
   }
 
-  function update(view) {
+  function update(view: any) {
     race.take(
       view,
       ctx.mySide() ?? "A",
@@ -136,7 +137,7 @@ export function makeHud(ctx, race) {
     if (!raf) frame();
   }
 
-  function paint(view) {
+  function paint(view: Record<string, any>) {
     const mine = race.mine;
     const theirs = (told = race.theirs);
     // A spectator watches the first lane without owning it.

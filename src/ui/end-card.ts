@@ -28,6 +28,7 @@
 //     home     () => void | null: HOME, back to the game's main screen
 //   c.el; c.setBadges(changes, { open }); c.setGuest(keep); c.setFollow(run);
 //   c.setChips({ amount, balance }); c.title
+import type { Need } from "../engine/answers.ts";
 import { phrase, sentence, wordTable } from "../game/translate.ts";
 import { h, button } from "./dom.ts";
 import { faceImg, badgeImg } from "./art.ts";
@@ -37,7 +38,7 @@ import { EndChips, CHIPS_TEXT } from "./end-chips.tsx";
 
 export const END_TEXT = wordTable({
   youWin: "You win!",
-  wins: (name) => sentence`${name} wins`,
+  wins: (name: string) => sentence`${name} wins`,
   vs: "vs",
   quick: "Quick Pitch · today only",
   backyard: "Backyard",
@@ -53,8 +54,8 @@ export const END_TEXT = wordTable({
   you: "You",
   chips: CHIPS_TEXT.paid,
   balance: CHIPS_TEXT.balance,
-  onTurn: (t) => sentence` on turn ${t}.`,
-  left: (who, n) =>
+  onTurn: (t: number) => sentence` on turn ${t}.`,
+  left: (who: string, n: number) =>
     sentence`${who} had ${n} ${phrase(n === 1 ? "kubb" : "kubbs")} left.`,
 });
 const T = END_TEXT;
@@ -71,7 +72,7 @@ const HOW = [
 
 // Replay cards have just the engine's sentence, with its original name.
 // Restrict the lookup to its recognized ending so names are always literal.
-export function resultWords(how) {
+export function resultWords(how: string) {
   const ending = HOW.find(([end]) => how.endsWith(end))?.[0];
   return ending ? how.slice(0, -ending.length) + phrase(ending) : how;
 }
@@ -79,7 +80,7 @@ export function resultWords(how) {
 // The sentence under the result: "You toppled the king on turn 9. Club Bot had 2 kubbs
 // left." names: { A, B } as the card shows them; me: the side that reads "You".
 export function endSentence(
-  need,
+  need: Record<string, any>,
   { names, me = null }: { names?: any; me?: any },
 ) {
   const w = need?.winner ?? {};
@@ -87,7 +88,7 @@ export function endSentence(
   const how = typeof need?.how === "string" ? need.how : "";
   if (!win) return how;
   const lose = win === "A" ? "B" : "A";
-  const said = (s) => (s === me ? T.you : names[s]);
+  const said = (s: string) => (s === me ? T.you : names[s]);
   const turn = Number.isInteger(w.turns) && w.turns > 0 ? w.turns : null;
   const hit = HOW.find(([end]) => how.endsWith(end));
   if (!hit) return how ? `${how}${turn ? T.onTurn(turn) : "."}` : "";
@@ -107,21 +108,22 @@ export function endSentence(
 }
 
 // The name in the headline: an account's first name, a made name or a bot's whole.
-export const shortName = (who) => who?.short ?? who?.name ?? "";
+export const shortName = (who: Record<string, any>) =>
+  who?.short ?? who?.name ?? "";
 
 export function endTitle(
-  need,
+  need: Need,
   { sides, me, names }: { sides?: any; me?: any; names?: any },
 ) {
   const win = need?.winner?.winner;
   if (win && win === me) return T.youWin;
-  const ps = sides?.[win] ?? [];
-  const name = ps.length === 1 ? shortName(ps[0]) : (names?.[win] ?? "");
+  const ps = sides?.[win!] ?? [];
+  const name = ps.length === 1 ? shortName(ps[0]) : (names?.[win!] ?? "");
   return T.wins(name);
 }
 
 // a winner's face beside the sentence; its name is the button's (the sentence says it)
-function personEl(who, test) {
+function personEl(who: Record<string, any>, test: string) {
   const face = faceImg(who.face ?? {}, 48);
   if (!who.open)
     return h("span.end-person", { "data-test": test, title: who.name }, face);
@@ -175,7 +177,7 @@ export function endCard({
       ps.length === 1 ? ps[0].name : (sides?.names?.[s] ?? sentence`Team ${s}`);
   }
   const title = endTitle(need, { sides, me, names });
-  const followBtn = (run) => {
+  const followBtn = (run: any) => {
     const b = button(
       T.follow,
       async () => {
@@ -203,7 +205,9 @@ export function endCard({
   const faces = h(
     "span.end-faces",
     faceSides.flatMap((s) =>
-      (sides?.[s] ?? []).map((p, i) => personEl(p, `end-player-${s}${i + 1}`)),
+      (sides?.[s] ?? []).map((p: Record<string, any>, i: number) =>
+        personEl(p, `end-player-${s}${i + 1}`),
+      ),
     ),
   );
   // the chips row, a Preact component (end-chips.tsx), hidden until setChips
@@ -280,7 +284,7 @@ export function endCard({
     title,
     // FOLLOW by the pitch's name: run() follows it (a signed-in player, a pitch they
     // do not follow yet)
-    setFollow(run) {
+    setFollow(run: any) {
       headEl.querySelector(".end-follow")?.remove();
       headEl.append(followBtn(run));
       headEl.hidden = false;
@@ -294,8 +298,13 @@ export function endCard({
     },
     // the badge levels this game earned you, in one row: a coin, its name and level;
     // a tap opens the badge (open(id))
-    setBadges(changes, { open = null }: { open?: any } = {}) {
-      const list = (changes ?? []).filter((c) => c && c.id);
+    setBadges(
+      changes: { id: string; name: string; to: string }[],
+      { open = null }: { open?: any } = {},
+    ) {
+      const list = (changes ?? []).filter(
+        (c: { id: string; name: string; to: string }) => c && c.id,
+      );
       if (!list.length) return;
       badges.replaceChildren(
         h(
@@ -306,7 +315,7 @@ export function endCard({
         h(
           "div.end-badge-row",
           { "data-test": "end-badge-row" },
-          list.map((c, i) => {
+          list.map((c: { id: string; name: string; to: string }, i: number) => {
             const img =
               badgeImg(c.id, c.to, 60) ?? h("span.coin-blank.end-coin");
             img.classList.add("end-coin");
@@ -341,7 +350,7 @@ export function endCard({
       badges.hidden = false;
     },
     // a guest: one wood strip, SIGN IN keeps this game (keep() -> words | null)
-    setGuest(keep) {
+    setGuest(keep: any) {
       const said = h("p.end-guest-text", T.guest);
       const go = button(
         T.signIn,

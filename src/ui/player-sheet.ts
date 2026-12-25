@@ -31,12 +31,12 @@ export const PLAYER_TEXT = wordTable({
   badges: "BADGES",
   // the pitches they play on most (3.0): Open pitches only, from their card
   pitches: "PLAYS MOST ON",
-  team: (t) => sentence`Team ${t}`,
-  levels: (n) =>
+  team: (t: any) => sentence`Team ${t}`,
+  levels: (n: number) =>
     n
       ? sentence`${n} ${n === 1 ? "level" : "levels"} of badges`
       : phrase("No badges yet"),
-  levelsOf: (n, of) => sentence`${n} of ${of} levels`,
+  levelsOf: (n: any, of: any) => sentence`${n} of ${of} levels`,
   guest: "Guest · no profile yet",
   plays: wordTable({
     beginner: "Plays like a beginner",
@@ -48,36 +48,42 @@ const T = PLAYER_TEXT;
 
 // "Göteborg, Sweden": the card's city and its country; the country alone without a city
 // (a card shown before CARD_CITY), nothing without either
-export function placeText(card) {
+export function placeText(card: Record<string, any>) {
   const city = card?.city?.name ?? "";
   return [city, card?.country ?? ""].filter(Boolean).join(", ");
 }
 
 // "Beach king · Göteborg, Sweden"
-export function cardLine(card, sceneNames: any[] = []) {
+export function cardLine(card: Record<string, any>, sceneNames: any[] = []) {
   return [avatarName(card?.king, sceneNames), placeText(card)]
     .filter(Boolean)
     .join(" · ");
 }
 
 // Their badges as the Badges board models them, from the card's { id: [count, level] }
-export function theirBadges(list, card) {
+export function theirBadges(
+  list: Record<string, any>,
+  card: Record<string, any>,
+) {
   return list ? badgesModel(list, card?.badges ?? {}) : null;
 }
 
 // The five highest: level first, then the list's order
-export function topBadges(model, n = 5) {
+export function topBadges(model: Record<string, any> | null, n = 5) {
   if (!model) return [];
   return model.badges
-    .map((b, i) => ({ b, i }))
-    .filter((x) => x.b.level > 0)
-    .sort((x, y) => y.b.level - x.b.level || x.i - y.i)
+    .map((b: any, i: any) => ({ b, i }))
+    .filter((x: Record<string, any>) => x.b.level > 0)
+    .sort(
+      (x: Record<string, any>, y: Record<string, any>) =>
+        y.b.level - x.b.level || x.i - y.i,
+    )
     .slice(0, n)
-    .map((x) => x.b);
+    .map((x: Record<string, any>) => x.b);
 }
 
 export function openPlayerSheet(
-  root,
+  root: any,
   {
     who,
     list = null,
@@ -94,7 +100,7 @@ export function openPlayerSheet(
     "data-kind": who.kind,
   });
   const scrim = h("div.scrim.player-scrim", body);
-  const append = (...nodes) => body.append(...nodes.filter(Boolean));
+  const append = (...nodes: any[]) => body.append(...nodes.filter(Boolean));
   // the game under it is inert while the sheet is up: no Tab onto TAKE OFF or START
   const quieted = [...root.children].filter((el) => !el.inert);
   let closed = false;
@@ -184,7 +190,7 @@ export function openPlayerSheet(
         ? h(
             "ul.player-top",
             { "data-test": "player-top" },
-            top.map((b) =>
+            top.map((b: Record<string, any>) =>
               h(
                 "li",
                 {
@@ -272,7 +278,9 @@ export function openPlayerSheet(
           h("span.opt-label", T.pitches),
           h(
             "ul.find-list",
-            pitches.map((name) => h("li.find-row", h("span.find-text", name))),
+            pitches.map((name: any) =>
+              h("li.find-row", h("span.find-text", name)),
+            ),
           ),
         ),
       );
@@ -281,7 +289,7 @@ export function openPlayerSheet(
     );
   }
 
-  function foot(more) {
+  function foot(more: boolean) {
     return [
       h(
         "div.player-foot",
@@ -299,12 +307,12 @@ export function openPlayerSheet(
     ];
   }
 
-  scrim.addEventListener("keydown", (e) => {
+  scrim.addEventListener("keydown", (e: any) => {
     if (!keyNamed("back", e)) return;
     e.stopPropagation();
     close();
   });
-  scrim.addEventListener("pointerdown", (e) => {
+  scrim.addEventListener("pointerdown", (e: any) => {
     if (e.target === scrim) close();
   });
   // start "full": the whole profile at once (the lobby's VIEW PROFILE)

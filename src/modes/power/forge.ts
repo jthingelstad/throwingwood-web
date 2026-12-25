@@ -8,6 +8,9 @@
 //
 // Geometry is made once; a frame projects it and fills a few long paths. Nothing here is
 // in the engine: the rim stands outside where a baton lands.
+import type { Camera } from "../../engine/answers.ts";
+import type { PowerFx } from "./fx.ts";
+import type { Ctx, Edges, Ground, Scene } from "../../render/types.ts";
 import { projectPoly, projectSegment } from "../../render/camera.ts";
 import {
   hash,
@@ -62,7 +65,10 @@ export const tune = {
 
 // ---------- what stands still ----------
 type Spot = [number, number];
-const at = (th, r): Spot => [Math.cos(th) * r, 4 + Math.sin(th) * r];
+const at = (th: number, r: number): Spot => [
+  Math.cos(th) * r,
+  4 + Math.sin(th) * r,
+];
 
 const FLOOR = Array.from({ length: tune.points }, (_, n) =>
   at((n / tune.points) * TAU, tune.floor * (0.97 + 0.06 * hash(n * 7))),
@@ -117,13 +123,14 @@ const EMBERS = Array.from({ length: tune.embers }, (_, i) => ({
 }));
 
 // Which side's end is at y: the near half is the thrower's, Team A's unless the frame is B's.
-export const sideAt = (y, frame) => (y < 4 === (frame === "B") ? "B" : "A");
+export const sideAt = (y: number, frame: string | undefined) =>
+  y < 4 === (frame === "B") ? "B" : "A";
 
 // ---------- drawing ----------
-const ahead = (cam, [x, y]: any[], z, near) =>
+const ahead = (cam: Camera, [x, y]: any[], z: number, near: number) =>
   (x - cam.px) * cam.fx + (y - cam.py) * cam.fy + (z - cam.pz) * cam.fz > near;
 
-function fillPolys(ctx, polys, color, seam = 0) {
+function fillPolys(ctx: Ctx, polys: number[][], color: string, seam = 0) {
   if (!polys.length) return;
   ctx.fillStyle = color;
   ctx.beginPath();
@@ -135,7 +142,14 @@ function fillPolys(ctx, polys, color, seam = 0) {
   ctx.stroke();
 }
 
-const quad = (cam, a, b, z0, z1, z2: any = z1) =>
+const quad = (
+  cam: Camera,
+  a: number[],
+  b: number[],
+  z0: number,
+  z1: number,
+  z2: any = z1,
+) =>
   projectPoly(
     cam,
     [a[0], b[0], b[0], a[0]],
@@ -144,7 +158,15 @@ const quad = (cam, a, b, z0, z1, z2: any = z1) =>
     4,
   );
 
-function drawSky(ctx, cam, kx, B, G, scene, reduced) {
+function drawSky(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  B: Edges,
+  G: Ground,
+  scene: Scene,
+  reduced: boolean,
+) {
   if (!skyGradient(ctx, cam, B, PAINT.sky.top, PAINT.sky.low)) return;
   const t = reduced ? 0 : scene?.time || 0;
   for (const [i, [az, el, r]] of [
@@ -174,7 +196,14 @@ function drawSky(ctx, cam, kx, B, G, scene, reduced) {
 }
 
 // The land from the crater's wall inwards: the wall, the lava at its foot, then the floor.
-function drawCrater(ctx, cam, kx, B, scene, reduced) {
+function drawCrater(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  B: Edges,
+  scene: Scene,
+  reduced: boolean,
+) {
   const near = middleDepth(cam);
   const N = tune.points;
   const hz = horizon(cam);
@@ -278,7 +307,12 @@ function drawCrater(ctx, cam, kx, B, scene, reduced) {
   );
 }
 
-function strokeSegs(ctx, segs, color, w) {
+function strokeSegs(
+  ctx: Ctx,
+  segs: (number[] | null)[],
+  color: string,
+  w: number,
+) {
   ctx.strokeStyle = color;
   ctx.lineWidth = w;
   ctx.lineCap = "round";
@@ -292,7 +326,7 @@ function strokeSegs(ctx, segs, color, w) {
 }
 
 // The broken basalt round the floor, over the lava and the furnaces' feet.
-function drawRim(ctx, cam, kx) {
+function drawRim(ctx: Ctx, cam: Camera, kx: number) {
   const near = middleDepth(cam);
   const faces: any[][] = [[], []],
     tops: any[] = [],
@@ -325,18 +359,34 @@ function drawRim(ctx, cam, kx) {
 
 // A furnace, `p` its foot's place on the screen (standAt): an iron body with a tall window
 // that fills with fire, two stacks that breathe it, a crown over the window.
-export function furnace(ctx, p, kx, side, heat, t) {
+export function furnace(
+  ctx: Ctx,
+  p: { d: number; s: number; x: number; y: number },
+  kx: number,
+  side: string,
+  heat: { flare: number; level: number; roar: number },
+  t: number,
+) {
   const s = p.s;
   const { level = 0, flare = 0, roar = 0 } = heat ?? {};
-  const [edge, body, heart] = PAINT.fire[side];
+  const [edge, body, heart] = (PAINT.fire as Record<string, any>)[side];
   const ink = inkFor(s * 2.6, kx);
-  const X = (m) => p.x + m * s,
-    Y = (m) => p.y - m * s;
-  const path = (pts) => () => {
-    pts.forEach(([x, y], i) => ctx[i ? "lineTo" : "moveTo"](X(x), Y(y)));
+  const X = (m: number) => p.x + m * s,
+    Y = (m: number) => p.y - m * s;
+  const path = (pts: number[][]) => () => {
+    pts.forEach(([x, y], i: number) =>
+      ctx[i ? "lineTo" : "moveTo"](X(x), Y(y)),
+    );
     ctx.closePath();
   };
-  const flame = (x, y, w, h, seed, color) => {
+  const flame = (
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    seed: number,
+    color: string,
+  ) => {
     if (h <= 0.02) return;
     const lick = Math.sin(t * 7 + seed) * 0.13 * w;
     ctx.fillStyle = color;
@@ -467,14 +517,21 @@ export function furnace(ctx, p, kx, side, heat, t) {
       [-0.27, 3.0],
       [-0.62, 3.3],
     ]),
-    TEAM[side].fill,
+    (TEAM as Record<string, any>)[side].fill,
     LINE,
     ink,
   );
 }
 
 // A torn banner on an iron pole, in a side's colour.
-function banner(ctx, p, kx, side, t, seed) {
+function banner(
+  ctx: Ctx,
+  p: { d: number; s: number; x: number; y: number },
+  kx: number,
+  side: string,
+  t: number,
+  seed: number,
+) {
   const s = p.s,
     ink = inkFor(s * 2.4, kx);
   const wave = Math.sin(t * 1.7 + seed * 2) * 0.07;
@@ -503,11 +560,11 @@ function banner(ctx, p, kx, side, t, seed) {
       );
       ctx.closePath();
     },
-    TEAM[side].fill,
+    (TEAM as Record<string, any>)[side].fill,
     LINE,
     ink,
   );
-  ctx.fillStyle = TEAM[side].deep;
+  ctx.fillStyle = (TEAM as Record<string, any>)[side].deep;
   ctx.fillRect(p.x - 0.5 * s, p.y - 2.95 * s, s, 0.2 * s);
 }
 
@@ -516,7 +573,15 @@ const BANNERS = [-4.1, 4.1].flatMap((x, i) => [
   { x, y: 4 - 9.6, seed: i + 3 },
 ]);
 
-function drawEnds(ctx, cam, kx, B, scene, fx, reduced) {
+function drawEnds(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  B: Edges,
+  scene: Scene,
+  fx: PowerFx,
+  reduced: boolean,
+) {
   const near = middleDepth(cam);
   const t = reduced ? 0 : scene?.time || 0;
   for (const y of [4 + tune.furnace, 4 - tune.furnace]) {
@@ -550,7 +615,13 @@ function drawEnds(ctx, cam, kx, B, scene, fx, reduced) {
   }
 }
 
-function drawEmbers(ctx, cam, kx, scene, reduced) {
+function drawEmbers(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  scene: Scene,
+  reduced: boolean,
+) {
   const t = reduced ? 0 : scene?.time || 0;
   ctx.fillStyle = PAINT.ember;
   ctx.beginPath();
@@ -614,12 +685,12 @@ const FORGE_PAINT = {
   },
   ink: "#140f12",
   kingMark: IRON.kingMark,
-  litOf: (it) =>
+  litOf: (it: Record<string, any>) =>
     it.kind === "stake"
       ? POST
       : it.kind === "king"
         ? EDGE
-        : (SIDE[it.team] ?? EDGE),
+        : ((SIDE as Record<string, any>)[it.team] ?? EDGE),
 };
 
 // The page's controls keep the day's paper and ink; the little map takes the floor's.
@@ -651,20 +722,52 @@ export function makeForge({
     paint: FORGE_PAINT,
     clearing: null,
     ownRough: true,
-    sky: (ctx, cam, kx, B, G, scene) => {
+    sky: (
+      ctx: Ctx,
+      cam: Camera,
+      kx: number,
+      B: Edges,
+      G: Ground,
+      scene: Scene,
+    ) => {
       fx?.stand(scene); // the first hook of a draw
       drawSky(ctx, cam, kx, B, G, scene, reduced);
     },
-    beyond: (ctx, cam, kx, B, G, scene) =>
-      drawCrater(ctx, cam, kx, B, scene, reduced),
-    scenery: (ctx, cam, kx, B, G, scene) => {
+    beyond: (
+      ctx: Ctx,
+      cam: Camera,
+      kx: number,
+      B: Edges,
+      G: Ground,
+      scene: Scene,
+    ) => drawCrater(ctx, cam, kx, B, scene, reduced),
+    scenery: (
+      ctx: Ctx,
+      cam: Camera,
+      kx: number,
+      B: Edges,
+      G: Ground,
+      scene: Scene,
+    ) => {
       drawEnds(ctx, cam, kx, B, scene, fx, reduced);
       drawEmbers(ctx, cam, kx, scene, reduced);
     },
     makeFx: fx ? () => fx : undefined,
-    beforePieces: (ctx, cam, kx, shown, projs, set, scene) =>
-      fx?.drawUnder(ctx, cam, kx, scene),
-    afterPieces: (ctx, cam, kx, B, scene) => fx?.draw(ctx, cam, kx, B, scene),
-    mapMarks: (ctx, g, items) => fx?.drawMarks(ctx, g, items),
+    beforePieces: (
+      ctx: Ctx,
+      cam: Camera,
+      kx: number,
+      shown: Record<string, any>[],
+      projs: Record<string, any>[],
+      set: Record<string, any>,
+      scene: Scene,
+    ) => fx?.drawUnder(ctx, cam, kx, scene),
+    afterPieces: (ctx: Ctx, cam: Camera, kx: number, B: Edges, scene: Scene) =>
+      fx?.draw(ctx, cam, kx, B, scene),
+    mapMarks: (
+      ctx: Ctx,
+      g: Record<string, any>,
+      items: Record<string, any>[],
+    ) => fx?.drawMarks(ctx, g, items),
   };
 }

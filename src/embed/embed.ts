@@ -93,7 +93,7 @@ export async function startEmbed({
     ),
   );
   const s = readPitch();
-  const quiet = (title, line: any = null, kind = "quiet") => {
+  const quiet = (title: any, line: any = null, kind = "quiet") => {
     const card = h(
       "div.card.embed-quiet",
       { "data-test": "embed-card", "data-state": kind },
@@ -162,7 +162,7 @@ export async function startEmbed({
 
   // the replay in hand, played: none of the pitch's state block is read for a game
   // asked for by its number
-  async function playEmbed(data) {
+  async function playEmbed(data: Record<string, any>) {
     // a match made on an engine the site no longer carries: one sentence, and the link
     // to the pitch (docs/ENGINES.md)
     const title =

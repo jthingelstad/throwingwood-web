@@ -65,7 +65,7 @@ export const PITCHSIDE_SHARE = {
     "KUBB in cut wood letters over PITCHSIDE, a tally of five in ink, and a kubb knocked flat beside the king on green grass",
 };
 
-const external = (href, text) =>
+const external = (href: string, text: string) =>
   `<a href="${esc(href)}" rel="noopener">${text}</a>`;
 
 // Apple's badge leads. The TestFlight link is the second way in, for trying new versions

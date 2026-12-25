@@ -20,7 +20,7 @@ import { PLAY_ORIGIN, SITE_TITLE } from "./site.ts";
 const CONTENT = new URL("../../content/", import.meta.url);
 const PUBLIC = new URL("../../public/", import.meta.url);
 
-export function parse(text) {
+export function parse(text: string) {
   const m = text.match(/^---\n([\s\S]*?)\n---\n/);
   if (!m) throw new Error("no front matter");
   const meta: Record<string, any> = {};
@@ -32,7 +32,7 @@ export function parse(text) {
   return { meta, body: text.slice(m[0].length) };
 }
 
-export const slug = (words) =>
+export const slug = (words: string) =>
   words
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
@@ -40,7 +40,7 @@ export const slug = (words) =>
 
 // A link leaving the site opens with rel="noopener" (validate:site), except Jamie's
 // own sites and the game's host, which are this site's.
-const linkTag = (href, text) => {
+const linkTag = (href: string, text: string) => {
   const external =
     /^https?:/.test(href) &&
     !href.startsWith(`${PLAY_ORIGIN}/`) &&
@@ -49,13 +49,13 @@ const linkTag = (href, text) => {
 };
 
 // Inline: escape first, then bold and links (their href escaped with the rest).
-export function inline(text) {
+export function inline(text: string) {
   return esc(text)
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, href) => linkTag(href, t));
 }
 
-function image(alt, src) {
+function image(alt: string, src: string) {
   const { width, height } = webpSize(
     fs.readFileSync(new URL(src.slice(1), PUBLIC)),
   );
@@ -64,41 +64,42 @@ function image(alt, src) {
   return `<p><img class="${cls}" src="${esc(src)}" width="${width}" height="${height}" alt="${esc(alt)}" loading="lazy" decoding="async"></p>`;
 }
 
-const cells = (row) =>
+const cells = (row: string) =>
   row
     .trim()
     .replace(/^\||\|$/g, "")
     .split("|")
-    .map((c) => c.trim());
+    .map((c: string) => c.trim());
 
-function table(lines) {
+function table(lines: string[]) {
   const head = cells(lines[0]);
   const rows = lines.slice(2).map(cells);
-  const thead = head.every((c) => !c)
+  const thead = head.every((c: string) => !c)
     ? ""
-    : `<thead><tr>${head.map((c) => `<th scope="col">${inline(c)}</th>`).join("")}</tr></thead>`;
+    : `<thead><tr>${head.map((c: string) => `<th scope="col">${inline(c)}</th>`).join("")}</tr></thead>`;
   const tbody = rows
     .map(
-      (r) =>
+      (r: string[]) =>
         `<tr><th scope="row">${inline(r[0])}</th>${r
           .slice(1)
-          .map((c) => `<td>${inline(c)}</td>`)
+          .map((c: string) => `<td>${inline(c)}</td>`)
           .join("")}</tr>`,
     )
     .join("\n");
   return `<table class="controls">${thead}<tbody>\n${tbody}\n</tbody></table>`;
 }
 
-function list(lines, ordered) {
+function list(lines: string[], ordered: boolean) {
   const tag = ordered ? "ol" : "ul";
   const items = lines.map(
-    (l) => `<li>${inline(l.replace(ordered ? /^\d+\.\s+/ : /^-\s+/, ""))}</li>`,
+    (l: string) =>
+      `<li>${inline(l.replace(ordered ? /^\d+\.\s+/ : /^-\s+/, ""))}</li>`,
   );
   return `<${tag}>\n${items.join("\n")}\n</${tag}>`;
 }
 
 // A definition list: blocks of a term line and ": " lines, one after another.
-function definitions(block) {
+function definitions(block: string[]) {
   const out: any[] = [];
   for (const line of block) {
     if (line.startsWith(": ")) out.push(`<dd>${inline(line.slice(2))}</dd>`);
@@ -107,8 +108,8 @@ function definitions(block) {
   return `<dl>\n${out.join("\n")}\n</dl>`;
 }
 
-export function render(body, words: any = {}) {
-  const text = body.replace(/\{\{(\w+)\}\}/g, (_, key) => {
+export function render(body: string, words: any = {}) {
+  const text = body.replace(/\{\{(\w+)\}\}/g, (_: string, key: string) => {
     if (!(key in words)) throw new Error(`no value for {{${key}}}`);
     return words[key];
   });
@@ -116,10 +117,11 @@ export function render(body, words: any = {}) {
   const blocks = text
     .trim()
     .split(/\n\s*\n/)
-    .map((b) => b.split("\n"));
+    .map((b: string) => b.split("\n"));
   const merged: any[] = [];
   for (const b of blocks) {
-    const isDef = b.length >= 2 && b.slice(1).every((l) => l.startsWith(": "));
+    const isDef =
+      b.length >= 2 && b.slice(1).every((l: string) => l.startsWith(": "));
     const last = merged.at(-1);
     if (isDef && last?.def) last.lines.push(...b);
     else merged.push({ lines: b, def: isDef });
@@ -139,24 +141,26 @@ export function render(body, words: any = {}) {
         /^!\[([^\]]+)\]\((\/landing\/video\/[a-z0-9-]+\.mp4)\)$/,
       );
       if (mv && lines.length === 1) return clip(mv[1], mv[2]);
-      if (lines.every((l) => l.startsWith("|"))) return table(lines);
-      if (lines.every((l) => /^-\s/.test(l))) return list(lines, false);
-      if (lines.every((l) => /^\d+\.\s/.test(l))) return list(lines, true);
-      if (lines.some((l) => /^(#|-\s|\d+\.\s|\||!\[)/.test(l)))
+      if (lines.every((l: string) => l.startsWith("|"))) return table(lines);
+      if (lines.every((l: string) => /^-\s/.test(l))) return list(lines, false);
+      if (lines.every((l: string) => /^\d+\.\s/.test(l)))
+        return list(lines, true);
+      if (lines.some((l: string) => /^(#|-\s|\d+\.\s|\||!\[)/.test(l)))
         throw new Error(`a block this renderer does not read: ${first}`);
       return `<p>${inline(lines.join(" "))}</p>`;
     })
     .join("\n");
 }
 
-const read = (file) => parse(fs.readFileSync(new URL(file, CONTENT), "utf8"));
+const read = (file: string) =>
+  parse(fs.readFileSync(new URL(file, CONTENT), "utf8"));
 export const CONTENT_FILES = fs
   .readdirSync(CONTENT)
   .filter((f) => f.endsWith(".md"))
   .sort();
 
 // Keep the same marks on /rules/ and in llms.txt for the throw in this build.
-export const throwSequence = (stage4) =>
+export const throwSequence = (stage4: boolean | undefined) =>
   stage4
     ? "THROW, tap at the white stripes for POWER and tap at the gold mark for RELEASE."
     : "THROW, tap in the stripes for POWER and tap on the solid mark for RELEASE.";
@@ -170,13 +174,13 @@ export const wordsFor = (config: any = {}) => ({
   },
 });
 
-export function fragment(name, config: any = {}) {
+export function fragment(name: string, config: any = {}) {
   const file = CONTENT_FILES.find((f) => read(f).meta.fragment === name);
   if (!file) throw new Error(`no fragment ${name}`);
   return render(read(file).body, wordsFor(config));
 }
 
-function markdownPage(file) {
+function markdownPage(file: string) {
   const { meta, body } = read(file);
   for (const key of ["path", "tab", "title", "description", "lede"])
     if (!meta[key]) throw new Error(`content/${file}: no ${key}`);

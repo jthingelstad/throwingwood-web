@@ -34,12 +34,12 @@ export const FALLBACK = "club";
 // 2026-12-17: "Make Beginner the default in both places"). A person's own is FALLBACK.
 export const COMPUTER_FALLBACK = "beginner";
 
-const known = (v) => LEVEL_CHOICES.includes(v);
-const knownComputer = (v) => COMPUTER_CHOICES.includes(v);
+const known = (v: string | null | undefined) => LEVEL_CHOICES.includes(v);
+const knownComputer = (v: string | undefined) => COMPUTER_CHOICES.includes(v);
 
 // The device's level, moved from the older values when needed and stored.
 // prefs: { get(key, fallback), set(key, value) } (src/game/prefs.ts).
-export function loadThrowLevel(prefs) {
+export function loadThrowLevel(prefs: Record<string, any>) {
   const own = prefs.get("level", null);
   if (known(own)) return own;
   const solo = prefs.get("solo", null);
@@ -50,7 +50,7 @@ export function loadThrowLevel(prefs) {
 
 // The solo card's saved options with `computer` (a kept "kid" stays Kid), moved from
 // its older `level` (which then goes: the card no longer sets the player's level).
-export function soloOptions(saved) {
+export function soloOptions(saved: Record<string, any> | null) {
   const o: Record<string, any> = { ...(saved || {}) };
   if (!knownComputer(o.computer))
     o.computer = known(o.level) ? o.level : COMPUTER_FALLBACK;
@@ -80,29 +80,34 @@ export const THROW_NOTE = "Easy swings slower. Hard has smaller targets.";
 export const THROW_LOCKED = "Locked until this game ends.";
 // A match on this device keeps the throw it began with; a pick in it is for the next one.
 export const THROW_NEXT = "From your next game.";
-export const throwNext = (game) =>
+export const throwNext = (game: Record<string, any>) =>
   game?.mode === "match" && game.need?.kind !== "over";
 // The note under a device's Throw row (`dev`: src/ui/menu.ts gameDevice).
-export const throwNote = (dev) =>
+export const throwNote = (dev: Record<string, any>) =>
   dev.throwLocked ||
   [phrase(THROW_NOTE), dev.throwNext ? phrase(THROW_NEXT) : ""]
     .filter(Boolean)
     .join(" ");
-const knownThrow = (v) => THROWS.some(([k]) => k === v);
+const knownThrow = (v: string | null | undefined) =>
+  THROWS.some(([k]) => k === v);
 
 // The provisional modes never change the regular game's default.
-export function loadHand(prefs) {
+export function loadHand(prefs: Record<string, any>) {
   const v = prefs.get("throw4", null);
   const previous = prefs.get("throw", null);
   return knownThrow(v) ? v : knownThrow(previous) ? previous : "easy";
 }
 
-export function loadThrow(prefs) {
+export function loadThrow(prefs: Record<string, any>) {
   const v = prefs.get("throw", null);
   return knownThrow(v) ? v : THROW_DEFAULT;
 }
 
-export function saveThrow(prefs, v, hand4 = false) {
+export function saveThrow(
+  prefs: Record<string, any>,
+  v: string,
+  hand4 = false,
+) {
   const t = knownThrow(v) ? v : THROW_DEFAULT;
   prefs.set(hand4 ? "throw4" : "throw", t);
   return t;
@@ -110,5 +115,5 @@ export function saveThrow(prefs, v, hand4 = false) {
 
 // A player entry's `throw`, for an engine that takes one (constants.THROW_LEVELS):
 // nothing for Standard, which the engine does not keep either.
-export const throwEntry = (t, takes = true) =>
+export const throwEntry = (t: string, takes = true) =>
   takes && knownThrow(t) && t !== THROW_DEFAULT ? { throw: t } : {};

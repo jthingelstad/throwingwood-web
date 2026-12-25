@@ -74,26 +74,30 @@ export const PITCH_CARD_TEXT = wordTable({
   quick: "Quick Pitch",
   pin: "PIN",
   // the facts: "27 games · last one today · 2 on now"
-  games: (n) => (n === 1 ? phrase("1 game") : sentence`${n} games`),
-  lastOne: (when) => sentence`last one ${when}`,
-  youPlayed: (n) => sentence`you played ${n}`,
-  on: (n) => (n === 0 ? phrase("nobody on now") : sentence`${n} on now`),
+  games: (n: number | string | undefined) =>
+    n === 1 ? phrase("1 game") : sentence`${n} games`,
+  lastOne: (when: string) => sentence`last one ${when}`,
+  youPlayed: (n: number | string) => sentence`you played ${n}`,
+  on: (n: number | string) =>
+    n === 0 ? phrase("nobody on now") : sentence`${n} on now`,
   madeBy: "Made by",
-  madeIt: (when) => (when ? sentence`made it ${when}` : phrase("made it")),
+  madeIt: (when: string | null) =>
+    when ? sentence`made it ${when}` : phrase("made it"),
   playedHere: "Played here",
-  players: (n) => (n === 1 ? phrase("1 player") : sentence`${n} players`),
+  players: (n: number | string) =>
+    n === 1 ? phrase("1 player") : sentence`${n} players`,
   playedNone: "Nobody signed in has played here yet.",
   playedHidden: "This pitch has a PIN. Play here to see who else does.",
   you: "You",
-  seeAll: (n) => sentence`SEE ALL ${n}`,
+  seeAll: (n: number | string) => sentence`SEE ALL ${n}`,
   // who played here, all of them
-  playedTitle: (name) => sentence`${name} · played here`,
-  playedFacts: (players, games) =>
+  playedTitle: (name: string) => sentence`${name} · played here`,
+  playedFacts: (players: number | string, games: number | undefined) =>
     `${PITCH_CARD_TEXT.players(players)} · ${PITCH_CARD_TEXT.games(games)}`,
   sortGames: "Most games",
   sortLast: "Last played",
   madeItRow: "Made it",
-  showMore: (n) => sentence`SHOW ${n} MORE`,
+  showMore: (n: number | string) => sentence`SHOW ${n} MORE`,
   back: "BACK",
   // following
   following: "Following",
@@ -109,19 +113,19 @@ export const PITCH_CARD_TEXT = wordTable({
   followOff: "The host took you off this pitch, so you can't follow it.",
   // the owner's band
   yours: "You made this pitch",
-  scene: (name) => sentence`Scene: ${name}`,
+  scene: (name: string) => sentence`Scene: ${name}`,
   sceneNote: "A new scene starts with the next game.",
   changeScene: "CHANGE SCENE",
-  pinDigits: (d) => sentence`PIN ${d}`,
+  pinDigits: (d: string) => sentence`PIN ${d}`,
   pinNote: "Only you see it.",
   fixed:
     "Who can find it and the PIN were set when you made it. A pitch fades after 90 days without a game.",
   stakes: "PULL UP STAKES",
   // asking first (the Confirms board)
-  stakesTitle: (name) => sentence`Pull up stakes at ${name}?`,
+  stakesTitle: (name: string) => sentence`Pull up stakes at ${name}?`,
   stakesStops:
     "The pitch, its link and its tag stop working. Nobody can join or watch.",
-  stakesStays: (n) =>
+  stakesStays: (n: any) =>
     n === 1
       ? phrase("The 1 game played here stays in each player's game log.")
       : n > 0
@@ -142,14 +146,14 @@ export const CARD_PLAYERS = 4;
 
 // "Beach · Nearby · PIN": the scene, the mode (Quick Pitch for one), the lock when it
 // has a PIN; any part left out when unknown
-export function pitchLine(p) {
+export function pitchLine(p: Record<string, any>) {
   const scene = sceneWord(p?.scene);
   const mode = p?.quick ? T.quick : (T.modes[p?.mode] ?? null);
   return [scene, mode].filter(Boolean).join(" · ");
 }
 
 // "27 games · last one today · 2 on now"
-export function pitchFacts(p, now = Date.now()) {
+export function pitchFacts(p: Record<string, any>, now = Date.now()) {
   const games = Number.isSafeInteger(p?.games) ? p.games : 0;
   const yours = Number.isSafeInteger(p?.you?.games) ? p.you.games : 0;
   const second =
@@ -163,7 +167,7 @@ export function pitchFacts(p, now = Date.now()) {
 }
 
 export function openPitchCard(
-  root,
+  root: any,
   {
     code,
     api,
@@ -192,13 +196,13 @@ export function openPitchCard(
   sheet.el.classList.add("pitch-card-scrim");
   sheet.sheet.classList.add("pitch-card");
   const closed = () => sheet.closed;
-  const open = (r) =>
+  const open = (r: Record<string, any>) =>
     readTag(r?.tag) && api?.lookup
       ? openPlayer(root, { tag: r.tag, api, game })
       : null;
 
   // while it loads, when it has no record, or when the api did not answer
-  function plain(text, again = false) {
+  function plain(text: any, again = false) {
     clear(sheet.body);
     sheet.head.querySelector(".you-card-top")?.remove();
     sheet.foot?.remove();
@@ -354,7 +358,7 @@ export function openPitchCard(
   function playedHere() {
     const rows =
       first?.players ??
-      (Array.isArray(p.players) ? p.players.map((r) => ({ ...r })) : []);
+      (Array.isArray(p.players) ? p.players.map((r: any) => ({ ...r })) : []);
     const total = first?.total ?? rows.length;
     return h(
       "section.you-section",
@@ -363,7 +367,7 @@ export function openPitchCard(
       rows.length
         ? h(
             "ul.you-rows",
-            rows.slice(0, CARD_PLAYERS).map((r) =>
+            rows.slice(0, CARD_PLAYERS).map((r: Record<string, any>) =>
               personRow(
                 { ...r, name: r.you ? T.you : r.name },
                 {
@@ -389,7 +393,7 @@ export function openPitchCard(
   }
 
   // Following: signed in only; a guest (follows null) sees nothing here
-  function followBand(faded) {
+  function followBand(faded: boolean) {
     if (follows == null || p.mine || p.quick || faded) return null;
     // a pitch with a PIN that has not let this player in: the api refuses the follow
     // (it hides who plays there too), so the card says why, with nothing to tap
@@ -416,11 +420,13 @@ export function openPitchCard(
           onChanged?.(code);
         } catch (err) {
           followSaid =
-            {
-              "too-many": T.followTooMany,
-              pin: T.followPin,
-              "taken-off": T.followOff,
-            }[err?.code] ?? T.followFailed;
+            (
+              {
+                "too-many": T.followTooMany,
+                pin: T.followPin,
+                "taken-off": T.followOff,
+              } as Record<string, any>
+            )[err?.code] ?? T.followFailed;
         }
         if (closed()) return;
         draw();
@@ -502,7 +508,7 @@ export function openPitchCard(
       game,
       go: () => SCENE_TEXT.done,
       test: "pitch-card-scene-picker",
-      onPick: async (v) => {
+      onPick: async (v: any) => {
         if (v === p.scene) return;
         try {
           const got = await api.setScene(p.code ?? code, v);
@@ -575,7 +581,7 @@ export function openPitchCard(
       factsEl.append(h("b", T.playedFacts(total, p.games ?? 0)));
     };
     setFacts();
-    const lineOf = (r) =>
+    const lineOf = (r: Record<string, any>) =>
       [
         r.maker ? T.madeItRow : null,
         T.games(r.games ?? 0),
@@ -647,7 +653,7 @@ export function openPitchCard(
           value: sort,
           key: "pitch-players-sort",
           label: T.playedHere,
-          onPick: (v) => {
+          onPick: (v: string) => {
             if (v === sort) return;
             sort = v;
             page(true);
@@ -685,7 +691,9 @@ export function openPitchCard(
       api.watching
         ? api
             .watching()
-            .then((l) => l.some((w) => w.code === (rec.code ?? code)))
+            .then((l: any[]) =>
+              l.some((w: Record<string, any>) => w.code === (rec.code ?? code)),
+            )
             .catch(() => null)
         : null,
     ]);

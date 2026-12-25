@@ -66,7 +66,7 @@ export function kingMoment({
   if (!reduced && typeof canvas?.animate === "function") {
     const n = K.shake.length - 1;
     canvas.animate(
-      K.shake.map(([x, y], i) => ({
+      K.shake.map(([x, y]: number[], i: number) => ({
         transform:
           i === 0 || i === n
             ? "none"

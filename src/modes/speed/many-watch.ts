@@ -28,7 +28,10 @@ export class Watch {
 
   // The lanes there are to show: people still in and here, else whoever is in and here,
   // else whoever is in, else all. `away`: whether a lane's person has gone from the pitch.
-  static from(view, away: (lane: string) => boolean = () => false) {
+  static from(
+    view: Record<string, any>,
+    away: (lane: string) => boolean = () => false,
+  ) {
     const all = lanesIn(view);
     const still = all.filter((L) => isIn(view.lanes[L]));
     const here = still.filter((L) => !away(L));
@@ -38,7 +41,7 @@ export class Watch {
   }
 
   // What happened between the views, by lane.
-  note(view, now) {
+  note(view: Record<string, any>, now: any) {
     const was = this.was?.lanes;
     this.was = view;
     if (!was) return;
@@ -58,18 +61,23 @@ export class Watch {
   }
 
   // How much there is to see in a lane now.
-  worth(view, L, t, now) {
+  worth(
+    view: Record<string, any>,
+    L: string,
+    t: number | undefined,
+    now: number,
+  ) {
     const hot = this.hot[L];
-    const just = hot && now - hot.at < WATCH.fresh ? hot.worth : 0;
+    const just = hot && now! - hot.at < WATCH.fresh ? hot.worth : 0;
     return Math.max(just, danger(view, L, t) * 2);
   }
 
   // The lane to show large now. `t`: ms since GO, `now`: performance.now(), `away` as above.
-  at(view, t, now, away) {
+  at(view: Record<string, any>, t: any, now: number, away: any) {
     if (view !== this.was) this.note(view, now);
     const lanes = Watch.from(view, away);
-    const age = now - this.since;
-    const go = (L) => {
+    const age = now! - this.since;
+    const go = (L: string | null) => {
       this.lane = L;
       this.since = now;
       this.outAt = null;
@@ -79,7 +87,7 @@ export class Watch {
     if (view.phase === "over") return this.lane;
     if (!isIn(view.lanes[this.lane])) {
       this.outAt ??= now;
-      if (now - this.outAt! < WATCH.gone) return this.lane;
+      if (now! - this.outAt! < WATCH.gone) return this.lane;
     } else if (lanes.includes(this.lane) && age < WATCH.least) return this.lane;
     const others = lanes.filter((L) => L !== this.lane);
     if (!others.length) return this.lane;

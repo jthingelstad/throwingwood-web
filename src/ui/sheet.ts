@@ -30,22 +30,22 @@ export const NOTATION_URL =
 // gone wrong) goes too: no length rather than a wrong one.
 const DURATION = /^\[Duration "(-?\d+)m"\]$/;
 export const UNKNOWN_DURATION = {
-  test(line) {
+  test(line: string) {
     const m = DURATION.exec(line);
     if (!m) return false;
     const n = Number(m[1]);
     return n <= 0 || n > MAX_MINUTES;
   },
 };
-export const knownLines = (lines) =>
-  lines.filter((l) => !UNKNOWN_DURATION.test(l));
-export const knownText = (text) =>
+export const knownLines = (lines: any[]) =>
+  lines.filter((l: any) => !UNKNOWN_DURATION.test(l));
+export const knownText = (text: string) =>
   text
     .split("\n")
-    .filter((l) => !UNKNOWN_DURATION.test(l))
+    .filter((l: any) => !UNKNOWN_DURATION.test(l))
     .join("\n");
 
-export function openSheet(root, opts) {
+export function openSheet(root: any, opts: Record<string, any>) {
   const { game, engine = game.engine } = opts;
   let sheet: any = null;
   try {
@@ -111,7 +111,7 @@ export function openSheet(root, opts) {
   };
   const download =
     opts.download ??
-    ((name, body) => {
+    ((name: any, body: any) => {
       const url = URL.createObjectURL(
         new Blob([body], { type: "text/plain;charset=utf-8" }),
       );
@@ -183,11 +183,11 @@ export function openSheet(root, opts) {
     ),
   );
   const scrim = h("div.scrim.sheet-scrim", body);
-  scrim.addEventListener("pointerdown", (e) => {
+  scrim.addEventListener("pointerdown", (e: any) => {
     if (e.target === scrim) close();
   });
   let closed = false;
-  const esc = (e) => {
+  const esc = (e: any) => {
     if (keyNamed("back", e)) close();
   };
   function close() {

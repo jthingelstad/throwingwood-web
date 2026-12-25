@@ -10,17 +10,17 @@ import { LOBBY_WORDS, ModeLobby } from "./lobby.ts";
 
 export const HALL_WORDS = wordTable({
   host: "Start when everyone is here",
-  waits: (name) => sentence`Waiting for ${name} to start`,
+  waits: (name: any) => sentence`Waiting for ${name} to start`,
   fill: "Computers take the empty places.",
   full: "All the places are taken",
   fullLine: "You watch this one.",
-  away: (name) => sentence`${name} (away)`,
+  away: (name: any) => sentence`${name} (away)`,
 });
 const T = HALL_WORDS;
 
 // The people with a place on `doc`, in the order they take their lanes (the engine's
 // pitch.lineup): A1, B1, A2, B2, ... `there`: the ids the pitch still knows.
-export function hallPeople(doc, there) {
+export function hallPeople(doc: any, there: any) {
   const { A, B } = lobbyOf(doc).teams;
   const out: string[] = [];
   for (let i = 0; i < Math.max(A.length, B.length); i++)
@@ -29,16 +29,30 @@ export function hallPeople(doc, there) {
 }
 
 export class HallLobby extends ModeLobby {
-  constructor(cards, mod, hooks) {
+  constructor(
+    cards: Record<string, any>,
+    mod: Record<string, any>,
+    hooks: Record<string, any>,
+  ) {
     super(cards, mod, hooks);
     this.el.classList.add("hall-lobby");
     this.el.querySelector(".kicker").append(` · ${hooks.gameName()}`);
     this.places.classList.add("hall-places");
   }
 
-  update({ you, doc, members, status, nameOf, faceOf, host }) {
+  update({
+    you,
+    doc,
+    members,
+    status,
+    nameOf,
+    faceOf,
+    host,
+  }: Record<string, any>) {
     const { lanes, seats } = this.hooks.hall();
-    const known = new Map<string, any>((members ?? []).map((m) => [m.id, m]));
+    const known = new Map<string, any>(
+      (members ?? []).map((m: Record<string, any>) => [m.id, m]),
+    );
     const people = hallPeople(doc, known);
     const mine = people.includes(you);
     const hosts = host === you && mine;

@@ -1,5 +1,6 @@
 // One owner and one acknowledgement for each solo recording. Nothing here
 // touches the board, a rematch, or a card that has since closed.
+import type { Frame } from "./types.ts";
 import { sentence } from "../game/translate.ts";
 import {
   addPending,
@@ -23,7 +24,11 @@ const sending = new Set<any>();
 // Nobody is signed in: a held match is a guest's. It joins their other games of today; a
 // Kubb match is recorded without an owner as well, a mode's game goes only with a sign-in
 // (keepGuestMode). Whether it is to be sent.
-function guestsAfterAll(id, message, guest) {
+function guestsAfterAll(
+  id: string,
+  message: Record<string, any>,
+  guest: Record<string, any>,
+) {
   if (guest) keepGuestGame({ ...guest, message });
   if (guest?.variant) {
     dropPending(id);
@@ -82,7 +87,7 @@ export function finishSolo({
   sending.add(id);
   const kept = record({
     forAccount: owner,
-    onMessage(msg) {
+    onMessage(msg: Frame) {
       // Synchronous: persist before waiting on either read.
       message = msg;
       if (!usable(msg)) {
@@ -99,7 +104,7 @@ export function finishSolo({
       }
       clearSave(id);
     },
-    async send(opts) {
+    async send(opts: Record<string, any>) {
       if (code) throw Object.assign(new Error("too long to send"), { code });
       if (uncertain) {
         await profileAsked;
@@ -117,10 +122,10 @@ export function finishSolo({
           ...opts,
           forAccount: owner ?? undefined,
           credentials: owner ? "same-origin" : "omit",
-          onReward: (r) => {
+          onReward: (r: any) => {
             receipt = r;
           },
-          onId: (v) => {
+          onId: (v: string) => {
             apiId = v;
           },
         });
@@ -129,13 +134,13 @@ export function finishSolo({
         throw err;
       }
     },
-  }).then((ok) => {
+  }).then((ok: boolean) => {
     settlePending(id, ok);
     sending.delete(id);
     release(id);
     return ok && owner && owner === profileId();
   });
-  const recorded = kept.then((ok) => (ok ? receipt : null));
+  const recorded = kept.then((ok: boolean) => (ok ? receipt : null));
   const baseline = Promise.resolve(before).then(async (self) => {
     if (!self || self.guest) return self;
     return (await kept) ? self : null;
@@ -145,7 +150,7 @@ export function finishSolo({
     message,
     recorded,
     baseline,
-    kept: kept.then((ok) => ({ ok: !!ok, id: apiId, code })),
+    kept: kept.then((ok: boolean) => ({ ok: !!ok, id: apiId, code })),
   };
 }
 
@@ -165,7 +170,7 @@ export function keepGuestMode({
 }) {
   let message: any = null;
   record({
-    onMessage: (msg) => (message = msg),
+    onMessage: (msg: Frame) => (message = msg),
     send: async () => true,
   });
   if (!message || !usable(message)) return null;
@@ -197,7 +202,7 @@ export async function sendGuestMode({
       message: mine,
       forAccount: owner,
       credentials: "same-origin",
-      onId: (v) => (apiId = v),
+      onId: (v: string) => (apiId = v),
     });
   } catch (err) {
     return { ok: false, id: null, code: err?.code ?? null };
@@ -209,7 +214,7 @@ export async function sendGuestMode({
 // A finished match's record (solo-save.ts "pending"): kept, it is dropped; not kept,
 // it waits for a later load, which tries it once more (resendPending), then it is
 // dropped with a warning. Only ever its own entry, by id.
-function settlePending(id, ok) {
+function settlePending(id: string, ok: boolean) {
   if (ok) return dropPending(id);
   const p = pendingRecords().find((r) => r.id === id);
   if (p && p.tries >= RECORD_TRIES) {
@@ -224,7 +229,7 @@ function settlePending(id, ok) {
 // (holdPending), which are theirs now. Without one, only records known to be nobody's.
 // onId(id, apiId): the api has pending match `id` as `apiId` (a game mode's)
 export async function resendPending(
-  url,
+  url: string,
   owner: any = null,
   { onId }: { onId?: any } = {},
 ) {
@@ -240,13 +245,13 @@ export async function resendPending(
     resendGame({
       url,
       message,
-      ...(onId ? { onId: (apiId) => onId(p.id, apiId, message) } : {}),
+      ...(onId ? { onId: (apiId: string) => onId(p.id, apiId, message) } : {}),
     }).then((ok) => settlePending(p.id, ok));
   }
 }
 
 // The api has said that nobody is signed in: the matches held until then are a guest's.
-export async function settleGuests(url) {
+export async function settleGuests(url: string) {
   for (const p of pendingRecords()) {
     if (!p.unsure || sending.has(p.id)) continue;
     if (await matchHeld(p.id)) continue;

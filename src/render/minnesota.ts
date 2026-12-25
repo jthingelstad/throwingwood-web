@@ -6,6 +6,8 @@
 // SETS.minnesota). A hard strike sprays snow (src/render/impacts.ts).
 //
 // With prefers-reduced-motion no snow falls.
+import type { Camera, Item, Spot } from "../engine/answers.ts";
+import type { Ctx, Edges, Ground, Scene } from "./types.ts";
 import { project } from "./camera.ts";
 import { INK, MINNESOTA, PAINTS, setOf as daySetOf } from "./palette.ts";
 import { drawGlow } from "./glow.ts";
@@ -92,7 +94,7 @@ const BANKS = (() => {
   return out;
 })();
 
-function drawSky(ctx, cam, kx, B) {
+function drawSky(ctx: Ctx, cam: Camera, kx: number, B: Edges) {
   skyGradient(ctx, cam, B, MINNESOTA.sky.top, MINNESOTA.sky.low);
   const az = tune.sunAz * deg,
     el = tune.sunEl * deg;
@@ -117,7 +119,12 @@ function drawSky(ctx, cam, kx, B) {
 }
 
 // A snowbank: a low white mound, its shaded underside.
-function bank(ctx, at, r, kx) {
+function bank(
+  ctx: Ctx,
+  at: { d: number; s: number; x: number; y: number },
+  r: number,
+  kx: number,
+) {
   const w = r * at.s,
     h = w * 0.32;
   if (w * kx < 3) return;
@@ -133,7 +140,13 @@ function bank(ctx, at, r, kx) {
 
 // A small wooden house in the snow: plank walls, a roof heavy with snow, a lit window,
 // and for the warming hut a chimney with smoke drifting up (still with reduced motion).
-function house(ctx, at, kx, c, t) {
+function house(
+  ctx: Ctx,
+  at: { d: number; s: number; x: number; y: number },
+  kx: number,
+  c: Record<string, any>,
+  t: number,
+) {
   const s = at.s;
   const W = c.w * s,
     H = c.h * s;
@@ -227,7 +240,11 @@ const FISH_HOUSE = {
 };
 
 // A red sled left by the bank: a low deck on two runners that curl up at its front.
-function sled(ctx, at, kx) {
+function sled(
+  ctx: Ctx,
+  at: { d: number; s: number; x: number; y: number },
+  kx: number,
+) {
   const s = at.s;
   if (s * kx < 8) return;
   const w = inkFor(s * 0.6, kx);
@@ -266,7 +283,15 @@ function sled(ctx, at, kx) {
   );
 }
 
-function drawThings(ctx, cam, kx, B, G, scene, reduced) {
+function drawThings(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  B: Edges,
+  G: Ground,
+  scene: Scene,
+  reduced: boolean,
+) {
   const nearest = middleDepth(cam);
   const t = reduced ? 0 : scene?.time || 0;
   for (const e of farToNear(cam, [
@@ -293,9 +318,9 @@ function drawThings(ctx, cam, kx, B, G, scene, reduced) {
 
 // Condensation leaves the thrower's mouth in three wisps, rising and spreading
 // as it drifts down the pitch. It disappears when the stance leaves the view.
-function breath(ctx, cam, scene) {
+function breath(ctx: Ctx, cam: Camera, scene: Scene) {
   const { x, y, facing } = scene.thrower;
-  const phase = scene.time % 4;
+  const phase = scene.time! % 4;
   if (phase >= 1.56) return;
   const floor = terrainView(scene.pitch, scene.pitchFrame)?.height(x, y) ?? 0;
   const forward = facing === -1 ? -1 : 1;
@@ -332,16 +357,16 @@ class Snowfall {
   declare drift: number;
   declare lastDraw: number;
 
-  constructor(reduced) {
+  constructor(reduced: boolean) {
     this.reduced = reduced;
     this.t = 0;
     this.drift = 0;
     this.lastDraw = 0;
   }
-  advance(dt) {
+  advance(dt: number) {
     if (dt > 0 && dt < 0.5) this.t += dt;
   }
-  draw(ctx, B, kx, cam, wind) {
+  draw(ctx: Ctx, B: Edges, kx: number, cam: Camera, wind: Spot | undefined) {
     if (this.reduced) return;
     const dt = Math.min(0.25, this.t - this.lastDraw);
     this.lastDraw = this.t;
@@ -374,7 +399,7 @@ class MinnesotaFx {
   declare snow: Snowfall;
   declare lastT: any;
 
-  constructor(reduced) {
+  constructor(reduced: boolean) {
     this.spray = new Impacts({
       style: "puff",
       reduced,
@@ -386,21 +411,21 @@ class MinnesotaFx {
   clear() {
     this.spray.clear();
   }
-  watch(rec) {
+  watch(rec: Record<string, any>) {
     this.spray.watch(rec);
     this.lastT = null;
   }
-  observe(items, t) {
+  observe(items: Item[], t: number) {
     this.spray.observe(items, t);
     // the snow keeps falling in real time while a throw plays
     this.snow.advance(1 / 60);
     this.lastT = t;
   }
-  tick(dt) {
+  tick(dt: number) {
     this.spray.tick(dt);
     this.snow.advance(dt);
   }
-  draw(ctx, cam, kx, B, wind) {
+  draw(ctx: Ctx, cam: Camera, kx: number, B: Edges, wind: Spot | undefined) {
     this.spray.draw(ctx, cam, kx);
     if (B) this.snow.draw(ctx, B, kx, cam, wind);
   }
@@ -420,7 +445,8 @@ export function makeMinnesota({ reduced = false }: { reduced?: boolean } = {}) {
     id: "minnesota",
     skin: null, // the day's controls
     reduced,
-    groundOf: (surface) => GROUNDS[surface] || GROUNDS.snow,
+    groundOf: (surface: string) =>
+      (GROUNDS as Record<string, any>)[surface] || GROUNDS.snow,
     setOf: daySetOf,
     light: {
       shadowX: tune.shadowX,
@@ -438,10 +464,22 @@ export function makeMinnesota({ reduced = false }: { reduced?: boolean } = {}) {
     throwEdge: true, // white marks on snow: each on a dark edge (throw-hud.ts)
     cone: MINNESOTA.cone,
     sky: drawSky,
-    scenery: (ctx, cam, kx, B, G, scene) =>
-      drawThings(ctx, cam, kx, B, G, scene, reduced),
+    scenery: (
+      ctx: Ctx,
+      cam: Camera,
+      kx: number,
+      B: Edges,
+      G: Ground,
+      scene: Scene,
+    ) => drawThings(ctx, cam, kx, B, G, scene, reduced),
     makeFx: () => new MinnesotaFx(reduced),
-    afterPieces: (ctx, cam, kx, B, scene) => {
+    afterPieces: (
+      ctx: Ctx,
+      cam: Camera,
+      kx: number,
+      B: Edges,
+      scene: Scene,
+    ) => {
       if (!reduced && scene.thrower) breath(ctx, cam, scene);
       scene.fx?.draw(ctx, cam, kx, B, scene.weatherWind);
     },

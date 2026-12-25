@@ -25,6 +25,7 @@
 // The pure part (the scale both ways) is exported for tests; PlanSlider is
 // the DOM and the pointer. The game decides what a drag does (game.ts
 // planSlide): the engine is called at most once a frame.
+import type { Plan } from "./types.ts";
 import { decimal, phrase, sentence, wordTable } from "./translate.ts";
 import { keyIs } from "./inputs.ts";
 import { h } from "../ui/dom.ts";
@@ -42,15 +43,15 @@ export const limits = {
   spinMax: 3,
 };
 
-const clamp01 = (f) => Math.max(0, Math.min(1, f));
+const clamp01 = (f: number) => Math.max(0, Math.min(1, f));
 
 // ARC: the release for a place on the track (0 the bottom, 1 the top) and
 // back.
-export function releaseAt(f) {
+export function releaseAt(f: number) {
   const { releaseMin: lo, releaseMax: hi } = limits;
   return lo + clamp01(f) * (hi - lo);
 }
-export function arcFraction(release) {
+export function arcFraction(release: number | undefined) {
   const { releaseMin: lo, releaseMax: hi } = limits;
   return clamp01(((release ?? limits.releaseNormal) - lo) / (hi - lo));
 }
@@ -58,18 +59,18 @@ export function arcFraction(release) {
 // TILT or SPIN: the side's steps either way (4 for a baton, 3 for a kubb),
 // the nearest step for a place on the track (0 the left end, 1 the right),
 // and a value's place.
-export const sideSteps = (kubb) =>
+export const sideSteps = (kubb: boolean) =>
   kubb ? limits.spinMax : limits.tiltMax / limits.tiltStep;
-export function sideStepAt(f, kubb) {
+export function sideStepAt(f: number, kubb: boolean) {
   const n = sideSteps(kubb);
   return Math.round((clamp01(f) * 2 - 1) * n);
 }
 // the value in steps: a baton's tilt is in degrees, a kubb's spin in steps
-export const sideStepOf = (plan, kubb) =>
+export const sideStepOf = (plan: Plan, kubb: boolean) =>
   kubb
     ? Math.round(plan?.spin || 0)
     : Math.round((plan?.tilt || 0) / limits.tiltStep);
-export function sideFraction(step, kubb) {
+export function sideFraction(step: number, kubb: boolean) {
   const n = sideSteps(kubb);
   return clamp01((step / n + 1) / 2);
 }
@@ -78,7 +79,11 @@ export function sideFraction(step, kubb) {
 
 // The control a slider shows: ARC's, or a baton's tilt or a kubb's spin; null on
 // an engine before 0.9 (no `aim.controls`).
-export function controlOf(controls, what, kubb) {
+export function controlOf(
+  controls: Record<string, any> | null | undefined,
+  what: string,
+  kubb: boolean,
+) {
   if (!controls) return null;
   const c =
     what === "arc" ? controls.arc : kubb ? controls.spin : controls.tilt;
@@ -108,19 +113,22 @@ export const drive = {
 
 // The knee of an ARC control, or null where it has no drive part (a kubb's, an
 // engine before 0.16, or a floor at the knee: nothing under it is offered).
-export function kneeOf(c) {
+export function kneeOf(c: Record<string, any>) {
   const k = c?.knee;
   if (!Number.isFinite(k) || !(k > c.min + 1e-6) || !(k < c.max)) return null;
   return k;
 }
 // The share of the track under the knee (0 when there is none).
-export function driveShare(c) {
+export function driveShare(c: Record<string, any>) {
   const k = kneeOf(c);
   if (k === null) return 0;
   return drive.share * clamp01((k - c.min) / k);
 }
 // Is this plan a drive (a release under the knee)?
-export function isDrive(plan, c) {
+export function isDrive(
+  plan: Plan | null,
+  c: Record<string, any> | null | undefined,
+) {
   const k = c?.knee;
   return Number.isFinite(k) && Number.isFinite(plan?.release)
     ? plan.release < k - 1e-6
@@ -131,7 +139,7 @@ export function isDrive(plan, c) {
 // right), any value in the range, and a value's place. An ARC with a drive part is
 // two straight scales joined at the knee: the floor to the knee on the lowest
 // driveShare of the track, the knee to the top on the rest.
-export function valueAt(c, f) {
+export function valueAt(c: Record<string, any>, f: number) {
   const u = clamp01(f);
   const kf = driveShare(c);
   if (!(kf > 0)) return c.min + u * (c.max - c.min);
@@ -140,7 +148,7 @@ export function valueAt(c, f) {
     ? c.min + (u / kf) * (k - c.min)
     : k + ((u - kf) / (1 - kf)) * (c.max - k);
 }
-export function fractionOf(c, v) {
+export function fractionOf(c: Record<string, any>, v: number | undefined) {
   const x = Math.max(c.min, Math.min(c.max, v ?? c.default ?? c.min));
   const kf = driveShare(c);
   if (!(kf > 0)) return clamp01((x - c.min) / (c.max - c.min));
@@ -155,13 +163,14 @@ export function fractionOf(c, v) {
 // ARC's marks (engine 0.16) are on the clock's own degrees, every tick from the first
 // over the floor, which moves (0, 5, 10 ... a full mark every step from 0), and the
 // knee is a mark of its own (`knee`); the ones under it are the drive's (`drive`).
-export function controlMarks(c, what) {
+export function controlMarks(c: Record<string, any>, what: string) {
   const arc = what === "arc";
   const from = arc ? Math.ceil(c.min / c.tick - 1e-6) * c.tick : c.min;
   const n = Math.floor((c.max - from) / c.tick + 1e-6);
   if (!(n >= 0) || !(c.tick > 0) || n > 200) return [];
   const centre = arc ? limits.releaseNormal : 0;
-  const on = (v, by) => Math.abs(v / by - Math.round(v / by)) < 1e-6;
+  const on = (v: number, by: number) =>
+    Math.abs(v / by - Math.round(v / by)) < 1e-6;
   const knee = arc ? kneeOf(c) : null;
   const out: any[] = [];
   for (let i = 0; i <= n; i++) {
@@ -191,7 +200,7 @@ export function controlMarks(c, what) {
 }
 // A fractional spin still turns the kubb. Reserve 0 for neutral and
 // describe values below the smallest displayed unit in each direction.
-function shown(v, kubb, spoken = false) {
+function shown(v: number, kubb: boolean, spoken = false) {
   const a = Math.abs(v);
   if (!kubb) return Math.round(a);
   if (a > 0 && a < 0.01) return spoken ? phrase("less than 0.01") : "<0.01";
@@ -202,26 +211,26 @@ function shown(v, kubb, spoken = false) {
 // TILT 0, and since 0.9 values between the steps: TILT 7R, SPIN 1.3L.
 // A drive (engine 0.16, a release under the knee) says so: DRIVE 3°, DRIVE −5° (the
 // loft is the launch's, under 0 when the baton leaves the hand going down).
-const degrees = (v) => {
+const degrees = (v: number) => {
   const r = Math.round(v ?? 0);
   return r < 0 ? `\u2212${-r}` : `${r === 0 ? 0 : r}`;
 };
-export const arcLabel = (plan, c: any = null) =>
+export const arcLabel = (plan: Plan, c: any = null) =>
   isDrive(plan, c)
-    ? `${drive.word} ${degrees(plan?.loft)}°`
+    ? `${drive.word} ${degrees(plan?.loft as number)}°`
     : sentence`ARC ${Math.round(plan?.loft ?? 0)}°`;
 // For a screen reader: "Arc, 32 degrees"; "Arc, 3 degrees, drive"; "Arc, 5 degrees
 // down, drive". sep: what follows "Arc" (the plate says "Arc, 32 degrees", the
 // slider "Arc 32 degrees").
-export function arcValueText(plan, c: any = null, sep = ", ") {
+export function arcValueText(plan: Plan, c: any = null, sep = ", ") {
   const r = Math.round(plan?.loft ?? 0);
   const v =
     r < 0 ? sentence`${-r} degrees down` : sentence`${r === 0 ? 0 : r} degrees`;
   return sentence`Arc${sep}${v}${isDrive(plan, c) ? phrase(", drive") : ""}`;
 }
-const sideOf = (plan, kubb, c) =>
+const sideOf = (plan: Plan, kubb: boolean, c: Record<string, any> | null) =>
   c ? c.value || 0 : kubb ? plan?.spin || 0 : plan?.tilt || 0;
-export function sideLabel(plan, kubb, c: any = null) {
+export function sideLabel(plan: Plan, kubb: boolean, c: any = null) {
   const v = sideOf(plan, kubb, c);
   const word = kubb ? phrase("SPIN") : phrase("TILT");
   const a = c || kubb ? shown(v, kubb) : Math.abs(Math.round(v));
@@ -229,7 +238,7 @@ export function sideLabel(plan, kubb, c: any = null) {
   return `${word} ${decimal(a)}${phrase(v < 0 ? "L" : "R", "side")}`;
 }
 // For a screen reader: "Tilt 10 degrees right", "Spin 2 left", "Tilt none".
-export function sideValueText(plan, kubb, c: any = null) {
+export function sideValueText(plan: Plan, kubb: boolean, c: any = null) {
   const raw = sideOf(plan, kubb, c);
   const a = c || kubb ? shown(raw, kubb, true) : Math.abs(Math.round(raw));
   const word = kubb ? phrase("Spin") : phrase("Tilt");
@@ -262,7 +271,12 @@ export const CAPTIONS = wordTable({
 
 // The caption for a held slider (what: "arc" | "side"), or null. plan and c (the
 // ARC control): a baton's plan under the knee is a drive.
-export function captionOf(what, kubb, plan: any = null, c: any = null) {
+export function captionOf(
+  what: string | null,
+  kubb: boolean,
+  plan: any = null,
+  c: any = null,
+) {
   if (what === "arc") {
     if (kubb) return { key: "arc", text: CAPTIONS.kubbArc };
     if (isDrive(plan, c))
@@ -284,7 +298,7 @@ export function captionOf(what, kubb, plan: any = null, c: any = null) {
 
 // The lean of the caption's baton for a plan: its tilt in degrees, right
 // positive, kept to the engine's range.
-export function leanOf(plan) {
+export function leanOf(plan: Plan) {
   const t = plan?.tilt || 0;
   return Math.max(-limits.tiltMax, Math.min(limits.tiltMax, t));
 }
@@ -311,7 +325,10 @@ export class PlanSlider {
   declare el: any;
   declare zone: any;
 
-  constructor(what, { onSlide, onKey }: { onSlide?: any; onKey?: any }) {
+  constructor(
+    what: string,
+    { onSlide, onKey }: { onSlide?: any; onKey?: any },
+  ) {
     this.what = what;
     this.vertical = what === "arc";
     this.onSlide = onSlide;
@@ -357,7 +374,7 @@ export class PlanSlider {
   }
 
   // TILT or SPIN's marks: one a detent, the middle long and heavy
-  sideMarks(kubb) {
+  sideMarks(kubb: boolean) {
     const n = sideSteps(kubb);
     const out: any[] = [];
     for (let i = -n; i <= n; i++)
@@ -365,9 +382,9 @@ export class PlanSlider {
     return out;
   }
 
-  marks(list) {
+  marks(list: any[]) {
     this.lane.replaceChildren(
-      ...list.map((m) => {
+      ...list.map((m: Record<string, any>) => {
         const t = h(
           `div.slider-tick${m.long ? ".long" : ""}${m.centre ? ".centre" : ""}${m.minor ? ".minor" : ""}${m.knee ? ".knee" : ""}${m.drive ? ".drive" : ""}`,
         );
@@ -377,14 +394,14 @@ export class PlanSlider {
     );
   }
 
-  set(key, value, fn) {
+  set(key: string, value: any, fn: (...args: any[]) => any) {
     if (this.cache.get(key) === value) return;
     this.cache.set(key, value);
     fn(value);
   }
 
   // The place on the track for a pointer at clientX/Y.
-  fractionAt(e) {
+  fractionAt(e: PointerEvent) {
     const r = this.run.getBoundingClientRect();
     if (this.vertical) return clamp01((r.bottom - e.clientY) / (r.height || 1));
     return clamp01((e.clientX - r.left) / (r.width || 1));
@@ -403,13 +420,13 @@ export class PlanSlider {
 
   // A hold: taken (the game said yes), moved, let go. The body's own press
   // uses these, and so does a slide begun on the closed plate (tray.ts).
-  grab(id, f) {
+  grab(id: number, f: number) {
     if (this.onSlide(this.what, f, "down") === false) return false;
     this.drag = { id, f };
     this.el.classList.add("held");
     return true;
   }
-  glide(f) {
+  glide(f: number) {
     if (!this.drag) return;
     this.drag.f = clamp01(f);
     this.onSlide(this.what, this.drag.f, "move");
@@ -424,7 +441,7 @@ export class PlanSlider {
 
   bind() {
     const body = this.body;
-    body.addEventListener("pointerdown", (e) => {
+    body.addEventListener("pointerdown", (e: PointerEvent) => {
       if (e.button != null && e.button > 0) return;
       e.preventDefault();
       e.stopPropagation();
@@ -433,11 +450,11 @@ export class PlanSlider {
         body.setPointerCapture(e.pointerId);
       } catch {}
     });
-    body.addEventListener("pointermove", (e) => {
+    body.addEventListener("pointermove", (e: PointerEvent) => {
       if (!this.drag || e.pointerId !== this.drag.id) return;
       this.glide(this.fractionAt(e));
     });
-    const end = (e) => {
+    const end = (e: PointerEvent) => {
       if (!this.drag || e.pointerId !== this.drag.id) return;
       this.letGo();
     };
@@ -446,7 +463,7 @@ export class PlanSlider {
     body.addEventListener("lostpointercapture", end);
     // the arrow keys while it has the focus (they would move the target
     // circle otherwise): a step, as R/F and Q/E
-    this.el.addEventListener("keydown", (e) => {
+    this.el.addEventListener("keydown", (e: KeyboardEvent) => {
       const up = this.vertical ? "up" : "right";
       const down = this.vertical ? "down" : "left";
       // Home and End: the ends of its range, as a slider's keys are
@@ -472,7 +489,7 @@ export class PlanSlider {
 
   // ARC's drive part (engine 0.16): the track under the knee tinted and named DRIVE,
   // from the floor the engine gives this frame; none where the floor is the knee.
-  driveZone(c) {
+  driveZone(c: Record<string, any>) {
     const kf = driveShare(c);
     const k = kneeOf(c);
     const named = kf > 0 && k! > c.min;
@@ -508,7 +525,7 @@ export class PlanSlider {
 
   // Each frame the plans show: plan is the engine's aim.plan, controls its
   // aim.controls (engine 0.9 on; null before).
-  update(plan, kubb, controls: any = null) {
+  update(plan: Plan, kubb: boolean, controls: any = null) {
     const c = controlOf(controls, this.what, kubb);
     if (c) return this.updateControl(plan, kubb, c);
     this.set("scale", "steps", () =>
@@ -534,23 +551,25 @@ export class PlanSlider {
       min = -max;
       label = kubb ? phrase("Spin") : phrase("Tilt");
       valueText = sideValueText(plan, kubb);
-      this.set("kind", kubb, (k) => this.marks(this.sideMarks(k)));
+      this.set("kind", kubb, (k: any) => this.marks(this.sideMarks(k)));
     }
-    this.set("text", text, (t) => (this.head.textContent = t));
-    this.set("f", Math.round(f * 1000) / 1000, (v) =>
+    this.set("text", text, (t: any) => (this.head.textContent = t));
+    this.set("f", Math.round(f * 1000) / 1000, (v: any) =>
       this.el.style.setProperty("--f", String(v)),
     );
-    this.set("label", label, (v) => this.el.setAttribute("aria-label", v));
-    this.set("min", min, (v) => this.el.setAttribute("aria-valuemin", v));
-    this.set("max", max, (v) => this.el.setAttribute("aria-valuemax", v));
-    this.set("now", now, (v) => this.el.setAttribute("aria-valuenow", v));
-    this.set("vt", valueText, (v) => this.el.setAttribute("aria-valuetext", v));
+    this.set("label", label, (v: any) => this.el.setAttribute("aria-label", v));
+    this.set("min", min, (v: any) => this.el.setAttribute("aria-valuemin", v));
+    this.set("max", max, (v: any) => this.el.setAttribute("aria-valuemax", v));
+    this.set("now", now, (v: any) => this.el.setAttribute("aria-valuenow", v));
+    this.set("vt", valueText, (v: any) =>
+      this.el.setAttribute("aria-valuetext", v),
+    );
   }
 
   // The engine's own control: its range and marks, the knob where the value is,
   // under the finger while held. A kubb's spin kept for the turn (scope "turn")
   // is the value the engine gives for the next kubb, so it shows as it is.
-  updateControl(plan, kubb, c) {
+  updateControl(plan: Plan, kubb: boolean, c: Record<string, any>) {
     const what = this.vertical ? "arc" : kubb ? "spin" : "tilt";
     // the floor moves with the circle and the stance (engine 0.16): the marks follow
     // it to a tenth of a degree
@@ -564,16 +583,16 @@ export class PlanSlider {
       },
     );
     const f = this.drag ? this.drag.f : fractionOf(c, c.value);
-    const ariaNumber = (v) => (what === "spin" ? v : Math.round(v));
+    const ariaNumber = (v: any) => (what === "spin" ? v : Math.round(v));
     this.set(
       "text",
       this.vertical ? arcLabel(plan, c) : sideLabel(plan, kubb, c),
-      (t) => (this.head.textContent = t),
+      (t: any) => (this.head.textContent = t),
     );
     if (this.vertical) this.driveZone(c);
     // The next relative slide starts at this fraction (at()). Rounding a
     // spin here leaves the kubb turning after equal and opposite slides.
-    this.set("f", what === "spin" ? f : Math.round(f * 1000) / 1000, (v) =>
+    this.set("f", what === "spin" ? f : Math.round(f * 1000) / 1000, (v: any) =>
       this.el.style.setProperty("--f", String(v)),
     );
     const label = this.vertical
@@ -581,20 +600,20 @@ export class PlanSlider {
       : kubb
         ? phrase("Spin")
         : phrase("Tilt");
-    this.set("label", label, (v) => this.el.setAttribute("aria-label", v));
-    this.set("min", ariaNumber(c.min), (v) =>
+    this.set("label", label, (v: any) => this.el.setAttribute("aria-label", v));
+    this.set("min", ariaNumber(c.min), (v: any) =>
       this.el.setAttribute("aria-valuemin", v),
     );
-    this.set("max", ariaNumber(c.max), (v) =>
+    this.set("max", ariaNumber(c.max), (v: any) =>
       this.el.setAttribute("aria-valuemax", v),
     );
-    this.set("now", ariaNumber(c.value ?? c.default ?? 0), (v) =>
+    this.set("now", ariaNumber(c.value ?? c.default ?? 0), (v: any) =>
       this.el.setAttribute("aria-valuenow", v),
     );
     this.set(
       "vt",
       this.vertical ? arcValueText(plan, c, " ") : sideValueText(plan, kubb, c),
-      (v) => this.el.setAttribute("aria-valuetext", v),
+      (v: any) => this.el.setAttribute("aria-valuetext", v),
     );
   }
 }

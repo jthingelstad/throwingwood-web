@@ -45,10 +45,11 @@ export const MOMENT_TEXT = wordTable({
   yours: "Your badges",
   wouldHave: "This match would have given you",
   theyWouldHave: "A guest: this match would have given",
-  title: (name, level) => `${name} · ${LEVEL_NAMES[level] ?? level}`,
+  title: (name: any, level: string | number) =>
+    `${name} · ${LEVEL_NAMES[level] ?? level}`,
   // "Your 20th double. The bar starts again toward Pro."
-  nth: (n, unit) => sentence`Your ${ordinal(n)} ${unit}.`,
-  again: (level) =>
+  nth: (n: number, unit: string) => sentence`Your ${ordinal(n)} ${unit}.`,
+  again: (level: string) =>
     sentence`The bar starts again toward ${LEVEL_NAMES[level]}.`,
   allThree: "All three levels.",
   signIn: "SIGN IN TO KEEP THESE",
@@ -58,7 +59,7 @@ export const MOMENT_TEXT = wordTable({
 const T = MOMENT_TEXT;
 const LEVELS = ["beginner", "club", "pro"];
 
-export function ordinal(n) {
+export function ordinal(n: number) {
   const t = n % 100;
   const s =
     t >= 11 && t <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th");
@@ -66,30 +67,37 @@ export function ordinal(n) {
 }
 
 // The change a card leads with: the highest level reached, the first of those.
-export const topChange = (changes) =>
+export const topChange = (changes: { id: string; to: string }[]) =>
   [...(changes ?? [])].sort(
     (a, b) => LEVELS.indexOf(b.to) - LEVELS.indexOf(a.to),
   )[0] ?? null;
 
 // ALSO CLOSER: the two badges (not changed by this match) nearest their next level.
-export function alsoCloser(model, changes, n = 2) {
-  const changed = new Set((changes ?? []).map((c) => c.id));
+export function alsoCloser(
+  model: Record<string, any>,
+  changes: { id: string; to: string }[],
+  n = 2,
+) {
+  const changed = new Set(
+    (changes ?? []).map((c: { id: string; to: string }) => c.id),
+  );
   return model.badges
     .filter(
-      (b) => !changed.has(b.id) && b.level < b.steps.length && b.count > 0,
+      (b: Record<string, any>) =>
+        !changed.has(b.id) && b.level < b.steps.length && b.count > 0,
     )
-    .map((b) => ({ b, p: progress(b) }))
-    .filter((x) => x.p.toNext)
-    .sort((x, y) => y.p.pct - x.p.pct)
+    .map((b: Record<string, any>) => ({ b, p: progress(b) }))
+    .filter((x: Record<string, any>) => x.p.toNext)
+    .sort((x: Record<string, any>, y: Record<string, any>) => y.p.pct - x.p.pct)
     .slice(0, n);
 }
 
 // Who has something new to show: a player with no change sits out too.
-export const momentPlayers = (players) =>
-  (players ?? []).filter((p) => p.changes?.length);
+export const momentPlayers = (players: any) =>
+  (players ?? []).filter((p: Record<string, any>) => p.changes?.length);
 
 export function openBadgeMoment(
-  root,
+  root: any,
   {
     players,
     list: defs = null,
@@ -132,7 +140,7 @@ export function openBadgeMoment(
     el.remove();
     if (!quiet) onClose?.();
   };
-  const go = (n) => {
+  const go = (n: number) => {
     clearTimeout(timer);
     if (n >= list.length) return close();
     i = n;
@@ -148,7 +156,7 @@ export function openBadgeMoment(
     king.classList.add("badge-king");
     king.dataset.test = "badge-king";
     const model = defs ? badgesModel(defs, p.after ?? {}) : null;
-    const of = (id) => model?.badges.find((b) => b.id === id) ?? null;
+    const of = (id: string) => model?.badges.find((b) => b.id === id) ?? null;
     const top = topChange(p.changes);
     const lead = top && of(top.id);
     kicker.textContent = p.guest
@@ -157,8 +165,10 @@ export function openBadgeMoment(
         ? T.newLevels
         : T.newLevel;
     // the rest of this match's changes, under the lead
-    const rest = p.changes.filter((c) => c !== top || !lead);
-    const lines = rest.map((c) =>
+    const rest = p.changes.filter(
+      (c: Record<string, any>) => c !== top || !lead,
+    );
+    const lines = rest.map((c: Record<string, any>) =>
       h(
         `li.badge-change.badge-${c.to}`,
         { "data-test": "badge-change", "data-badge": c.id },
@@ -169,7 +179,7 @@ export function openBadgeMoment(
     let leadEl: any = null;
     if (lead) {
       const way = progress(lead);
-      const unit = BADGE_UNITS[lead.id]?.[0];
+      const unit = (BADGE_UNITS as Record<string, any>)[lead.id]?.[0];
       const line =
         p.me && !p.guest
           ? [
@@ -236,7 +246,7 @@ export function openBadgeMoment(
       } else keepBtn.disabled = false;
     }
     // a null child would be the text "null" (the DOM's replaceChildren, unlike h())
-    const present = (...nodes) => nodes.filter(Boolean);
+    const present = (...nodes: any[]) => nodes.filter(Boolean);
     face.replaceChildren(
       ...present(
         h(
@@ -313,11 +323,11 @@ export function openBadgeMoment(
       timer = setTimeout(() => go(i + 1), autoMs);
   }
 
-  face.addEventListener("click", (e) => {
+  face.addEventListener("click", (e: any) => {
     if (e.target.closest("button")) return;
     if (i < list.length - 1) go(i + 1);
   });
-  el.addEventListener("keydown", (e) => {
+  el.addEventListener("keydown", (e: any) => {
     if (keyNamed("back", e)) close();
   });
   root.append(el);

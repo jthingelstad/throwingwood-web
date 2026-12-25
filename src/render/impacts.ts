@@ -17,6 +17,8 @@
 // not grow: a ring at its middle size fades out where it struck. A puff is a small
 // cartoon cloud of the ground's colour, inked, that swells, rises a little and
 // shrinks away; reduced, it only shrinks where it struck. Nothing here is in a snapshot, an action or a hash.
+import type { Camera } from "../engine/answers.ts";
+import type { Ctx, Terrain } from "./types.ts";
 import { project, projectPoly } from "./camera.ts";
 
 export const tune = {
@@ -44,14 +46,14 @@ export const tune = {
 };
 
 // The ring's colour for a piece: its side's light, the king's own, else the baton's.
-function colorOf(imp, colors) {
+function colorOf(imp: Record<string, any>, colors: Record<string, any>) {
   if (imp.with === "king") return colors.king;
   if (typeof imp.id === "string" && /^a\d/.test(imp.id)) return colors.A;
   if (typeof imp.id === "string" && /^b\d/.test(imp.id)) return colors.B;
   return colors.baton;
 }
 
-const ease = (u) => 1 - (1 - u) * (1 - u);
+const ease = (u: number) => 1 - (1 - u) * (1 - u);
 
 export class Impacts {
   declare style: string;
@@ -87,17 +89,17 @@ export class Impacts {
     this.live = [];
     this.lastT = null;
   }
-  watch(rec) {
+  watch(rec: Record<string, any>) {
     const tl = rec?.timeline || {};
     this.list = (tl.impacts || [])
-      .filter((i) => Number.isFinite(i?.t))
+      .filter((i: Record<string, any>) => Number.isFinite(i?.t))
       .slice()
-      .sort((a, b) => a.t - b.t);
+      .sort((a: Record<string, any>, b: Record<string, any>) => a.t - b.t);
     this.next = 0;
     this.live = [];
     this.lastT = null;
   }
-  observe(items, t) {
+  observe(items: any[], t: number) {
     const dt = this.lastT == null ? 0 : t - this.lastT;
     this.lastT = t;
     if (dt > 0) this.age(dt);
@@ -111,22 +113,22 @@ export class Impacts {
       this.live.push({ imp, age });
     }
   }
-  tick(dt) {
+  tick(dt: number) {
     if (dt > 0) this.age(dt);
   }
-  age(dt) {
+  age(dt: number) {
     for (const l of this.live) l.age += dt;
-    this.live = this.live.filter((l) => l.age < this.life);
+    this.live = this.live.filter((l: Record<string, any>) => l.age < this.life);
   }
   // The rings' radii now, for tests: [{ id, t, r, alpha }].
   state() {
-    return this.live.map((l) => ({
+    return this.live.map((l: Record<string, any>) => ({
       id: l.imp.id,
       t: l.imp.t,
       ...this.ringAt(l),
     }));
   }
-  ringAt(l) {
+  ringAt(l: Record<string, any>) {
     const u = Math.min(1, l.age / tune.ringLife);
     const last = Math.min(
       tune.ringMax,
@@ -137,12 +139,12 @@ export class Impacts {
       : tune.ringFrom + (last - tune.ringFrom) * ease(u);
     return { r, alpha: (1 - u) * (1 - u * 0.3) };
   }
-  draw(ctx, cam, kx, terrain?) {
+  draw(ctx: Ctx, cam: Camera, kx: number, terrain?: Terrain | null) {
     if (!this.live.length) return;
     if (this.style === "ring") this.drawRings(ctx, cam, kx);
     else this.drawPuffs(ctx, cam, kx, terrain);
   }
-  drawRings(ctx, cam, kx) {
+  drawRings(ctx: Ctx, cam: Camera, kx: number) {
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     ctx.lineJoin = "round";
@@ -186,7 +188,12 @@ export class Impacts {
   // A puff: a small cartoon cloud of three discs of the ground's colour with the ink
   // line, swelling a little and rising, then shrinking away (no tint over the
   // pitch: the flat style has none).
-  drawPuffs(ctx, cam, kx, terrain) {
+  drawPuffs(
+    ctx: Ctx,
+    cam: Camera,
+    kx: number,
+    terrain: Terrain | undefined | null,
+  ) {
     const cols = this.colors.puff || ["#e8cf98"];
     const ink = this.colors.ink || "#16130f";
     ctx.save();

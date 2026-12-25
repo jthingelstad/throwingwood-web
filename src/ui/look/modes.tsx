@@ -20,18 +20,18 @@ export const MODES_TEXT = wordTable({
   kubb: "Kubb",
   kubbLine: "The standard game",
   kubbAbout: "Scenes, wind and stacking.",
-  region: (name) =>
+  region: (name: any) =>
     sentence`Game mode: ${name}. Use the arrow keys to change it`,
-  all: (name) => sentence`${name}. Show all modes`,
-  prev: (name) => sentence`Previous mode: ${name}`,
-  next: (name) => sentence`Next mode: ${name}`,
+  all: (name: any) => sentence`${name}. Show all modes`,
+  prev: (name: any) => sentence`Previous mode: ${name}`,
+  next: (name: any) => sentence`Next mode: ${name}`,
   title: "Choose a mode",
   sub: "The same wood and the same throw, with different rules.",
   close: "CLOSE",
   now: "PLAYING NOW",
   locked: "Finish a game of Kubb to open this mode.",
   // (a mode with no line of its own: the sentence starts here; the dot stays with its line)
-  versus: (line, bot) => {
+  versus: (line: any, bot: any) => {
     const said = sentence`you vs ${bot}`;
     return line
       ? `${line}\u00a0· ${said}`
@@ -41,11 +41,12 @@ export const MODES_TEXT = wordTable({
   how: "How it plays",
   howLine: "What changes from Kubb",
   games: "Games",
-  gamesOpen: (n) => (n ? sentence`Games: ${n} to finish` : phrase("Games")),
+  gamesOpen: (n: any) =>
+    n ? sentence`Games: ${n} to finish` : phrase("Games"),
   open: "To finish",
   done: "Finished",
   resume: "RESUME",
-  none: (name) => sentence`No games of ${name} yet.`,
+  none: (name: any) => sentence`No games of ${name} yet.`,
   levels: "Who do you play?",
   notices: "Get a note when it is your turn.",
   noticesOn: "You get a note when it is your turn.",
@@ -71,10 +72,10 @@ export const KUBB_MODE = {
 };
 
 // The mode `by` steps from `id`, round the end.
-export function modeBeside(modes, id, by) {
+export function modeBeside(modes: any[], id: any, by: number) {
   const i = Math.max(
     0,
-    modes.findIndex((m) => m.id === id),
+    modes.findIndex((m: Record<string, any>) => m.id === id),
   );
   return modes[(i + by + modes.length) % modes.length];
 }
@@ -125,8 +126,8 @@ export function ModeCarousel({
 }) {
   const press = useRef<any>(null);
   const swiped = useRef(false);
-  const at = modes.find((m) => m.id === mode) ?? modes[0];
-  const step = (by) => onMode(modeBeside(modes, at.id, by).id, by);
+  const at = modes.find((m: Record<string, any>) => m.id === mode) ?? modes[0];
+  const step = (by: number) => onMode(modeBeside(modes, at.id, by).id, by);
   return (
     <section
       class="lk-modes"
@@ -234,7 +235,7 @@ export function ModePicker({
     first.current
       ?.querySelector("[aria-pressed=true]")
       ?.focus({ preventScroll: true });
-    const key = (e) => {
+    const key = (e: any) => {
       if (!keyNamed("back", e)) return;
       e.stopPropagation();
       onClose();
@@ -257,7 +258,7 @@ export function ModePicker({
       <h2>{MODES_TEXT.title}</h2>
       <p>{MODES_TEXT.sub}</p>
       <div class="lk-modes-grid">
-        {modes.map((m) => (
+        {modes.map((m: Record<string, any>) => (
           <button
             type="button"
             key={m.id ?? "kubb"}
@@ -395,7 +396,7 @@ export function LevelCard({
   return (
     <Card title={title} onClose={onClose} test="mode-levels">
       <div class="lk-levels" role="group" aria-label={title}>
-        {levels.map((id) => (
+        {levels.map((id: any) => (
           <button
             type="button"
             key={id}
@@ -427,14 +428,14 @@ export function GamesScreen({
   playHref?: any;
   notices?: any;
 }) {
-  const open = games.filter((g) => g.open);
-  const done = games.filter((g) => !g.open);
-  const list = (rows, title) =>
+  const open = games.filter((g: Record<string, any>) => g.open);
+  const done = games.filter((g: Record<string, any>) => !g.open);
+  const list = (rows: any[], title: any) =>
     rows.length ? (
       <section class="lk-games-part">
         <h2>{title}</h2>
         <ul>
-          {rows.map((g) => (
+          {rows.map((g: Record<string, any>) => (
             <li key={g.key}>
               <a
                 class="lk-game"
@@ -477,11 +478,13 @@ export function GamesScreen({
           <p role="status">
             {notices.failed
               ? MODES_TEXT.noticesFailed
-              : {
-                  on: MODES_TEXT.noticesOn,
-                  off: MODES_TEXT.notices,
-                  denied: MODES_TEXT.noticesDenied,
-                }[notices.state]}
+              : (
+                  {
+                    on: MODES_TEXT.noticesOn,
+                    off: MODES_TEXT.notices,
+                    denied: MODES_TEXT.noticesDenied,
+                  } as Record<string, any>
+                )[notices.state]}
           </p>
           {notices.state === "denied" ? null : (
             <button

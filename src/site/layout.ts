@@ -26,13 +26,13 @@ const ESCAPES = {
   '"': "&quot;",
   "'": "&#39;",
 };
-export const esc = (value) =>
-  String(value).replace(/[&<>"']/g, (c) => ESCAPES[c]);
+export const esc = (value: string | undefined) =>
+  String(value).replace(/[&<>"']/g, (c) => (ESCAPES as Record<string, any>)[c]);
 
 // Analytics: only in the deploy build, only on the production host (checked
 // in the browser by public/js/analytics.js), and only once a Tinylytics site
 // id is set in src/site/site.mjs.
-export function analytics(enabled) {
+export function analytics(enabled: boolean) {
   if (!enabled || !TINYLYTICS_SITE) return "";
   return `<script src="/js/analytics.js" data-host="${HOST}" data-src="${TINYLYTICS_SCRIPT}" data-site="${esc(TINYLYTICS_SITE)}" defer></script>`;
 }
@@ -42,7 +42,7 @@ export function analytics(enabled) {
 // when it is installed. No script, no request by the page and nothing for the CSP.
 // `id` is an App Store id (APP_STORE_ID, PITCHSIDE_APP_STORE_ID); `argument` the URL
 // Safari hands the app when it opens it (a pitch's link, backend/pages/pitch.ts).
-export function appBanner(id, argument: any = null) {
+export function appBanner(id: string, argument: any = null) {
   if (!id) return "";
   return `<meta name="apple-itunes-app" content="app-id=${esc(id)}${argument ? `, app-argument=${esc(argument)}` : ""}">`;
 }
@@ -50,7 +50,7 @@ export function appBanner(id, argument: any = null) {
 // Structured data (schema.org JSON-LD): a data block like the game page's config, not
 // script, so the CSP's no-inline-script rule holds. "<" is escaped so no value can
 // close the element.
-export function jsonLd(data) {
+export function jsonLd(data: Record<string, any> | null) {
   if (!data) return "";
   const json = JSON.stringify(data).replace(/</g, "\\u003c");
   return `<script type="application/ld+json">${json}</script>\n`;
@@ -61,12 +61,12 @@ export function jsonLd(data) {
 // The files a page's script imports from the start (tools/build.mjs `assets.chunks`),
 // fetched beside it, not after it.
 const PRELOADS = new Map<any, any>();
-export function setPreloads(script, files: any[] = []) {
+export function setPreloads(script: any, files: any[] = []) {
   PRELOADS.set(script, files);
 }
-const preloads = (script) =>
+const preloads = (script: string | undefined) =>
   (PRELOADS.get(script) ?? [])
-    .map((href) => `<link rel="modulepreload" href="${href}">\n`)
+    .map((href: any) => `<link rel="modulepreload" href="${href}">\n`)
     .join("");
 
 // The page's one stylesheet, by kind of page: the build's hashed bundles
@@ -128,7 +128,7 @@ ${noindex ? "" : `<meta property="og:url" content="${url}">\n`}<meta property="o
 <meta property="og:image:alt" content="${esc(imageAlt)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="${imageUrl}">
-${jsonLd(ld)}${OWNER.relMe.map((href) => `<link rel="me" href="${href}">`).join("\n")}`;
+${jsonLd(ld)}${OWNER.relMe.map((href: string) => `<link rel="me" href="${href}">`).join("\n")}`;
 }
 
 // The share card every page has, unless it names its own (/pitchside/'s, PITCHSIDE_SHARE).
@@ -182,7 +182,8 @@ export const footNav = () => [
   { href: "/press/", label: "Press kit" },
 ];
 // an entry is the current page only when it opens the page itself, not a section
-const current = (href, path) => (href === path ? ' aria-current="page"' : "");
+const current = (href: string, path: string) =>
+  href === path ? ' aria-current="page"' : "";
 
 // release: the release label ("0.2.0 (0.8.1)": the app's version and the newest engine's,
 // src/site/release.ts), small at the foot; none in a build without one.

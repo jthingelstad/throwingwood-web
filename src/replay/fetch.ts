@@ -33,7 +33,10 @@ export async function fetchReplay({
   return replayFrom(await askReplay({ url, code, n, fetch }), check);
 }
 
-export function replayFrom(a, check: (...args: any[]) => any = isReplay) {
+export function replayFrom(
+  a: Record<string, any> | null,
+  check: (...args: any[]) => any = isReplay,
+) {
   const r = a?.replay;
   if (!r || typeof r !== "object" || (check && !check(r))) return null;
   return {

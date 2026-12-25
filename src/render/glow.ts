@@ -10,12 +10,12 @@ const SIZE = 64;
 let maker: any = null;
 const sprites = new Map<any, any>();
 
-export function setSpriteMaker(fn) {
+export function setSpriteMaker(fn: (...args: any[]) => any) {
   maker = fn;
   sprites.clear();
 }
 
-export function newCanvas(w, h) {
+export function newCanvas(w: number, h: number) {
   if (maker) return maker(w, h);
   if (typeof OffscreenCanvas === "function") return new OffscreenCanvas(w, h);
   if (typeof document !== "undefined" && document.createElement) {
@@ -27,12 +27,12 @@ export function newCanvas(w, h) {
   return null;
 }
 
-function rgb(hex) {
+function rgb(hex: string) {
   const n = parseInt(hex.slice(1), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
-function stops(g, color, core) {
+function stops(g: Record<string, any>, color: string, core: boolean) {
   const [r, gg, b] = rgb(color);
   if (core) g.addColorStop(0, "rgba(255, 255, 255, 1)");
   else g.addColorStop(0, `rgba(${r}, ${gg}, ${b}, 1)`);
@@ -43,7 +43,7 @@ function stops(g, color, core) {
 
 // The sprite for a colour: a disc that falls off to nothing at its rim;
 // core: with a white-hot centre (a spark).
-export function sprite(color, core = false) {
+export function sprite(color: string, core = false) {
   const key = color + (core ? "*" : "");
   if (sprites.has(key)) return sprites.get(key);
   const c = newCanvas(SIZE, SIZE);
@@ -66,7 +66,16 @@ export function sprite(color, core = false) {
 }
 
 // A glow of radius rx by ry (the ctx's units) at (x, y), alpha a.
-export function drawGlow(ctx, x, y, rx, ry, color, a, core = false) {
+export function drawGlow(
+  ctx: Record<string, any>,
+  x: number,
+  y: number,
+  rx: number,
+  ry: number,
+  color: string,
+  a: number,
+  core = false,
+) {
   if (!(a > 0.003) || !(rx > 0) || !(ry > 0)) return;
   const s = sprite(color, core);
   ctx.globalAlpha = a;

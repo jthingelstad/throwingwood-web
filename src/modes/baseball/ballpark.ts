@@ -15,6 +15,8 @@
 //   const look = makeBallpark({ reduced });
 //   look.cheer()     the crowd jumps for a moment (a run, a king)
 // The scene drawn needs `pitchFrame` ("A" | "B") and `variant` (the Baseball view).
+import type { Camera, Item } from "../../engine/answers.ts";
+import type { Ctx, Edges, Ground, Scene } from "../../render/types.ts";
 import {
   oppositeEndCamera,
   project,
@@ -75,7 +77,7 @@ const deg = Math.PI / 180;
 // ---------- the park's shapes, made once ----------
 
 // Where a foul line meets a circle round the middle.
-function foulAt(r) {
+function foulAt(r: number) {
   const p = T.plateY,
     m = T.middle;
   // x = y - p and x^2 + (y - m)^2 = r^2
@@ -122,8 +124,8 @@ const WALL = (() => {
   });
 })();
 
-const lerp = (a, b, u) => a + (b - a) * u;
-function wallPoint(at) {
+const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
+function wallPoint(at: number) {
   for (let i = 0; i + 1 < WALL.length; i++) {
     const a = WALL[i],
       b = WALL[i + 1];
@@ -140,8 +142,8 @@ function wallPoint(at) {
   return WALL[WALL.length - 1];
 }
 
-const rowZ = (r) => T.wallH + 0.05 + r * T.rowUp;
-const rowOut = (r) => 0.25 + r * T.rowDeep;
+const rowZ = (r: number) => T.wallH + 0.05 + r * T.rowUp;
+const rowOut = (r: number) => 0.25 + r * T.rowDeep;
 
 // The people: a seat in a row, its shirt and its skin, sorted far to near when drawn.
 const CROWD = (() => {
@@ -168,15 +170,25 @@ const CROWD = (() => {
 })();
 
 // Rings and strips of ground, as { xs, ys }.
-const shape = (pts) => ({ xs: pts.map((p) => p[0]), ys: pts.map((p) => p[1]) });
-const oval = (x, y, rx, ry: any = rx, n = 28) =>
+const shape = (pts: number[][]) => ({
+  xs: pts.map((p: number[]) => p[0]),
+  ys: pts.map((p: number[]) => p[1]),
+});
+const oval = (x: number, y: number, rx: number, ry: any = rx, n = 28) =>
   shape(
     Array.from({ length: n }, (_, i) => {
       const a = (i / n) * Math.PI * 2;
       return [x + Math.cos(a) * rx, y + Math.sin(a) * ry];
     }),
   );
-function band(cy, r0, r1, a0, a1, n = 36) {
+function band(
+  cy: number,
+  r0: number,
+  r1: number,
+  a0: number,
+  a1: number,
+  n = 36,
+) {
   const out: any[] = [],
     back: any[] = [];
   for (let i = 0; i <= n; i++) {
@@ -227,7 +239,14 @@ const CLOUDS = Array.from({ length: 7 }, (_, i) => ({
 
 // ---------- drawing ----------
 
-function fill(ctx, cam, s, color, edge: any = null, w = 0) {
+function fill(
+  ctx: Ctx,
+  cam: Camera,
+  s: Record<string, any>,
+  color: string,
+  edge: any = null,
+  w = 0,
+) {
   const p = projectPoly(cam, s.xs, s.ys, null, s.xs.length);
   if (p.length < 6) return;
   ctx.beginPath();
@@ -242,14 +261,14 @@ function fill(ctx, cam, s, color, edge: any = null, w = 0) {
 }
 
 // Which end is home's: until the lag's winner has chosen, the side throwing is.
-export function homeIsNear(scene) {
+export function homeIsNear(scene: Record<string, any>) {
   const v = scene?.variant;
   if (!v || v.phase === "lag" || v.phase === "choose") return true;
   const home = v.away === "A" ? "B" : "A";
   return (scene.pitchFrame || "A") === home;
 }
 
-function drawSky(ctx, cam, kx, B, t) {
+function drawSky(ctx: Ctx, cam: Camera, kx: number, B: Edges, t: number) {
   const hz = horizon(cam);
   if (!hz || hz.y < B.top) return;
   const W = B.right - B.left;
@@ -281,7 +300,7 @@ function drawSky(ctx, cam, kx, B, t) {
 }
 
 // The field under the pitch: the mown outfield, the track, the dirt and its chalk.
-function drawField(ctx, cam, kx) {
+function drawField(ctx: Ctx, cam: Camera, kx: number) {
   for (let x = -10; x < 10; x += 2)
     groundRect(ctx, cam, x, -5.5, x + 1, 13, PARK.mown);
   const w = 1.4 / kx;
@@ -334,7 +353,15 @@ function drawField(ctx, cam, kx) {
 }
 
 // A bag: a low square of canvas, a corner toward the plate.
-function bag(ctx, cam, kx, x, y, r, z) {
+function bag(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  x: number,
+  y: number,
+  r: number,
+  z: number,
+) {
   const at = project(cam, x, y, 0);
   if (!at) return;
   const xs = [x - r, x, x + r, x],
@@ -343,7 +370,7 @@ function bag(ctx, cam, kx, x, y, r, z) {
   ctx.lineJoin = "round";
   ctx.strokeStyle = INK;
   ctx.lineWidth = w;
-  const face = (px, py, pz, color) => {
+  const face = (px: number[], py: number[], pz: number[], color: string) => {
     const p = projectPoly(cam, px, py, pz, 4);
     if (p.length < 6) return;
     ctx.fillStyle = color;
@@ -372,10 +399,15 @@ function bag(ctx, cam, kx, x, y, r, z) {
 // The field kubbs on or by the baseline (the engine's `view.first`) must fall before a base
 // kubb counts, and stand among kubbs that look the same: they are painted red, on the
 // small map too (Jamie, 2026-12-24). `first` is the view's list: { id }.
-export function markFirst(items, first) {
+export function markFirst(
+  items: { id: string; kind: string; x: number; y: number }[],
+  first: { id: string; x: number; y: number }[] | undefined,
+) {
   if (!first?.length) return items;
-  const ids = new Set(first.map((k) => k.id));
-  return items.map((it) =>
+  const ids = new Set(
+    first.map((k: { id: string; x: number; y: number }) => k.id),
+  );
+  return items.map((it: { id: string; kind: string; x: number; y: number }) =>
     it.kind === "kubb" && ids.has(it.id)
       ? { ...it, wood: FIRST_WOOD, fill: RED }
       : it,
@@ -384,13 +416,13 @@ export function markFirst(items, first) {
 
 // The run of wall the camera sees: from the farthest post both ways, while the posts
 // are in front of the camera and not between it and the pitch.
-function seen(cam) {
+function seen(cam: Camera) {
   const near = middleDepth(cam);
   const n = WALL.length;
   // a post's depth: the least of all that stands on it, from its foot to the rail behind
   // the last row (a camera that looks down has the top nearer than the foot)
   const high = (rowZ(T.rows - 1) + 0.75) * cam.fz;
-  const deep = (x, y) =>
+  const deep = (x: number, y: number) =>
     (x - cam.px) * cam.fx + (y - cam.py) * cam.fy - cam.pz * cam.fz;
   const o = rowOut(T.rows);
   const d = WALL.map(
@@ -398,7 +430,8 @@ function seen(cam) {
       Math.min(deep(p.x, p.y), deep(p.x + p.nx * o, p.y + p.ny * o)) +
       Math.min(0, high),
   );
-  const ok = (i) => d[i] > 2 && (d[i] > near || Math.abs(WALL[i].x) > 6);
+  const ok = (i: number) =>
+    d[i] > 2 && (d[i] > near || Math.abs(WALL[i].x) > 6);
   let far = 0;
   for (let i = 1; i < n; i++) if (d[i] > d[far]) far = i;
   if (!ok(far)) return [];
@@ -412,25 +445,36 @@ function seen(cam) {
   return run.map((i) => WALL[i]);
 }
 
-const lift = (cam, p, out, z) =>
+const lift = (cam: Camera, p: Record<string, any>, out: number, z: number) =>
   project(cam, p.x + p.nx * out, p.y + p.ny * out, z);
 
-function strip(ctx, a, b) {
+function strip(ctx: Ctx, a: any[], b: any[]) {
   ctx.beginPath();
-  a.forEach((p, i) => ctx[i ? "lineTo" : "moveTo"](p[0], p[1]));
+  a.forEach((p: number[], i: number) =>
+    ctx[i ? "lineTo" : "moveTo"](p[0], p[1]),
+  );
   for (let i = b.length - 1; i >= 0; i--) ctx.lineTo(b[i][0], b[i][1]);
   ctx.closePath();
 }
-function line(ctx, a) {
+function line(ctx: Ctx, a: any[]) {
   ctx.beginPath();
-  a.forEach((p, i) => ctx[i ? "lineTo" : "moveTo"](p[0], p[1]));
+  a.forEach((p: number[], i: number) =>
+    ctx[i ? "lineTo" : "moveTo"](p[0], p[1]),
+  );
   ctx.stroke();
 }
 
-function drawStands(ctx, cam, kx, B, t, cheer) {
+function drawStands(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  B: Edges,
+  t: number,
+  cheer: number,
+) {
   const run = seen(cam);
   if (run.length < 2) return;
-  const row = (out, z) => run.map((p) => lift(cam, p, out, z));
+  const row = (out: number, z: number) => run.map((p) => lift(cam, p, out, z));
   const foot = row(0, 0),
     top = row(0, T.wallH);
   const lastR = T.rows - 1;
@@ -475,7 +519,14 @@ function drawStands(ctx, cam, kx, B, t, cheer) {
 }
 
 // People in their seats: a shirt, a head. When something happens they jump.
-function drawCrowd(ctx, cam, kx, B, t, cheer) {
+function drawCrowd(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  B: Edges,
+  t: number,
+  cheer: number,
+) {
   const near = middleDepth(cam);
   const shirts = PARK.shirts.map((): number[] => []);
   const skins = PARK.skin.map((): number[] => []);
@@ -527,7 +578,7 @@ function drawCrowd(ctx, cam, kx, B, t, cheer) {
 }
 
 // The dugouts: a dark opening in the side walls, on the plate's side of the bases.
-function dugouts(ctx, cam, run) {
+function dugouts(ctx: Ctx, cam: Camera, run: Record<string, any>[]) {
   ctx.fillStyle = PARK.dugout;
   for (let i = 0; i + 1 < run.length; i++) {
     const a = run[i],
@@ -556,7 +607,7 @@ const MARKS = (() => {
   }
   return out;
 })();
-function marks(ctx, cam, B) {
+function marks(ctx: Ctx, cam: Camera, B: Edges) {
   ctx.fillStyle = PAPER;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -576,7 +627,7 @@ function marks(ctx, cam, B) {
   }
 }
 
-function pole(ctx, cam, kx, s) {
+function pole(ctx: Ctx, cam: Camera, kx: number, s: number) {
   const x = s * POLE[0],
     y = POLE[1];
   const a = project(cam, x, y, 0),
@@ -592,7 +643,11 @@ function pole(ctx, cam, kx, s) {
   );
 }
 
-function lights(ctx, at, kx) {
+function lights(
+  ctx: Ctx,
+  at: { d: number; s: number; x: number; y: number },
+  kx: number,
+) {
   const { x, y, s } = at;
   const H = T.lightH * s,
     w = inkFor(H, kx) * 0.6;
@@ -624,7 +679,13 @@ function lights(ctx, at, kx) {
 
 // The scoreboard over the outfield bleachers: the same line score as the page's, too
 // far off to be anything but a picture of it, with the two totals large.
-function board(ctx, cam, kx, B, v) {
+function board(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  B: Edges,
+  v: Record<string, any>,
+) {
   const b = T.board;
   const at = standAt(cam, b.x, b.y, B, middleDepth(cam), 7);
   if (!at) return;
@@ -703,9 +764,9 @@ function board(ctx, cam, kx, B, v) {
 
 // The grandstand's roof behind the plate, on posts, and the net before it.
 const ROOF = WALL.filter((p) => p.part === "back");
-function roof(ctx, cam, kx) {
+function roof(ctx: Ctx, cam: Camera, kx: number) {
   const near = middleDepth(cam);
-  const at = (out, z) => ROOF.map((p) => lift(cam, p, out, z));
+  const at = (out: number, z: number) => ROOF.map((p) => lift(cam, p, out, z));
   const back = at(rowOut(T.rows) + 0.2, 4.5),
     front = at(0.9, 3.95),
     lip = at(0.9, 3.65);
@@ -730,7 +791,7 @@ function roof(ctx, cam, kx) {
   ctx.fill();
   ctx.stroke();
 }
-function net(ctx, cam, kx) {
+function net(ctx: Ctx, cam: Camera, kx: number) {
   const near = middleDepth(cam);
   const mid = ROOF.slice(1, -1);
   const low = mid.map((p) => lift(cam, p, 0, T.wallH));
@@ -741,7 +802,8 @@ function net(ctx, cam, kx) {
   ctx.beginPath();
   for (let i = 0; i + 1 < mid.length; i++)
     for (let u = 0; u < 1; u += 0.25) {
-      const f = (a, b, k) => lerp(a[k], b[k], u);
+      const f = (a: number[] | null, b: number[] | null, k: number) =>
+        lerp(a![k], b![k], u);
       ctx.moveTo(f(low[i], low[i + 1], 0), f(low[i], low[i + 1], 1));
       ctx.lineTo(f(high[i], high[i + 1], 0), f(high[i], high[i + 1], 1));
     }
@@ -767,9 +829,10 @@ export function makeBallpark({
     const u = (now() - cheerAt) / T.cheerMs;
     return u >= 0 && u < 1 ? 1 - u * u : 0;
   };
-  const cameraOf = (cam, scene) =>
+  const cameraOf = (cam: Camera, scene: Scene) =>
     homeIsNear(scene) ? cam : oppositeEndCamera(cam);
-  const timeOf = (scene) => (reduced ? 0 : scene.time || 0);
+  const timeOf = (scene: Record<string, any>) =>
+    reduced ? 0 : scene.time || 0;
   return {
     id: "ballpark",
     skin: null, // the day's controls
@@ -780,15 +843,34 @@ export function makeBallpark({
     paint: PAINTS.day.paint,
     clearing: null,
     ownRough: true,
-    pieces: (items) => markFirst(items, first()),
+    pieces: (items: Item[]) => markFirst(items, first()),
     cheer() {
       cheerAt = now();
     },
-    sky: (ctx, cam, kx, B, G, scene) =>
-      drawSky(ctx, cameraOf(cam, scene), kx, B, timeOf(scene)),
-    beyond: (ctx, cam, kx, B, G, scene) =>
-      drawField(ctx, cameraOf(cam, scene), kx),
-    scenery(ctx, cam0, kx, B, G, scene) {
+    sky: (
+      ctx: Ctx,
+      cam: Camera,
+      kx: number,
+      B: Edges,
+      G: Ground,
+      scene: Scene,
+    ) => drawSky(ctx, cameraOf(cam, scene), kx, B, timeOf(scene)),
+    beyond: (
+      ctx: Ctx,
+      cam: Camera,
+      kx: number,
+      B: Edges,
+      G: Ground,
+      scene: Scene,
+    ) => drawField(ctx, cameraOf(cam, scene), kx),
+    scenery(
+      ctx: Ctx,
+      cam0: Camera,
+      kx: number,
+      B: Edges,
+      G: Ground,
+      scene: Scene,
+    ) {
       const cam = cameraOf(cam0, scene);
       const near = middleDepth(cam);
       const t = timeOf(scene);

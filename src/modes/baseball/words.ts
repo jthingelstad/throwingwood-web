@@ -22,13 +22,13 @@ const COUNT = wordTable([
   "nine",
   "ten",
 ]);
-export const other = (side) => (side === "A" ? "B" : "A");
-export const homeOf = (view) => other(view.away);
-export const count = (n) => COUNT[n] ?? String(n);
+export const other = (side: string) => (side === "A" ? "B" : "A");
+export const homeOf = (view: Record<string, any>) => other(view.away);
+export const count = (n: number) => COUNT[n] ?? String(n);
 export { cap };
-const many = (n, one, more = `${one}s`) =>
+const many = (n: number, one: string, more = `${one}s`) =>
   `${count(n)} ${phrase(n === 1 ? one : more)}`;
-export const ordinal = (n, context = "inning") =>
+export const ordinal = (n: number, context = "inning") =>
   placeNumber(
     n,
     `${n}${{ 1: "st", 2: "nd", 3: "rd" }[n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] ?? "th"}`,
@@ -37,14 +37,14 @@ export const ordinal = (n, context = "inning") =>
 
 // The side at bat: away in the top, home in the bottom, and in a throw-off away until it
 // has thrown.
-export function batting(view) {
+export function batting(view: Record<string, any>) {
   if (view.phase === "throwoff" && view.throwoff)
     return view.throwoff[view.away] == null ? view.away : homeOf(view);
   return view.half === "bottom" ? homeOf(view) : view.away;
 }
 
 // How many innings the game has: the engine's word, six since Andy Terveer's rules.
-export const inningsOf = (view) =>
+export const inningsOf = (view: Record<string, any>) =>
   view?.innings ??
   (Math.max(
     view?.line?.A?.innings?.length ?? 0,
@@ -52,14 +52,15 @@ export const inningsOf = (view) =>
   ) ||
     6);
 // The last inning has rules of its own: no limit on batons, and home's walk-off.
-export const lastInning = (view) => (view?.inning ?? 0) >= inningsOf(view);
+export const lastInning = (view: Record<string, any>) =>
+  (view?.inning ?? 0) >= inningsOf(view);
 
-export const halfName = (view) =>
+export const halfName = (view: Record<string, any>) =>
   `${view.half === "bottom" ? phrase("Bottom") : phrase("Top")} ${ordinal(view.inning, "half")}`;
 
 // A game in a few words, for the list of games: "Bottom of the 4th, 3 to 3", the player's
 // own side (A against the computer) first.
-export function brief(view) {
+export function brief(view: Record<string, any>) {
   if (!view) return null;
   const runs = sentence`${view.line?.A?.R ?? 0} to ${view.line?.B?.R ?? 0}`;
   if (view.phase === "lag" || view.phase === "choose") return phrase("The lag");
@@ -73,7 +74,11 @@ export function brief(view) {
 }
 
 // The line under the score: the half and who does what.
-export function status(view, need, name) {
+export function status(
+  view: Record<string, any>,
+  need: Record<string, any> | null,
+  name: (...args: any[]) => any,
+) {
   if (view.phase === "lag")
     return phrase("The lag · closest to the king wins it");
   if (view.phase === "choose")
@@ -101,7 +106,10 @@ export function status(view, need, name) {
 
 // While a field kubb stands on the baseline (painted red, ballpark.ts): what the batter
 // must know before the throw, or "".
-export function firstLine(view, need) {
+export function firstLine(
+  view: Record<string, any>,
+  need: Record<string, any> | null,
+) {
   const n = view.first?.length ?? 0;
   if (!n || need?.kind !== "throw" || need.setup?.kind === "toss") return "";
   return n === 1
@@ -110,7 +118,11 @@ export function firstLine(view, need) {
 }
 
 // The lag, once its winner has chosen: who won it and what they took.
-export const lagSays = (chooser, view, name) =>
+export const lagSays = (
+  chooser: string,
+  view: Record<string, any>,
+  name: (...args: any[]) => any,
+) =>
   chooser
     ? sentence`${name(chooser)} won the lag and bats ${chooser === view.away ? phrase("first") : phrase("last")}`
     : sentence`${name(view.away)} bats first`;
@@ -134,10 +146,15 @@ const RETURNED = {
 
 // One event of a throw as { word, sub, tone, ms, cheer? }, or null for one that is not
 // said. `events` is all of the throw's; the pitch has already shown it, so each is short.
-export function flash(event, view, name) {
+export function flash(
+  event: Record<string, any>,
+  view: Record<string, any>,
+  name: (...args: any[]) => any,
+) {
   const events = view.events ?? [];
-  const has = (kind) => events.some((e) => e.kind === kind);
-  const half = events.find((e) => e.kind === "half");
+  const has = (kind: string) =>
+    events.some((e: Record<string, any>) => e.kind === kind);
+  const half = events.find((e: Record<string, any>) => e.kind === "half");
   switch (event.kind) {
     case "run": {
       const inning = half?.runs ?? inningRuns(view, event.side);
@@ -191,7 +208,7 @@ export function flash(event, view, name) {
         ms: WHY[event.why] ? 1900 : 1100,
       };
     case "returned": {
-      const why = RETURNED[event.why];
+      const why = (RETURNED as Record<string, any>)[event.why];
       // with a strike, the strike says it, unless this one has its own reason
       if (!why && has("strike")) return null;
       return {
@@ -245,19 +262,28 @@ export function flash(event, view, name) {
   }
 }
 
-function throwoffSays(event, view, name) {
+function throwoffSays(
+  event: Record<string, any>,
+  view: Record<string, any>,
+  name: (...args: any[]) => any,
+) {
   const last = event.side !== view.away;
   if (!last)
     return event.result === "hit"
       ? sentence`${name(homeOf(view))} needs one to stay in it`
       : sentence`${name(homeOf(view))} can win it with a hit`;
-  return (view.events ?? []).some((e) => e.kind === "final")
+  return (view.events ?? []).some(
+    (e: Record<string, any>) => e.kind === "final",
+  )
     ? phrase("That settles it")
     : phrase("Still tied");
 }
 
-export function inningRuns(view, side) {
-  const all = view.line?.[side]?.innings ?? [];
+export function inningRuns(
+  view: Record<string, any>,
+  side: string | undefined,
+) {
+  const all = view.line?.[side!]?.innings ?? [];
   for (let i = all.length - 1; i >= 0; i--) if (all[i] != null) return all[i];
   return 0;
 }
@@ -267,12 +293,17 @@ export function inningRuns(view, side) {
 // The card's words when a half is over and the game goes on, or null: { eyebrow, title,
 // rows: [{ mark, tone, text }], go }. tone: "run" | "wood" | "next" | "note".
 // The view is already the next half's; `next` is how many kubbs its batter inkasts.
-export function halfCard(event, view, need, name) {
+export function halfCard(
+  event: { kind: string; runs: number; side: string; why: string },
+  view: Record<string, any>,
+  need: Record<string, any>,
+  name: (...args: any[]) => any,
+) {
   const events = view.events ?? [];
-  if (events.some((e) => e.kind === "final")) return null;
-  const tied = events.some((e) => e.kind === "throwoff");
+  if (events.some((e: Record<string, any>) => e.kind === "final")) return null;
+  const tied = events.some((e: Record<string, any>) => e.kind === "throwoff");
   const n = inningsOf(view);
-  const early = events.find((e) => e.kind === "early");
+  const early = events.find((e: Record<string, any>) => e.kind === "early");
   // field kubbs left standing: the side that defended places them next, then throws
   const left = view.phase === "place" ? (view.place?.left ?? 0) : 0;
   const bottom = event.side !== view.away;
@@ -363,7 +394,7 @@ export function halfCard(event, view, need, name) {
 }
 
 // What home needs in the bottom of the last inning.
-function needs(view, name) {
+function needs(view: Record<string, any>, name: (...args: any[]) => any) {
   const h = homeOf(view);
   const behind = (view.line?.[view.away]?.R ?? 0) - (view.line?.[h]?.R ?? 0);
   return behind > 0
@@ -373,8 +404,15 @@ function needs(view, name) {
 
 // ---------- the end ----------
 
-export function finish(need, view, name, me: any = null) {
-  const final = (view.events ?? []).find((e) => e.kind === "final");
+export function finish(
+  need: Record<string, any>,
+  view: Record<string, any>,
+  name: (...args: any[]) => any,
+  me: any = null,
+) {
+  const final = (view.events ?? []).find(
+    (e: Record<string, any>) => e.kind === "final",
+  );
   const w = need?.winner;
   const won =
     final?.winner ??

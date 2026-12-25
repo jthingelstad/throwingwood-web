@@ -17,7 +17,7 @@ import { signup } from "./newsletter.ts";
 import { LANGUAGES, table } from "../languages/index.ts";
 
 const LANGUAGE_NAMES = new Intl.ListFormat("en", { type: "disjunction" })
-  .format(LANGUAGES.map((code) => table[code].name))
+  .format(LANGUAGES.map((code) => (table as Record<string, any>)[code].name))
   .replace(", or ", " or ");
 
 // HOW TO PLAY, the Playdate game's six cards (throwingwood-playdate
@@ -421,14 +421,14 @@ const GAME_PAGES = {
   },
 };
 
-function game(mode) {
+function game(mode: string) {
   const {
     path,
     title,
     description,
     pwa = true,
     counts = true,
-  } = GAME_PAGES[mode];
+  } = (GAME_PAGES as Record<string, any>)[mode];
   return ({
     tinylytics,
     config,

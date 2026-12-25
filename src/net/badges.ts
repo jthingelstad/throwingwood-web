@@ -24,6 +24,7 @@
 // the counts the player is known to have. The badges counted across matches and cards
 // (Together, Rhythm and range) are the api's alone: they show from the next list load.
 // The server's count wins wherever they differ, and a level once shown never goes.
+import type { BadgeLevels } from "./api-answers.ts";
 import type { ApiAnswers } from "./api-answers.ts";
 import { phrase, wordTable } from "../game/translate.ts";
 import { apiCall, ApiError } from "./api.ts";
@@ -40,7 +41,7 @@ export const LEVEL_NAMES = wordTable({
 });
 const LEVELS = ["beginner", "club", "pro"];
 // a level's rank: 1 to 3, a one-level badge's "one" 1, anything else 0
-const rankOf = (l) => (l === "one" ? 1 : LEVELS.indexOf(l) + 1);
+const rankOf = (l: string | null) => (l === "one" ? 1 : LEVELS.indexOf(l!) + 1);
 // the families a match's own facts add up (the engine's badges.DEVICE_FAMILIES too)
 const LOCAL_FAMILIES = new Set(["throws", "matches"]);
 // Badges the moment never adds this match to: a count that is not a sum of matches.
@@ -108,8 +109,8 @@ export function badgesApi({
 // signed-in player is never told "Sign in to keep these" because the badges call was
 // slow or failed. Known signed out, a failed call is a guest's moment.
 export async function momentSelf(
-  b,
-  signedIn,
+  b: Record<string, any>,
+  signedIn: boolean | null,
   { tries = 2 }: { tries?: number } = {},
 ) {
   const n = signedIn === false ? 1 : tries;
@@ -124,13 +125,13 @@ export async function momentSelf(
   return signedIn === false ? { guest: true, mine: null } : null;
 }
 
-const hex = (buf) =>
+const hex = (buf: ArrayBuffer) =>
   [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 
 export async function seatProof(
-  code,
-  n,
-  key,
+  code: string,
+  n: number,
+  key: string,
   subtle: any = globalThis.crypto?.subtle,
 ) {
   const text = `throwing-wood seat ${code} ${n} ${key}`;
@@ -138,7 +139,7 @@ export async function seatProof(
 }
 
 // { id: [count, level 0..3] } from the api's list or a card's badges.
-export function knownFrom(x) {
+export function knownFrom(x: Record<string, any> | null) {
   const out: Record<string, any> = {};
   if (!x || typeof x !== "object") return out;
   if (Array.isArray(x.badges)) {
@@ -156,7 +157,7 @@ export function knownFrom(x) {
 }
 
 // the engine's own badges only: the served list's others are the api's to count
-const levelMap = (known, defs) => {
+const levelMap = (known: Record<string, any>, defs: Map<any, any>) => {
   const out: Record<string, any> = {};
   for (const [id, [, l]] of Object.entries(known))
     if (defs.has(id) && l >= 1 && l <= 3) out[id] = LEVELS[l - 1];
@@ -164,16 +165,16 @@ const levelMap = (known, defs) => {
 };
 
 // The level a count reaches on a badge of the list ({ beginner, club, pro } counts).
-const reached = (levels, n) => {
+const reached = (levels: BadgeLevels, n: number) => {
   let l = 0;
-  LEVELS.forEach((name, i) => {
+  (LEVELS as (keyof BadgeLevels)[]).forEach((name, i) => {
     if (Number.isFinite(levels?.[name]) && n >= levels[name]) l = i + 1;
   });
   return l;
 };
 
 // "Triple, Club"
-export const changeWords = (c) =>
+export const changeWords = (c: Record<string, any>) =>
   `${phrase(c.name)}, ${LEVEL_NAMES[c.to] ?? c.to}`;
 
 // The best of a pitch's match is a game of, as badges.facts takes it (`series`: the
@@ -182,19 +183,23 @@ export const changeWords = (c) =>
 // document has them and this one's winner last, or null without a series (a 2.0 host's
 // best of on engine 1.13). No badge reads it since engine 2.1.2 (Win streak took Best
 // of five's place); the facts still carry it, as the api's do.
-export function momentSeries(docSeries, n, win) {
+export function momentSeries(
+  docSeries: Record<string, any> | null,
+  n: number,
+  win: string,
+) {
   const sr = docSeries;
   if (!sr || typeof sr !== "object" || !Number.isInteger(sr.of)) return null;
   if (!Array.isArray(sr.games)) return null;
   const before = sr.games
     .filter(
-      (g) =>
+      (g: { n: number; win: string }) =>
         g &&
         typeof g === "object" &&
         (g.win === "A" || g.win === "B") &&
         g.n !== n,
     )
-    .map((g) => ({ n: g.n, win: g.win }));
+    .map((g: { n: number; win: string }) => ({ n: g.n, win: g.win }));
   const games = [
     ...before,
     ...(win === "A" || win === "B" ? [{ n, win }] : []),
@@ -222,7 +227,9 @@ export async function badgeMoment({
     call("badges.facts", { ...inputs, where, date }));
   if (facts?.ok !== true) return [];
   const list = await call("badges.list", {});
-  const defs = new Map<any, any>((list?.badges ?? []).map((d) => [d.id, d]));
+  const defs = new Map<any, any>(
+    (list?.badges ?? []).map((d: Record<string, any>) => [d.id, d]),
+  );
   const out: any[] = [];
   for (const rec of facts.seats ?? []) {
     if (!rec || rec.bot || rec.kid) continue;

@@ -20,6 +20,7 @@
 //   nb.field(turned)                the pitches to draw, or null (draw the still ones)
 //   nb.takeCues()                   the sounds due by now: [{ id, kind, at, offset }]
 //   nb.destroy()                    close it and end the worker
+import type { Action, Item, Spot } from "../engine/answers.ts";
 import { cuesOf, tune as soundTune } from "./neighbour-sound.ts";
 
 export const tune = {
@@ -49,9 +50,13 @@ export const tune = {
 // Playback.pieces(at:)): the items the pitch stood in, each moved body between its two
 // poses around t (before its start where the items have it, after its last pose
 // there), new bodies added. Keep it the engine's, line for line.
-export function playRecording(items, rec, t) {
-  const out = items.map((it) => ({ ...it }));
-  const at = new Map<any, any>(out.map((it, i) => [it.id, i]));
+export function playRecording(
+  items: Item[],
+  rec: Record<string, any>,
+  t: number,
+) {
+  const out: any[] = items.map((it: Item) => ({ ...it }));
+  const at = new Map<any, any>(out.map((it: Item, i: number) => [it.id, i]));
   const u = t / rec.frameDt;
   const f = Math.floor(u);
   const a = u - f;
@@ -65,17 +70,17 @@ export function playRecording(items, rec, t) {
     }
     const it = out[i];
     if (f + 1 >= b.start) {
-      const pose = (g) => {
+      const pose = (g: number) => {
         if (g < b.start) return [it.x, it.y, it.z, it.qw, it.qx, it.qy, it.qz];
         const j = Math.min(g - b.start, b.frames - 1) * 7;
-        return b.poses.slice(j, j + 7).map((v) => v / k);
+        return b.poses.slice(j, j + 7).map((v: number) => v / k);
       };
       const p0 = pose(f);
       let p1 = a === 0 ? p0 : pose(f + 1);
       if (p0[3] * p1[3] + p0[4] * p1[4] + p0[5] * p1[5] + p0[6] * p1[6] < 0) {
         p1 = [p1[0], p1[1], p1[2], -p1[3], -p1[4], -p1[5], -p1[6]];
       }
-      const m = p0.map((v, n) => v + (p1[n] - v) * a);
+      const m = p0.map((v: number, n: number) => v + (p1[n] - v) * a);
       [it.x, it.y, it.z, it.qw, it.qx, it.qy, it.qz] = m;
     }
     if (b.toppleT !== undefined && b.toppleT <= t) it.toppled = true;
@@ -88,7 +93,7 @@ export function playRecording(items, rec, t) {
 // of 2, each inside its own boards; the owner, 2026-12-04: "both live just like in
 // tournament… it has the feel of an indoor Kubb court then"). The thrower's camera sees
 // the Court's along its sides and the watch cameras across them.
-export const NEIGHBOUR_SCENES = {
+export const NEIGHBOUR_SCENES: Record<string, any> = {
   tournament: { scene: "tournament", layout: "grid" },
   court: { scene: "court", layout: "row", count: 2 },
 };
@@ -141,7 +146,7 @@ export function pitchFrameOf({
   mode = "match",
   thrower = "A",
 }: { need?: any; wide?: boolean; mode?: string; thrower?: string } = {}) {
-  const B = (side) => (side === "B" ? "B" : "A");
+  const B = (side: string) => (side === "B" ? "B" : "A");
   if (mode !== "match") return "A";
   // engine 1.4's view from one side: every need says the frame it is in (`frame`)
   const fr = need?.frame === "A" || need?.frame === "B" ? need.frame : null;
@@ -165,9 +170,9 @@ export class Field {
   declare byId: Map<any, any>;
   declare cues: any;
 
-  constructor(open) {
+  constructor(open: Record<string, any>) {
     this.stakes = open.stakes || [];
-    this.pitches = open.pitches.map((p) => ({
+    this.pitches = open.pitches.map((p: Record<string, any>) => ({
       id: p.id,
       offset: p.offset,
       items: p.items || [],
@@ -181,18 +186,20 @@ export class Field {
       winner: null,
       rise: null, // { at, from, dur, every }: pieces standing up (shownAt)
     }));
-    this.byId = new Map(this.pitches.map((p) => [p.id, p]));
+    this.byId = new Map(
+      this.pitches.map((p: Record<string, any>) => [p.id, p]),
+    );
     this.cues = []; // the sounds to come, { id, kind, at }, in time order
   }
 
   // A recording played out: its last poses are the pitch's items.
-  settle(p) {
+  settle(p: Record<string, any>) {
     if (!p.rec) return;
     p.items = playRecording(p.items, p.rec, p.rec.duration);
     p.rec = null;
   }
 
-  apply(events) {
+  apply(events: Record<string, any>[]) {
     for (const ev of events || []) {
       const p = this.byId.get(ev.id);
       if (!p) continue;
@@ -207,7 +214,12 @@ export class Field {
             level: c.level ?? 1,
             at: ev.at + c.t,
           });
-        this.cues.sort((a, b) => a.at - b.at);
+        this.cues.sort(
+          (
+            a: { at: number; id: number; kind: string; level: number },
+            b: { at: number; id: number; kind: string; level: number },
+          ) => a.at - b.at,
+        );
         p.side = ev.side;
         if (ev.from) p.from[ev.side] = ev.from;
       } else if (ev.items) {
@@ -215,7 +227,7 @@ export class Field {
         if (ev.phase === "raise" || ev.phase === "setup")
           p.rise = {
             at: ev.at,
-            from: new Map(p.items.map((it) => [it.id, it])),
+            from: new Map(p.items.map((it: Item) => [it.id, it])),
             setup: ev.phase === "setup",
           };
         p.items = ev.items;
@@ -233,7 +245,7 @@ export class Field {
   }
 
   // A pitch as view gives it (a pitch coming into view, or after a pause).
-  adopt(v) {
+  adopt(v: Record<string, any>) {
     const p = this.byId.get(v?.id);
     if (!p) return;
     p.items = v.items || p.items;
@@ -250,7 +262,7 @@ export class Field {
 
   // The cues due by `now`, taken off the list (those more than soundTune.stale late are
   // dropped): [{ id, kind, at, offset }].
-  takeCues(now) {
+  takeCues(now: number) {
     const out: any[] = [];
     while (this.cues.length && this.cues[0].at <= now) {
       const c = this.cues.shift();
@@ -262,7 +274,7 @@ export class Field {
 
   // Each pitch's pieces at `now` on the match clock (the engine's model: equal to
   // neighbours.view, tests/engine/neighbours.test.mjs).
-  itemsAt(p, now) {
+  itemsAt(p: Record<string, any>, now: number) {
     if (p.rec && now >= p.recAt + p.rec.duration) this.settle(p);
     if (!p.rec) return p.items;
     return playRecording(p.items, p.rec, Math.max(0, now - p.recAt));
@@ -270,7 +282,7 @@ export class Field {
 
   // The pieces as drawn at `now`: itemsAt, with kubbs just raised (and a fresh pitch's
   // pieces) rising to stand rather than appearing standing (riseOf).
-  shownAt(p, now) {
+  shownAt(p: Record<string, any>, now: number) {
     const items = this.itemsAt(p, now);
     const r = p.rise;
     if (!r || p.rec) return items;
@@ -279,7 +291,7 @@ export class Field {
     const every = r.setup ? tune.setupEvery : tune.riseEvery;
     let k = 0;
     let busy = false;
-    const out = items.map((it) => {
+    const out = items.map((it: Item) => {
       if (!risesFrom(it, r.from.get(it.id), r.setup)) return it;
       const u = (t - every * k++) / dur;
       if (u >= 1) return it;
@@ -292,7 +304,7 @@ export class Field {
 }
 
 // Quaternions [w, x, y, z].
-function qmul(a, b) {
+function qmul(a: number[], b: number[]) {
   return [
     a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
     a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
@@ -300,16 +312,21 @@ function qmul(a, b) {
     a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
   ];
 }
-const qOf = (it) => [it.qw ?? 1, it.qx ?? 0, it.qy ?? 0, it.qz ?? 0];
-const uprightOf = (it) => {
+const qOf = (it: Record<string, any>) => [
+  it.qw ?? 1,
+  it.qx ?? 0,
+  it.qy ?? 0,
+  it.qz ?? 0,
+];
+const uprightOf = (it: Item) => {
   const [, qx, qy] = qOf(it);
   return Math.abs(1 - 2 * (qx * qx + qy * qy)) > 0.7;
 };
-const HALF_SIDE = { kubb: 0.035, king: 0.045 };
+const HALF_SIDE: Record<string, number> = { kubb: 0.035, king: 0.045 };
 
 // Does this piece stand up now: a kubb or the king standing that lay before (or, on a
 // fresh pitch, any standing kubb or king; a stake never).
-function risesFrom(it, was, setup) {
+function risesFrom(it: Item, was: Item | undefined, setup: boolean) {
   if (it.kind !== "kubb" && it.kind !== "king") return false;
   if (it.toppled || !uprightOf(it)) return false;
   if (setup) return true;
@@ -318,7 +335,12 @@ function risesFrom(it, was, setup) {
 
 // A piece part way up (u, 0 to 1): from where it lay (or, on a fresh pitch, lying where
 // it will stand, along the pitch) to standing, its turn eased.
-export function riseOf(was, it, u, setup = false) {
+export function riseOf(
+  was: Item | undefined,
+  it: Item,
+  u: number,
+  setup = false,
+) {
   const e = u <= 0 ? 0 : u * u * (3 - 2 * u);
   const lay =
     setup || !was
@@ -356,7 +378,7 @@ export function riseOf(was, it, u, setup = false) {
 }
 
 // The long axis (local z) of a pose in the pitch frame.
-function axisOf(it) {
+function axisOf(it: Item) {
   const qw = it.qw ?? 1,
     qx = it.qx ?? 0,
     qy = it.qy ?? 0,
@@ -373,10 +395,12 @@ function axisOf(it) {
 // the player's pitch is drawn in Team B's frame (the thrower's view of Team B), so the
 // whole field turns half about (0, 4) with it, as the engine's docs/SESSION.md "The
 // pitch frame" says: a point (ox + x, oy + y) is drawn at (-(ox + x), 8 - (oy + y)).
-export function fieldFor(field, now, turned = false) {
+export function fieldFor(field: Field, now: number, turned = false) {
   const out: any[] = [];
-  const pt = turned ? (x, y) => [-x, 8 - y] : (x, y) => [x, y];
-  const stakes = field.stakes.map((s) => {
+  const pt = turned
+    ? (x: number, y: number) => [-x, 8 - y]
+    : (x: number, y: number) => [x, y];
+  const stakes = field.stakes.map((s: Spot) => {
     const [x, y] = pt(s.x, s.y);
     return { x, y };
   });
@@ -464,13 +488,13 @@ export class Neighbours {
       this.fail();
       return null;
     }
-    this.worker.onmessage = (e) => this.onMessage(e.data);
+    this.worker.onmessage = (e: any) => this.onMessage(e.data);
     this.worker.onerror = () => this.fail();
     this.worker.onmessageerror = () => this.fail();
     return this.worker;
   }
 
-  open(args, key) {
+  open(args: Record<string, any>, key: string) {
     this.key = key;
     this.gen += 1;
     this.clock = 0;
@@ -496,7 +520,7 @@ export class Neighbours {
   // Once a frame: the match clock moves on by dt (0 while the match is paused), and the
   // worker is asked for what happened by then unless it is still busy with the last
   // ask. Never waits.
-  tick(dt) {
+  tick(dt: number) {
     if (this.failed || !this.worker) return;
     if (this.pending) {
       const wait =
@@ -518,7 +542,7 @@ export class Neighbours {
     });
   }
 
-  onMessage(m) {
+  onMessage(m: Action) {
     if (!m || this.failed) return;
     if (m.type === "closed") {
       if (this.ending) this.end();

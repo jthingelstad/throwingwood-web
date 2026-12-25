@@ -20,7 +20,8 @@ const NAMES = wordTable({
 });
 
 // Mode `id`'s name, or null for one this page does not carry.
-export const modeName = (id) => (hasMode(id) ? NAMES[id] : null);
+export const modeName = (id: string | undefined) =>
+  hasMode(id) ? NAMES[id!] : null;
 
 // Modes this page carries that the site does not open yet, whatever its engine plays: the
 // deploy build leaves them out of the page's `modeEngine.modes` (tools/build.mjs), so
@@ -31,7 +32,7 @@ export const NOT_OPEN: any[] = [];
 const loaded = new Map<any, any>();
 
 // Whether this page carries mode `id`.
-export const hasMode = (id) =>
+export const hasMode = (id: string | undefined | null) =>
   typeof id === "string" && Object.hasOwn(MODES, id);
 
 // Every mode this page carries, in the home screen's order.
@@ -39,7 +40,7 @@ export const modeIds = () => Object.keys(MODES);
 
 // The modes an account may play here, in the home screen's order: what the api's
 // `account.modes` lists (absent for nearly everybody) and this page carries.
-export function modesFor(account) {
+export function modesFor(account: Record<string, any> | null) {
   const mine = Array.isArray(account?.modes) ? account.modes : [];
   return modeIds().filter((id) => mine.includes(id));
 }
@@ -47,10 +48,12 @@ export function modesFor(account) {
 // Mode `id`'s module, its code fetched the first time it is asked for. Rejects for an id
 // this page does not carry, and when the code cannot be fetched (asked again, it tries
 // again).
-export function loadMode(id) {
+export function loadMode(id: string) {
   if (!hasMode(id)) return Promise.reject(new Error("no such mode"));
   if (!loaded.has(id)) {
-    const p = MODES[id]().then((m) => m.default);
+    const p = (MODES as Record<string, any>)
+      [id]()
+      .then((m: Record<string, any>) => m.default);
     p.catch(() => loaded.delete(id));
     loaded.set(id, p);
   }

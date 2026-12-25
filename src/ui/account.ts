@@ -61,14 +61,14 @@ export const ACCOUNT_TEXT = wordTable({
   notNow: "NOT NOW",
   back: "BACK",
   codeTitle: "Check your email",
-  codeLead: (email) =>
+  codeLead: (email: string) =>
     sentence`We sent a code to ${email}. Type it here, or tap the link in the email.`,
   code: "Six-digit code",
   codeWorks: "The code works for 15 minutes.",
   newCode: "Send a new one",
   newCodeNow: "Send a new code",
   codeWrong: "That code didn't work. Check the newest email.",
-  signedInAs: (email) => sentence`Signed in as ${email}.`,
+  signedInAs: (email: string) => sentence`Signed in as ${email}.`,
   linkCopied: "Your profile's link is copied.",
   editCard: "EDIT",
   makeCard: "MAKE YOUR PROFILE",
@@ -81,7 +81,7 @@ export const ACCOUNT_TEXT = wordTable({
   // asking first (the Confirms board)
   removeTitle: "Delete your account?",
   removeGoes: "Your name, profile, badges and pitches go for good.",
-  removeStays: (tag) =>
+  removeStays: (tag: string) =>
     sentence`Games you played stay in the other players' logs under your tag, ${tag}.`,
   removeFinal: "This can't be undone.",
   everywhereTitle: "Sign out everywhere?",
@@ -94,7 +94,7 @@ export const ACCOUNT_TEXT = wordTable({
   unkind: "Pick another name. That one isn't kind.",
   king: "Your king",
   kingFirst: "Pick a king to save.",
-  kingNote: (name, n) =>
+  kingNote: (name: string, n: any) =>
     name
       ? sentence`${name}. ${n} to pick from, swipe for more.`
       : sentence`${n} to pick from, swipe for more.`,
@@ -109,7 +109,8 @@ export const ACCOUNT_TEXT = wordTable({
 const T = ACCOUNT_TEXT;
 
 // How many avatars there are to pick from
-const avatarCount = (choices) => avatarChoices(choices).length;
+const avatarCount = (choices: any[] | undefined) =>
+  avatarChoices(choices).length;
 
 export const NEWSLETTER = wordRows([
   ["on", "On"],
@@ -119,8 +120,8 @@ export const NEWSLETTER = wordRows([
 // A card over everything under `root`, modal: the rest is inert while it is open,
 // Escape and a tap outside close it, and the keyboard goes back where it was.
 export function overlay(
-  root,
-  body,
+  root: any,
+  body: Record<string, any>,
   { onClose = null, test = null }: { onClose?: any; test?: any } = {},
 ) {
   const opener = document.activeElement as HTMLElement;
@@ -136,13 +137,13 @@ export function overlay(
     if (opener && opener !== document.body && opener.isConnected)
       opener.focus({ preventScroll: true });
   };
-  scrim.addEventListener("keydown", (e) => {
+  scrim.addEventListener("keydown", (e: any) => {
     if (!keyNamed("back", e)) return;
     // the card's own: the Settings card and the menu under it keep theirs
     e.stopPropagation();
     close();
   });
-  scrim.addEventListener("pointerdown", (e) => {
+  scrim.addEventListener("pointerdown", (e: any) => {
     if (e.target === scrim) close();
   });
   scrim.closeLayer = close;
@@ -158,10 +159,10 @@ export function overlay(
   return { close, scrim };
 }
 
-const status = (test) =>
+const status = (test: string) =>
   h("p.account-status", { role: "status", "data-test": test });
 
-function check(label, test) {
+function check(label: Record<string, any>, test: string) {
   const input = h("input.account-check", {
     type: "checkbox",
     "data-test": test,
@@ -175,7 +176,7 @@ function check(label, test) {
 // ---------- signing in ----------
 
 export function openSignIn(
-  root,
+  root: any,
   {
     api,
     turnstile = null,
@@ -206,7 +207,7 @@ export function openSignIn(
   });
   askEmail(startEmail);
 
-  function askEmail(value) {
+  function askEmail(value: string) {
     let token: any = null;
     let appleBusy = false;
     const email = h("input.account-field", {
@@ -240,7 +241,7 @@ export function openSignIn(
       send.classList.toggle("go", !send.disabled);
     };
     email.addEventListener("input", update);
-    email.addEventListener("keydown", (e) => {
+    email.addEventListener("keydown", (e: any) => {
       if (keyNamed("submit", e) && !send.disabled) go();
     });
     body.replaceChildren(
@@ -273,14 +274,14 @@ export function openSignIn(
         AppleAccess,
         {
           api,
-          onBusy: (busy) => {
+          onBusy: (busy: boolean) => {
             appleBusy = busy;
             body.classList.toggle("apple-busy", busy);
             email.disabled = news.input.disabled = busy;
             update();
           },
           onEmail: () => email.focus(),
-          onSignedIn: (account) => {
+          onSignedIn: (account: any) => {
             ov.close();
             onSignedIn?.(account);
           },
@@ -294,7 +295,7 @@ export function openSignIn(
       mountTurnstile(box, {
         sitekey: turnstile.sitekey,
         script: turnstile.script,
-        onToken: (t) => {
+        onToken: (t: any) => {
           token = t;
           update();
         },
@@ -347,7 +348,7 @@ export function openSignIn(
 
   // The code: six boxes over one real field (it takes a paste and the code a phone
   // offers), the next box ringed in marigold
-  function askCode(address) {
+  function askCode(address: any) {
     const code = h("input.account-code-input", {
       type: "text",
       inputmode: "numeric",
@@ -403,7 +404,7 @@ export function openSignIn(
     });
     code.addEventListener("focus", paint);
     code.addEventListener("blur", paint);
-    code.addEventListener("keydown", (e) => {
+    code.addEventListener("keydown", (e: any) => {
       if (keyNamed("submit", e) && !enter.disabled) go();
     });
     const works = h(
@@ -452,7 +453,7 @@ export function openSignIn(
               askEmail(address);
               body.querySelector("[data-first]").focus();
             },
-            onSignedIn: (account) => {
+            onSignedIn: (account: any) => {
               ov.close();
               onSignedIn?.(account);
             },
@@ -546,7 +547,7 @@ export function citySearch({
       if (mine !== asked) return;
       said.textContent = places.length ? "" : T.cityNone;
       list.replaceChildren(
-        ...places.map((p, i) =>
+        ...places.map((p: Record<string, any> | null, i: any) =>
           button(
             cityText(p),
             () => {
@@ -579,7 +580,7 @@ export function citySearch({
 }
 
 export function openCardEditor(
-  root,
+  root: any,
   {
     api,
     names,
@@ -663,7 +664,7 @@ export function openCardEditor(
   const kings = kingPicker({
     choices,
     value: king,
-    onPick: (v) => {
+    onPick: (v: any) => {
       king = v;
       update();
       missing();
@@ -750,7 +751,7 @@ export function openCardEditor(
 // DELETE ACCOUNT asks first (the Confirms board): what goes, what stays, CANCEL quiet
 // and DELETE ACCOUNT plain, never marigold.
 export function confirmDelete(
-  root,
+  root: any,
   { api, onGone, tag = null }: { api?: any; onGone?: any; tag?: any },
 ) {
   return confirmSheet(root, {
@@ -771,7 +772,7 @@ export function confirmDelete(
 }
 
 // SIGN OUT EVERYWHERE asks first, the same way. onYes() does it.
-export function confirmSignOutAll(root, { onYes }: { onYes?: any }) {
+export function confirmSignOutAll(root: any, { onYes }: { onYes?: any }) {
   return confirmSheet(root, {
     title: T.everywhereTitle,
     lines: [T.everywhereLead],
@@ -782,7 +783,7 @@ export function confirmSignOutAll(root, { onYes }: { onYes?: any }) {
 }
 
 // Everything the api keeps about the account, as a file.
-export function saveFile(name, data) {
+export function saveFile(name: any, data: any) {
   const url = URL.createObjectURL(
     new Blob([JSON.stringify(data, null, 2) + "\n"], {
       type: "application/json",
@@ -852,7 +853,7 @@ export function accountModel({
   game?: any;
   pitchHref?: (...args: any[]) => any;
 }) {
-  let account;
+  let account: any;
   let mine: any = null; // the api's badges answer, once in
   let listed: any = null; // account/pitches (3.0), once in
   let earned: any = null; // account/chips, once in
@@ -861,7 +862,7 @@ export function accountModel({
   const changed = () => {
     for (const fn of [...listeners]) fn();
   };
-  const say = (words) => {
+  const say = (words: string) => {
     said = words;
     changed();
   };
@@ -875,7 +876,7 @@ export function accountModel({
   };
   // every badge: the served list (/badges.json, src/net/badge-list.ts) once it is in,
   // else the newest engine's (badges.list, read once)
-  let defs;
+  let defs: any;
   const badgeList = () => {
     if (defs === undefined) {
       try {
@@ -888,7 +889,7 @@ export function accountModel({
     return servedBadges(defs);
   };
 
-  const openCard = (p) =>
+  const openCard = (p: Record<string, any>) =>
     openPitchCard(root, {
       code: p.code,
       api: pitches,
@@ -898,14 +899,14 @@ export function accountModel({
       onChanged: () => loadPitches(account),
     });
 
-  function set(next, words = "") {
+  function set(next: any, words = "") {
     account = next;
     said = words;
     changed();
     onAccount?.(account ?? null);
   }
 
-  async function run(fn) {
+  async function run(fn: (...args: any[]) => any) {
     try {
       const r = await fn();
       set(r.account ?? account);
@@ -922,7 +923,7 @@ export function accountModel({
     openSignIn(root, {
       api,
       turnstile,
-      onSignedIn: (acc) => {
+      onSignedIn: (acc: Record<string, any>) => {
         loadPitches(acc);
         set(acc);
         if (!acc?.card) editCard(true);
@@ -930,7 +931,7 @@ export function accountModel({
     });
   }
 
-  function editCard(first) {
+  function editCard(first: boolean) {
     openCardEditor(root, {
       api,
       names,
@@ -938,7 +939,7 @@ export function accountModel({
       account,
       name: device?.name,
       first,
-      onSaved: (acc) => {
+      onSaved: (acc: Record<string, any>) => {
         set(acc);
         // the device keeps generated names alone: a typed card name stays the card's
         if (acc?.card?.name && names?.passes?.("player", acc.card.name))
@@ -951,19 +952,19 @@ export function accountModel({
   // The pitches belong to one account: cleared when it changes, fetched for the new one,
   // and an earlier account's late answer is dropped.
   let pitchesFor = 0;
-  function loadPitches(acc) {
+  function loadPitches(acc: any) {
     loadChips(acc);
     const ask = ++pitchesFor;
     listed = null;
     if (!acc || !pitches) return;
-    const fresh = (list) => {
+    const fresh = (list: any) => {
       if (ask !== pitchesFor) return;
       listed = list;
       if (account) changed();
     };
     pitches
       .myPitches({ cached: true, onFresh: fresh })
-      .then((list) => {
+      .then((list: any) => {
         if (ask !== pitchesFor) return;
         listed = list;
         if (account) changed();
@@ -973,7 +974,7 @@ export function accountModel({
 
   // Chips the same way, one account's at a time.
   let chipsFor = 0;
-  function loadChips(acc) {
+  function loadChips(acc: any) {
     const ask = ++chipsFor;
     earned = null;
     if (!chips) return;
@@ -985,14 +986,14 @@ export function accountModel({
     chips
       .mine({
         cached: true,
-        onFresh: (answer) => {
+        onFresh: (answer: Record<string, any> | null) => {
           if (ask !== chipsFor) return;
           earned = answer;
           notePreview(answer);
           if (account) changed();
         },
       })
-      .then((answer) => {
+      .then((answer: Record<string, any> | null) => {
         if (ask !== chipsFor) return;
         earned = answer;
         notePreview(answer);
@@ -1016,7 +1017,7 @@ export function accountModel({
     }
   }
 
-  async function changedMethods(id, pending) {
+  async function changedMethods(id: any, pending: any) {
     const result = await pending;
     if (account?.id === id && result.account?.id === id) set(result.account);
   }
@@ -1032,23 +1033,23 @@ export function accountModel({
 
   // the kept answers at once (src/net/read-cache.ts), each asked again behind them;
   // a different account in the fresh answer starts over with it
-  const heardAccount = (acc) => {
+  const heardAccount = (acc: Record<string, any>) => {
     loadPitches(acc);
     set(acc);
     if (acc && badges) {
-      const fresh = (b) => {
+      const fresh = (b: any) => {
         if (account?.id !== acc.id) return;
         mine = b;
         changed();
       };
       badges
         .mine({ cached: true, onFresh: fresh })
-        .then((b) => {
+        .then((b: any) => {
           mine = b;
           if (account) changed();
         })
         .catch(() => {});
-      loadBadgeList().then((l) => {
+      loadBadgeList().then((l: any) => {
         if (l && mine && account) changed();
       });
     }
@@ -1056,13 +1057,13 @@ export function accountModel({
   api
     .me({
       cached: true,
-      onFresh: (acc) => {
+      onFresh: (acc: Record<string, any>) => {
         if ((acc?.id ?? null) !== (account?.id ?? null)) heardAccount(acc);
         else set(acc);
       },
     })
     .then(heardAccount)
-    .catch((err) => {
+    .catch((err: any) => {
       set(null, accountWords(err));
     });
   return {
@@ -1085,7 +1086,7 @@ export function accountModel({
     sceneNames,
     signIn,
     appleApi: api,
-    async appleLinked(id) {
+    async appleLinked(id: any) {
       const updated = await api.me();
       if (
         account?.id !== id ||
@@ -1100,12 +1101,13 @@ export function accountModel({
     signOut: () => signOut(false),
     signOutAll: () => confirmSignOutAll(root, { onYes: () => signOut(true) }),
     download,
-    startRecovery: (id, email) => api.startRecovery(id, email),
-    verifyRecovery: (id, email, code) =>
+    startRecovery: (id: any, email: any) => api.startRecovery(id, email),
+    verifyRecovery: (id: any, email: any, code: any) =>
       changedMethods(id, api.verifyRecovery(id, email, code)),
-    checkDisconnect: (id, method) => api.checkDisconnect(id, method),
-    disconnect: (id, method) => changedMethods(id, api.disconnect(id, method)),
-    setNewsletter: (on) => run(() => api.setNewsletter(!!on)),
+    checkDisconnect: (id: any, method: any) => api.checkDisconnect(id, method),
+    disconnect: (id: any, method: any) =>
+      changedMethods(id, api.disconnect(id, method)),
+    setNewsletter: (on: any) => run(() => api.setNewsletter(!!on)),
     remove: () =>
       confirmDelete(root, {
         api,
@@ -1120,7 +1122,7 @@ export function accountModel({
     openPitch: openCard,
     allPitches: () =>
       listed && openYourPitches(root, { list: listed, open: openCard }),
-    listen(fn) {
+    listen(fn: any) {
       listeners.add(fn);
       return () => listeners.delete(fn);
     },

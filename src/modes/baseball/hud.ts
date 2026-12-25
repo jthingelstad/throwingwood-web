@@ -1,6 +1,7 @@
 // What is always on screen: the line score in the place of Kubb's score plate, its lights
 // for batons and strikes, and the line under it. And the question the lag leaves: its
 // winner bats first or last.
+import type { ModeContext } from "../types.ts";
 import { phrase, sentence } from "../../game/translate.ts";
 import { button, clear, h } from "../../ui/dom.ts";
 import { bump } from "../../ui/motion.ts";
@@ -15,8 +16,8 @@ import {
 } from "./words.ts";
 import { flashEl } from "./moments.ts";
 
-export function hud(ctx, park) {
-  const name = (X) => ctx.side(X).name;
+export function hud(ctx: ModeContext, park: Record<string, any>) {
+  const name = (X: string) => ctx.side(X).name;
   const table = h("div.bb-table");
   const foot = h("div.bb-foot");
   const plate = h("div.bb-plate", { "data-test": "line-score" }, table, foot);
@@ -50,7 +51,7 @@ export function hud(ctx, park) {
   let was: any = null; // the view shown before
   let opening: any = null;
 
-  function footOf(view) {
+  function footOf(view: Record<string, any>) {
     if (view.phase === "lag" || view.phase === "choose")
       return [
         h("span", phrase("One baton each at the king")),
@@ -101,7 +102,7 @@ export function hud(ctx, park) {
     ];
   }
 
-  function update(view, need) {
+  function update(view: Record<string, any>, need: Record<string, any> | null) {
     park.view = view;
     const names = [name("A"), name("B")];
     const next = JSON.stringify([
@@ -155,7 +156,10 @@ export function hud(ctx, park) {
     was = view;
   }
 
-  function question(view, need) {
+  function question(
+    view: Record<string, any>,
+    need: Record<string, any> | null,
+  ) {
     const chooser = view.chooser;
     const mine = chooser && ctx.mySide() === chooser && !need?.cpu;
     const open = mine ? "mine" : sentence`theirs ${name(chooser ?? "A")}`;
@@ -176,13 +180,13 @@ export function hud(ctx, park) {
       );
       return;
     }
-    const send = (bat) => {
+    const send = (bat: any) => {
       const said = ctx.act({ act: "choose", bat });
       if (said?.ok === false)
         why.textContent = phrase("Try again in a moment.");
     };
     const why = h("p.bb-why", { role: "status" });
-    const pick = (bat, title, line, kind) =>
+    const pick = (bat: string, title: any, line: any, kind: string) =>
       button("", () => send(bat), `${kind} bb-bat`, {
         "data-test": `bat-${bat}`,
         "aria-label": `${title}: ${line}`,

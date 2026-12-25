@@ -10,23 +10,23 @@ import { phrase, sentence, wordTable } from "../game/translate.ts";
 import { ONLINE_NOTE } from "../site/versions.ts";
 
 // "Hanna", "Hanna and Ola", "Hanna, Ola and Per" (as src/net/pitch.ts says names).
-const namesLine = (names) =>
+const namesLine = (names: any) =>
   names.length < 2
     ? (names[0] ?? "")
     : sentence`${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 
-function olderMatchOn(where, watch = true) {
+function olderMatchOn(where: string, watch = true) {
   return sentence`This match is on an older version of Throwing Wood, which this ${where} no longer plays. ${
     watch ? phrase("You can watch it, and play") : phrase("You can play")
   } the next one once everyone has updated.`;
 }
 
-const withNote = (line, note) => (note ? `${line} ${note}` : line);
+const withNote = (line: any, note: any) => (note ? `${line} ${note}` : line);
 
 export const UPDATE_WORDS = Object.freeze(
   wordTable({
     // what everyone but the host reads in the lobby
-    someone: (n, note = ONLINE_NOTE) =>
+    someone: (n: any, note = ONLINE_NOTE) =>
       withNote(
         n > 1
           ? phrase(
@@ -38,7 +38,7 @@ export const UPDATE_WORDS = Object.freeze(
         note,
       ),
     // what the host reads: who, by the names the lobby shows
-    host: (names, note = ONLINE_NOTE) =>
+    host: (names: any, note = ONLINE_NOTE) =>
       withNote(
         sentence`${namesLine(names)} ${names.length > 1 ? "need" : "needs"} to update Throwing Wood before this pitch can start.`,
         note,

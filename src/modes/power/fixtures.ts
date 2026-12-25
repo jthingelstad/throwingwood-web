@@ -1,7 +1,13 @@
 // Power Kubb's views as the engine gives them (modes/power/mode.lua there), made by hand:
 // what /modes-dev/ steps through (docs/MODES.md) and the tests read. Never loaded by the
 // game. The pieces are the Kubb engine's, so an effect names one of its kubbs.
-const M = (id, name, kind, cost, aim?) => ({ id, name, kind, cost, aim });
+const M = (
+  id: string,
+  name: string,
+  kind: string,
+  cost: number,
+  aim?: string,
+) => ({ id, name, kind, cost, aim });
 export const MOVES = [
   M("lowg", "Low G's", "world", 60),
   M("bonus", "Bonus Baton", "baton", 120),
@@ -26,7 +32,7 @@ const WORDS = {
 export const OWN = ["a1", "a2", "a3", "a4", "a5"];
 export const THEIRS = ["b1", "b2", "b3", "b4", "b5"];
 
-export function at(A, B, more: any = {}) {
+export function at(A: number, B: number, more: any = {}) {
   const armed = more.armed ?? null;
   const side = more.side ?? "A";
   const have = side === "A" ? A : B;
@@ -47,7 +53,7 @@ export function at(A, B, more: any = {}) {
       const why = armed ? "armed" : m.cost > have ? "power" : undefined;
       const e: Record<string, any> = {
         ...m,
-        words: WORDS[m.id],
+        words: (WORDS as Record<string, any>)[m.id],
         ok: !why,
         why,
       };
@@ -62,20 +68,20 @@ export function at(A, B, more: any = {}) {
     ...more,
   };
 }
-const earn = (side, amount, why, kubb?) => ({
+const earn = (side: string, amount: number, why: string, kubb?: string) => ({
   kind: "earn",
   side,
   amount,
   why,
   kubb,
 });
-const buy = (side, move) => ({
+const buy = (side: string, move: string) => ({
   kind: "buy",
   side,
   move,
   cost: MOVES.find((m) => m.id === move)!.cost,
 });
-const shield = (side, kubb) => ({
+const shield = (side: string, kubb: string) => ({
   id: 1,
   move: "shield",
   side,
@@ -84,7 +90,7 @@ const shield = (side, kubb) => ({
   ends: 2,
 });
 
-const bought = (label, move, more) => ({
+const bought = (label: string, move: string, more: Record<string, any>) => ({
   label,
   view: at(90, 130, { events: [buy("A", move)], ...more }),
 });
@@ -219,8 +225,10 @@ export default {
       view: at(160, 280),
     },
   ],
-  act(action, view) {
-    const move = view.moves.find((m) => m.id === action.move);
+  act(action: Record<string, any>, view: Record<string, any>) {
+    const move = view.moves.find(
+      (m: Record<string, any>) => m.id === action.move,
+    );
     if (action.act !== "buy" || !move) return { ok: false, why: "none" };
     if (!move.ok) return { ok: false, why: move.why };
     const { kubb, x, y } = action;

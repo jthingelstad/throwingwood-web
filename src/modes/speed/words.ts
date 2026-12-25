@@ -7,7 +7,7 @@
 // running clock, 2 for a finished time (FINISH), 3 to part two that read the same.
 import { decimal, phrase, sentence, wordTable } from "../../game/translate.ts";
 export function clock(
-  ms,
+  ms: number | null,
   {
     tenths = true,
     digits = tenths ? 1 : 0,
@@ -30,12 +30,12 @@ export function clock(
 export const FINISH = 2;
 
 // A finished time, ms: 21.60.
-export const finish = (ms) => clock(ms, { digits: FINISH });
+export const finish = (ms: number) => clock(ms, { digits: FINISH });
 
 // Two finished times written side by side: hundredths, or thousandths for both when
 // they would read the same in hundredths. Only the shown numbers; the engine's own
 // times decide who won.
-export function finishes(a, b) {
+export function finishes(a: number | null, b: number | null) {
   const same =
     a != null &&
     b != null &&
@@ -47,20 +47,20 @@ export function finishes(a, b) {
 }
 
 // A gap, ms, as a short number: 1.4, 12.0.
-export const gapOf = (ms) => decimal((Math.abs(ms) / 1000).toFixed(1));
+export const gapOf = (ms: number) => decimal((Math.abs(ms) / 1000).toFixed(1));
 
 // How far a lane is through its race: one for each baseline kubb down, one more for the
 // king. The splits are the times of those, in order.
-export const progressOf = (lane, kubbs = KUBBS) =>
+export const progressOf = (lane: Record<string, any>, kubbs = KUBBS) =>
   Math.max(lane?.splits?.length ?? 0, kubbs - (lane?.left ?? kubbs));
 
 // The baseline's kubbs: the race's rule, so the race view's number when it gives one.
 export const KUBBS = 5;
-export const kubbsOf = (view) => view?.kubbs ?? KUBBS;
+export const kubbsOf = (view: Record<string, any>) => view?.kubbs ?? KUBBS;
 
 // Who is ahead, from lane `me`'s side: { lead: 1 | 0 | -1, words, kubbs?, ms? }.
 // More down is ahead; level on kubbs, the one who got there sooner is.
-export function standing(me, them) {
+export function standing(me: Record<string, any>, them: Record<string, any>) {
   if (!me || !them) return null;
   const a = progressOf(me);
   const b = progressOf(them);
@@ -84,12 +84,12 @@ export function standing(me, them) {
 }
 
 // The other lane: in a race of two, the one that is not `side`.
-export const otherOf = (side) => (side === "B" ? "A" : "B");
+export const otherOf = (side: string) => (side === "B" ? "A" : "B");
 
 // This browser's best King Race, ms, kept where nothing else reads it. A best is a
 // finished race's time; a race lost to an early king or the clock is no time.
-const KEY = (game) => `tw.speed.best.${game || "kingrace"}`;
-export function bestOf(game) {
+const KEY = (game: string) => `tw.speed.best.${game || "kingrace"}`;
+export function bestOf(game: string) {
   try {
     const v = Number(localStorage.getItem(KEY(game)));
     return Number.isFinite(v) && v > 0 ? v : null;
@@ -98,7 +98,7 @@ export function bestOf(game) {
   }
 }
 // Keep `ms` if it beats the best: the best before it (null for the first).
-export function keepBest(game, ms) {
+export function keepBest(game: string, ms: number | undefined) {
   const before = bestOf(game);
   if (!Number.isFinite(ms) || ms <= 0) return before;
   if (before == null || ms < before) {
@@ -119,13 +119,13 @@ export const WORDS = wordTable({
   ready: "On your marks",
   go: "GO",
   open: "King's open",
-  openThem: (who) => sentence`${who}'s king is open`,
+  openThem: (who: any) => sentence`${who}'s king is open`,
   finish: "Finish",
   photo: "Photo finish",
   dead: "Dead heat",
   deadWhy: "Level to the last thousandth",
   early: "Early king",
-  earlyThem: (who) => sentence`${who} toppled the king early`,
+  earlyThem: (who: any) => sentence`${who} toppled the king early`,
   time: "Time",
   rematch: "PLAY AGAIN",
   paused: "Paused",

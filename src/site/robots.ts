@@ -52,7 +52,7 @@ Allow: /
 `;
 }
 
-export function robotsTxt(origin) {
+export function robotsTxt(origin: string) {
   return `User-agent: *
 ${CRAWL_BLOCKED.map((path) => `Disallow: ${path}`).join("\n")}
 Allow: /

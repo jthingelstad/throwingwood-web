@@ -72,7 +72,10 @@ const CHEVRON = () => {
 };
 
 // The Backyard's line: "Beach · you vs Club Bot", "Park · 2 v 2 with bots".
-export function backyardLine(saved, sceneName) {
+export function backyardLine(
+  saved: Record<string, any>,
+  sceneName: (...args: any[]) => any,
+) {
   const lineup = lineupOf(saved ?? {});
   const scene = sceneName(saved?.scene ?? "day");
   const vs =
@@ -83,7 +86,7 @@ export function backyardLine(saved, sceneName) {
 }
 
 export function mountPickPitch(
-  root,
+  root: any,
   {
     base = null,
     carry = "",
@@ -125,7 +128,7 @@ export function mountPickPitch(
   const field = form?.querySelector("input");
   const filtersEl = root.querySelector("[data-pick-filters]");
   const scenesEl = root.querySelector("[data-pick-scenes]");
-  const link = (path) =>
+  const link = (path: any) =>
     carry ? `${path}${path.includes("?") ? "&" : "?"}${carry}` : path;
 
   // the Backyard row: its scene's picture and the lineup's line
@@ -161,8 +164,8 @@ export function mountPickPitch(
   // ---- drawing ----
 
   // each scene's own picture (src/ui/scene-picture.ts), as everywhere else
-  const pic = (id) => scenePicture(id ?? "day", { cls: "pick-pic" });
-  const lineEl = (row) => {
+  const pic = (id: string) => scenePicture(id ?? "day", { cls: "pick-pic" });
+  const lineEl = (row: any) => {
     const parts = rowLine(row, { sceneName, filter });
     const out: any[] = [];
     parts.forEach((p, i) => {
@@ -173,7 +176,7 @@ export function mountPickPitch(
     return h("span.pick-row-line", out);
   };
   const rowEl = (
-    row,
+    row: Record<string, any>,
     { fallbackRow = false }: { fallbackRow?: boolean } = {},
   ) => {
     const t = rowTitle(row, house);
@@ -264,7 +267,7 @@ export function mountPickPitch(
       text = null,
       actions = [],
     }: { title?: any; text?: any; actions?: any[] },
-    test,
+    test: string,
   ) =>
     h(
       "div.pick-state",
@@ -467,7 +470,7 @@ export function mountPickPitch(
     if (!cursor) schedule();
   }
 
-  function show(answer, cursor) {
+  function show(answer: Record<string, any> | null, cursor: any) {
     const a = readList(answer);
     rows = appendRows(cursor ? rows : [], a.pitches);
     next = a.next;
@@ -487,12 +490,12 @@ export function mountPickPitch(
   const shownFilters = new Set(
     FILTERS.slice(0, FILTERS_SHOWN).map(([id]) => id),
   );
-  const moreKey = (e) => {
+  const moreKey = (e: any) => {
     if (!keyNamed("back", e)) return;
     e.stopPropagation?.();
     showMore(false);
   };
-  function showMore(on) {
+  function showMore(on: boolean) {
     if (!moreCard) return;
     moreCard.hidden = !on;
     moreBtn?.setAttribute("aria-expanded", String(on));
@@ -507,7 +510,7 @@ export function mountPickPitch(
         moreBtn?.focus?.({ preventScroll: true });
     }
   }
-  moreCard?.addEventListener("pointerdown", (e) => {
+  moreCard?.addEventListener("pointerdown", (e: any) => {
     if (e.target === moreCard) showMore(false);
   });
   moreCard
@@ -515,7 +518,7 @@ export function mountPickPitch(
     ?.addEventListener("click", () => showMore(false));
   moreBtn?.addEventListener("click", () => showMore(moreCard?.hidden ?? false));
 
-  const pressFilter = (id) => {
+  const pressFilter = (id: string) => {
     filter = id;
     for (const b of filtersEl.querySelectorAll("[data-filter]"))
       b.setAttribute("aria-pressed", String(b.dataset.filter === id));
@@ -545,7 +548,7 @@ export function mountPickPitch(
     if (filter === "near" && !point) return askNear();
     return ask();
   }
-  filtersEl?.addEventListener("click", (e) => {
+  filtersEl?.addEventListener("click", (e: any) => {
     const b = e.target.closest("[data-filter]");
     if (b && moreCard?.contains?.(b)) showMore(false);
     if (!b || b.dataset.filter === filter) return;
@@ -595,7 +598,7 @@ export function mountPickPitch(
       ask();
     }, SEARCH_MS);
   });
-  form?.addEventListener("submit", (e) => {
+  form?.addEventListener("submit", (e: any) => {
     e.preventDefault();
     clearTimeout(searchTimer);
     const typed = field.value;
@@ -644,7 +647,7 @@ export function mountPickPitch(
   // The no-script launcher ships in English. Only bind the known controls,
   // never card names, search input, or lists filled by the server.
   function captions() {
-    const put = (sel, text) => {
+    const put = (sel: string, text: string | null | undefined) => {
       const el = root.querySelector(sel);
       if (el) el.textContent = phrase(text);
     };
@@ -691,14 +694,14 @@ export function mountPickPitch(
   ask();
 
   return {
-    setSignedIn(v) {
+    setSignedIn(v: boolean) {
       const was = you;
       you = !!v;
       // a sign-in here (or out) asks again: the list is ranked for the player
       if (was !== null && was !== you) ask();
       else if (state === "signed-out" && you) ask();
     },
-    setHouse(names) {
+    setHouse(names: Record<string, any>) {
       house = names ?? {};
       if (state === "ready") draw();
     },

@@ -19,6 +19,8 @@
 //                                               and buying (src/ui/look/locker.tsx)
 //   emotePreview({ catalog, sounds })           one emote played in the Shop's card
 //   mostUsedSection(list, { title, test })      Most used, or null when there is none
+import type { Action } from "../engine/answers.ts";
+import type { EmoteCount } from "../net/api-answers.ts";
 import {
   localeFor,
   phrase,
@@ -41,7 +43,7 @@ import {
   topUsed,
 } from "../net/emotes.ts";
 
-const count = (n) => Number(n || 0).toLocaleString(localeFor("en-US"));
+const count = (n: number) => Number(n || 0).toLocaleString(localeFor("en-US"));
 
 // the tail-free bubble, served with the site: the last stand-in when a catalog names
 // neither it nor the crowd's
@@ -52,15 +54,15 @@ export const EMOTES_TEXT = wordTable({
   title: "Emotes",
   shopKicker: "EMOTES",
   shopRow: "Emotes",
-  shopRowLine: (owned, all) => sentence`${owned} of ${all} yours`,
-  balance: (n) => `${count(n)} ${phrase(n === 1 ? "chip" : "chips")}`,
-  price: (n) => count(n),
+  shopRowLine: (owned: any, all: any) => sentence`${owned} of ${all} yours`,
+  balance: (n: number) => `${count(n)} ${phrase(n === 1 ? "chip" : "chips")}`,
+  price: (n: number) => count(n),
   tabs: wordRows([
     ["collection", "Collection"],
     ["market", "Shop"],
   ]),
   favorites: "Favorites",
-  favCount: (n) => sentence`${n} of 8`,
+  favCount: (n: any) => sentence`${n} of 8`,
   favHelp: "You send these in a match. Tap one to take it off.",
   more: "More of yours",
   moreHelp: "Tap one to make it a favorite.",
@@ -71,9 +73,9 @@ export const EMOTES_TEXT = wordTable({
   owned: "Owned",
   got: "Yours!",
   fresh: "NEW",
-  short: (n) => sentence`Need ${count(n)} more`,
+  short: (n: number) => sentence`Need ${count(n)} more`,
   replay: "Replay",
-  card: (name, n) => sentence`${name}, ${count(n)} chips`,
+  card: (name: string, n: number) => sentence`${name}, ${count(n)} chips`,
   allBought: "You have every emote. Nice!",
   noChips: "Need more chips",
   shopShut: "Shop closed",
@@ -87,12 +89,13 @@ export const EMOTES_TEXT = wordTable({
   }),
   mostUsed: "Most used",
   mostUsedHere: "Most used here",
-  times: (n) => (n === 1 ? phrase("1 time") : sentence`${count(n)} times`),
+  times: (n: number) =>
+    n === 1 ? phrase("1 time") : sentence`${count(n)} times`,
   crowd: "CROWD",
   // the picker's pages (web 3.2.x): the favorites, then every other emote owned
   pagePrevious: "Previous emotes",
   pageNext: "More emotes",
-  page: (i, n) => sentence`Page ${i} of ${n}`,
+  page: (i: number, n: number) => sentence`Page ${i} of ${n}`,
 });
 const T = EMOTES_TEXT;
 
@@ -103,7 +106,7 @@ export const reduced = () =>
 // The bubble every list draws under a still: the catalog's tail-free one in the
 // emote's tier's outline (docs/EMOTES.md), else the plain one, else the crowd's, never
 // none. With no emote (an empty favorite's place) the plain one.
-export const listShell = (cat, e: any = null) =>
+export const listShell = (cat: Record<string, any> | null, e: any = null) =>
   (e?.tier ? cat?.tierShells?.[e.tier]?.list : null) ??
   cat?.shells?.list ??
   cat?.shells?.crowd ??
@@ -111,8 +114,12 @@ export const listShell = (cat, e: any = null) =>
 
 // One emote as a list shows it: the bubble, then the still over it, the same 164 by
 // 124 box (CSS sizes it; the width and height only give the ratio)
-function emoteArt(e, cat, { lazy = true }: { lazy?: boolean } = {}) {
-  const img = (cls, src) =>
+function emoteArt(
+  e: Record<string, any>,
+  cat: Record<string, any> | null,
+  { lazy = true }: { lazy?: boolean } = {},
+) {
+  const img = (cls: string, src: string) =>
     h(`img.${cls}`, {
       src,
       alt: "",
@@ -136,7 +143,7 @@ function emoteArt(e, cat, { lazy = true }: { lazy?: boolean } = {}) {
 // `#ui:has(...)`): a card that dims it (a notice, the lobby, the winner card of a watched
 // match, the Backyard), the badge moment, the menu, a sheet, the report card, or a
 // replay. The end card leaves the pitch undimmed above it, so the button stays there.
-export function coveredByCard(ui) {
+export function coveredByCard(ui: Record<string, any>) {
   if (!ui) return false;
   if (ui.classList?.contains("replaying")) return true;
   for (const el of ui.children ?? []) {
@@ -163,7 +170,7 @@ export function coveredByCard(ui) {
 const ACTIVATE = new Set([...keysFor("select"), "NumpadEnter"]);
 const kept = new Set<any>(); // the codes whose press stayed here, until their release
 let watching = false;
-const keepPress = (e) => {
+const keepPress = (e: Action) => {
   kept.add(e.code);
   e.stopPropagation?.();
   // a release that reached the window (the focus moved on) forgets its press
@@ -172,11 +179,11 @@ const keepPress = (e) => {
     window.addEventListener("keyup", (u) => kept.delete(u.code));
   }
 };
-export const keepRelease = (e) => {
+export const keepRelease = (e: Action) => {
   if (!kept.delete(e.code)) return;
   e.stopPropagation?.();
 };
-const keepKey = (e) => {
+const keepKey = (e: Action) => {
   if (ACTIVATE.has(e.code) || keyNamed("select", e)) keepPress(e);
 };
 
@@ -229,7 +236,7 @@ export class EmoteBar {
     this.toggle.addEventListener("keydown", keepKey);
     this.toggle.addEventListener("keyup", keepRelease);
     this.bar = h("div.emote-bar", { hidden: true }, this.toggle);
-    catalog.load().then((cat) => {
+    catalog.load().then((cat: Record<string, any>) => {
       if (cat?.button?.url) this.img.src = cat.button.url;
     });
     if (!catalog.current()) this.img.src = "/art/emotes/button.png";
@@ -240,7 +247,7 @@ export class EmoteBar {
   }
 
   // shown at all: a signed-in member in a match
-  show(on) {
+  show(on: boolean) {
     this.home();
     if (on === this.shown) return;
     this.shown = on;
@@ -256,7 +263,7 @@ export class EmoteBar {
 
   // while something covers the pitch (coveredByCard): no button, no sheet. Never for
   // the aim: the button stays through your own throw
-  quiet(on) {
+  quiet(on: boolean) {
     if (on === this.quieted) return;
     this.quieted = on;
     this.sync();
@@ -301,13 +308,13 @@ export class EmoteBar {
     // focus goes back to the button after a key (a click's `detail` is 0), never
     // after a tap: a focused button would take the Space that throws next
     let swiped = false;
-    const pick = (id) => (e) => {
+    const pick = (id: string) => (e: Action) => {
       // the click that ends a swipe sends nothing
       if (swiped) return;
       this.close(e?.detail === 0);
       this.send(id);
     };
-    const tile = (id, lazy) => {
+    const tile = (id: string, lazy: boolean) => {
       const e = cat.byId.get(id);
       return h(
         "button.emote-tile",
@@ -329,7 +336,7 @@ export class EmoteBar {
           "data-test": i === 0 ? "emote-quick" : "emote-page",
           "data-page": String(i),
         },
-        ids.map((id) => tile(id, i > 0)),
+        ids.map((id: string) => tile(id, i > 0)),
       ),
     );
     const track = h("div.emote-track", pages);
@@ -367,7 +374,7 @@ export class EmoteBar {
           )
         : null;
     // page i shown: the others are inert (no focus, no tap, no screen reader)
-    const go = (i, { focus = null }: { focus?: any } = {}) => {
+    const go = (i: number, { focus = null }: { focus?: any } = {}) => {
       if (i < 0 || i >= pages.length) return;
       const hadTile = !!pages[at]?.contains?.(document.activeElement);
       const back = i < at;
@@ -394,11 +401,11 @@ export class EmoteBar {
     };
     // a swipe across the pages: one page on, or back, for a move mostly sideways
     let down: any = null;
-    view.addEventListener("pointerdown", (e) => {
+    view.addEventListener("pointerdown", (e: Action) => {
       swiped = false;
       down = { x: e.clientX ?? 0, y: e.clientY ?? 0 };
     });
-    view.addEventListener("pointerup", (e) => {
+    view.addEventListener("pointerup", (e: Action) => {
       if (!down) return;
       const dx = (e.clientX ?? 0) - down.x;
       const dy = (e.clientY ?? 0) - down.y;
@@ -426,11 +433,11 @@ export class EmoteBar {
     // see-through over the pitch: a tap outside the panel closes it and goes no
     // further (never a throw)
     const scrim = h("div.emote-pop-scrim", panel);
-    scrim.addEventListener("pointerdown", (e) => {
+    scrim.addEventListener("pointerdown", (e: Action) => {
       if (e.target === scrim) this.close(false);
     });
     // every key in the picker stays in it (the game's keys listen on the window)
-    scrim.addEventListener("keydown", (e) => {
+    scrim.addEventListener("keydown", (e: Action) => {
       keepPress(e);
       if (keyNamed("back", e)) this.close(true);
       // with no game listening (src/game/game-input.ts pages it first, as
@@ -454,11 +461,11 @@ export class EmoteBar {
   // ARC and TILT/SPIN plates, STAND, practice's tray, SKIP, the watcher's camera bar):
   // the button stays through your own aim, so the picker may open over it
   // (placePicker)
-  place(panel) {
+  place(panel: Record<string, any>) {
     const b = this.toggle.getBoundingClientRect?.();
     const u = this.ui.getBoundingClientRect?.();
     if (!b || !u || !u.width) return;
-    const rel = (r) => ({
+    const rel = (r: Record<string, any>) => ({
       left: r.left - u.left,
       top: r.top - u.top,
       right: r.right - u.left,
@@ -478,7 +485,7 @@ export class EmoteBar {
     panel.style.top = `${Math.round(at.top)}px`;
   }
 
-  close(refocus) {
+  close(refocus: boolean) {
     if (!this.sheet) return;
     this.sheet.remove();
     this.sheet = null;
@@ -515,8 +522,8 @@ export function placePicker({
   gap?: number;
 }) {
   const { w, h: ht } = size;
-  const x = (left) => Math.max(gap, Math.min(left, screen.w - w - gap));
-  const y = (top) => Math.max(gap, Math.min(top, screen.h - ht - gap));
+  const x = (left: number) => Math.max(gap, Math.min(left, screen.w - w - gap));
+  const y = (top: number) => Math.max(gap, Math.min(top, screen.h - ht - gap));
   const leftSide = clear.filter((r) => r.left < screen.w / 2);
   const pastLeft = Math.max(b.right, ...leftSide.map((r) => r.right)) + gap;
   const tries = [
@@ -525,12 +532,12 @@ export function placePicker({
     { left: b.right + gap, top: y(b.top) },
     { left: pastLeft, top: y(b.top) },
   ];
-  const fits = (p) =>
+  const fits = (p: { left: number; top: number }) =>
     p.left >= gap - 0.5 &&
     p.top >= gap - 0.5 &&
     p.left + w <= screen.w - gap + 0.5 &&
     p.top + ht <= screen.h - gap + 0.5;
-  const overlap = (p) =>
+  const overlap = (p: { left: number; top: number }) =>
     clear.reduce((sum, r) => {
       const dx =
         Math.min(p.left + w, r.right + gap / 2) -
@@ -551,8 +558,8 @@ export function placePicker({
 // their sounds while the game's sound is on), and their stills and the bubble warmed so
 // the picker opens at once.
 export function prefetchQuick(
-  catalog,
-  mine,
+  catalog: Record<string, any>,
+  mine: Record<string, any>,
   { sounds = false }: { sounds?: boolean } = {},
 ) {
   const cat = catalog.current();
@@ -560,10 +567,10 @@ export function prefetchQuick(
   const ids = quickEight(cat, mine);
   catalog.prefetch(ids, { sounds });
   if (typeof Image !== "function") return;
-  const favs = ids.map((id) => cat.byId.get(id)).filter(Boolean);
+  const favs = ids.map((id: any) => cat.byId.get(id)).filter(Boolean);
   const srcs = new Set([
-    ...favs.map((e) => listShell(cat, e)),
-    ...favs.map((e) => e.still),
+    ...favs.map((e: any) => listShell(cat, e)),
+    ...favs.map((e: any) => e.still),
   ]);
   for (const src of srcs) {
     if (!src) continue;
@@ -577,7 +584,7 @@ export function prefetchQuick(
 
 // The side of the screen a watcher's emotes come in from: the same for the same member
 // every time (a hash of its id), so two watchers are told apart, and either side.
-export function crowdSide(id) {
+export function crowdSide(id: string) {
   const s = String(id ?? "");
   let n = 0;
   for (let i = 0; i < s.length; i++)
@@ -635,7 +642,12 @@ export class EmotePlaces {
 
   // id: the emote; who: the sender's name (or null); side: at the crowd's place, the
   // screen's side a watcher's comes in from ("left" or "right", crowdSide)
-  play(place, id, who: any = null, { side = "right" }: { side?: string } = {}) {
+  play(
+    place: string,
+    id: string,
+    who: any = null,
+    { side = "right" }: { side?: string } = {},
+  ) {
     const p = this.places[place];
     const cat = this.catalog.current();
     const e = cat?.byId.get(id);
@@ -644,7 +656,10 @@ export class EmotePlaces {
       if (p)
         this.catalog
           .load()
-          .then((c) => c?.byId.has(id) && this.play(place, id, who, { side }));
+          .then(
+            (c: Record<string, any>) =>
+              c?.byId.has(id) && this.play(place, id, who, { side }),
+          );
       return false;
     }
     const n = ++p.n;
@@ -692,7 +707,7 @@ export class EmotePlaces {
     // reduced motion: the still is the emote's showing, and its sound starts with it
     if (this.reducedMotion()) this.sounds?.start(place, e);
     else {
-      this.catalog.art(e).anim.then((url) => {
+      this.catalog.art(e).anim.then((url: string) => {
         if (!url) return;
         if (p.n !== n || p.box.hidden) return URL.revokeObjectURL?.(url);
         const anim = new Image();
@@ -728,7 +743,7 @@ export class EmotePlaces {
   // else plays where it always does. The far place keeps below the header and its
   // pills (THROW TO GO, a turn's line: web 3.1.22, a phone on its side put the
   // sender's name over them), when there is room below.
-  fit(place, box) {
+  fit(place: string, box: Record<string, any>) {
     if (!box.style) return;
     box.style.bottom = "";
     box.style.top = "";
@@ -772,7 +787,7 @@ export class EmotePlaces {
 
   // n: the play whose time is up (its sound has ended with it); none: cleared now (a
   // replay's BACK, the match over), its sound faded out at once
-  clear(place, n: any = null) {
+  clear(place: string, n: any = null) {
     const p = this.places[place];
     if (!p || (n != null && p.n !== n)) return;
     if (n == null) this.sounds?.stop(place);
@@ -799,8 +814,15 @@ export class EmotePlaces {
 
 // ---------- the Locker's emotes (the Locker tab, src/ui/look/locker.tsx) ----------
 
-export const priceOf = (e, prices) =>
-  e.flag ? prices?.flags : e.tier ? prices?.[e.tier] : null;
+export const priceOf = (
+  e: Record<string, any>,
+  prices: { beginner: number; club: number; flags: number; pro: number },
+) =>
+  e.flag
+    ? prices?.flags
+    : e.tier
+      ? (prices as Record<string, any>)?.[e.tier]
+      : null;
 
 // The player's emotes, with no drawing of its own (web 3.1.3; the Locker tab draws
 // them): the catalog and the api's answer once both are in, and the two things a
@@ -844,12 +866,12 @@ export function lockerModel({
     if (stopped) return;
     for (const fn of [...listeners]) fn();
   };
-  const say = (words) => {
+  const say = (words: string) => {
     said = words;
     changed();
   };
 
-  function star(id) {
+  function star(id: string) {
     if (!cat || !mine) return;
     const m = mineOf(cat, mine);
     const next = toggleFav(quickEight(cat, mine), id, m.owned);
@@ -889,7 +911,7 @@ export function lockerModel({
 
   // Buys it, asked nothing more (the Shop's card has the one BUY): resolves
   // { ok: true } or { ok: false, said } with the words for the card
-  async function buy(e) {
+  async function buy(e: Record<string, any>) {
     if (!mine || !e) return { ok: false, said: T.failed };
     try {
       mineFrom++;
@@ -931,7 +953,8 @@ export function lockerModel({
   }
 
   // the player owns it (the free eight always)
-  const owns = (id) => !!cat && !!mine && mineOf(cat, mine).owned.has(id);
+  const owns = (id: string) =>
+    !!cat && !!mine && mineOf(cat, mine).owned.has(id);
 
   // the kept answer at once (src/net/read-cache.ts); a newer one redraws, unless a
   // save or a purchase on this page has answered since. fresh: the api's answer, not
@@ -946,7 +969,7 @@ export function lockerModel({
       catalog.load(),
       api.mine({
         cached: !fresh,
-        onFresh: (m) => {
+        onFresh: (m: Record<string, any>) => {
           if (!m || stopped || mineFrom !== firstAsk || wantFav) return;
           latest = m;
           confirmed = m.fav ?? [];
@@ -995,8 +1018,8 @@ export function lockerModel({
     takeOver: useHere ? takeOver : null,
     owns,
     // bought on this page (the Collection's NEW)
-    isFresh: (id) => fresh.has(id),
-    listen(fn) {
+    isFresh: (id: string) => fresh.has(id),
+    listen(fn: (...args: any[]) => any) {
       listeners.add(fn);
       return () => listeners.delete(fn);
     },
@@ -1043,7 +1066,7 @@ export function emotePreview({
     sounds?.stop("near");
   };
   return {
-    play(e, show) {
+    play(e: Record<string, any>, show: (...args: any[]) => any) {
       const k = ++n;
       drop();
       if (!e) return;
@@ -1085,7 +1108,7 @@ export function emotePreview({
 // the catalog is in; an emote it does not know is left out, and a section left empty
 // goes.
 export function mostUsedSection(
-  list,
+  list: EmoteCount[],
   {
     title = T.mostUsed,
     test = "emotes-most-used",
@@ -1100,7 +1123,7 @@ export function mostUsedSection(
     sectionHead(title),
     rows,
   );
-  const fill = (cat) => {
+  const fill = (cat: Record<string, any> | null) => {
     const top = cat ? topUsed(list, cat) : [];
     if (!top.length) {
       el.remove();

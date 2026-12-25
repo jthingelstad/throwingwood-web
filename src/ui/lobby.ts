@@ -10,6 +10,7 @@
 // always had (show, hide, update, say, setHead, setReplay, ...) and turns them into one
 // view (a signal) that the screen, src/ui/lobby.tsx, draws with Preact. The words and
 // the seats' plain rules are src/ui/lobby-words.ts.
+import type { Doc } from "../net/types.ts";
 import { phrase, sentence } from "../game/translate.ts";
 import { signal } from "@preact/signals";
 import { bot, botName, seatLabel } from "./bot-words.ts";
@@ -124,9 +125,9 @@ export class Lobby {
   //   removeSeat(id), moveMember(id, side), kick(id), scene(choices, value),
   //   pitchCard(), replay(), view(id), ready(on), shuffle(), sides(n), root() }
   constructor(
-    cards,
-    game,
-    hooks,
+    cards: any,
+    game: Record<string, any>,
+    hooks: Record<string, any>,
     { code, name, profile = null }: { code?: any; name?: any; profile?: any },
   ) {
     this.cards = cards;
@@ -153,7 +154,7 @@ export class Lobby {
     this.card = signal(null);
     // the pitch's games, from two (src/ui/games-list.ts)
     this.games = new GamesList({
-      link: (n) => `${linkOrigin()}/p/${code}#${n}`,
+      link: (n: any) => `${linkOrigin()}/p/${code}#${n}`,
     });
     this.act = this.actions();
     this.el = h("div.lb-host", { "data-test": "lobby-host" });
@@ -171,9 +172,9 @@ export class Lobby {
     const close = () => (this.card.value = null);
     return {
       back: () => hk.home?.(),
-      open: (c) => (this.card.value = c),
+      open: (c: any) => (this.card.value = c),
       close,
-      sit: (side) => {
+      sit: (side: any) => {
         close();
         hk.team?.(side);
       },
@@ -187,32 +188,32 @@ export class Lobby {
         close();
         hk.share?.();
       },
-      addBot: (side, level) => {
+      addBot: (side: any, level: any) => {
         this.botPick = level;
         close();
         hk.addComputer?.(side, level);
       },
-      setLevel: (id, level) => hk.seatLevel?.(id, level),
-      removeBot: (id) => {
+      setLevel: (id: any, level: any) => hk.seatLevel?.(id, level),
+      removeBot: (id: any) => {
         close();
         hk.removeSeat?.(id);
       },
-      move: (id, side) => {
+      move: (id: any, side: any) => {
         close();
         hk.moveMember?.(id, side);
       },
-      kick: (id) => {
+      kick: (id: any) => {
         close();
         hk.kick?.(id);
       },
       // VIEW PROFILE: the profile takes the card's place, as the old sheet did
-      view: (id) => {
+      view: (id: any) => {
         close();
         hk.view?.(id);
       },
-      option: (k, v) => hk.option?.(k, v),
-      sides: (n) => hk.sides?.(n),
-      teamName: (side, t) => hk.teamName?.(side, t),
+      option: (k: any, v: any) => hk.option?.(k, v),
+      sides: (n: any) => hk.sides?.(n),
+      teamName: (side: any, t: any) => hk.teamName?.(side, t),
       scene: () => {
         if (!this.ownScene || !this.sceneChoices) return;
         close();
@@ -243,9 +244,9 @@ export class Lobby {
         hk.other?.()?.();
       },
       start: () => hk.start?.(),
-      ready: (on) => hk.ready?.(on),
+      ready: (on: any) => hk.ready?.(on),
       newName: () => this.shuffle(),
-      setThrow: (v) => this.game.setThrowLevel?.(v),
+      setThrow: (v: any) => this.game.setThrowLevel?.(v),
       names: this.names,
     };
   }
@@ -294,7 +295,7 @@ export class Lobby {
 
   // One sheet of another screen's (the pitch's card, the scene picker, a profile) at a
   // time over the lobby; it closes with the lobby.
-  sheet(s) {
+  sheet(s: any) {
     this.openSheet?.close?.("replaced");
     this.openSheet = s;
     return s;
@@ -309,24 +310,24 @@ export class Lobby {
 
   // head: { mode, pin, quick, house, card, signedIn, pinCode, maker, following,
   //   followBusy, followSaid }
-  setHead(head) {
+  setHead(head: any) {
     this.head = head ?? {};
     this.draw();
   }
 
   // The pitch's place and FOLLOW (src/ui/pitch-place.ts), kept for a page that mounts
   // it; the pitch's card carries it.
-  setFinding(el) {
+  setFinding(el: any) {
     this.finding = el ?? null;
   }
 
-  setReplay(on) {
+  setReplay(on: any) {
     this.replayOn = !!on;
     this.draw();
   }
 
   // the pitch's games (src/replay/games.ts): listed from two, in place of REPLAY
-  setGames(lines, watch, now = Date.now()) {
+  setGames(lines: any, watch: any, now = Date.now()) {
     this.gamesOn = this.games.set(lines, watch);
     const t = tonight(lines, now);
     this.tonightText = t ? tonightWords(t) : "";
@@ -334,19 +335,19 @@ export class Lobby {
   }
 
   // The last match's result once its replay has expired, or null.
-  setLast(text) {
+  setLast(text: string) {
     this.lastText = text || "";
     this.draw();
   }
 
   // A word over PLAY: a refusal, a change made, a pitch not reached yet.
-  say(text) {
+  say(text: string) {
     this.noteText = text || "";
     this.draw();
   }
 
   // A seat change the host made, said once to a screen reader.
-  announce(text) {
+  announce(text: any) {
     this.saidText = "";
     this.draw();
     if (text)
@@ -357,20 +358,20 @@ export class Lobby {
   }
 
   // Why the next match cannot start, or null when it can. While it cannot, PLAY is off.
-  setEngine(text) {
+  setEngine(text: string) {
     if ((text || "") === this.engineText) return;
     this.engineText = text || "";
     this.draw();
   }
 
   // the signed-in player's card name (Pitch.setCardName), or null for a guest
-  setProfile(p) {
+  setProfile(p: string | null) {
     this.profile = typeof p === "string" && p !== "" ? p : null;
     this.draw();
   }
 
   // The device's name changed (Settings, or NEW NAME here)
-  setName(v) {
+  setName(v: any) {
     if (typeof v === "string") this.youName = v;
     this.draw();
   }
@@ -386,7 +387,7 @@ export class Lobby {
   }
 
   // The device's throw changed (in Settings, or picked here).
-  setThrow(v) {
+  setThrow(v: string) {
     this.throwV = v ?? THROW_DEFAULT;
     this.draw();
   }
@@ -397,10 +398,12 @@ export class Lobby {
   //   seatIsBot(id), bots, cardOf(id), cardLine(card), faceOf(id), engine, ownScene, pitchName,
   //   pitchTag, pitchRecord }, engine the major.minor the next match runs
   //   on (null when none is carried by all: then the newest's options are shown)
-  update(st) {
+  update(st: Record<string, any>) {
     this.st = st;
     const l = lobbyOf(st.doc);
-    const byId = new Map<any, any>(st.members.map((m) => [m.id, m]));
+    const byId = new Map<any, any>(
+      st.members.map((m: Record<string, any>) => [m.id, m]),
+    );
     const isHost = st.host === st.you;
     const open = st.status === "open";
     const loaded = !st.engine || !!roomEngine(st.engine);
@@ -411,15 +414,15 @@ export class Lobby {
     const throws = takesThrows(st.engine);
     const cardsOn = !!st.cardOf;
     // a card's avatar and place, "Beach king · Göteborg, Sweden" (the old player sheet's)
-    const aboutOf = (id) => {
+    const aboutOf = (id: string | null) => {
       const card = st.cardOf?.(id);
       return card && st.cardLine ? st.cardLine(card) || null : null;
     };
     // who is on each side, in throwing order: the members on the pitch and the seats
     const shown: Record<string, any> = {};
     for (const side of ["A", "B"])
-      shown[side] = l.teams[side].filter((id) =>
-        isSeat(id) ? !!comps[id] : byId.has(id),
+      shown[side] = l.teams[side].filter((id: string | null) =>
+        isSeat(id) ? !!comps[id!] : byId.has(id),
       );
     const mySide = shown.A.includes(st.you)
       ? "A"
@@ -432,18 +435,20 @@ export class Lobby {
     this.mySide = mySide;
     this.isHost = isHost;
     this.open = open;
-    const anySeat = ["A", "B"].some((s) => shown[s].some((id) => isSeat(id)));
+    const anySeat = ["A", "B"].some((s) =>
+      shown[s].some((id: string | null) => isSeat(id)),
+    );
     const sides = sidesOf(st.doc);
     const plan = seatPlan(shown, sides, { unseated: !mySide });
     // (the engine's own "Team A", which a side with no name has, in the player's language)
-    const teamName = (s) => {
+    const teamName = (s: string) => {
       const name = st.teamName?.(s);
       return name && name !== teamDefault(s) ? name : sentence`Team ${s}`;
     };
     const word = sideWords(mySide, teamName);
-    const seatOf = (id, side, i, of) => {
+    const seatOf = (id: string | null, side: string, i: number, of: number) => {
       if (isSeat(id)) {
-        const level = comps[id].level;
+        const level = comps[id!].level;
         const name = seatLabel(st.seatName?.(id)) ?? botName(level);
         const named = !!st.seatIsBot?.(id);
         return {
@@ -507,7 +512,7 @@ export class Lobby {
     const seats: Record<string, any> = {};
     for (const side of ["A", "B"]) {
       const ids = shown[side];
-      seats[side] = plan[side].map((s, i) =>
+      seats[side] = plan[side].map((s: Record<string, any>, i: any) =>
         s.open
           ? { kind: "open", side, key: `open-${side}-${i}` }
           : seatOf(s.id, side, i, ids.length),
@@ -551,9 +556,9 @@ export class Lobby {
           ? MATCH_OPTIONS
           : MATCH_OPTIONS.filter(([k]) => k in l.options);
     }
-    rows = withoutKid(rows.filter(([k]) => !HIDDEN_ROWS.has(k)));
-    this.sceneChoices = rows.find(([k]) => k === "scene")?.[2] ?? null;
-    const optRows = rows
+    rows = withoutKid(rows.filter(([k]: any[]) => !HIDDEN_ROWS.has(k)));
+    this.sceneChoices = rows!.find(([k]) => k === "scene")?.[2] ?? null;
+    const optRows = rows!
       .filter(([k]) => k !== "scene")
       .filter(([k]) => k !== "computer" || computerRow)
       // no Throw for first row in a Kid match, where the engine skips it (togoUsed)
@@ -690,7 +695,9 @@ export class Lobby {
       throwV: this.throwV,
       canName: !this.profile && !!this.hooks.name,
       botPick: this.botPick ?? "club",
-      readyMe: !!this.st?.members?.find((m) => m.id === this.st.you)?.me?.ready,
+      readyMe: !!this.st?.members?.find(
+        (m: Record<string, any>) => m.id === this.st.you,
+      )?.me?.ready,
     };
   }
 }
@@ -703,7 +710,12 @@ export class Lobby {
 // the document holds it set away from its default (read by the newest engine, which
 // knows where it is kept), so the lobby says it is off for this game. `rows` the next
 // game's card's rows. Empty on a pitch that plays the newest.
-export function newerRows(doc, scene, mm, rows) {
+export function newerRows(
+  doc: Doc,
+  scene: string,
+  mm: string | undefined,
+  rows: any[][],
+) {
   const newest = roomEngineMinor();
   if (!mm || !newest || mm === newest) return [];
   let all;
@@ -714,7 +726,7 @@ export function newerRows(doc, scene, mm, rows) {
   }
   const have = new Set(rows.map(([k]) => k));
   const fresh = all.filter(
-    ([k]) => k !== "scene" && !have.has(k) && !HIDDEN_ROWS.has(k),
+    ([k]: any[]) => k !== "scene" && !have.has(k) && !HIDDEN_ROWS.has(k),
   );
   if (!fresh.length) return [];
   let held: Record<string, any> = {};
@@ -725,7 +737,7 @@ export function newerRows(doc, scene, mm, rows) {
   } catch {
     // the rows are still shown; nothing is said to be on
   }
-  return fresh.map(([k, label]) => ({
+  return fresh.map(([k, label]: any[]) => ({
     k,
     label,
     on: held[k] != null && defaults[k] != null && held[k] !== defaults[k],
@@ -733,7 +745,7 @@ export function newerRows(doc, scene, mm, rows) {
 }
 
 // Whether the engine `mm` (the next match's) has throw levels (engine 1.3 on).
-function takesThrows(mm) {
+function takesThrows(mm: any) {
   // an engine not loaded yet is asked once it is (the lobby is drawn again then)
   if (mm && !roomEngine(mm)) return false;
   try {

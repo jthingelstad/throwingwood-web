@@ -20,23 +20,24 @@
 // Every call encodes its arguments as JSON and decodes the result, so a call carries
 // the whole document when it takes one. They are made when a document arrives or a
 // player does something, never per frame: seats.ts caches what the render loop asks.
+import type { Engine } from "../engine/index.ts";
 const engines = new Map<any, any>(); // major.minor -> engine
 let newest: any = null;
 let calls = 0;
 
-const minorOf = (engine) =>
+const minorOf = (engine: Engine) =>
   typeof engine?.version === "string"
     ? engine.version.split(".").slice(0, 2).join(".")
     : "?";
 
 // The page's newest engine: the one calls without a major.minor go to.
-export function setRoomEngine(e) {
+export function setRoomEngine(e: Engine) {
   newest = minorOf(e);
   engines.set(newest, e);
 }
 
 // Another engine the page carries, beside the newest.
-export function addRoomEngine(e) {
+export function addRoomEngine(e: Engine) {
   const mm = minorOf(e);
   if (!engines.has(mm)) engines.set(mm, e);
   return mm;
@@ -45,7 +46,7 @@ export function addRoomEngine(e) {
 export const roomEngine = (mm: any = newest) => engines.get(mm) ?? null;
 
 // A match's own engine when this page has it registered, else the newest.
-export function roomMinor(version) {
+export function roomMinor(version: string | null | undefined) {
   const mm =
     typeof version === "string"
       ? (version.match(/^\d+\.\d+/)?.[0] ?? null)
@@ -54,7 +55,7 @@ export function roomMinor(version) {
 }
 export const roomEngineMinor = () => newest;
 
-export function roomCall(name, args: any = {}, mm: any = newest) {
+export function roomCall(name: string, args: any = {}, mm: any = newest) {
   const engine = engines.get(mm);
   if (!engine)
     throw new Error(

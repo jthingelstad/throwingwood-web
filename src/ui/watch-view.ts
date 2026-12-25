@@ -29,7 +29,7 @@ export const camTune = {
 export const viewPref = {
   get: () =>
     prefs.get("watchView", "wide") === "thrower" ? "thrower" : "wide",
-  set: (v) => prefs.set("watchView", v),
+  set: (v: any) => prefs.set("watchView", v),
 };
 
 export class CamBar {
@@ -132,7 +132,7 @@ export class WatchView {
     });
     this.tray = h("div.tray.view-tray", this.btn);
     this.cam = new CamBar({ game, ui });
-    this.onKey = (e) => {
+    this.onKey = (e: any) => {
       if (!keyIs("view", e) || e.repeat || this.game.modal) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.target instanceof HTMLInputElement) return;
@@ -145,7 +145,7 @@ export class WatchView {
     return this.store.get();
   }
 
-  choose(v) {
+  choose(v: string) {
     this.store.set(v);
     this.game.setWide(v === "wide");
   }
@@ -164,7 +164,7 @@ export class WatchView {
     if (this.menu)
       this.menu.hooks.view = {
         get: () => this.chosen(),
-        set: (v) => this.choose(v),
+        set: (v: any) => this.choose(v),
       };
     window.addEventListener("keydown", this.onKey);
     g.setObserving(true);

@@ -20,19 +20,22 @@ export const PAINT_LIMITS = Object.freeze({
 
 // Half extents along a piece's local x, y, z (src/render/world.ts SIZES, held to it by
 // tests/net/paint.test.mjs).
-export const PIECE_SIZES = Object.freeze({
+export const PIECE_SIZES: Record<string, readonly number[]> = Object.freeze({
   kubb: [0.035, 0.035, 0.075],
   king: [0.045, 0.045, 0.15],
   baton: [0.022, 0.022, 0.15],
   stake: [0.0095, 0.0095, 0.075],
 });
 
-const r2 = (v) => Math.round(v * 100) / 100;
-const clamp = (v, [lo, hi]: any[]) => Math.min(hi, Math.max(lo, v));
+const r2 = (v: number) => Math.round(v * 100) / 100;
+const clamp = (v: number, [lo, hi]: any[]) => Math.min(hi, Math.max(lo, v));
 
 // A paint as the message carries it, or null when there is nothing painted. Anything
 // past the limits is left off (the strokes after the 32nd, the points after the 800th).
-export function normalizePaint(paint, limits: any = PAINT_LIMITS) {
+export function normalizePaint(
+  paint: Record<string, any> | null,
+  limits: any = PAINT_LIMITS,
+) {
   if (!paint || !Array.isArray(paint.strokes)) return null;
   const brush = r2(
     clamp(Number(paint.brush) || limits.brushMin, [
@@ -64,8 +67,9 @@ export function normalizePaint(paint, limits: any = PAINT_LIMITS) {
 }
 
 // Is `paint` as the message carries it? Returns the reason it is not, or null.
-export function paintProblem(paint, limits: any = PAINT_LIMITS) {
-  const isObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
+export function paintProblem(paint: any, limits: any = PAINT_LIMITS) {
+  const isObj = (x: any) =>
+    x !== null && typeof x === "object" && !Array.isArray(x);
   if (!isObj(paint)) return "`paint` must be { brush, strokes }.";
   const { brush, strokes } = paint;
   if (
@@ -80,7 +84,7 @@ export function paintProblem(paint, limits: any = PAINT_LIMITS) {
   if (strokes.length > limits.strokes)
     return `A paint is limited to ${limits.strokes} strokes.`;
   let n = 0;
-  const two = (v) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-6;
+  const two = (v: number) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-6;
   for (const s of strokes) {
     if (!Array.isArray(s) || !s.length)
       return "Every stroke must be a list of at least one point.";
@@ -106,7 +110,7 @@ export function paintProblem(paint, limits: any = PAINT_LIMITS) {
 
 // A piece's footprint seen from above: { poly: [[x, y], ...], lying } in the frame of
 // its own `x`, `y`. `lying` when its long axis lies more along the ground than up.
-export function footprint(p) {
+export function footprint(p: Record<string, any>) {
   const [hx, hy, hz] = PIECE_SIZES[p.kind] ?? PIECE_SIZES.kubb;
   const qw = p.qw ?? 1,
     qx = p.qx ?? 0,
@@ -139,9 +143,9 @@ export function footprint(p) {
   return { poly: hull(pts), lying };
 }
 
-function hull(pts) {
+function hull(pts: number[][]) {
   const s = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const cross = (o, a, b) =>
+  const cross = (o: number[], a: number[], b: number[]) =>
     (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
   const lower: any[] = [];
   for (const p of s) {
@@ -169,9 +173,13 @@ function hull(pts) {
 
 // The box the picture shows: the pitch (5 by 8) and every piece, with a margin, in
 // the paint's limits. { x0, x1, y0, y1 } in metres.
-export function pictureBounds(pieces) {
-  const xs = pieces.map((p) => p.x).filter(Number.isFinite);
-  const ys = pieces.map((p) => p.y).filter(Number.isFinite);
+export function pictureBounds(pieces: Record<string, any>[]) {
+  const xs = pieces
+    .map((p: Record<string, any>) => p.x)
+    .filter(Number.isFinite);
+  const ys = pieces
+    .map((p: Record<string, any>) => p.y)
+    .filter(Number.isFinite);
   return {
     x0: Math.max(PAINT_LIMITS.x[0], Math.min(-2.5, ...xs) - 0.5),
     x1: Math.min(PAINT_LIMITS.x[1], Math.max(2.5, ...xs) + 0.5),
@@ -180,23 +188,23 @@ export function pictureBounds(pieces) {
   };
 }
 
-const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
-const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
+const sub = (a: number[], b: number[]) => [a[0] - b[0], a[1] - b[1]];
+const dot = (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1];
 
-function pointSeg(p, a, b) {
+function pointSeg(p: number[], a: number[], b: number[]) {
   const ab = sub(b, a);
   const l = dot(ab, ab);
   const t = l ? Math.max(0, Math.min(1, dot(sub(p, a), ab) / l)) : 0;
   return Math.hypot(p[0] - a[0] - ab[0] * t, p[1] - a[1] - ab[1] * t);
 }
 
-function segsCross(a, b, c, d) {
-  const o = (p, q, r) =>
+function segsCross(a: number[], b: number[], c: number[], d: number[]) {
+  const o = (p: number[], q: number[], r: number[]) =>
     Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
   return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0;
 }
 
-function segSeg(a, b, c, d) {
+function segSeg(a: number[], b: number[], c: number[], d: number[]) {
   if (segsCross(a, b, c, d)) return 0;
   return Math.min(
     pointSeg(a, c, d),
@@ -206,7 +214,7 @@ function segSeg(a, b, c, d) {
   );
 }
 
-function inside(p, poly) {
+function inside(p: number[], poly: number[][]) {
   let inn = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
     const [xi, yi] = poly[i],
@@ -222,7 +230,10 @@ function inside(p, poly) {
 
 // The pieces the paint lies over (any of their footprint within the brush of a
 // stroke), in the pieces' order. Stakes are left out.
-export function piecesUnder(pieces, paint) {
+export function piecesUnder(
+  pieces: Record<string, any>[],
+  paint: Record<string, any>,
+) {
   if (!paint?.strokes?.length || !Array.isArray(pieces)) return [];
   const r = paint.brush;
   return pieces.filter((p) => {
@@ -244,7 +255,7 @@ export function piecesUnder(pieces, paint) {
 }
 
 // Is the point [x, y] painted?
-export function painted(paint, pt) {
+export function painted(paint: Record<string, any>, pt: number[]) {
   for (const s of paint?.strokes ?? []) {
     if (
       s.length === 1 &&
@@ -262,8 +273,8 @@ export function painted(paint, pt) {
 // king standing/down, `A`/`a` and `B`/`b` a team's kubb standing/down (`o` a kubb of
 // no team), `/` a baton, `|` and `-` the pitch's lines, `.` the pitch's grass.
 export function paintMap(
-  pieces,
-  paint,
+  pieces: Record<string, any>[],
+  paint: Record<string, any>,
   { col = 0.25, row = 0.5 }: { col?: number; row?: number } = {},
 ) {
   const b = pictureBounds(pieces ?? []);
@@ -307,7 +318,7 @@ export function paintMap(
 }
 
 // A piece's name for a reader: "king", "kubb B1 (down)", "baton 2".
-export function pieceName(p) {
+export function pieceName(p: Record<string, any>) {
   const number = String(p.id ?? "").startsWith(p.kind)
     ? String(p.id).slice(p.kind.length)
     : String(p.id ?? "").toUpperCase();

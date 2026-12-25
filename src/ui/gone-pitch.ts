@@ -40,23 +40,13 @@ export function goneCard({
   onBack,
   onPick,
   openAgain = null,
-  sceneName = (id) => id,
+  sceneName = (id: any) => id,
   house = {},
-}: {
-  scene?: string;
-  why?: string;
-  rows?: any[];
-  backyard?: any;
-  onBack?: any;
-  onPick?: any;
-  openAgain?: any;
-  sceneName?: (...args: any[]) => any;
-  house?: any;
-}) {
+}: any) {
   const list = h("ul.pick-list.gone-list", { "data-test": "gone-list" });
   const status = h("p.gone-status", { role: "status" });
-  const pic = (id) => scenePicture(id ?? "day", { cls: "pick-pic" });
-  const row = (r) => {
+  const pic = (id: any) => scenePicture(id ?? "day", { cls: "pick-pic" });
+  const row = (r: Record<string, any>) => {
     const t = rowTitle(r, house);
     const act = rowAction(r);
     const href = act === "watch" ? `/p/${r.code}?observe=1` : `/p/${r.code}`;
@@ -84,7 +74,7 @@ export function goneCard({
       ),
     );
   };
-  const draw = (rs) => {
+  const draw = (rs: any) => {
     clear(list);
     list.append(
       h(

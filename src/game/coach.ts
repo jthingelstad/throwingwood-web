@@ -29,7 +29,7 @@ export function stageOf(dial: any = {}) {
 export const KING_LINE = "The king is in the way";
 
 export function withKing(
-  coach,
+  coach: Record<string, any> | null,
   {
     king = false,
     dial = {},

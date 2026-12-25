@@ -25,7 +25,7 @@ export const TAG_RULES = Object.freeze({
 
 const CODE = new RegExp(`^[${TAG_RULES.alphabet}]{${TAG_RULES.length}}$`);
 
-export function readTag(text) {
+export function readTag(text: number | string | null | undefined) {
   if (typeof text !== "string") return null;
   let t = text.trim();
   if (t.startsWith(TAG_RULES.prefix)) t = t.slice(TAG_RULES.prefix.length);
@@ -33,10 +33,10 @@ export function readTag(text) {
   return CODE.test(t) ? `${TAG_RULES.prefix}${t}` : null;
 }
 
-export const tagCode = (tag) =>
+export const tagCode = (tag: string | null | undefined) =>
   readTag(tag)?.slice(TAG_RULES.prefix.length) ?? null;
 
-export function tagLink(origin, tag) {
+export function tagLink(origin: string, tag: string | null) {
   const code = tagCode(tag);
   return code ? `${origin}/t/${code}` : null;
 }
@@ -60,7 +60,7 @@ export function tagApi({
   credentials?: string;
 }) {
   return {
-    async lookup(tag) {
+    async lookup(tag: string) {
       const code = tagCode(tag);
       if (!code) return { kind: "none" };
       try {

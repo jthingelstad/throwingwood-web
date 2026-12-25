@@ -111,9 +111,10 @@ const SCENES = [
   "mars",
 ];
 // The action for a scene id of the engine's catalogue, or null (never sent as text).
-export const sceneAction = (id) => (SCENES.includes(id) ? `scene_${id}` : null);
+export const sceneAction = (id: string | null | undefined) =>
+  SCENES.includes(id) ? `scene_${id}` : null;
 // The action for the computer's level, or null for Kid and anything else.
-export const opponentAction = (level) =>
+export const opponentAction = (level: string) =>
   ["beginner", "club", "pro"].includes(level) ? `opponent_${level}` : null;
 
 // What a Kid match counts: its start and its end, nothing else (docs/ANALYTICS.md).
@@ -124,17 +125,20 @@ export const KID_ACTIONS = Object.freeze([
 
 const SCREEN_SET = new Set(SCREENS);
 const ACTION_SET = new Set(ACTIONS);
-export const allowed = (kind, name) =>
+export const allowed = (kind: string, name: string) =>
   kind === "screen"
     ? SCREEN_SET.has(name)
     : kind === "action"
       ? ACTION_SET.has(name)
       : false;
 
-export const utcDay = (ms) => new Date(ms).toISOString().slice(0, 10);
+export const utcDay = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
 // The request bodies for `events` (at most MAX_EVENTS each; one over MAX_BYTES dropped).
-export function bodies(events, key) {
+export function bodies(
+  events: { count: number; kind: string; name: string }[],
+  key: string,
+) {
   const out: any[] = [];
   for (let i = 0; i < events.length; i += MAX_EVENTS) {
     const body = JSON.stringify({
@@ -148,7 +152,10 @@ export function bodies(events, key) {
 }
 
 // Whether this page sends: the deploy build's counts config, on the host it names.
-export function enabled(counts, hostname) {
+export function enabled(
+  counts: { collector: string; host: string } | null,
+  hostname: string | undefined,
+) {
   return !!counts?.collector && !!counts.host && hostname === counts.host;
 }
 
@@ -198,12 +205,12 @@ export class Counter {
 
   // A Kid match on the page (true) or not (false): set as a match starts, is resumed or
   // is entered, and cleared back in a pitch's lobby or as another match starts.
-  setKid(on) {
+  setKid(on: boolean) {
     this.kid = !!on;
   }
 
   // One more of a listed (kind, name); anything else is dropped.
-  count(kind, name) {
+  count(kind: string, name: string) {
     if (!allowed(kind, name)) return;
     if (this.kid && !(kind === "action" && KID_ACTIONS.includes(name))) return;
     this.onCount?.(kind, name);
@@ -215,13 +222,13 @@ export class Counter {
 
   // A screen, counted when it is another than the last screen counted (a card or the
   // menu over a match and back is the same screen), as the apps do.
-  screen(name) {
+  screen(name: string) {
     if (!allowed("screen", name) || name === this.lastScreen) return;
     this.lastScreen = name;
     this.count("screen", name);
   }
 
-  action(name) {
+  action(name: string) {
     this.count("action", name);
   }
 
@@ -284,7 +291,7 @@ function randomKey() {
 }
 
 // sendBeacon's POST, or fetch's where there is none: no cookies, the answer never read.
-function beacon(url, body) {
+function beacon(url: string, body: string) {
   const nav = globalThis.navigator;
   if (nav?.sendBeacon?.(url, body)) return;
   globalThis
@@ -302,7 +309,7 @@ function beacon(url, body) {
 let shared = new Counter();
 export const counter = () => shared;
 export function startCounts(
-  counts,
+  counts: any,
   { onCount = null }: { onCount?: any } = {},
 ) {
   const on = enabled(counts, globalThis.location?.hostname);

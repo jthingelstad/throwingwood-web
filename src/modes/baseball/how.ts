@@ -5,13 +5,13 @@ import { rulesPage } from "../rules-page.ts";
 import { lights } from "./score.ts";
 import { cap, count, inningsOf, ordinal } from "./words.ts";
 
-const svg = (box, inner) => {
+const svg = (box: string, inner: string) => {
   const el = h("span.bb-pic", { "aria-hidden": "true" });
   el.innerHTML = `<svg viewBox="${box}" fill="none" stroke="#16130f" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${inner}</svg>`;
   return el;
 };
 
-const RULES = (n) => [
+const RULES = (n: number) => [
   [
     h(
       "span.bb-pic.bb-innings",
@@ -73,7 +73,7 @@ const RULES = (n) => [
   ],
 ];
 
-export function how(ctx) {
+export function how(ctx: Record<string, any>) {
   rulesPage(ctx, {
     title: "Baseball Kubb",
     lead: phrase(

@@ -33,6 +33,7 @@
 //
 // What it cannot prove is in the engine's docs: that a person made the throws, among
 // others. It logs nothing itself: the caller logs the step and the engine, never a name.
+import type { Sides } from "../../src/engine/answers.ts";
 import { Engine } from "../../src/engine/index.ts";
 import { useRoomEngine } from "../../src/net/lobby.ts";
 import { matchInfo } from "../api/push.ts";
@@ -41,22 +42,23 @@ import { variantOf } from "./cuts.ts";
 import { byIn, holdSenders } from "./senders.ts";
 import { majorMinor } from "./tag.ts";
 
-const no = (why, step) => ({ ok: false, why, step });
+const no = (why: string, step: string) => ({ ok: false, why, step });
 
 // Whether a match's options may end it at a turn (`maxTurns`: past it the side then throwing
 // resigns). A safety net for a match nobody plays, Kubb's alone: no game of a mode has one.
-export const hasTurnLimit = (opts) => opts?.maxTurns != null;
+export const hasTurnLimit = (opts: Record<string, any>) =>
+  opts?.maxTurns != null;
 
 // Whether that limit is what ended the match of a last snapshot: nobody won it, whatever it
 // says. (A match that only carries the option is an ordinary one: some of the tools' do.)
-export function endedAtLimit(snap) {
+export function endedAtLimit(snap: string) {
   const { opts, save } = JSON.parse(snap) ?? {};
   const { how, turn } = save?.game ?? {};
   return hasTurnLimit(opts) && how === "resigned" && turn > opts.maxTurns;
 }
 
 // The options a replay's match is played with: its start's, or its setup.
-function optionsOf(r) {
+function optionsOf(r: Record<string, any>) {
   try {
     return typeof r.start === "string" ? JSON.parse(r.start)?.opts : r.setup;
   } catch {
@@ -158,7 +160,11 @@ export async function verifyMatch({
           ? { start: r.start }
           : { setup: r.setup }),
         h0: r.h0 ?? undefined,
-        log: r.log.map((x) => ({ a: x?.a, h: x?.h ?? undefined, ...byIn(x) })),
+        log: r.log.map((x: Record<string, any>) => ({
+          a: x?.a,
+          h: x?.h ?? undefined,
+          ...byIn(x),
+        })),
         snap: r.snap,
         players: r.players ?? undefined,
         names: "check",
@@ -215,18 +221,20 @@ export async function verifyMatch({
 // A game of a mode of several (`game`) may count its rules by a number of its own (`rules`,
 // kept in the match's options; the first wrote none), held the same way.
 export function revStep(
-  modes,
-  id,
-  rev,
-  { game, rules }: { game?: any; rules?: any } = {},
+  modes: Record<string, any>[],
+  id: string,
+  rev: number,
+  { game, rules }: Record<string, any> = {},
 ) {
-  const at = (n) => Number.isSafeInteger(n) && n >= 1;
-  const mine = modes.filter((m) => m.id === id);
-  if (!mine.some((m) => m.rev === rev))
-    return at(rev) && mine.some((m) => m.rev > rev) ? "old" : "engine";
-  const games = mine.find((m) => m.rev === rev).games;
+  const at = (n: number) => Number.isSafeInteger(n) && n >= 1;
+  const mine = modes.filter((m: Record<string, any>) => m.id === id);
+  if (!mine.some((m: Record<string, any>) => m.rev === rev))
+    return at(rev) && mine.some((m: Record<string, any>) => m.rev > rev)
+      ? "old"
+      : "engine";
+  const games = mine.find((m: Record<string, any>) => m.rev === rev)!.games;
   if (!games || game === undefined) return null;
-  const now = games.find((g) => g.id === game);
+  const now = games.find((g: Record<string, any>) => g.id === game);
   if (!now) return "engine";
   const was = rules ?? 1;
   if (now.rules === undefined || now.rules === was) return null;
@@ -237,9 +245,10 @@ export function revStep(
 // proven: its times are its device's own word. "stamps" when one came later than LATE_MS
 // and the race does not stand, null when the engine has not said (no stamp, or an engine
 // that says nothing). `out`: the engine's facts, with its `late` (people's lanes).
-export function lateSeats(log, started, out) {
+export function lateSeats(log: any[], started: any, out: Record<string, any>) {
   const stamped =
-    Number.isFinite(started) && log.every((x) => Number.isFinite(x?.ts));
+    Number.isFinite(started) &&
+    log.every((x: Record<string, any>) => Number.isFinite(x?.ts));
   if (!stamped || !out.late) return null;
   const lanes = Object.entries<any>(out.late).map(
     ([lane, x]) => [lane, lateThrows(log, lane, x)] as const,
@@ -252,11 +261,14 @@ export function lateSeats(log, started, out) {
 // at their own clock when they last acted, 30 s before the host may say so or more
 // (PROTOCOL.md section 5b, "Away in a race"). Going out sooner gains nobody anything.
 // `x.most` is the engine's, from the race's GO, and the lane's latest action's.
-function lateThrows(log, lane, x) {
-  const timed = log.filter((e) => e.a?.lane === lane && Number.isFinite(e.a.t));
-  const rest = timed.filter((e) => e.a.act !== "leave");
+function lateThrows(log: any[], lane: string, x: Record<string, any>) {
+  const timed = log.filter(
+    (e: any) => e.a?.lane === lane && Number.isFinite(e.a.t),
+  );
+  const rest = timed.filter((e: any) => e.a.act !== "leave");
   if (rest.length === timed.length) return { most: x.most, over: x.over > 0 };
-  const latest = (list) => Math.max(...list.map((e) => e.ts - e.a.t));
+  const latest = (list: any[]) =>
+    Math.max(...list.map((e: any) => e.ts - e.a.t));
   const most = rest.length ? x.most - (latest(timed) - latest(rest)) : 0;
   return { most, over: most > PROMPT_MS };
 }
@@ -265,8 +277,8 @@ function lateThrows(log, lane, x) {
 // was due by the time the race was decided is in the log before the `close`. The engine
 // plays the race up to it and says what it would still throw by then; a throw due later,
 // or a lane's `mark` alone, is not waited for.
-function closedInTime(e, r) {
-  const at = r.log.findIndex((x) => x?.a?.act === "close");
+function closedInTime(e: Engine, r: Record<string, any>) {
+  const at = r.log.findIndex((x: Record<string, any>) => x?.a?.act === "close");
   if (at < 0) return true;
   if (typeof r.start === "string") e.restore(r.start);
   else e.call("new", { mode: "match", ...r.setup });
@@ -275,18 +287,18 @@ function closedInTime(e, r) {
 }
 
 // The same, asked of the race an engine holds just before its `close`.
-export function closedOnTime(e) {
+export function closedOnTime(e: any) {
   const { decided } = JSON.parse(e.snapshot()).race ?? {};
   if (!Number.isFinite(decided)) return false;
   e.call("setControl", { cpu: true });
   const { steps } = e.call("cpuPlay", { now: decided });
-  return !steps.some((x) => x.a.type === "throw");
+  return !steps.some((x: Record<string, any>) => x.a.type === "throw");
 }
 
 // Why a match from Home that played again has no verdict or is refused for its seats
 // ({ why, step }), or null: only a person resigns, and of more than two seats the engine
 // has to say which the computer played.
-export function homeProblem(facts) {
+export function homeProblem(facts: Sides<Record<string, any>>) {
   const seats = Object.entries(facts);
   // of more than two seats the computers' have met the computer too: no verdict until
   // the engine says which it played
@@ -298,11 +310,11 @@ export function homeProblem(facts) {
 }
 
 // Whether the engine says which seats the computer played (`cpu` in their facts).
-const saysCpu = (seats) => seats.some(([, s]) => s.cpu === true);
+const saysCpu = (seats: any[][]) => seats.some(([, s]) => s.cpu === true);
 
 // Whether the computer plays `side`: as the engine says, or, of two seats, when the other's
 // facts name it as their opponent.
-const botPlays = (seats, side) =>
+const botPlays = (seats: any[][], side: string) =>
   saysCpu(seats)
     ? seats.some(([x, s]) => x === side && s.cpu === true)
     : seats.some(([x]) => x !== side) &&
@@ -325,9 +337,9 @@ const botPlays = (seats, side) =>
 // of a racer on a pitch whose throws came late, and of everyone in a race too close to call
 // (the engine's `tooClose`).
 async function verifyMode(
-  r,
-  own,
-  variant,
+  r: Record<string, any>,
+  own: Record<string, any>,
+  variant: { id: string; rev: number },
   { started, home }: { started?: any; home?: any },
 ) {
   let e: any = null;
@@ -336,7 +348,7 @@ async function verifyMode(
     const plays = e.has("modes") ? (e.call("modes").modes ?? []) : [];
     const missing = revStep(plays, variant.id, variant.rev, variant);
     if (missing) return no("engine", missing);
-    const log = r.log.map((x, i) => ({
+    const log = r.log.map((x: Record<string, any>, i: number) => ({
       a: x?.a,
       // from Home only the end has to be the device's own: actions made in one frame (a
       // page that was stalled) may all carry the last one's hash
@@ -345,7 +357,7 @@ async function verifyMode(
       ...(home ? {} : byIn(x)),
     }));
     const engine = e.version ?? own.engine;
-    const facts = (out) => ({
+    const facts = (out: Record<string, any>) => ({
       ok: true,
       engine,
       mode: { variant: out.variant, engine, rev: out.rev, seats: out.seats },

@@ -16,6 +16,8 @@
 //   baton      a plain baton by moonlight
 //   afterPieces the stardust (scene.fx), additive, over the pieces
 // scene.time (s) drives the twinkle; the scene's `reduced` drops it.
+import type { Camera } from "../engine/answers.ts";
+import type { Ctx, Edges, Ground, Scene } from "./types.ts";
 import { project, projectPoly } from "./camera.ts";
 import { NIGHT, NIGHT_SKIN } from "./palette.ts";
 import { byLook, lookRevision } from "./look.ts";
@@ -59,7 +61,7 @@ export const tune = {
 
 // ---------- helpers ----------
 
-function hash(n) {
+function hash(n: number) {
   n = n ^ 61 ^ (n >>> 16);
   n = Math.imul(n, 9);
   n ^= n >>> 4;
@@ -67,7 +69,7 @@ function hash(n) {
   n ^= n >>> 15;
   return (n >>> 0) / 4294967296;
 }
-function mix(a, b, t) {
+function mix(a: string, b: string, t: number) {
   const pa = parseInt(a.slice(1), 16),
     pb = parseInt(b.slice(1), 16);
   const r = Math.round(((pa >> 16) & 255) * (1 - t) + ((pb >> 16) & 255) * t);
@@ -76,7 +78,7 @@ function mix(a, b, t) {
   return "#" + ((1 << 24) | (r << 16) | (g << 8) | bl).toString(16).slice(1);
 }
 const deg = Math.PI / 180;
-function dirOf(azDeg, elDeg) {
+function dirOf(azDeg: number, elDeg: number) {
   const az = azDeg * deg,
     el = elDeg * deg;
   return [
@@ -86,7 +88,13 @@ function dirOf(azDeg, elDeg) {
   ];
 }
 // A direction (at infinity) in frame px, or null when behind.
-function projectDir(cam, dx, dy, dz, out) {
+function projectDir(
+  cam: Camera,
+  dx: number,
+  dy: number,
+  dz: number,
+  out: number[],
+) {
   const d = dx * cam.fx + dy * cam.fy + dz * cam.fz;
   if (d < 0.05) return false;
   const s = cam.f / d;
@@ -94,7 +102,7 @@ function projectDir(cam, dx, dy, dz, out) {
   out[1] = cam.cy - s * (dx * cam.ux + dy * cam.uy + dz * cam.uz);
   return true;
 }
-function polyPath(ctx, flat) {
+function polyPath(ctx: Ctx, flat: number[]) {
   ctx.moveTo(flat[0], flat[1]);
   for (let i = 2; i < flat.length; i += 2) ctx.lineTo(flat[i], flat[i + 1]);
   ctx.closePath();
@@ -167,7 +175,7 @@ function stars() {
 
 const pt = [0, 0];
 let VIS: any = null;
-function visible(n) {
+function visible(n: number) {
   if (!VIS || VIS.i.length < n)
     VIS = {
       i: new Int32Array(n),
@@ -184,12 +192,12 @@ const MOON = dirOf(tune.moonAz, tune.moonEl);
 // soft layer goes under the sharp one, so the two drawn apart are the same
 // picture.
 function skyBody(
-  ctx,
-  cam,
-  kx,
-  B,
-  scene,
-  part,
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  B: Edges,
+  scene: Scene,
+  part: number,
   Bf: any = B,
   layers = SOFT | SHARP,
 ) {
@@ -200,7 +208,7 @@ function skyBody(
 }
 
 const skyRgb = new Map<any, any>();
-function rgbOf(hex) {
+function rgbOf(hex: string) {
   let c = skyRgb.get(hex);
   if (!c)
     skyRgb.set(
@@ -210,17 +218,22 @@ function rgbOf(hex) {
   return c;
 }
 // The sky's colour at f (0 overhead, 1 at the rim; 0.6 the middle stop).
-function skyAt(S, f) {
+function skyAt(S: { low: string; mid: string; top: string }, f: number) {
   f = Math.max(0, Math.min(1, f));
   const [a, b, u] =
     f < 0.6 ? [S.top, S.mid, f / 0.6] : [S.mid, S.low, (f - 0.6) / 0.4];
   const A = rgbOf(a),
     Bc = rgbOf(b);
-  const m = (k) => Math.round(A[k] + (Bc[k] - A[k]) * u);
+  const m = (k: number) => Math.round(A[k] + (Bc[k] - A[k]) * u);
   return `rgb(${m(0)},${m(1)},${m(2)})`;
 }
 
-function skySoft(ctx, cam, B, Bf) {
+function skySoft(
+  ctx: Ctx,
+  cam: Camera,
+  B: Edges,
+  Bf: { bottom: number; left: number; right: number; top: number },
+) {
   const S = NIGHT.sky;
   // the gradient: deep overhead, a little lighter down at the rim
   // (a direction a little under the horizon, so the sky is the same wherever
@@ -288,7 +301,14 @@ function skySoft(ctx, cam, B, Bf) {
   ctx.restore();
 }
 
-function skySharp(ctx, cam, kx, B, scene, part) {
+function skySharp(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  B: Edges,
+  scene: Scene,
+  part: number,
+) {
   const st = stars();
   const t = scene.time || 0;
   ctx.save();
@@ -378,7 +398,16 @@ function skySharp(ctx, cam, kx, B, scene, part) {
 
 // The stars drawn alone: the bright ones (part STEADY or ALL) and those that
 // twinkle (TWINKLE or ALL). nv: the stars in view already found, or recount.
-function twinklers(ctx, cam, kx, B, st, t, part, nv = -1) {
+function twinklers(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  B: Edges,
+  st: Record<string, any>,
+  t: number,
+  part: number,
+  nv = -1,
+) {
   const V = visible(st.n);
   if (nv < 0) {
     if (part === TWINKLE) ctx.save();
@@ -435,7 +464,7 @@ const ALL = 0,
 const SOFT = 1,
   SHARP = 2;
 const SKY: Record<string, any> = { key: "", seen: 0, canvas: null };
-function skyRows(cam, t, H) {
+function skyRows(cam: Camera, t: any, H: number) {
   let low = -Infinity;
   for (const [x, y] of [
     [C.x0, C.y0],
@@ -450,7 +479,15 @@ function skyRows(cam, t, H) {
   return Math.max(0, Math.min(H, Math.ceil(t.d * low + t.f + 8)));
 }
 
-function drawSky(ctx, cam, kx, B, G, scene, reduced) {
+function drawSky(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  B: Edges,
+  G: Ground,
+  scene: Scene,
+  reduced: boolean,
+) {
   const look = reduced ? { ...scene, time: 0 } : scene;
   const t = ctx.getTransform ? ctx.getTransform() : null;
   const cv = ctx.canvas;
@@ -519,7 +556,7 @@ function drawSky(ctx, cam, kx, B, G, scene, reduced) {
 // ---------- the clearing ----------
 
 const C = tune.clearing;
-function rectPoly(cam, x0, y0, x1, y1) {
+function rectPoly(cam: Camera, x0: number, y0: number, x1: number, y1: number) {
   return projectPoly(cam, [x0, x1, x1, x0], [y0, y0, y1, y1], null, 4);
 }
 // the rim's silhouette, one strip per side: along the side on the ground,
@@ -564,7 +601,7 @@ function rim() {
 
 // made again when a served look recolours the ground in place (lookRevision)
 const tones = new Map<any, any>();
-function edgeTones(G) {
+function edgeTones(G: Ground) {
   let t = tones.get(G);
   if (!t || t.revision !== lookRevision) {
     t = [0, 0.3, 0.52, 0.7, 0.84, 0.94, 1].map((u) => mix(G.edge, G.rough, u));
@@ -574,7 +611,7 @@ function edgeTones(G) {
   return t;
 }
 
-function drawRough(ctx, cam, kx, B, G) {
+function drawRough(ctx: Ctx, cam: Camera, kx: number, B: Edges, G: Ground) {
   const T = edgeTones(G);
   const insets = [0, 0.25, 0.55, 0.9, 1.35, 1.9, 2.6];
   for (let i = 0; i < insets.length; i++) {
@@ -598,7 +635,7 @@ function drawRough(ctx, cam, kx, B, G) {
 // The moon's pool: the frame's middle lit, its edges falling into the dark.
 let VIGNETTE: any = null,
   vignetteAt = -1;
-function drawLightGround(ctx, cam, kx, B) {
+function drawLightGround(ctx: Ctx, cam: Camera, kx: number, B: Edges) {
   // a small canvas of the gradient, stretched: a smooth fall scales cleanly
   // and costs a stamp, not a full-frame gradient; made again for a served look
   if (vignetteAt !== lookRevision) {
@@ -642,7 +679,14 @@ function drawLightGround(ctx, cam, kx, B) {
 
 // ---------- the lines ----------
 
-function drawLines(ctx, cam, kx, segs, G, paintLines) {
+function drawLines(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  segs: number[][],
+  G: Ground,
+  paintLines: (...args: any[]) => any,
+) {
   // the bloom: a few wider bands on the ground, added (a glow on the grass,
   // wider near the thrower as the line is), then the core with one small
   // blurred shadow. A canvas shadow costs by its radius: one wide blur over
@@ -672,12 +716,19 @@ const HALO = {
   king: { foot: 0.38, body: 0.28, a: 0.6, b: 0.3 },
   stake: { foot: 0.18, body: 0.12, a: 0.55, b: 0.3 },
 };
-function drawHalos(ctx, cam, kx, shown, projs, set) {
+function drawHalos(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  shown: Record<string, any>[],
+  projs: Record<string, any>[],
+  set: Record<string, any>,
+) {
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
   for (const s of shown) {
     const it = s.item;
-    const h = HALO[it.kind];
+    const h = (HALO as Record<string, any>)[it.kind];
     if (!h) continue;
     const color =
       it.kind === "stake"
@@ -710,7 +761,7 @@ function drawHalos(ctx, cam, kx, shown, projs, set) {
 
 // ---------- a baton by moonlight ----------
 
-function dot(a, b) {
+function dot(a: number[], b: number[]) {
   return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 }
 const LIGHT = (() => {
@@ -721,7 +772,7 @@ const LIGHT = (() => {
 // Plain wood (no bands, as every baton): the body in moonlit wood, its side
 // away from the moon in shade, a cold rim of moonlight on the lit side and
 // the end that faces the camera showing its grain.
-function drawBaton(ctx, cam, kx, s) {
+function drawBaton(ctx: Ctx, cam: Camera, kx: number, s: Record<string, any>) {
   const it = s.item;
   const a = s.axes[2];
   const hl = 0.15,
@@ -752,20 +803,20 @@ function drawBaton(ctx, cam, kx, s) {
   const px = -uy,
     py = ux;
   const ang = Math.atan2(py, px);
-  const cosEnd = (E, sign) => {
+  const cosEnd = (E: number[], sign: number) => {
     const v = [cam.px - E[0], cam.py - E[1], cam.pz - E[2]];
     return (sign * dot(a, v)) / Math.hypot(...v);
   };
   const c1 = cosEnd(E1, -1),
     c2 = cosEnd(E2, 1);
-  const body = (w1, w2) => {
+  const body = (w1: number, w2: number) => {
     ctx.moveTo(p1[0] - px * w1, p1[1] - py * w1);
     ctx.lineTo(p2[0] - px * w2, p2[1] - py * w2);
     ctx.lineTo(p2[0] + px * w2, p2[1] + py * w2);
     ctx.lineTo(p1[0] + px * w1, p1[1] + py * w1);
     ctx.closePath();
   };
-  const cap = (p, rr, c) => {
+  const cap = (p: number[], rr: number, c: number) => {
     ctx.moveTo(p[0] + px * rr, p[1] + py * rr);
     ctx.ellipse(
       p[0],
@@ -942,7 +993,8 @@ export function makeNight({ reduced = false }: { reduced?: boolean } = {}) {
     skin: NIGHT_SKIN,
     reduced,
     set: "glow",
-    groundOf: (surface) => GROUNDS[surface] || GROUNDS.grass,
+    groundOf: (surface: string) =>
+      (GROUNDS as Record<string, any>)[surface] || GROUNDS.grass,
     setOf: () => GLOW_SET,
     light: {
       shadowX: -lx * 0.9,
@@ -960,11 +1012,24 @@ export function makeNight({ reduced = false }: { reduced?: boolean } = {}) {
     paint: NIGHT_PAINT,
     clearing: tune.clearing,
     dust: dustConfig(reduced),
-    sky: (ctx, cam, kx, B, G, scene) =>
-      drawSky(ctx, cam, kx, B, G, scene, reduced),
+    sky: (
+      ctx: Ctx,
+      cam: Camera,
+      kx: number,
+      B: Edges,
+      G: Ground,
+      scene: Scene,
+    ) => drawSky(ctx, cam, kx, B, G, scene, reduced),
     rough: drawRough,
     // the pines round the clearing's rim (src/render/woods.ts)
-    scenery: (ctx, cam, kx, B, G, scene) =>
+    scenery: (
+      ctx: Ctx,
+      cam: Camera,
+      kx: number,
+      B: Edges,
+      G: Ground,
+      scene: Scene,
+    ) =>
       drawWoods(
         ctx,
         cam,
@@ -980,6 +1045,7 @@ export function makeNight({ reduced = false }: { reduced?: boolean } = {}) {
     lines: drawLines,
     beforePieces: drawHalos,
     baton: drawBaton,
-    afterPieces: (ctx, cam, kx, B, scene) => scene.fx?.draw(ctx, cam, kx),
+    afterPieces: (ctx: Ctx, cam: Camera, kx: number, B: Edges, scene: Scene) =>
+      scene.fx?.draw(ctx, cam, kx),
   };
 }

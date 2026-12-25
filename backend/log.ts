@@ -9,7 +9,7 @@
 // always was. An error line goes out at the error level, with any email address in its
 // text taken out (an error's message can quote one: a mail service naming the address it
 // refused), so a log line never says who.
-export function logLine(entry) {
+export function logLine(entry: Record<string, any>) {
   const error = entry?.event === "error" || entry?.step === "error";
   const out = error ? console.error : console.log;
   const line = error ? scrubbed(entry) : entry;
@@ -23,10 +23,10 @@ export function logLine(entry) {
 
 // An email address, wherever it stands in a line's text.
 const ADDRESS = /[^\s@<>()"',;:]+@[^\s@<>()"',;:]+\.[a-z]{2,}/gi;
-export const noAddresses = (text) =>
+export const noAddresses = (text: number | string) =>
   typeof text === "string" ? text.replace(ADDRESS, "<address>") : text;
 
-function scrubbed(entry) {
+function scrubbed(entry: Record<string, any>) {
   const out: Record<string, any> = {};
   for (const [k, v] of Object.entries(entry)) out[k] = noAddresses(v);
   return out;
@@ -37,19 +37,19 @@ function scrubbed(entry) {
 // value thrown, a string). The message itself is the line's `message`.
 export const STACK_LINES = 8;
 export const STACK_CHARS = 1500;
-export function stackOf(error) {
+export function stackOf(error: Record<string, any>) {
   const stack = typeof error?.stack === "string" ? error.stack : "";
   const frames = stack
     .split("\n")
-    .filter((l) => /^\s+at\s/.test(l))
+    .filter((l: string) => /^\s+at\s/.test(l))
     .slice(0, STACK_LINES)
-    .map((l) => l.trim());
+    .map((l: string) => l.trim());
   return frames.length ? frames.join("\n").slice(0, STACK_CHARS) : undefined;
 }
 
 // The error line for a failure of ours: where it happened, and the error's name, message
 // and stack.
-export const errorLine = (where, error) => ({
+export const errorLine = (where: string, error: any) => ({
   event: "error",
   error: where,
   name: error?.name,

@@ -1,5 +1,7 @@
 // The expedition's pitch. Only ground().pitch supplies rocks: the rover and
 // distant mesas stand outside the measured field, in permanent A coordinates.
+import type { Camera } from "../engine/answers.ts";
+import type { Ctx, Edges, Ground, Scene } from "./types.ts";
 import { project, projectPoly } from "./camera.ts";
 import {
   hash,
@@ -19,7 +21,7 @@ import { terrainView } from "./terrain.ts";
 export const MARS_GROUND = PAINTS.mars.ground;
 const INK = "#4e342e";
 const sun = [-0.3, 0.75, 0.16]; // an oblique sun above Team B's end
-const light = (turn) => {
+const light = (turn: boolean) => {
   const f = turn ? -1 : 1,
     norm = Math.hypot(...sun);
   return {
@@ -42,7 +44,7 @@ export const marsTune = {
   devil: { r: 68, from: 50, speed: 0.6, h: 14 }, // m out; degrees a second along it
 };
 
-function earth(ctx, cam, turn) {
+function earth(ctx: Ctx, cam: Camera, turn: boolean) {
   const e = marsTune.earth;
   const p = skyPoint(cam, e.az + (turn ? 180 : 0), e.el);
   if (!p) return;
@@ -85,9 +87,10 @@ function earth(ctx, cam, turn) {
 }
 
 // A point in permanent A coordinates, turned with the pitch.
-const placed = (turn, x, y) => (turn ? [-x, 8 - y] : [x, y]);
+const placed = (turn: boolean, x: number, y: number) =>
+  turn ? [-x, 8 - y] : [x, y];
 
-function lander(ctx, cam, k, B, turn) {
+function lander(ctx: Ctx, cam: Camera, k: number, B: Edges, turn: boolean) {
   const L = marsTune.lander;
   const [x, y] = placed(turn, L.x, L.y);
   const at = standAt(cam, x, y, B, 0, 8);
@@ -162,7 +165,7 @@ function lander(ctx, cam, k, B, turn) {
   );
 }
 
-function dome(ctx, cam, k, B, turn) {
+function dome(ctx: Ctx, cam: Camera, k: number, B: Edges, turn: boolean) {
   const D = marsTune.dome;
   const [x, y] = placed(turn, D.x, D.y);
   const at = standAt(cam, x, y, B, 0, D.r * 2.6);
@@ -209,7 +212,14 @@ function dome(ctx, cam, k, B, turn) {
 }
 
 // A dust devil: a faint, leaning funnel of dust walking along the horizon.
-function devil(ctx, cam, k, B, t, turn) {
+function devil(
+  ctx: Ctx,
+  cam: Camera,
+  k: number,
+  B: Edges,
+  t: number,
+  turn: boolean,
+) {
   const D = marsTune.devil;
   const a = ((D.from + t * D.speed) * Math.PI) / 180;
   const [x, y] = placed(turn, -Math.sin(a) * D.r, 4 + Math.cos(a) * D.r);
@@ -230,7 +240,14 @@ function devil(ctx, cam, k, B, t, turn) {
   ctx.fill();
 }
 
-function sky(ctx, cam, k, B, G, scene) {
+function sky(
+  ctx: Ctx,
+  cam: Camera,
+  k: number,
+  B: Edges,
+  G: Ground,
+  scene: Scene,
+) {
   skyGradient(ctx, cam, B, "#d79e84", "#f0cbaa");
   earth(ctx, cam, scene.pitchFrame === "B");
   const f = scene.pitchFrame === "B" ? -1 : 1;
@@ -265,7 +282,14 @@ const ridges = [
     return { pts, color };
   },
 );
-function mesas(ctx, cam, k, B, G, scene) {
+function mesas(
+  ctx: Ctx,
+  cam: Camera,
+  k: number,
+  B: Edges,
+  G: Ground,
+  scene: Scene,
+) {
   const turn = scene.pitchFrame === "B";
   for (const { pts, color } of ridges) {
     ctx.beginPath();
@@ -286,7 +310,12 @@ function mesas(ctx, cam, k, B, G, scene) {
   }
 }
 // Each projectile position and the rover are in the displayed pitch frame.
-export function roverSubject(items, ids, centreZ, reduced) {
+export function roverSubject(
+  items: Record<string, any>[],
+  ids: string[] | undefined,
+  centreZ: number,
+  reduced: boolean,
+) {
   let x = 0,
     y = 0,
     z = 0,
@@ -303,7 +332,15 @@ export function roverSubject(items, ids, centreZ, reduced) {
   return count ? [x / count, y / count, z / count] : [0, 4, centreZ];
 }
 
-function rover(ctx, cam, k, B, G, scene, reduced) {
+function rover(
+  ctx: Ctx,
+  cam: Camera,
+  k: number,
+  B: Edges,
+  G: Ground | null,
+  scene: Scene,
+  reduced: boolean,
+) {
   const turn = scene.pitchFrame === "B",
     x = turn ? 4.35 : -4.35,
     y = turn ? 0.6 : 7.4;
@@ -312,7 +349,7 @@ function rover(ctx, cam, k, B, G, scene, reduced) {
   const at = standAt(cam, x, y, B, 0, 2.2, ground);
   if (!at) return;
   const target = roverSubject(
-    scene.items,
+    scene.items!,
     scene.projectileIds,
     terrain?.height(0, 4) ?? 0,
     scene.reduced ?? reduced,
@@ -321,12 +358,12 @@ function rover(ctx, cam, k, B, G, scene, reduced) {
   ctx.translate(at.x, at.y);
   ctx.scale(at.s, at.s);
   const w = inkFor(1.15 * at.s, k) / at.s;
-  const slab = (points, c) =>
+  const slab = (points: number[][], c: string) =>
     inked(
       ctx,
       () => {
-        ctx.moveTo(...points[0]);
-        for (const p of points.slice(1)) ctx.lineTo(...p);
+        ctx.moveTo(...(points[0] as [number, number]));
+        for (const p of points.slice(1)) ctx.lineTo(...(p as [number, number]));
         ctx.closePath();
       },
       c,
@@ -389,10 +426,19 @@ function rover(ctx, cam, k, B, G, scene, reduced) {
   ctx.restore();
 }
 
-function roverCamera(slab, cam, at, x, y, pivotZ, target, turn) {
+function roverCamera(
+  slab: (...args: any[]) => any,
+  cam: Camera,
+  at: { d: number; s: number; x: number; y: number },
+  x: number,
+  y: number,
+  pivotZ: number,
+  target: number[],
+  turn: boolean,
+) {
   // The chassis is a billboard. Its mast joins the actual camera pivot, whose
   // position and instrument faces are projected from pitch coordinates.
-  const local = (wx, wy, wz) => {
+  const local = (wx: number, wy: number, wz: number) => {
     const p = project(cam, wx, wy, wz);
     return p && [(p[0] - at.x) / at.s, (p[1] - at.y) / at.s];
   };
@@ -421,15 +467,15 @@ function roverCamera(slab, cam, at, x, y, pivotZ, target, turn) {
   const right = [-yawY, yawX, 0],
     up = [-yawX * slope, -yawY * slope, level];
   const eye = [cam.px - x, cam.py - y, cam.pz - pivotZ];
-  const facing = (v) => eye[0] * v[0] + eye[1] * v[1] + eye[2] * v[2];
-  const point = (f, r, u) =>
+  const facing = (v: number[]) => eye[0] * v[0] + eye[1] * v[1] + eye[2] * v[2];
+  const point = (f: number, r: number, u: number) =>
     local(
       x + f * forward[0] + r * right[0] + u * up[0],
       y + f * forward[1] + r * right[1] + u * up[1],
       pivotZ + f * forward[2] + u * up[2],
     );
-  const panel = (vertices, color) => {
-    const points = vertices.map((v) =>
+  const panel = (vertices: number[][], color: string) => {
+    const points = vertices.map((v: number[]) =>
       point(...(v as [number, number, number])),
     );
     if (points.every(Boolean)) slab(points, color);
@@ -495,22 +541,35 @@ export function makeMars({ reduced = false }: { reduced?: boolean } = {}) {
     reverseLight: light(true),
     paint: PAINTS.mars.paint,
     sky,
-    beyond: (ctx, cam, k, B, G, scene) => {
+    beyond: (
+      ctx: Ctx,
+      cam: Camera,
+      k: number,
+      B: Edges,
+      G: Ground,
+      scene: Scene,
+    ) => {
       mesas(ctx, cam, k, B, G, scene);
       const turn = scene.pitchFrame === "B";
       devil(ctx, cam, k, B, reduced ? 0 : scene.time || 0, turn);
       dome(ctx, cam, k, B, turn);
       lander(ctx, cam, k, B, turn);
     },
-    scenery: (ctx, cam, k, B, G, scene) =>
-      rover(ctx, cam, k, B, G, scene, reduced),
+    scenery: (
+      ctx: Ctx,
+      cam: Camera,
+      k: number,
+      B: Edges,
+      G: Ground | null,
+      scene: Scene,
+    ) => rover(ctx, cam, k, B, G, scene, reduced),
     makeFx: () =>
       new Impacts({
         style: "dust",
         reduced,
         colors: { puff: ["#dfa07b", "#ebbd96", "#c98766"], ink: "#865b47" },
       }),
-    afterPieces: (ctx, cam, k, B, scene) =>
+    afterPieces: (ctx: Ctx, cam: Camera, k: number, B: Edges, scene: Scene) =>
       scene.fx?.draw(ctx, cam, k, terrainView(scene.pitch, scene.pitchFrame)),
   };
 }

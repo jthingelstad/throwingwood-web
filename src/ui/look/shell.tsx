@@ -48,14 +48,14 @@ import { chipArt } from "../chip-art.ts";
 
 export const PLAY_TEXT = wordTable({
   // `name`: a signed-in player who has played before; none for anybody else
-  hello: (name) =>
+  hello: (name: any) =>
     name ? sentence`Back for more, ${name}?` : phrase("Hej! Want a game?"),
   backyard: "Backyard",
   change: "CHANGE",
   changeLabel: "Change the Backyard's game",
   play: "PLAY",
   playLabel: "Play the Backyard",
-  chipsLeft: (n) =>
+  chipsLeft: (n: number) =>
     n === 1
       ? phrase("1 more chip game today")
       : sentence`${n} more chip games today`,
@@ -72,7 +72,7 @@ export const PLAY_TEXT = wordTable({
 
 // The line under the Backyard's PLAY: today's chip games left, signed in; a guest is
 // asked to sign in; nothing while it is not known.
-export function chipLine(who, today) {
+export function chipLine(who: Record<string, any>, today: Record<string, any>) {
   if (who?.state === "out") return PLAY_TEXT.signIn;
   if (!today || !(today.of > 0)) return null;
   const left = Math.max(0, today.of - (today.paid ?? 0));
@@ -106,7 +106,7 @@ function ChipLine({
   );
 }
 
-export const BOT_ART = (level) => {
+export const BOT_ART = (level: any) => {
   const id = (ART_LIST.bots ?? []).includes(`bot-${level}`)
     ? `bot-${level}`
     : "bot-club";
@@ -160,7 +160,7 @@ function Icon({ id }: { id?: any }) {
       stroke-linejoin="round"
       aria-hidden="true"
     >
-      {ICONS[id]}
+      {(ICONS as Record<string, any>)[id]}
     </svg>
   );
 }
@@ -432,7 +432,7 @@ export const SETTINGS_HASH = "#settings";
 
 // The tab an address shows: "#games" is Pitches' (Your games over it), anything else
 // unknown is PLAY.
-export function tabFromHash(hash) {
+export function tabFromHash(hash: string) {
   if (hash === "#games") return "pitches";
   for (const [id, h] of Object.entries(TAB_HASH))
     if (h && h === hash) return id;
@@ -440,7 +440,7 @@ export function tabFromHash(hash) {
 }
 
 export function mountShell(
-  ui,
+  ui: any,
   {
     pick = null,
     start = null,
@@ -467,7 +467,7 @@ export function mountShell(
     onHow?: any;
   } = {},
 ) {
-  const make = (tag, cls, test?) => {
+  const make = (tag: string, cls: string, test?: string | undefined) => {
     const el = document.createElement(tag);
     el.className = cls;
     if (test) el.setAttribute("data-test", test);
@@ -518,14 +518,14 @@ export function mountShell(
 
   // in a game mode, its Games stand where Pitches do
   const tabs = () =>
-    (state.tabs ?? tabsFor(state.who.state)).map((id) =>
+    (state.tabs ?? tabsFor(state.who.state)).map((id: string) =>
       id === "pitches" && state.mode && !lockedNow() ? "games" : id,
     );
   const lockedNow = () =>
-    !!state.modes.find((m) => m.id === state.mode)?.locked;
+    !!state.modes.find((m: Record<string, any>) => m.id === state.mode)?.locked;
   // a tab not shown yet that may still come: the account not heard, or this player has
   // it and its switches (chips, Locker) have not answered yet
-  const mayCome = (id) =>
+  const mayCome = (id: string) =>
     state.who.state === "unknown" ||
     tabsFor(state.who.state).includes(id) ||
     // the mode picked last is not heard of yet (a guest has the modes too)
@@ -534,7 +534,7 @@ export function mountShell(
 
   // the address: pushed for a tab the player picks, so back returns to the one before;
   // replaced where no new step should be kept
-  function address(hash, { push = true }: { push?: boolean } = {}) {
+  function address(hash: string, { push = true }: { push?: boolean } = {}) {
     try {
       const loc = globalThis.location;
       const url = `${loc.pathname}${loc.search}${hash}`;
@@ -559,7 +559,7 @@ export function mountShell(
       chips: state.chips,
       tabs: tabs(),
       toFinish: state.toFinish,
-      onTab: (id) => {
+      onTab: (id: string) => {
         // Your games lies over Pitches: its tab goes back to the list, as its BACK does
         if (id === "pitches" && here() === "#games")
           globalThis.location.hash = TAB_HASH.pitches;
@@ -585,20 +585,22 @@ export function mountShell(
         mode={state.mode}
         modeDir={state.modeDir}
         modeLevel={state.modeLevel}
-        onMode={(id, dir) => pickMode(id, dir)}
+        onMode={(id: any, dir: number | undefined) => pickMode(id, dir)}
         onModes={() => openOver("modes")}
         onModeLevel={() => openOver("levels")}
         onHow={onHow}
       />,
       play,
     );
-    const now = state.modes.find((m) => m.id === state.mode);
+    const now = state.modes.find(
+      (m: Record<string, any>) => m.id === state.mode,
+    );
     render(
       state.over === "modes" && state.modes.length ? (
         <ModePicker
           modes={state.modes}
           mode={state.mode}
-          onMode={(id) => {
+          onMode={(id: any) => {
             state.over = null;
             pickMode(id);
           }}
@@ -610,7 +612,7 @@ export function mountShell(
           levels={now.home?.levels ?? MODE_LEVELS}
           level={state.modeLevel}
           botArt={BOT_ART}
-          onPick={(level) => {
+          onPick={(level: any) => {
             state.over = null;
             state.modeLevel = level;
             onModeLevel?.(state.mode, level);
@@ -622,16 +624,20 @@ export function mountShell(
       overHost,
     );
     // with no modes there is nothing here, and the Park is the home's as it was
-    const place = state.modes.find((m) => m.id === state.mode)?.home?.scenery;
+    const place = state.modes.find(
+      (m: Record<string, any>) => m.id === state.mode,
+    )?.home?.scenery;
     scenery.show(place ?? null);
     scenery.warm(
-      state.modes.flatMap((m) => [m.home?.scenery?.src, m.art]).filter(Boolean),
+      state.modes
+        .flatMap((m: Record<string, any>) => [m.home?.scenery?.src, m.art])
+        .filter(Boolean),
     );
     if (pick) pick.hidden = state.tab !== "pitches";
     play.hidden = state.tab !== "play";
   }
 
-  const openOver = (what) => {
+  const openOver = (what: string) => {
     state.over = what;
     draw();
   };
@@ -640,7 +646,7 @@ export function mountShell(
     draw();
   };
   // Another mode: `dir` the way it comes in from (1 the right, -1 the left, 0 at once)
-  function pickMode(id, dir = 0) {
+  function pickMode(id: any, dir = 0) {
     if (id === state.mode) return draw();
     state.modeDir = dir;
     state.mode = id;
@@ -679,7 +685,9 @@ export function mountShell(
       onBack: () => {
         if (settingsPushed && here() === SETTINGS_HASH) history.back();
         else {
-          address(TAB_HASH[state.tab], { push: false });
+          address((TAB_HASH as Record<string, any>)[state.tab], {
+            push: false,
+          });
           closeSettings("close");
         }
       },
@@ -688,13 +696,13 @@ export function mountShell(
         settings = null;
         draw();
       },
-      show: (id) => show(id),
+      show: (id: any) => show(id),
     });
     draw();
   }
 
   async function show(
-    id,
+    id: string,
     extra: any = {},
     { push = true }: { push?: boolean } = {},
   ) {
@@ -704,7 +712,7 @@ export function mountShell(
     closeSettings("tab");
     // the address follows the tab; over Settings the tab takes Settings' step
     if (tabFromHash(here()) !== id || here() === SETTINGS_HASH)
-      address(TAB_HASH[id], { push: push && !over });
+      address((TAB_HASH as Record<string, any>)[id], { push: push && !over });
     if (id === state.tab && (screen || !open[id])) {
       draw();
       return;
@@ -716,7 +724,7 @@ export function mountShell(
     const opener = open[id];
     if (!opener) return;
     let s: any = null;
-    const onClose = (why) => {
+    const onClose = (why: string) => {
       if (screen !== s) return;
       screen = null;
       // closed from inside (signed out, deleted): back to PLAY, in the same step
@@ -726,7 +734,7 @@ export function mountShell(
       s = await opener(host, {
         ...extra,
         onClose,
-        show: (next, more) => show(next, more),
+        show: (next: any, more: any) => show(next, more),
         settings: () => showSettings(),
       });
     } catch (err) {
@@ -763,7 +771,7 @@ export function mountShell(
     if (id !== state.tab || !screen) show(id, {}, { push: false });
   }
 
-  function set(next) {
+  function set(next: any) {
     Object.assign(state, next);
     if (want && tabs().includes(want)) {
       const id = want;
@@ -774,7 +782,7 @@ export function mountShell(
     if (want && !mayCome(want)) {
       // signed out: the tab asked for will not come; PLAY in its place
       want = null;
-      address(TAB_HASH[state.tab], { push: false });
+      address((TAB_HASH as Record<string, any>)[state.tab], { push: false });
     }
     if (!tabs().includes(state.tab)) {
       if (settings) {

@@ -10,6 +10,7 @@
 // short token (TOKEN) and is dropped otherwise; a word shaped like a pitch code (letters
 // and digits mixed, 8 or more) is dropped too.
 
+import type { Options } from "./types.ts";
 import {
   CRUMB_KINDS,
   CONN_STATES,
@@ -42,7 +43,7 @@ export class Crumbs {
   }
 
   // One more crumb; a name that is not a token from code is dropped.
-  add(k, n) {
+  add(k: string, n: string) {
     if (!CRUMB_KINDS.includes(k)) return;
     const name = String(n ?? "");
     if (!TOKEN.test(name) || CODE_SHAPED.test(name)) return;
@@ -61,26 +62,29 @@ export class Crumbs {
         k,
         n,
       }))
-      .filter((c) => c.t >= -DETAIL_LIMITS.crumbAgeMs);
+      .filter(
+        (c: { k: string; n: string; t: number }) =>
+          c.t >= -DETAIL_LIMITS.crumbAgeMs,
+      );
   }
 }
 
 // The page's one trail of crumbs.
 let shared = new Crumbs();
 export const crumbs = () => shared;
-export const crumb = (k, n) => shared.add(k, n);
-export function resetCrumbs(options) {
+export const crumb = (k: string, n: string) => shared.add(k, n);
+export function resetCrumbs(options: Options | undefined) {
   shared = new Crumbs(options);
   return shared;
 }
 
 // What the page's game adds to a report: () => ({ context?, game? }), set by main.js.
 let provider: any = null;
-export function setDetail(fn) {
+export function setDetail(fn: ((...args: any[]) => any) | null) {
   provider = typeof fn === "function" ? fn : null;
 }
 
-const round = (x, d = 0) => Math.round(x * 10 ** d) / 10 ** d;
+const round = (x: any, d = 0) => Math.round(x * 10 ** d) / 10 ** d;
 
 // What the browser says of the moment (src/net/error-detail.ts CONTEXT_FIELDS), never
 // the user agent: whether the page is in the background, online, its size, the

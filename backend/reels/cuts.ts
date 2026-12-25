@@ -7,7 +7,7 @@
 //                                sections, each a `section` job; null: check it whole
 //   joinSections(outs)           their answers in order -> what verifyMatch answers
 
-const no = (why, step) => ({ ok: false, why, step });
+const no = (why: string, step: string) => ({ ok: false, why, step });
 
 // The most sections a game is cut into. More of them than are asked for at once
 // (backend/api/sections.ts AT_ONCE), so a dear one holds up less.
@@ -15,7 +15,7 @@ export const MAX_SECTIONS = 32;
 
 // The game's positions as they came ([[i, snapshot], ...], `i` the actions before it), or
 // null when they are not positions of this log: whole numbers inside it, each after the last.
-export function positionsOf(list, actions) {
+export function positionsOf(list: any, actions: number) {
   if (!Array.isArray(list) || !list.length) return null;
   let last = 0;
   for (const p of list) {
@@ -35,18 +35,25 @@ export function positionsOf(list, actions) {
 }
 
 // What an action is likely to cost: a throw is physics, anything else next to nothing.
-const costOf = (x) => (x?.a?.type === "throw" ? 1 : 0.05);
-export const sectionCost = (section) =>
-  section.log.reduce((sum, x) => sum + costOf(x), 0);
+const costOf = (x: Record<string, any>) => (x?.a?.type === "throw" ? 1 : 0.05);
+export const sectionCost = (section: Record<string, any>) =>
+  section.log.reduce(
+    (sum: number, x: Record<string, any>) => sum + costOf(x),
+    0,
+  );
 
 // Which of the positions to cut at for at most `most` sections: the cuts whose dearest
 // section is the cheapest there is, by the actions' expected cost.
-export function chooseCuts(positions, log, most = MAX_SECTIONS) {
+export function chooseCuts(
+  positions: any[][],
+  log: Record<string, any>[],
+  most = MAX_SECTIONS,
+) {
   const upTo = [0];
   for (const x of log) upTo.push(upTo[upTo.length - 1] + costOf(x));
-  const at = [...positions.map((p) => p[0]), log.length];
+  const at = [...positions.map((p: any[]) => p[0]), log.length];
   // the cuts that keep every section within `limit`, or null when one cannot be
-  const within = (limit) => {
+  const within = (limit: number) => {
     const cuts: any[] = [];
     let from = 0;
     for (let k = 0; k < at.length; k += 1) {
@@ -120,7 +127,7 @@ export function sectionsOf({
   });
 }
 
-function isRace(snap) {
+function isRace(snap: string) {
   try {
     return Boolean(JSON.parse(snap).race);
   } catch {
@@ -129,7 +136,7 @@ function isRace(snap) {
 }
 
 // The game mode a replay's options name ({ id, rev }), or null for Kubb's.
-export function variantOf(r, home) {
+export function variantOf(r: Record<string, any>, home: boolean) {
   try {
     const o = r.setup ?? JSON.parse(r.start)?.opts;
     if (!o?.variant) return null;
@@ -150,7 +157,7 @@ export function variantOf(r, home) {
 
 // The sections' answers, in order, as the whole check would have answered: the first that
 // does not hold is why, and what each saw of the game is put together.
-export function joinSections(outs) {
+export function joinSections(outs: Record<string, any>[]) {
   // (Array.from: an answer that never came is a hole, and every() would pass over it)
   const all = Array.from<any>(outs);
   if (!all.length || !all.every((o) => o?.ok === true)) {
@@ -158,7 +165,8 @@ export function joinSections(outs) {
     return no(bad?.why ?? "does-not-replay", bad?.step ?? "sections");
   }
   const { engine, mode, facts } = outs[outs.length - 1];
-  if (outs.some((o) => o.engine !== engine)) return no("engine", "engine");
+  if (outs.some((o: Record<string, any>) => o.engine !== engine))
+    return no("engine", "engine");
   if (mode) return { ok: true, engine, mode };
   if (!facts) return { ok: true, engine };
   // what the engine said of every position, over the whole game: the furthest behind, and
@@ -171,7 +179,7 @@ export function joinSections(outs) {
     for (const [turn, tight] of watched.tight)
       if (!turns.has(turn)) turns.set(turn, tight);
   }
-  const seats = facts.seats.map((seat, i) => {
+  const seats = facts.seats.map((seat: Record<string, any>, i: number) => {
     const far = Math.max(seat.behind, behind[seat.side] ?? 0);
     let tight = 0;
     for (const list of turns.values()) tight += list[i];

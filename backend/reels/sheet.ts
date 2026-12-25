@@ -20,11 +20,11 @@ import { useRoomEngine } from "../../src/net/lobby.ts";
 import { carriedLookup } from "./carried.ts";
 import { majorMinor } from "./tag.ts";
 
-const no = (why) => ({ ok: false, why });
-const isObj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
+const no = (why: string) => ({ ok: false, why });
+const isObj = (x: any) => !!x && typeof x === "object" && !Array.isArray(x);
 
 // The replay's inputs (replayLoad's) and its options, or null when it is no game.
-function inputsOf(sheet) {
+function inputsOf(sheet: any) {
   let r = sheet;
   if (typeof r === "string") {
     try {
@@ -42,7 +42,10 @@ function inputsOf(sheet) {
       engine: r.engine,
       input: {
         start: r.start,
-        log: r.actions.map((a, i) => ({ a, h: hashes[i] ?? undefined })),
+        log: r.actions.map((a: any, i: number) => ({
+          a,
+          h: hashes[i] ?? undefined,
+        })),
         names: "check",
       },
     };
@@ -56,7 +59,10 @@ function inputsOf(sheet) {
         ? { start: r.start }
         : { setup: r.setup }),
       h0: r.h0 ?? undefined,
-      log: r.log.map((x) => ({ a: x?.a, h: x?.h ?? undefined })),
+      log: r.log.map((x: Record<string, any>) => ({
+        a: x?.a,
+        h: x?.h ?? undefined,
+      })),
       players: r.players ?? undefined,
       names: "check",
     },
@@ -64,7 +70,7 @@ function inputsOf(sheet) {
 }
 
 // The rules a game was played under, from its setup or its start's options.
-function rulesOf(input) {
+function rulesOf(input: Record<string, any>) {
   if (isObj(input.setup)) return input.setup.rules ?? null;
   try {
     return JSON.parse(input.start)?.opts?.rules ?? null;

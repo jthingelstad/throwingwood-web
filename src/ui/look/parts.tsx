@@ -159,7 +159,7 @@ export function Card({
   // later (a key pressed at once went past it)
   useLayoutEffect(() => {
     if (!onClose) return undefined;
-    const key = (e) => {
+    const key = (e: any) => {
       if (!keyNamed("back", e)) return;
       e.stopPropagation?.();
       onClose("escape");

@@ -19,13 +19,13 @@ export const HOME_ACCOUNT_TEXT = wordTable({
   signIn: "Sign in",
   makeCard: "MAKE YOUR PROFILE",
   // read by a screen reader for the signed-in face
-  signedIn: (name) => sentence`Signed in as ${name}. Your profile`,
+  signedIn: (name: string) => sentence`Signed in as ${name}. Your profile`,
   signedInNoCard: "Signed in. Make your profile",
 });
 
 // The bars' account state from an account: "unknown" (not heard), "out", "in" (with a
 // profile) or "no-card" (signed in, no profile yet), with the profile's name and avatar
-export function whoFrom(account) {
+export function whoFrom(account: Record<string, any> | null | undefined) {
   if (account === undefined) return { state: "unknown" };
   if (account === null) return { state: "out" };
   const card = account.card ?? null;
@@ -49,11 +49,11 @@ export async function mountHomeAccount({
   onAccount?: any;
 }) {
   if (!api) return null;
-  let account;
+  let account: any;
   const tell = () => onAccount?.(account);
   const acct = {
     account: () => account,
-    set(next) {
+    set(next: Record<string, any>) {
       account = next ?? null;
       tell();
     },
@@ -61,7 +61,7 @@ export async function mountHomeAccount({
       openSignIn(root, {
         api,
         turnstile,
-        onSignedIn: (acc) => {
+        onSignedIn: (acc: any) => {
           account = acc ?? null;
           tell();
           // a first sign-in goes on to make the profile
@@ -75,7 +75,7 @@ export async function mountHomeAccount({
     account =
       (await api.me({
         cached: true,
-        onFresh: (a) => {
+        onFresh: (a: any) => {
           account = a ?? null;
           tell();
         },

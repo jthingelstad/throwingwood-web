@@ -38,20 +38,20 @@ export const BAR_TEXT = wordTable({
   settings: "Settings",
   logo: "Throwing Wood",
   main: "Main",
-  chips: (n) => sentence`${chipsWords(n)} chips. Open the Locker`,
+  chips: (n: any) => sentence`${chipsWords(n)} chips. Open the Locker`,
   // emotes off: the balance stays, the Locker (and its Shop) does not (Jamie, 2026-12-15)
-  chipsOnly: (n) => sentence`${chipsWords(n)} chips`,
-  youLabel: (name) => sentence`${name}. Your profile`,
+  chipsOnly: (n: any) => sentence`${chipsWords(n)} chips`,
+  youLabel: (name: any) => sentence`${name}. Your profile`,
   makeProfile: "Make your profile",
 });
 
 export const TAB_IDS = ["pitches", "locker", "play", "badges", "you"];
 
 // The tabs a player has: all five signed in, Pitches and PLAY otherwise.
-export const tabsFor = (state) =>
+export const tabsFor = (state: string) =>
   state === "in" || state === "no-card" ? TAB_IDS : ["pitches", "play"];
 
-export const chipsWords = (n) =>
+export const chipsWords = (n: number) =>
   Number(n || 0).toLocaleString(localeFor("en-US"));
 
 export const LOGO = "/art/opening.png";
@@ -59,21 +59,22 @@ export const KING_ART = "/art/avatars/day-king-256.png";
 export const BADGE_ART = "/art/badges/winner-club-128.png";
 
 const sizes = ART_LIST.sizes;
-const sizeFor = (px) => sizes.find((s) => s >= px) ?? sizes[sizes.length - 1];
+const sizeFor = (px: number) =>
+  sizes.find((s) => s >= px) ?? sizes[sizes.length - 1];
 
 // Your face: your profile's avatar, the guest's grey king otherwise.
-export function faceSrc(who, px) {
+export function faceSrc(who: Record<string, any>, px: number) {
   const id = who?.state === "in" ? avatarId(who.king) : "day-king";
   return `/art/avatars/${id}-${sizeFor(px * 2)}.png`;
 }
 
-const isGuestFace = (who) => who?.state !== "in";
+const isGuestFace = (who: Record<string, any>) => who?.state !== "in";
 
-function youName(who) {
+function youName(who: Record<string, any>) {
   return who?.state === "in" && who.name ? who.name : BAR_TEXT.you;
 }
 
-function youTest(who) {
+function youTest(who: Record<string, any>) {
   if (who?.state === "in") return "home-account-card";
   if (who?.state === "no-card") return "home-make-card";
   return "tab-you";
@@ -181,7 +182,7 @@ export function TopBar({
   );
 }
 
-function tabArt(id, who, on, wide) {
+function tabArt(id: string, who: any, on: boolean, wide: boolean) {
   if (id === "play")
     return (
       <img
@@ -250,7 +251,7 @@ function Badge({ n }: { n?: any }) {
   ) : null;
 }
 
-function tabWords(id, who) {
+function tabWords(id: string, who: any) {
   return id === "you" ? youName(who) : BAR_TEXT[id];
 }
 
@@ -276,7 +277,7 @@ export function GameBar({
       data-tabs={tabs.length}
     >
       <div class="lk-gamebar-ink">
-        {tabs.map((id) => {
+        {tabs.map((id: any) => {
           const on = id === active;
           const words = tabWords(id, who);
           return (
@@ -351,7 +352,7 @@ export function WideBar({
         <Logo wide />
       </span>
       <nav class="lk-pill" aria-label={BAR_TEXT.main}>
-        {tabs.map((id) => {
+        {tabs.map((id: any) => {
           const on = id === active;
           const words = tabWords(id, who);
           return (

@@ -1,5 +1,6 @@
 // King Race's two screens: the end (your time, theirs, the splits, your best, REMATCH)
 // and the rules on one screen.
+import type { ModeContext } from "../types.ts";
 import { phrase, sentence } from "../../game/translate.ts";
 import { h } from "../../ui/dom.ts";
 import { endCard } from "../end-card.ts";
@@ -26,7 +27,7 @@ import {
   progressOf,
 } from "./words.ts";
 
-const glyph = (svg, cls = "") => {
+const glyph = (svg: string, cls = "") => {
   const el = h(`i.sp-g${cls}`);
   el.innerHTML = svg;
   return el;
@@ -36,13 +37,19 @@ const glyph = (svg, cls = "") => {
 // to the king), "last" (the other lane went out: an early king, or left), "out" (every
 // lane went out), "time" (most kubbs down at the limit), "dead heat". A lane's `out` says
 // why it went out: "early" or "left".
-function headline(need, view, side, nameOf, player) {
+function headline(
+  need: Record<string, any>,
+  view: Record<string, any>,
+  side: string,
+  nameOf: (...args: any[]) => any,
+  player: any,
+) {
   const winner = need?.over?.winner ?? need?.winner ?? null;
   const how = need?.over?.how ?? need?.how ?? null;
   const won = winner != null && winner === side;
   const other = otherOf(side);
   const them = nameOf(other);
-  const outOf = (X) => view?.lanes?.[X]?.out ?? null;
+  const outOf = (X: string) => view?.lanes?.[X]?.out ?? null;
   const title =
     winner == null
       ? WORDS.dead
@@ -118,7 +125,7 @@ export function bigTime({
 }
 
 // A way on from either game's end card, in the race's own look: Rematch, the rest as links.
-export const endWay = (id, words, onclick, attrs) =>
+export const endWay = (id: string, words: any, onclick: any, attrs: any) =>
   h(
     id === "again" ? "button.sp-rematch" : "button.sp-home",
     {
@@ -131,7 +138,7 @@ export const endWay = (id, words, onclick, attrs) =>
   );
 
 // The ways on in a row: PLAY AGAIN, and the links together, under it where the row is short.
-export const endWays = (again, ...links) =>
+export const endWays = (again: any, ...links: any[]) =>
   h("div.sp-end-go", again, h("div.sp-end-links", ...links));
 
 // The top of either game's end card: who won, and how. It can change once shown
@@ -141,7 +148,7 @@ export function endHead() {
   const why = h("p.sp-end-why.sp-word");
   const el = h("div.sp-end-head", { role: "status" }, title, why);
   const put = (
-    card,
+    card: Record<string, any>,
     { won, title: words, why: more }: { won?: any; title?: any; why?: any },
   ) => {
     title.textContent = words;
@@ -152,7 +159,12 @@ export function endHead() {
   };
   return {
     el,
-    say(card, state, head, close) {
+    say(
+      card: any,
+      state: string,
+      head: Record<string, any>,
+      close: (...args: any[]) => any,
+    ) {
       el.dataset.state = state;
       put(
         card,
@@ -166,7 +178,7 @@ export function endHead() {
   };
 }
 
-export function end(ctx) {
+export function end(ctx: ModeContext) {
   const root = h("div.sp-end", { "data-test": "speed-end" });
   const unshade = endShade(root);
   ctx.root.append(root);
@@ -174,7 +186,7 @@ export function end(ctx) {
   let unwatch: any = null;
   let unkeep: any = null;
   return {
-    show(need, view) {
+    show(need: Record<string, any>, view: Record<string, any>) {
       // A watcher sees the winner's splits and time first. The race's
       // camera lane does not make the watcher a player.
       const player = ctx.mySide();
@@ -183,7 +195,7 @@ export function end(ctx) {
       if (shown === view) return;
       shown = view;
       const other = otherOf(side);
-      const nameOf = (X) =>
+      const nameOf = (X: string | number) =>
         X === player
           ? phrase("You")
           : laneName(ctx, view?.lanes?.[X], X, sentence`Lane ${X}`);
@@ -196,22 +208,26 @@ export function end(ctx) {
       // the splits: each kubb's time, and the king's, the faster of the two marked
       const cols = [0, 1, 2, 3, 4, 5];
       // the king's split is the lane's time (the race keeps the five kubbs' splits)
-      const at = (lane, i) => lane.splits?.[i] ?? (i === 5 ? lane.time : null);
-      const cell = (lane, i, mine) => {
+      const at = (lane: Record<string, any>, i: number) =>
+        lane.splits?.[i] ?? (i === 5 ? lane.time : null);
+      const cell = (lane: any, i: number, mine: boolean) => {
         const t = at(lane, i);
         const o = at(mine ? them : me, i);
         const faster = t != null && (o == null || t < o);
         return h(`td${faster ? ".sp-fast" : ""}`, finishes(t, o)[0]);
       };
       // Both names can be long when watching. Let each wrap by word.
-      const nameCell = (X) => {
+      const nameCell = (X: string) => {
         const name = nameOf(X);
         const words =
           X === player
             ? name
             : name
                 .split(/\s+/)
-                .flatMap((w, i) => [i ? " " : "", h("span.sp-name-word", w)]);
+                .flatMap((w: any, i: any) => [
+                  i ? " " : "",
+                  h("span.sp-name-word", w),
+                ]);
         return h("th", { scope: "row" }, words);
       };
       const table = h(
@@ -346,7 +362,7 @@ export const kingRules = () => [
 ];
 
 // The second game's, its numbers the view's (`many`) where there is one.
-export function manyRules(view) {
+export function manyRules(view: Record<string, any> | null) {
   const n = view?.lanes ? Object.keys(view.lanes).length : 8;
   const max = view?.many?.fieldMax ?? 5;
   const out = view?.many?.cracksOut ?? 3;
@@ -367,12 +383,12 @@ export function manyRules(view) {
 // The rules on one screen: the game being played's, or with no game (from Home) both, King
 // Race's first and the second game's under its own line (its name is the engine's, and
 // there is no engine here).
-export function how(ctx) {
+export function how(ctx: ModeContext) {
   const view = ctx.view?.() ?? null;
-  const rules = (list) =>
+  const rules = (list: string[]) =>
     h(
       "ol",
-      list.map((words) => h("li", words)),
+      list.map((words: string) => h("li", words)),
     );
   const page = rulesPage(ctx, {
     title: view?.many ? (view.many.name ?? WORDS.name) : WORDS.game,
@@ -383,7 +399,7 @@ export function how(ctx) {
       view ? null : [h("h2", WORDS.manyLine), rules(manyRules(null))],
     ],
   });
-  const key = (e) => {
+  const key = (e: any) => {
     if (keyNamed("back", e)) ctx.close();
   };
   addEventListener("keydown", key);

@@ -14,13 +14,13 @@ export const COLORS = {
   baton: "#fbf6ea",
 };
 const C = COLORS;
-const r = (n) => Math.round(n * 10) / 10;
+const r = (n: number) => Math.round(n * 10) / 10;
 
 // A kubb standing on the ground at (x, ground): its face, the darker side away
 // from the light, the hard shadow down and to the right.
 export function kubb(
-  x,
-  ground,
+  x: number,
+  ground: number,
   h = 60,
   { shadow = 0.12 }: { shadow?: number } = {},
 ) {
@@ -39,7 +39,7 @@ export function kubb(
 }
 
 // The king: taller, with a crown of three points.
-export function king(x, ground, h = 130) {
+export function king(x: number, ground: number, h = 130) {
   const w = h * 0.3;
   const s = h * 0.06;
   const left = x - w / 2;
@@ -73,7 +73,7 @@ export function king(x, ground, h = 130) {
 
 // A baton in flight: plain, no bands, turned by angle (degrees). Batons are
 // always plain (Jamie, 2026-11-20).
-export function baton(cx, cy, len = 150, angle = -30) {
+export function baton(cx: number, cy: number, len = 150, angle = -30) {
   const t = len * 0.15;
   const sw = Math.max(2, len * 0.03);
   return `<g transform="translate(${r(cx)} ${r(cy)}) rotate(${angle})">
@@ -83,7 +83,7 @@ export function baton(cx, cy, len = 150, angle = -30) {
 }
 
 // Speed lines behind something moving right and up.
-export function speedLines(x, y, len = 70, gap = 16) {
+export function speedLines(x: number, y: number, len = 70, gap = 16) {
   return [0, 1, 2]
     .map(
       (i) =>
@@ -93,7 +93,7 @@ export function speedLines(x, y, len = 70, gap = 16) {
 }
 
 // The ground: grass with a darker rough of short dashes, a white baseline.
-export function ground(width, top, height) {
+export function ground(width: number, top: number, height: number) {
   const dashes: any[] = [];
   for (let y = top + 18, row = 0; y < top + height; y += 22, row++)
     for (let x = (row % 2) * 24 + 8; x < width; x += 48)
@@ -123,7 +123,13 @@ export function shareImage() {
   const W = 1200;
   const H = 630;
   const G = 520;
-  const word = (text, x, y, size, fill) =>
+  const word = (
+    text: string,
+    x: number,
+    y: number,
+    size: number,
+    fill: string,
+  ) =>
     `<text x="${x + size * 0.06}" y="${y + size * 0.06}" font-size="${size}" fill="${C.ink}" stroke="${C.ink}" stroke-width="${size * 0.08}" stroke-linejoin="round">${text}</text>
 <text x="${x}" y="${y}" font-size="${size}" fill="${fill}" stroke="${C.ink}" stroke-width="${size * 0.07}" stroke-linejoin="round" paint-order="stroke">${text}</text>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
@@ -150,11 +156,17 @@ export function pitchsideShareImage() {
   const W = 1200;
   const H = 630;
   const G = 520;
-  const word = (text, x, y, size, fill) =>
+  const word = (
+    text: string,
+    x: number,
+    y: number,
+    size: number,
+    fill: string,
+  ) =>
     `<text x="${x + size * 0.06}" y="${y + size * 0.06}" font-size="${size}" fill="${C.ink}" stroke="${C.ink}" stroke-width="${size * 0.08}" stroke-linejoin="round">${text}</text>
 <text x="${x}" y="${y}" font-size="${size}" fill="${fill}" stroke="${C.ink}" stroke-width="${size * 0.07}" stroke-linejoin="round" paint-order="stroke">${text}</text>`;
   // a kubb knocked flat on the grass, its hard shadow under it
-  const fallen = (x, h = 80) => {
+  const fallen = (x: number, h = 80) => {
     const w = h * 0.47;
     const sw = Math.max(2, h * 0.07);
     return `<g>
@@ -164,7 +176,7 @@ export function pitchsideShareImage() {
 </g>`;
   };
   // four strokes and a slash across them: a tally of five, in ink
-  const tally = (x, y) =>
+  const tally = (x: number, y: number) =>
     [0, 1, 2, 3]
       .map(
         (i) =>
@@ -218,10 +230,11 @@ const TEAM_FILL = { A: "#f2b705", B: "#8e44ad" };
 const RADIUS = 8;
 const TEAM_TEXT = { A: C.ink, B: C.paper };
 const XML = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
-const xml = (s) => String(s).replace(/[&<>"]/g, (c) => XML[c]);
+const xml = (s: string) =>
+  String(s).replace(/[&<>"]/g, (c) => (XML as Record<string, any>)[c]);
 
 // A name for the card: at most 18 characters, upper case.
-export function cardName(name) {
+export function cardName(name: string) {
   const s = String(name ?? "")
     .replace(/\s+/g, " ")
     .trim()
@@ -230,7 +243,7 @@ export function cardName(name) {
 }
 
 // Type that shrinks with its length to fit `width` (Londrina is about half an em wide).
-const fit = (text, width, most, least) =>
+const fit = (text: string, width: number, most: number, least: number) =>
   Math.max(least, Math.min(most, Math.floor(width / (0.5 * text.length))));
 
 // The pitch from above, the length across the image: Team A's baseline on the
@@ -252,10 +265,17 @@ export const CARD_GROUNDS = {
   bw: { ground: "#ffffff", line: "#000000" },
 };
 
-function pitchFromAbove(left, top, scale, pieces, scene, surface) {
-  const G = CARD_GROUNDS[scene] || CARD_GROUNDS.day;
-  const px = (y) => left + (y + 0.8) * scale;
-  const py = (x) => top + (x + 3.1) * scale;
+function pitchFromAbove(
+  left: number,
+  top: number,
+  scale: number,
+  pieces: Record<string, any>[],
+  scene: string,
+  surface: string,
+) {
+  const G = (CARD_GROUNDS as Record<string, any>)[scene] || CARD_GROUNDS.day;
+  const px = (y: number) => left + (y + 0.8) * scale;
+  const py = (x: number) => top + (x + 3.1) * scale;
   const out: any[] = [];
   const w = 9.6 * scale;
   const h = 6.2 * scale;
@@ -281,7 +301,14 @@ function pitchFromAbove(left, top, scale, pieces, scene, surface) {
     `<line x1="${r(px(4))}" y1="${r(py(-2.5))}" x2="${r(px(4))}" y2="${r(py(2.5))}" stroke="${G.line}" stroke-width="3" stroke-dasharray="10 8"/>`,
   );
   const shadow = 5;
-  const box = (cx, cy, len, wid, deg, fill) =>
+  const box = (
+    cx: number,
+    cy: number,
+    len: number,
+    wid: number,
+    deg: number,
+    fill: string,
+  ) =>
     `<g transform="translate(${r(cx)} ${r(cy)}) rotate(${r(deg)})"><rect x="${r(-len / 2 + shadow)}" y="${r(-wid / 2 + shadow)}" width="${r(len)}" height="${r(wid)}" fill="${C.ink}"/><rect x="${r(-len / 2)}" y="${r(-wid / 2)}" width="${r(len)}" height="${r(wid)}" fill="${fill}" stroke="${C.ink}" stroke-width="3"/></g>`;
   // the pieces stay inside the drawing: a baton past the baseline is cut at its edge
   out.push(
@@ -333,7 +360,14 @@ export function pitchCardImage({
   const H = 630;
   const TEXT = 520; // the text column's width
   const parts: any[] = [];
-  const plate = (text, x, y, size, fill, ink) => {
+  const plate = (
+    text: string,
+    x: number,
+    y: number,
+    size: number,
+    fill: string,
+    ink: string,
+  ) => {
     const w = Math.ceil(text.length * size * 0.52 + size * 0.7);
     return `<rect x="${x + 6}" y="${y - size + 6}" width="${w}" height="${Math.round(size * 1.25)}" rx="${RADIUS}" fill="${C.ink}"/>
 <rect x="${x}" y="${y - size}" width="${w}" height="${Math.round(size * 1.25)}" rx="${RADIUS}" fill="${fill}" stroke="${C.ink}" stroke-width="4"/>

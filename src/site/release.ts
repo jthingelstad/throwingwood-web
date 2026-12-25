@@ -30,7 +30,7 @@ export function releaseText({
 }
 
 // "Also plays 0.7.4", "Also plays 0.7.4 and 0.6.2"; null with one engine.
-export function alsoText(also) {
+export function alsoText(also: string[]) {
   if (!Array.isArray(also) || !also.length) return null;
   const list =
     also.length === 1
@@ -65,7 +65,10 @@ export function makeRelease({
 
 // The deployed release is newer than the loaded one when its web commit
 // differs. A build without a commit (or an unreadable answer) is never stale.
-export function isStale(loaded, deployed) {
+export function isStale(
+  loaded: Record<string, any>,
+  deployed: { web: string } | null,
+) {
   return Boolean(
     loaded?.web &&
     deployed &&
@@ -79,8 +82,11 @@ export function isStale(loaded, deployed) {
 // a tab left open across that deploy may no longer share a pitch with a friend on the
 // new one (src/ui/update.ts). Read only from a stale answer; an unreadable one is no
 // change.
-export function enginesChanged(loaded, deployed) {
-  const set = (r) =>
+export function enginesChanged(
+  loaded: Record<string, any>,
+  deployed: Record<string, any> | null,
+) {
+  const set = (r: Record<string, any>) =>
     [r?.engine, ...(Array.isArray(r?.also) ? r.also : [])]
       .filter((v) => typeof v === "string")
       .map((v) => v.split(".").slice(0, 2).join("."))

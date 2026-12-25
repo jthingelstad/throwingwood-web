@@ -7,6 +7,7 @@
 // who played and how long, REPLAY (its replay, where its own SHARE, score sheet and
 // embed are) and SHARE (its own link: /t/<TAG> when the game has a tag, 3.0, else
 // /p/<code>#<n>). Each game's tag shows small under its words, with COPY.
+import type { KeptGame } from "../net/api-answers.ts";
 import { localeFor, phrase, sentence, wordTable } from "../game/translate.ts";
 import { keyNamed } from "../game/inputs.ts";
 import { h, button, clear } from "./dom.ts";
@@ -17,7 +18,7 @@ import { tagLink } from "../net/tags.ts";
 import { linkOrigin } from "../site/config.ts";
 
 // Availability belongs to the pitch. A replay can outlive it.
-export function availability(record) {
+export function availability(record: Record<string, any> | null) {
   if (!record || record.faded != null) return null;
   if (record.quick) return phrase("today only");
   return Number.isFinite(record.fadesAt)
@@ -27,14 +28,14 @@ export function availability(record) {
 
 export const GAMES_WORDS = wordTable({
   open: "THIS PITCH'S GAMES",
-  title: (name) =>
+  title: (name: string | null) =>
     name ? sentence`${name}'s games` : phrase("This pitch's games"),
   done: "DONE",
   replay: "REPLAY",
   share: "SHARE",
-  won: (line) =>
+  won: (line: KeptGame) =>
     line.winner ? sentence`Team ${line.winner} won` : phrase("Over"),
-  who: (line) =>
+  who: (line: KeptGame) =>
     [
       // a side the game played is its bot, not "Computer" (src/ui/bot-words.ts)
       sentence`${shownSide(line.names.A, null)} v ${shownSide(line.names.B, null)}`,
@@ -46,7 +47,7 @@ export const GAMES_WORDS = wordTable({
     ]
       .filter(Boolean)
       .join(" · "),
-  until: (t) =>
+  until: (t: number) =>
     sentence`open until ${new Date(t).toLocaleDateString(localeFor("en-GB"), { day: "numeric", month: "short" })}`,
 });
 
@@ -113,7 +114,7 @@ export class GamesList {
   }
 
   // lines: [{ n, v, winner, turn, names }]; THIS PITCH'S GAMES from one game
-  set(lines, watch) {
+  set(lines: any, watch: any) {
     this.watch = watch;
     this.lines = lines ?? [];
     this.el.hidden = !this.lines.length;
@@ -141,12 +142,12 @@ export class GamesList {
       if (opener && opener !== document.body && opener.isConnected)
         opener.focus({ preventScroll: true });
     };
-    scrim.addEventListener("keydown", (e) => {
+    scrim.addEventListener("keydown", (e: any) => {
       if (!keyNamed("back", e)) return;
       e.stopPropagation();
       close();
     });
-    scrim.addEventListener("pointerdown", (e) => {
+    scrim.addEventListener("pointerdown", (e: any) => {
       if (e.target === scrim) close();
     });
     this.sheet = { body, close };
@@ -189,7 +190,7 @@ export class GamesList {
           h("p.opt-label.pitch-evening-title", eveningTitle(e, this.now())),
           h(
             "ol.pitch-games-evening",
-            e.lines.map((line) =>
+            e.lines.map((line: Record<string, any>) =>
               h(
                 "li.pitch-game",
                 { "data-test": "pitch-game", "data-n": String(line.n) },
@@ -237,12 +238,12 @@ export class GamesList {
   }
 
   // game n's link: its tag's page when it has a tag, else the pitch's link with #<n>
-  linkFor(n) {
-    const line = this.lines.find((l) => l.n === n);
+  linkFor(n: any) {
+    const line = this.lines.find((l: Record<string, any>) => l.n === n);
     return tagLink(linkOrigin(), line?.tag) ?? this.link(n);
   }
 
-  async share(n) {
+  async share(n: any) {
     const url = this.linkFor(n);
     try {
       if (navigator.share) {

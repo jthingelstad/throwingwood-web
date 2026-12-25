@@ -52,10 +52,13 @@ const GOLDEN = JSON.parse(
 ).matches;
 export const GOLDEN_COUNT = {
   matches: GOLDEN.length,
-  hashes: GOLDEN.reduce((n, m) => n + m.actions.length, 0),
+  hashes: GOLDEN.reduce(
+    (n: number, m: Record<string, any>) => n + m.actions.length,
+    0,
+  ),
 };
 
-const external = (href, text) =>
+const external = (href: string, text: string) =>
   `<a href="${esc(href)}" rel="noopener">${text}</a>`;
 
 // PLAY NOW (the Throwing Wood 1.0 build list, "The website" 1): a match against
@@ -93,7 +96,7 @@ const BUILDING = GAME_READY
 // GET /open): only when this build has a pitch server. `quiet` (the home page) keeps
 // it hidden while no game is listed; the game's own home says there are none.
 function openGames(
-  pitchUrl,
+  pitchUrl: string | undefined,
   base = "",
   { quiet = false }: { quiet?: boolean } = {},
 ) {
@@ -122,18 +125,19 @@ const CHIPS = JSON.parse(
 // The page's numbers, from the files the game reads, never typed by hand.
 export const HOME_COUNTS = {
   emotes: EMOTES.length,
-  freeEmotes: EMOTES.filter((e) => e.defaultAvailable).length,
+  freeEmotes: EMOTES.filter((e: Record<string, any>) => e.defaultAvailable)
+    .length,
   // a match finished and won against the Club Bot
   clubWin: CHIPS.played + CHIPS.win.club,
 };
-export function emoteArt(id, { cls = "emote" }: { cls?: string } = {}) {
-  const e = EMOTES.find((x) => x.id === id);
+export function emoteArt(id: string, { cls = "emote" }: { cls?: string } = {}) {
+  const e = EMOTES.find((x: Record<string, any>) => x.id === id);
   if (!e) throw new Error(`no emote ${id}`);
   return `<img class="${cls}" src="/art/emotes/${esc(e.still)}" width="${e.width}" height="${e.height}" alt="${esc(e.name)} emote" loading="lazy" decoding="async">`;
 }
-const badgeArt = (id, level, name) =>
+const badgeArt = (id: string, level: string, name: string) =>
   `<img class="rewards__badge" src="/art/badges/${esc(id)}-${esc(level)}-256.png" width="256" height="256" alt="${esc(name)} badge" loading="lazy" decoding="async">`;
-const botArt = (level) =>
+const botArt = (level: string) =>
   `<img class="bots__face" src="/art/bots/bot-${esc(level)}-128.png" width="128" height="128" alt="" loading="lazy" decoding="async">`;
 
 const WORDS = [
@@ -151,11 +155,11 @@ const WORDS = [
   "Eleven",
   "Twelve",
 ];
-const countWord = (n) => WORDS[n] ?? String(n);
+const countWord = (n: number) => WORDS[n] ?? String(n);
 
 // A screenshot of the game in a phone's frame (public/landing/app-*.webp, captured from
 // the web game at a phone's size).
-const phone = (name, alt, opts: any = {}) =>
+const phone = (name: string, alt: string, opts: any = {}) =>
   `<div class="phone">${img(name, alt, { cls: "phone__shot", ...opts })}</div>`;
 
 // The hero (the marketing design of 2026-12-15, Jamie: "focus on being an amazing
@@ -163,7 +167,7 @@ const phone = (name, alt, opts: any = {}) =>
 // why it's worth their time and why it's fun to play together"): the Park scene behind
 // a promise about friends, the game's own home in a phone, PLAY NOW and the store badge.
 // The NEW line points returning players at what changed.
-function hero(base) {
+function hero(base: string) {
   return `<section class="hero hero--landing hero--park">
   <div class="frame hero__inner hero__split">
     <div class="hero__text">
@@ -213,7 +217,7 @@ function facts(inStore: any = {}) {
 
 // Playing together, the reason to come: a link, turns, and the emotes that make it a
 // game night. Each step is a real emote's still.
-function together(base) {
+function together(base: string) {
   const steps = [
     [
       "group-hug",
@@ -281,7 +285,7 @@ const CHIP_IMG = Object.entries(chipArt(72))
 
 // Chips, emotes and badges (3.0): the reward for playing and the way to rub it in,
 // never a price list. The numbers come from src/chips/chips.json and the emote catalog.
-function rewards(base) {
+function rewards(base: string) {
   const emotes = [
     "king-shot",
     "on-fire",
@@ -329,8 +333,8 @@ const ICON = {
   playdate:
     '<rect x="10" y="10" width="40" height="44" rx="5"/><rect x="16" y="16" width="28" height="18" rx="1"/><path d="M50 26h6v8h-6"/><circle cx="22" cy="44" r="3"/><circle cx="38" cy="44" r="2"/><circle cx="44" cy="40" r="2"/>',
 };
-const icon = (name) =>
-  `<svg class="platform__icon" viewBox="0 0 64 64" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${ICON[name]}</svg>`;
+const icon = (name: string) =>
+  `<svg class="platform__icon" viewBox="0 0 64 64" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${(ICON as Record<string, any>)[name]}</svg>`;
 
 // Every screen the game is on (Jamie, 2026-12-04: the site "doesn't do an adequate job
 // of showing the different 'platforms' (Web, iPhone, iPad, TV, Vision Pro, Playdate)"),
@@ -342,7 +346,7 @@ const icon = (name) =>
 export function platforms(config: any = {}, inStore: any = {}) {
   const tv = inStore.tv ?? APPLE_TV_IN_STORE;
   const vision = inStore.vision ?? VISION_IN_STORE;
-  const status = (live, href) =>
+  const status = (live: boolean, href: string) =>
     live
       ? storeLink()
       : `<a class="button" href="${href}">In beta: how to try it</a>`;
@@ -431,7 +435,7 @@ export const SCENE_TILES = [
 ];
 // The game's modes, each a link to its part of /modes/: the picture and the name the
 // game's own home shows (src/modes/, src/ui/look/kubb-mode.svg). Decorative pictures.
-const modeArt = (file) =>
+const modeArt = (file: string) =>
   fs
     .readFileSync(new URL(`../${file}`, import.meta.url), "utf8")
     .replace("<svg ", '<svg class="mode-tile__art" aria-hidden="true" ');
@@ -469,7 +473,7 @@ function modesSection() {
 </section>`;
 }
 
-const sceneAnchor = (name) =>
+const sceneAnchor = (name: string) =>
   name
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
@@ -494,7 +498,7 @@ function scenesSection() {
 
 // For players coming back: what changed, in their words, and the way back in. Only what
 // is live (AGENTS.md "Announce nothing that is not live"); What's new has the rest.
-function backSection(base) {
+function backSection(base: string) {
   return `<section class="band band--ink back" id="new" aria-labelledby="new-title">
   <div class="frame back__inner">
     <div class="back__head">
@@ -647,7 +651,7 @@ export function storeSections() {
 export function appleTvVision(inStore: any = {}, testflight = TESTFLIGHT_URL) {
   const tv = inStore.tv ?? APPLE_TV_IN_STORE;
   const vision = inStore.vision ?? VISION_IN_STORE;
-  const way = (live) =>
+  const way = (live: boolean) =>
     live
       ? `<p class="actions">${storeLink()}</p>`
       : testflight
@@ -905,7 +909,7 @@ ${signup()}`;
 // docs/SESSION.md "Wood": one block of wood each, the chamfer, the rounded baton ends,
 // the carved crown, the paint a picture on the wood; the Vision Pro draws these models
 // (throwingwood-apple docs/VISIONOS.md). Without a build's file there is no section.
-function piecesSection(pieces) {
+function piecesSection(pieces: Record<string, any> | undefined) {
   if (!pieces?.url || !pieces.sets?.length) return "";
   const sets = pieces.sets
     .map(

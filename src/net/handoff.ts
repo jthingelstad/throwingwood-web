@@ -35,14 +35,14 @@ export const HANDOFF_LINGER_MS = 2000;
 
 // The keys a page here keeps: prefs ("kubb:"), the member id, each pitch's member key
 // and the blind throw's salt ("kubb.").
-export const handedKey = (key) =>
+export const handedKey = (key: number | string) =>
   typeof key === "string" &&
   (key.startsWith("kubb:") || key.startsWith("kubb.")) &&
   key !== HANDOFF_DONE &&
   key !== HANDOFF_CLEARED;
 
 // Copy every handed key `storage` does not have yet; returns how many were copied.
-export function takeKeys(storage, keys) {
+export function takeKeys(storage: Record<string, any>, keys: string[]) {
   if (!keys || typeof keys !== "object" || Array.isArray(keys)) return 0;
   let n = 0;
   for (const [key, value] of Object.entries(keys)) {
@@ -59,7 +59,10 @@ export function takeKeys(storage, keys) {
 }
 
 // Whether every handed key in `keys` is in `storage` now: only then may the old copy go.
-export function tookAll(storage, keys) {
+export function tookAll(
+  storage: Record<string, any>,
+  keys: Record<string, any> | null,
+) {
   if (!keys || typeof keys !== "object" || Array.isArray(keys)) return false;
   try {
     return Object.entries(keys).every(
@@ -121,7 +124,7 @@ export function takeOldStorage({
   const asking = new Promise((resolve) => {
     const frame = doc.createElement("iframe");
     let timer: any = null;
-    const finish = (how, linger = 0) => {
+    const finish = (how: string, linger = 0) => {
       win.removeEventListener("message", onMessage);
       clearTimeout(timer);
       if (linger > 0) setTimeout(() => frame.remove(), linger);
@@ -133,7 +136,7 @@ export function takeOldStorage({
       }
       resolve(how);
     };
-    const onMessage = (event) => {
+    const onMessage = (event: Record<string, any>) => {
       if (event.origin !== HANDOFF_FROM || event.source !== frame.contentWindow)
         return;
       const data = event.data;

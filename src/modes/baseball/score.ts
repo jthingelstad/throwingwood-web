@@ -6,18 +6,19 @@ import { faceImg } from "../../ui/art.ts";
 import { batting, homeOf, inningsOf } from "./words.ts";
 
 // The game's innings, numbered: 1 to 6, or as many as were picked, to 9.
-export const innings = (view) =>
+export const innings = (view: Record<string, any>) =>
   Array.from({ length: inningsOf(view) }, (_, i) => i + 1);
 
 // The side that won on kings, tied on runs: its K is what decided the game.
-export const onKings = (view) =>
+export const onKings = (view: Record<string, any>) =>
   view.how === "kings"
-    ? ((view.events ?? []).find((e) => e.kind === "final")?.winner ??
+    ? ((view.events ?? []).find((e: Record<string, any>) => e.kind === "final")
+        ?.winner ??
       ((view.line?.A?.K ?? 0) > (view.line?.B?.K ?? 0) ? "A" : "B"))
     : null;
 
 // A side's row: what each inning's cell shows, and which one is being played.
-export function cells(view, side) {
+export function cells(view: Record<string, any>, side: string) {
   const line = view.line?.[side] ?? {};
   // nobody bats before the lag's winner has chosen
   const all = innings(view);
@@ -49,7 +50,7 @@ const TOTALS = wordRows(
   [2],
 );
 
-export function lineTable(view, side) {
+export function lineTable(view: Record<string, any>, side: any) {
   const rows = [view.away, homeOf(view)];
   const decided = onKings(view);
   return h(
@@ -116,7 +117,7 @@ const BOX = wordRows(
   [2],
 );
 
-export function boxTable(view, side) {
+export function boxTable(view: Record<string, any>, side: any) {
   const decided = onKings(view);
   return h(
     "table.bb-box",
@@ -167,7 +168,7 @@ export const BOX_KEY =
   "B batons thrown · H batons that toppled wood · R runs · K kings · SO halves ended by three strikes · LS field kubbs left standing";
 
 // n round lights, the first `on` lit.
-export const lights = (n, on, kind) =>
+export const lights = (n: number, on: number, kind: string) =>
   h(
     `span.bb-lights.bb-${kind}s`,
     { "aria-hidden": "true" },

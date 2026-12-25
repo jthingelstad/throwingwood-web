@@ -181,7 +181,7 @@ export function Bar({ pct, test }: { pct?: any; test?: any }) {
 
 // A model's changes draw the component again (the account model, the Locker's):
 // model.listen(fn) -> stop
-export function useModel(model) {
+export function useModel(model: any) {
   const [, bump] = useState(0);
   // a layout effect: subscribed as soon as the page is drawn, so an answer that lands
   // before the browser's next frame is not missed
@@ -219,8 +219,8 @@ export function Art({
 // would otherwise leave one standing over the next tab. Every overlay is a `.scrim`;
 // the ones there before the screen are not its own.
 export function mountScreen(
-  host,
-  vnode,
+  host: any,
+  vnode: any,
   { cls = "lk-screen" }: { cls?: string } = {},
 ) {
   const el = document.createElement("div");
@@ -230,7 +230,7 @@ export function mountScreen(
   render(vnode, el);
   return {
     el,
-    render: (next) => render(next, el),
+    render: (next: any) => render(next, el),
     close() {
       render(null, el);
       el.remove();

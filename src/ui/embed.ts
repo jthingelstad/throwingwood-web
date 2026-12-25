@@ -14,13 +14,13 @@ export const EMBED_ORIGIN = "https://play.throwingwood.com";
 export const SITE_ORIGIN = "https://throwingwood.com";
 
 // The snippet: full width, 16:10, loaded when it scrolls near, asking for nothing.
-export function embedSnippet(code, n: any = null) {
+export function embedSnippet(code: string, n: any = null) {
   return `<iframe src="${EMBED_ORIGIN}/e/${code}${n ? `#${n}` : ""}" title="${phrase("A match of Kubb: Throwing Wood")}" width="100%" style="aspect-ratio: 16 / 10; border: 0;" loading="lazy" allow=""></iframe>`;
 }
 
 // opts: { game?, code, n? } (n: one game of the pitch, src/replay/games.ts)
 export function openEmbed(
-  root,
+  root: any,
   { game = null, code, n = null }: { game?: any; code?: any; n?: any },
 ) {
   const snippet = embedSnippet(code, n);
@@ -75,11 +75,11 @@ export function openEmbed(
     ),
   );
   const scrim = h("div.scrim.sheet-scrim", body);
-  scrim.addEventListener("pointerdown", (e) => {
+  scrim.addEventListener("pointerdown", (e: any) => {
     if (e.target === scrim) close();
   });
   let closed = false;
-  const esc = (e) => {
+  const esc = (e: any) => {
     if (keyNamed("back", e)) close();
   };
   function close() {

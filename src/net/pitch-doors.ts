@@ -1,3 +1,4 @@
+import type { Need } from "../engine/answers.ts";
 import type { ApiAnswers } from "./api-answers.ts";
 import type { Pitch } from "./pitch.ts";
 import { phrase, sentence } from "../game/translate.ts";
@@ -78,7 +79,7 @@ export class PitchDoors {
     if (!this.welcome?.setPitch || !r?.doc) return;
     const shown = this.welcomePitch(r.doc);
     const l = lobbyOf(r.doc);
-    const here = new Set(r.members.map((m) => m.id));
+    const here = new Set(r.members.map((m: Record<string, any>) => m.id));
     const people: any[] = [];
     for (const side of ["A", "B"])
       for (const id of l.teams[side])
@@ -102,7 +103,7 @@ export class PitchDoors {
   welcomePitch(this: Pitch, doc?: any): any {
     let scene = "day";
     try {
-      scene = sceneId(optionsOf(doc).scene);
+      scene = sceneId(optionsOf(doc).scene)!;
     } catch {
       scene = "day";
     }
@@ -153,7 +154,7 @@ export class PitchDoors {
         this.game.engine.call("names.check", a),
       ),
       game: this.game,
-      onJoin: (digits) => this.room?.joinWithPin(digits),
+      onJoin: (digits: string) => this.room?.joinWithPin(digits),
       // a player may watch instead; watching asks for the PIN too
       onWatch: this.observe ? null : () => this.justWatch(),
       onCancel: () => this.home(),
@@ -179,7 +180,7 @@ export class PitchDoors {
 
   // The host's PIN: sent to the pitch and kept in memory on this device only, to show
   // here for the life of the pitch (never stored)
-  setPin(this: Pitch, pin) {
+  setPin(this: Pitch, pin: string | null) {
     if (!this.room?.isHost()) return;
     if (!this.room.setPin(pin)) return;
     this.pinDigits = pin;
@@ -201,7 +202,7 @@ export class PitchDoors {
 
   // The same link as an observer or not: this page's member leaves the pitch for good
   // (`leave`, PROTOCOL.md: the member is forgotten), then the page loads as the other.
-  switchRole(this: Pitch, observe) {
+  switchRole(this: Pitch, observe: boolean) {
     this.welcoming = false;
     this.room?.leave();
     const u = new URL(location.href);
@@ -210,7 +211,7 @@ export class PitchDoors {
     goTo(u.toString());
   }
 
-  joinFailed(this: Pitch, err) {
+  joinFailed(this: Pitch, err: any) {
     // a join refused after the PIN (full, no-pitch): the notice is the visitor's to
     // read, not under the gate
     this.closePinGate({ welcome: false });
@@ -245,12 +246,12 @@ export class PitchDoors {
     // a game mode's pitch, by a link that does not say so
     if (code === "update" && err.why === "variant" && this.openMode)
       return this.openMode(this.code).then(
-        (went) => went || this.joinNotice(code, err),
+        (went: any) => went || this.joinNotice(code, err),
       );
     return this.joinNotice(code, err);
   }
 
-  joinNotice(this: Pitch, code, err) {
+  joinNotice(this: Pitch, code: string, err: any) {
     // the States board's lines (the same on the web and iPhone)
     const text = {
       full: phrase(
@@ -338,7 +339,7 @@ export class PitchDoors {
   // Another device of the account is the one in use (Jamie, 2026-12-19; API.md "The
   // device in use"): this one stays signed in, and USE HERE makes it the one in use,
   // then joins again.
-  showElsewhere(this: Pitch, reload, text: any = ACTIVE_TEXT.line) {
+  showElsewhere(this: Pitch, reload: () => void, text: any = ACTIVE_TEXT.line) {
     const T = ACTIVE_TEXT;
     this.cards.notice({
       kicker: sentence`PITCH ${this.code}`,
@@ -370,7 +371,7 @@ export class PitchDoors {
   // maker pulled up stakes; PROTOCOL.md 4d), or a Quick Pitch a day after its last
   // player left. One line on what happened, then the Backyard and the top two of the
   // ranked list, and PICK A PITCH; its maker sees OPEN AGAIN instead.
-  async showGone(this: Pitch, why, pitch: any = null) {
+  async showGone(this: Pitch, why: any, pitch: any = null) {
     const base = this.accountUrl ?? null;
     // a faded pitch's refusal names only its name and scene: its maker is known from
     // the record, read here with the sign-in when the page has not read it yet
@@ -396,7 +397,7 @@ export class PitchDoors {
       backyard: {
         href: "/p/?solo=1&play=1",
         scene: solo?.scene ?? "day",
-        line: backyardLine(solo, (id) => sceneName(sceneId(id))),
+        line: backyardLine(solo, (id: string) => sceneName(sceneId(id))),
       },
       onBack: () => this.home(),
       onPick: () => this.home(),
@@ -407,7 +408,7 @@ export class PitchDoors {
             location.reload();
           }
         : null,
-      sceneName: (id) => sceneName(sceneId(id)),
+      sceneName: (id: string) => sceneName(sceneId(id)),
       house: houseNames(this.game.engine),
     });
     this.cards.show(card.el, this.game, { modal: true });
@@ -490,7 +491,7 @@ export class PitchDoors {
     this.game.whoActs = () => null;
     this.game.sideFace = null;
     this.cards.who = () => null;
-    this.game.onNeed = (need) => {
+    this.game.onNeed = (need: Need) => {
       if (this.mode === "sealed" && need?.kind === "over")
         this.sealedCard(need);
     };
@@ -522,7 +523,7 @@ export class PitchDoors {
     });
   }
 
-  sealedCard(this: Pitch, need) {
+  sealedCard(this: Pitch, need: Need) {
     const r = this.sealed;
     this.cards.winner(need, {
       rematch: this.sealedJoin ? () => this.joinPitch() : null,
@@ -534,7 +535,10 @@ export class PitchDoors {
       link: this.link,
       first: true,
       // the kept replay passed names.check whole (replayIssue above)
-      teams: teamsLine(r.players, (_, k, name) => name ?? playerDefault(k + 1)),
+      teams: teamsLine(
+        r.players,
+        (_: any, k: number, name: string) => name ?? playerDefault(k + 1),
+      ),
       botLevel: botLevelOf(r.start),
     });
   }

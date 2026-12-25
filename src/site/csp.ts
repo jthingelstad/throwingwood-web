@@ -80,7 +80,7 @@ export function contentSecurityPolicy(
   } = {},
 ) {
   const media = mediaSites.map((site) => ` ${site}`).join("");
-  const check = checks.map((site) => ` ${site}`).join("");
+  const check = checks.map((site: string) => ` ${site}`).join("");
   const allowApple = apple && checks.includes(TURNSTILE_ORIGIN);
   return [
     "default-src 'self'",

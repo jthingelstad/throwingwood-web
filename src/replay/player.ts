@@ -82,7 +82,7 @@ export const NAMES_REPLAY =
 // start, snap, players and log, since 0.13.4), so no field of it is read here; the
 // replay is then loaded through the engine's strict door as well (replayLoad).
 export function replayProblem(
-  r,
+  r: Record<string, any>,
   { engines = null, engine = null }: { engines?: any; engine?: any } = {},
 ) {
   const mm = majorMinor(r?.engine);
@@ -110,7 +110,7 @@ export const EXPIRED_LAST = "The last match is no longer available for replay.";
 
 // The title of a match whose replay has expired, from the api's `result` (backend/api
 // API.md "replay", names checked there): "Lucky Larch won", else "Match over".
-export function expiredTitle(result) {
+export function expiredTitle(result: Record<string, any> | null | undefined) {
   const t = result?.teams;
   const w = result?.winner;
   return (w === "A" || w === "B") && typeof t?.[w] === "string"
@@ -118,7 +118,7 @@ export function expiredTitle(result) {
     : phrase("Match over");
 }
 
-export const problemText = (why) =>
+export const problemText = (why: string) =>
   why === "names" ? phrase(NAMES_REPLAY) : phrase(OLD_REPLAY);
 
 // Fetch a pitch's kept replay and play it. Resolves the player, or null when the pitch
@@ -155,9 +155,9 @@ const NOBODY = Object.freeze({
 });
 
 // The status pill in a replay: who acts, by the players' names.
-function whoActs(need) {
+function whoActs(need: Record<string, any>) {
   if (!need || need.kind === "over") return null;
-  const up = (x) => String(x || "").toUpperCase();
+  const up = (x: any) => String(x || "").toUpperCase();
   const team = up(
     need.team || need.teams?.[need.side] || sentence`TEAM ${need.side || ""}`,
   );
@@ -275,7 +275,7 @@ export class ReplayPlayer {
     this.held = false; // paused by hold(), not by the viewer
     this.info = null;
     this.saved = null;
-    this.onKey = (e) => this.key(e);
+    this.onKey = (e: any) => this.key(e);
     // the match's emotes (3.0, docs/EMOTES.md "In the replay"), while they are shown:
     // each plays `d` after its action `s` has played (0: the start)
     this.emotes = null; // [{ s, d, by, id }] once the catalog is in
@@ -311,8 +311,8 @@ export class ReplayPlayer {
     g.localSide = null;
     g.zen = null;
     g.noCards = true;
-    g.onNeed = (n) => this.onNeed(n);
-    g.driver = (dt) => this.drive(dt);
+    g.onNeed = (n: any) => this.onNeed(n);
+    g.driver = (dt: any) => this.drive(dt);
     g.onWide = () => this.renderView();
     this.build();
     // the free camera (docs/OBSERVER.md), not in an embed: another site's page
@@ -325,7 +325,7 @@ export class ReplayPlayer {
     if (this.menu) {
       this.menu.hooks.view = {
         get: () => this.chosen(),
-        set: (v) => this.choose(v),
+        set: (v: any) => this.choose(v),
       };
       // SEND FEEDBACK reports a game as it was played here; a replay's throws are the log's
       this.menu.hooks.report = null;
@@ -351,7 +351,7 @@ export class ReplayPlayer {
         this.root.append(this.places.el);
         return emoteCatalog().load();
       })
-      .then((cat) => {
+      .then((cat: Record<string, any>) => {
         if (!this.saved || !this.places || !cat) return;
         this.emotes = replayEmotes(this.data.emotes, cat);
         this.emotesFrom(this.info?.i ?? 0);
@@ -359,17 +359,19 @@ export class ReplayPlayer {
   }
 
   // From action i on (the start, or BACK): the emotes after it wait again
-  emotesFrom(i) {
+  emotesFrom(i: number) {
     this.places?.clearAll();
     this.emoteWait = [];
     if (!this.emotes) return;
-    this.emoteNext = this.emotes.findIndex((e) => e.s >= i);
+    this.emoteNext = this.emotes.findIndex(
+      (e: { by: string; d: number; id: string; s: number }) => e.s >= i,
+    );
     if (this.emoteNext < 0) this.emoteNext = this.emotes.length;
   }
 
   // Each frame (real time = dt / speed): an emote waits once its action has played,
   // then plays at its place
-  emoteTick(dt) {
+  emoteTick(dt: number) {
     if (!this.emotes || !this.info) return;
     const g = this.game;
     const i = this.info.i;
@@ -387,7 +389,7 @@ export class ReplayPlayer {
     if (!this.emoteWait.length) return;
     const real = this.speed > 0 ? dt / this.speed : 0;
     const near = g.wide ? "A" : g.need?.side === "B" ? "B" : "A";
-    this.emoteWait = this.emoteWait.filter((w) => {
+    this.emoteWait = this.emoteWait.filter((w: Record<string, any>) => {
       w.left -= real;
       if (w.left > 0) return true;
       this.places?.play(placeOf(w.e.by, near), w.e.id);
@@ -540,7 +542,7 @@ export class ReplayPlayer {
     this.root.classList.add("replaying");
   }
 
-  setPlaying(on) {
+  setPlaying(on: boolean) {
     this.playing = on;
     this.game.frozen = !on && !this.single;
     this.playBtn.textContent = on ? phrase("PAUSE") : phrase("PLAY");
@@ -549,7 +551,7 @@ export class ReplayPlayer {
 
   // Held while out of view (an embed scrolled away): nothing plays until resumed.
   // A pause the viewer chose stays a pause.
-  hold(on) {
+  hold(on: boolean) {
     if (this.ended || !this.saved) return;
     if (on) {
       if (!this.playing) return;
@@ -569,7 +571,7 @@ export class ReplayPlayer {
     this.setPlaying(!this.playing);
   }
 
-  setSpeed(x) {
+  setSpeed(x: number) {
     this.speed = x;
     this.game.timeScale = x;
     for (const b of this.speedBtns)
@@ -587,7 +589,7 @@ export class ReplayPlayer {
     return prefs.get("watchView", "wide") === "thrower" ? "thrower" : "wide";
   }
 
-  choose(v) {
+  choose(v: string) {
     if (this.embedded) this.view = v;
     else prefs.set("watchView", v);
     this.game.setWide(v === "wide");
@@ -605,7 +607,7 @@ export class ReplayPlayer {
     this.cam?.render();
   }
 
-  key(e) {
+  key(e: any) {
     if (this.game.modal || this.game.cards?.open || e.repeat) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.target instanceof HTMLInputElement) return;
@@ -644,7 +646,7 @@ export class ReplayPlayer {
   // ---------- playing ----------
 
   // The Game's view after a step or a jump.
-  show(v) {
+  show(v: any) {
     const g = this.game;
     g.play = null;
     g.queue.length = 0;
@@ -657,7 +659,7 @@ export class ReplayPlayer {
   }
 
   // Each time the Game takes a new need: how long before the next action.
-  onNeed(n) {
+  onNeed(n: Record<string, any>) {
     this.render();
     if (n.kind === "over") {
       this.waitCpu = false;
@@ -680,7 +682,7 @@ export class ReplayPlayer {
   }
 
   // From the Game's tick, with its dt (already at the replay's speed, 0 when paused).
-  drive(dt) {
+  drive(dt: number) {
     const g = this.game;
     this.emoteTick(dt);
     // a throw playing back, or a raise being watched (src/game/lift.ts), holds the log
@@ -708,7 +710,7 @@ export class ReplayPlayer {
     // playback starts from what is computed, and the step goes on once it is complete
     const sliced = g.sliceable();
     const r = g.engine.replayStep(
-      sliced ? (full) => this.stepped(before, action, full) : null,
+      sliced ? (full: any) => this.stepped(before, action, full) : null,
     );
     if (r?.inFlight) {
       g.startPlayback(null, false);
@@ -717,7 +719,7 @@ export class ReplayPlayer {
     this.stepped(before, action, r);
   }
 
-  stepped(before, action, r) {
+  stepped(before: any, action: any, r: Record<string, any>) {
     const g = this.game;
     this.info = r.replay;
     if (r.recording) {
@@ -772,7 +774,9 @@ export class ReplayPlayer {
         this.emotes[this.emoteNext].s < this.info.i
       )
         this.emoteNext++;
-      this.emoteWait = this.emoteWait.filter((w) => w.e.s >= this.info.i);
+      this.emoteWait = this.emoteWait.filter(
+        (w: Record<string, any>) => w.e.s >= this.info.i,
+      );
     }
     if (!this.playing && g.phase === "play") {
       this.single = true;
@@ -821,7 +825,7 @@ export class ReplayPlayer {
         this.show(v);
         need = v.need;
       } finally {
-        g.onNeed = (n) => this.onNeed(n);
+        g.onNeed = (n: any) => this.onNeed(n);
       }
     }
     this.render();

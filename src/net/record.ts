@@ -115,7 +115,7 @@ export function matchRecord({
 
 // The message for the server, cut to fit.
 export function gameMessage(
-  record,
+  record: Record<string, any>,
   { id = 1, limits = GAME_LIMITS }: { id?: number; limits?: any } = {},
 ) {
   const { positions, ...g } = structuredClone(record);
@@ -235,7 +235,7 @@ export function recordMatch({
     const message: Record<string, any> = gameMessage(record);
     if (forAccount) message.forAccount = forAccount;
     onMessage?.(message);
-    const onTag = (t) => {
+    const onTag = (t: string) => {
       if (readTag(t) === t) trail.tag = t;
     };
     return resendGame({ url, message, send, credentials, onTag });

@@ -61,7 +61,7 @@ export class PitchMaking {
     let choices;
     try {
       choices = optionRows(sceneId(scene)).rows.find(
-        ([k]) => k === "scene",
+        ([k]: any[]) => k === "scene",
       )?.[2];
     } catch {
       choices = null;
@@ -84,7 +84,7 @@ export class PitchMaking {
       pin: true,
       // a guest makes a Quick Pitch, or signs in here for a lasting one: the card
       // comes back, signed in, on the scene picked
-      onSignIn: async (sc) => {
+      onSignIn: async (sc: any) => {
         if (!(await this.signIn())) return false;
         if (this.mode !== "lobby") return true;
         closeCard();
@@ -97,7 +97,7 @@ export class PitchMaking {
       // this.names is set only after the record is made: the game's own door
       names: this.game.names,
       places: account,
-      onPreview: (sc) => this.game.showScene?.(sc),
+      onPreview: (sc: any) => this.game.showScene?.(sc),
       onCancel: () => this.home(),
       onMake: async ({
         scene: sc,
@@ -155,7 +155,7 @@ export class PitchMaking {
   }
 
   // The api's code becomes this page's: its address, /p/<code>, without make= and open=
-  takeCode(this: Pitch, code) {
+  takeCode(this: Pitch, code: string) {
     this.code = code;
     try {
       const q = new URLSearchParams(location.search);
@@ -190,7 +190,7 @@ export class PitchMaking {
     let choices;
     try {
       choices = optionRows(sceneId(options.scene)).rows.find(
-        ([k]) => k === "scene",
+        ([k]: any[]) => k === "scene",
       )?.[2];
     } catch {
       choices = null;
@@ -226,7 +226,7 @@ export class PitchMaking {
       // the scene picked
       onSignIn:
         this.accounts && this.signIn
-          ? async (scene) => {
+          ? async (scene: string) => {
               if (!(await this.signIn())) return false;
               if (this.mode !== "lobby" || this.room !== room) return true;
               closeCard();
@@ -254,7 +254,7 @@ export class PitchMaking {
         base: this.accountUrl,
         ...(this.fetch ? { fetch: this.fetch } : {}),
       }),
-      onPreview: (scene) => this.game.showScene?.(scene),
+      onPreview: (scene: string) => this.game.showScene?.(scene),
       onCancel: () => this.home(),
       onMake: async ({
         scene,
@@ -269,7 +269,7 @@ export class PitchMaking {
         pin?: any;
         point?: any;
       }) => {
-        const place = async (p, listed) =>
+        const place = async (p: Record<string, any>, listed: any) =>
           this.finding.setPlace(this.code, {
             ...p,
             listed,
@@ -332,7 +332,7 @@ export class PitchMaking {
   // out is renewed and the pitch joined again with it, so the games played here carry
   // the account (PROTOCOL.md 3b). Waits, a few seconds at most, for the new connection's
   // `joined` (rejoin() leaves the status "open" while its new socket connects).
-  async joinSignedIn(this: Pitch, room) {
+  async joinSignedIn(this: Pitch, room: Record<string, any>) {
     if (!this.cardKeep || !this.pitches) return;
     let token: any = null;
     try {

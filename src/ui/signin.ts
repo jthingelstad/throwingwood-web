@@ -21,7 +21,7 @@ export const SIGNIN_TEXT = wordTable({
   noLink:
     "This link is not complete. Open the newest sign-in mail again, or sign in from Settings.",
   checking: "Checking the link...",
-  ask: (email) => sentence`Sign in as ${email}?`,
+  ask: (email: any) => sentence`Sign in as ${email}?`,
   signIn: "SIGN IN",
   notNow: "NOT NOW",
   home: "HOME",
@@ -33,7 +33,7 @@ const T = SIGNIN_TEXT;
 // names(engine): its names door. deviceName(names), setDeviceName(names, text): the
 // device's name (src/game/player-name.ts), for a new card and to follow a saved one.
 export async function bootSignIn(
-  root,
+  root: any,
   {
     on,
     api,
@@ -95,7 +95,7 @@ export async function bootSignIn(
     return { state: "no-link" };
   }
   lead.textContent = T.checking;
-  let email;
+  let email: any;
   try {
     ({ email } = await api.link(token));
   } catch (err) {
@@ -142,7 +142,7 @@ export async function bootSignIn(
     return signedIn(account);
   }
 
-  async function signedIn(account) {
+  async function signedIn(account: Record<string, any>) {
     card.replaceChildren(lead, said, row);
     said.textContent = T.done;
     homeOnly();
@@ -158,7 +158,7 @@ export async function bootSignIn(
         account,
         name: deviceName(n),
         first: true,
-        onSaved: (acc) => {
+        onSaved: (acc: Record<string, any>) => {
           // the device keeps generated names alone (a typed card name is the card's)
           if (acc?.card?.name && n.passes("player", acc.card.name))
             setDeviceName(n, acc.card.name);

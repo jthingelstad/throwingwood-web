@@ -7,10 +7,10 @@ import { prefs } from "../game/prefs.ts";
 import { modeIds, modesFor } from "./index.ts";
 import { finishedModeGames } from "./saves.ts";
 
-export function publicModes(reply) {
+export function publicModes(reply: Record<string, any> | null | undefined) {
   if (reply?.engine !== "4.1") return null;
   const ids = modeIds();
-  const known = (list) =>
+  const known = (list: any[]) =>
     Array.isArray(list) && list.every((id) => ids.includes(id));
   if (![reply.public, reply.disabled, reply.beta].every(known)) return null;
   return {
@@ -37,12 +37,12 @@ export function availability({
   online?: (...args: any[]) => any;
 }) {
   let latest = stage4 && publicModes(store.get("publicModes"));
-  let reading;
+  let reading: any;
   function refresh() {
     if (!stage4 || !base() || !online()) return Promise.resolve();
     if (!reading)
       reading = ask({ base: base(), call: "modes", timeoutMs: 2500 })
-        .then((reply) => {
+        .then((reply: Record<string, any>) => {
           const safe = publicModes(reply);
           if (!safe) return;
           latest = safe;
@@ -54,8 +54,9 @@ export function availability({
         });
     return reading;
   }
-  const disabled = (id) => latest?.disabled?.includes(id) === true;
-  const visible = (account) => {
+  const disabled = (id: string | null) =>
+    latest?.disabled?.includes(id) === true;
+  const visible = (account: Record<string, any> | null) => {
     if (!stage4) return modesFor(account);
     return modeIds().filter((id) => !disabled(id));
   };
@@ -65,7 +66,7 @@ export function availability({
     store.get("handProgress")?.finished === true ||
     store.get("playedMatch") === true ||
     modeIds().some((id) => finishedModeGames(id, store).length > 0);
-  const present = (mod) => {
+  const present = (mod: Record<string, any>) => {
     if (!stage4) return mod;
     // Preserve the module's live translated getters.
     return Object.create(mod, {

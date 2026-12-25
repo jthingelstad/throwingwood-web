@@ -6,13 +6,13 @@ const book = document.querySelector<HTMLElement>(".statbook")!;
 const input = document.querySelector<HTMLInputElement>("#score-file")!;
 const status = document.querySelector("#score-status")!;
 const report = document.querySelector("#score-report")!;
-let active;
+let active: any;
 
-function header(text, scope) {
+function header(text: string, scope: string) {
   return h("th", { scope }, text);
 }
 
-function teamLabel(side, name) {
+function teamLabel(side: string, name: any) {
   return h(
     "span.statbook__team",
     h("span.statbook__marker", { "data-side": side }, side),
@@ -20,7 +20,7 @@ function teamLabel(side, name) {
   );
 }
 
-function results(game) {
+function results(game: any) {
   const teamTable = h(
     "table.statbook__metrics",
     h("caption.visually-hidden", "Team statistics"),
@@ -34,7 +34,7 @@ function results(game) {
     ),
     h(
       "tbody",
-      game.metrics.map((m) =>
+      game.metrics.map((m: Record<string, any>) =>
         h(
           "tr",
           header(h("div", m.label, m.help ? h("small", m.help) : null), "row"),
@@ -62,7 +62,7 @@ function results(game) {
           ),
           h(
             "tbody",
-            game.players.map((p) =>
+            game.players.map((p: Record<string, any>) =>
               h(
                 "tr",
                 header(teamLabel(p.side, p.name), "row"),
@@ -82,7 +82,7 @@ function results(game) {
     h("summary", `Turn by turn (${game.turnCount})`),
     h(
       "ol",
-      game.turns.map((t) =>
+      game.turns.map((t: Record<string, any>) =>
         h(
           "li",
           h(
@@ -112,7 +112,7 @@ function results(game) {
             h("summary", "Score sheet notes"),
             h(
               "ul",
-              game.warnings.map((w) => h("li", w)),
+              game.warnings.map((w: any) => h("li", w)),
             ),
           ),
         ]
@@ -120,7 +120,7 @@ function results(game) {
   );
 }
 
-async function show(load) {
+async function show(load: () => string | Promise<string>) {
   active?.abort();
   const controller = new AbortController();
   active = controller;
