@@ -9,16 +9,17 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { Engine } from "../../src/engine/index.js";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
+import { devCarried } from "../../tools/reels-dev.mjs";
 import { Game } from "../../src/game/game.js";
 
 // A raise of four kubbs by hand for Team A (Team B the computer).
 const RAISE = fs.readFileSync("tests/fixtures/snap-raise.json", "utf8");
 const sources = bundleLua(JSON.parse(RAISE).engine.match);
 
-async function gameAs(local, mayAct) {
-  const engine = await Engine.create({ sources });
+async function gameAs(local, mayAct, snap = RAISE, lua = sources) {
+  const engine = await Engine.create({ sources: lua });
   engine.call("useTune", { name: "pointer" });
-  engine.restore(RAISE);
+  engine.restore(snap);
   const g = Object.create(Game.prototype);
   Object.assign(g, {
     engine,
@@ -71,4 +72,21 @@ test("the thrower's view turns around the group and keeps both legal end identit
   assert.deepEqual(g.engine.hash(), state);
   g.turnRaiseView();
   assert.deepEqual(g.raiseNeed(), before);
+});
+
+test("a stand-in puts a mode's kubb down from that side's end; a watcher keeps its own", async () => {
+  const { place } = JSON.parse(
+    fs.readFileSync("tests/fixtures/baseball-place-4.1.json", "utf8"),
+  );
+  const lua = devCarried()("4.1").sources;
+  const seen = async (local, mayAct) => {
+    const g = await gameAs(local, mayAct, place, lua);
+    g.applySideView(g.engine.need(), { refetch: false });
+    const { variant } = g.engine.view().need;
+    return [variant.frame, variant.place.at.y];
+  };
+  // Team A places; the camera stands over the baseline at y 0
+  assert.deepEqual(await seen("B", true), ["A", 0]);
+  assert.deepEqual(await seen("A", true), ["A", 0]);
+  assert.deepEqual(await seen("B", false), ["B", 8]);
 });
