@@ -202,7 +202,8 @@ export function verdictBox(L, { adv = false } = {}) {
   const row = cornerRow(L);
   if (row && row.x < b) b = Math.min(b, row.x - t.verdictGap);
   // short of SKIP and the computer's bar, where they stand in the same row
-  if (!skipPlace(L)?.under) b = Math.min(b, b - t.skipRowW - t.verdictGap);
+  if (b - a >= t.verdictCompactW && !skipPlace(L)?.under)
+    b -= t.skipRowW + t.verdictGap;
   if (b - a < t.verdictCompactW) {
     // the rail leaves the strip's row no room (a phone on its side): the far
     // baseline is level with the band under the strip, so the verdict stands at the
@@ -285,9 +286,15 @@ export function skipPlace(L) {
   const t = tune;
   const h = L.header;
   const x0 = L.pitch.x1 - t.plateEdge - t.skipW;
-  const beside = t.verdictBesideW + 2 * t.verdictGap + t.skipRowW;
+  const right = L.pitch.x1 - t.plateEdge;
+  // the strip row's room for the verdict: with SKIP in it too (at the pitch's foot,
+  // where it is narrower than verdictCompactW, the two never meet)
+  const room = right - (h.x + h.width + t.verdictGap);
+  const crowded =
+    room >= t.verdictCompactW &&
+    room - t.skipRowW - t.verdictGap < t.verdictBesideW;
   let y = null;
-  if (h.x + h.width + beside > L.pitch.x1 - t.plateEdge)
+  if (h.x + h.width + t.headerGap + t.skipW > right || crowded)
     y = h.y + h.height + t.mapGap;
   const row = cornerRow(L);
   if (row) {
