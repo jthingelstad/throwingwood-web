@@ -1,6 +1,7 @@
 // What more than one of the pitch's parts uses: the teams of a match ("A, B  v  C"), a
 // list of names, a pitch error in plain words, whether pitch names are on, and the
 // options a background practice can show, and the seat of one who may not play.
+import type { Options } from "./types.ts";
 import { phrase, sentence, wordTable } from "../game/translate.ts";
 import { bot } from "../ui/bot-words.ts";
 import { socialOn } from "./social.ts";
@@ -11,17 +12,19 @@ import { engineConstants } from "./lobby.ts";
 // browser arrived at after its end, each name as `shown(side, k, name)` gives it: the
 // engine's verdict on the document's header (Pitch.headerName), or a kept replay's
 // names, which replayProblem's names.check has passed whole.
-export function teamsLine(players, shown) {
+export function teamsLine(players: any, shown: any) {
   if (!players) return null;
-  const side = (s) =>
-    (players[s] || []).map((p, k) => shown(s, k, p?.name)).join(", ");
+  const side = (s: string) =>
+    (players[s] || [])
+      .map((p: Record<string, any>, k: number) => shown(s, k, p?.name))
+      .join(", ");
   const a = side("A") || bot("The computer");
   const b = side("B") || bot("The computer");
   return sentence`${a}  v  ${b}`;
 }
 
 // "Hanna", "Hanna and Ola", "Hanna, Ola and Per".
-export function namesLine(names) {
+export function namesLine(names: any) {
   if (names.length < 2) return names[0] ?? "";
   return sentence`${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 }
@@ -35,9 +38,10 @@ const START_REFUSED = wordTable({
   // a mode paused while its pitch waits
   variant: "This mode is currently unavailable.",
 });
-export const startRefused = (err) => START_REFUSED[err?.code] ?? err?.message;
+export const startRefused = (err: { code: string; message: string }) =>
+  START_REFUSED[err?.code] ?? err?.message;
 
-export function plainError(err) {
+export function plainError(err: any) {
   const c = err?.code;
   if (c === "rate") return phrase("Give the pitch a moment, then try again.");
   if (c === "too-big") return phrase("That was too big for the pitch.");
@@ -58,14 +62,14 @@ export const namesOn = () => socialOn("accounts") && socialOn("names");
 // A fresh background practice can use only a scene its engine offers. A
 // previously stored preference is separate from the shared lobby document:
 // preserve that document so the host can see and replace a retired choice.
-export function previewOptions(options, mm?) {
+export function previewOptions(options: Options, mm?: string) {
   const id = sceneId(options.scene);
   const choices = engineConstants(mm).MATCH_OPTIONS.find(
-    ([key]) => key === "scene",
+    ([key]: any[]) => key === "scene",
   )?.[2];
   return {
     surface: options.surface,
-    scene: choices?.some(([value]) => value === id) ? id : "day",
+    scene: choices?.some(([value]: any[]) => value === id) ? id : "day",
   };
 }
 

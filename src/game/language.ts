@@ -1,11 +1,13 @@
 // Account choices live only in the private account cache. The guest's
 // preference remains in prefs throughout sign-in, account changes and logout.
+import type { Options } from "../net/types.ts";
 import { LANGUAGES } from "../languages/index.ts";
 import { loadWords, wordsReady } from "./catalog.ts";
 export { LANGUAGES };
-const valid = (value) => (LANGUAGES.includes(value) ? value : null);
+const valid = (value: string | undefined) =>
+  LANGUAGES.includes(value) ? value : null;
 
-export function preferredLanguage(languages) {
+export function preferredLanguage(languages: readonly (string | null)[]) {
   if (Array.isArray(languages))
     for (const tag of languages) {
       if (typeof tag !== "string") continue;
@@ -23,14 +25,14 @@ export function createLanguage() {
   let account: any = null,
     guest: any = null,
     system = "en",
-    pending,
+    pending: any,
     failed = false,
     missing = false; // the chosen language's words could not be had
   let verified = false,
     reporting: any = null,
     revision = 0,
     owner = 0;
-  let cache, store, save;
+  let cache: any, store: any, save: any;
   const listeners = new Set<any>();
   // The language on screen until the chosen one's words are in (catalog-page.ts).
   let spoken = "en";
@@ -56,7 +58,7 @@ export function createLanguage() {
     pending !== undefined ? pending : account ? valid(account.language) : guest;
   const current = () => cache.sameAccount(account?.id ?? null);
 
-  function session(value, fresh) {
+  function session(value: Record<string, any> | null, fresh: boolean) {
     if ((value?.id ?? null) !== (account?.id ?? null)) {
       owner++;
       revision++;
@@ -87,7 +89,7 @@ export function createLanguage() {
     write(undefined);
   }
 
-  async function write(value) {
+  async function write(value: string | undefined) {
     const serial = ++revision;
     const id = account.id;
     const deviceLanguage = system;
@@ -133,7 +135,7 @@ export function createLanguage() {
   }
 
   return {
-    start(options) {
+    start(options: Options) {
       ({ cache, store, save } = options);
       guest = valid(store.get("language"));
       system = preferredLanguage(options.languages);
@@ -177,11 +179,11 @@ export function createLanguage() {
     online() {
       if (missing) changed();
     },
-    subscribe(fn) {
+    subscribe(fn: (...args: any[]) => any) {
       listeners.add(fn);
       return () => listeners.delete(fn);
     },
-    deviceChanged(languages) {
+    deviceChanged(languages: readonly string[]) {
       const next = preferredLanguage(languages);
       if (system === next) return;
       system = next;
@@ -189,7 +191,7 @@ export function createLanguage() {
       changed();
       report();
     },
-    select(value, openedFor) {
+    select(value: string, openedFor: number) {
       if (
         openedFor !== owner ||
         pending !== undefined ||

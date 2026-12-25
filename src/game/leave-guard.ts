@@ -11,7 +11,7 @@ let chosen = false;
 let later: any = null; // goLater's timer
 
 // The match this page's person plays is under way. `game` is src/game/game.ts's Game.
-export function inPlay(game) {
+export function inPlay(game: Record<string, any> | null) {
   if (!game || game.mode !== "match" || game.scenery || game.driver)
     return false;
   if (game.observing || game.unattended) return false;
@@ -25,11 +25,14 @@ export function inPlay(game) {
 // `beforeunload` listener loses the back-forward cache, and a page going away mid-send
 // keeps a record's request alive, which then lands twice (tests/game/client.test.mjs "a
 // record still on its way"). Returns a function that stops asking.
-export function guardLeave(live, target: any = globalThis.window) {
+export function guardLeave(
+  live: (...args: any[]) => any,
+  target: any = globalThis.window,
+) {
   if (!target?.addEventListener) return () => {};
   let on = false;
   let stopped = false;
-  const onLeave = (e) => {
+  const onLeave = (e: Record<string, any>) => {
     if (chosen || !live()) return;
     e.preventDefault();
     // older Chromium and Safari ask only when returnValue is set
@@ -76,14 +79,14 @@ export function reload() {
   location.reload();
 }
 
-export function goTo(url) {
+export function goTo(url: string) {
   leave();
   location.href = url;
 }
 
 // The same, `ms` from now, once: any other way out before then is the one taken, and a page
 // put away by a link does not go when it is shown again.
-export function goLater(url, ms, target = globalThis.window) {
+export function goLater(url: string, ms: number, target = globalThis.window) {
   clearTimeout(later);
   later = setTimeout(() => goTo(url), ms);
   target?.addEventListener?.("pagehide", () => clearTimeout(later), {

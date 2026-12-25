@@ -29,28 +29,28 @@ export function newAutoRaise() {
   };
 }
 
-export const isOn = (s) => s.game || s.turn;
+export const isOn = (s: Record<string, any>) => s.game || s.turn;
 
 // BY HAND and REST OF GAME on the panel.
-export function setGame(s, on) {
+export function setGame(s: Record<string, any>, on: boolean) {
   s.game = !!on;
   if (!on) s.turn = false;
   s.key = null;
 }
 
 // AUTO ALL.
-export function restOfTurn(s) {
+export function restOfTurn(s: Record<string, any>) {
   s.turn = true;
   s.key = null;
 }
 
 // The engine would not raise it: back to the player.
-export function refused(s) {
+export function refused(s: Record<string, any>) {
   s.game = false;
   s.turn = false;
 }
 
-export function reset(s) {
+export function reset(s: Record<string, any>) {
   Object.assign(s, newAutoRaise());
 }
 
@@ -59,8 +59,8 @@ export function reset(s) {
 // wait (the player skipped the watched raise, or a hidden tab). True when the
 // kubb in need should be raised now, once for each kubb.
 export function step(
-  s,
-  dt,
+  s: Record<string, any>,
+  dt: number,
   {
     phase,
     need,

@@ -9,6 +9,8 @@
 // meter's half of the width (`zoneNarrows`), so a drag on the other half moves the aim.
 // The iPhone app's rule and numbers (TargetRing.swift, MeterLayout.start / after /
 // zoneNarrows in ThrowMeter.swift).
+import type { Spot } from "../engine/answers.ts";
+import type { Layout } from "./types.ts";
 export const tune = {
   margin: 10, // px round the drawn ring that a press still counts as on it
   least: 44, // px: the touch target is never less than this across, however small the ring
@@ -18,7 +20,10 @@ export const tune = {
 // The ring on the screen: { center: { x, y }, outline: [{ x, y }] } in CSS px, or null
 // where none is drawn. marker: the aim's marker ({ x, y, r, shown }); project(x, y, z):
 // a world point to [sx, sy] on the screen, or null (behind the camera).
-export function targetRing(marker, project) {
+export function targetRing(
+  marker: Record<string, any> | null,
+  project: (...args: any[]) => any,
+) {
   if (!marker || marker.shown === false || !(marker.r > 0) || !project)
     return null;
   const c = project(marker.x, marker.y, 0);
@@ -39,7 +44,7 @@ export function targetRing(marker, project) {
 
 // Is the press on the ring: within half of `least` of its centre, inside its drawn shape,
 // or within `margin` of its line?
-export function onRing(ring, x, y) {
+export function onRing(ring: Record<string, any> | null, x: number, y: number) {
   if (!ring) return false;
   const { center: c, outline: o } = ring;
   if (Math.hypot(x - c.x, y - c.y) <= tune.least / 2) return true;
@@ -60,7 +65,7 @@ export function onRing(ring, x, y) {
   return false;
 }
 
-function segment(x, y, a, b) {
+function segment(x: number, y: number, a: Spot, b: Spot) {
   const dx = b.x - a.x,
     dy = b.y - a.y;
   const len = dx * dx + dy * dy;
@@ -74,7 +79,11 @@ function segment(x, y, a, b) {
 // Does the upright throw zone narrow to the meter's half of the width? Only for the
 // linear meter on a tall canvas while the ring's centre is in the zone (zoneFrom of the
 // height or lower). A wide canvas's zone, for a finger, is that half already.
-export function zoneNarrows(L, ring, zoneFrom = 0.6) {
+export function zoneNarrows(
+  L: Layout,
+  ring: Record<string, any> | null,
+  zoneFrom = 0.6,
+) {
   if (!L || L.meter !== "linear" || !L.tall || !ring) return false;
   return ring.center.y >= L.H * zoneFrom;
 }

@@ -2,6 +2,8 @@
 // browser trusts, a match rebuilt from its log, waiting for a log, out of step, the blind
 // throw to go kept across a reload, a kick, and adopting a match or a snapshot. Methods of
 // Pitch (src/net/pitch.ts mixes them in), so `this` is the pitch.
+import type { Doc } from "./types.ts";
+import type { Need, Sides } from "../engine/answers.ts";
 import type { Pitch } from "./pitch.ts";
 import { phrase, sentence } from "../game/translate.ts";
 import { outOfStepCard, kickCard } from "../ui/out-of-step.ts";
@@ -21,7 +23,7 @@ const BLIND_MAX = 40;
 
 // The sealed batons of pitches long gone, and the oldest past BLIND_MAX, taken off this
 // device; `keep` never. One kept before they had a time counts as the oldest.
-export function pruneBlind(storage, keep, now = Date.now()) {
+export function pruneBlind(storage: any, keep: string, now = Date.now()) {
   const all: any[] = [];
   for (let i = 0; i < storage.length; i++) {
     const key = storage.key(i);
@@ -46,7 +48,7 @@ const TOGO_STUCK =
 
 // Whether `need` is a blind throw to go with a resignation waiting, every side's baton
 // committed, and one still not shown.
-export function resignedStuck(need) {
+export function resignedStuck(need: any) {
   if (need?.kind !== "togo" || !need.blind || !need.resignPending) return false;
   const { committed = {} } = need.blind;
   const thrown = need.thrown ?? {};
@@ -79,7 +81,7 @@ export class PitchChecked {
   // applyFrom's ctx for a queued action: the host as of its frame, or every host of the
   // match for one replayed in a resume; the match's players (read only for a start
   // whose players carry no key).
-  trustCtx(this: Pitch, e) {
+  trustCtx(this: Pitch, e: Record<string, any>) {
     return {
       host: e.host ?? e.hosts ?? this.matchHosts(),
       players: this.match?.players ?? NO_PLAYERS,
@@ -89,7 +91,7 @@ export class PitchChecked {
   // A match on an engine before 1.5.0: an action whose sender may not send it is
   // refused before it is applied (senderMay, the same rule as 1.5's), and the match is
   // out of step. Returns whether it was refused.
-  senderRefused(this: Pitch, e) {
+  senderRefused(this: Pitch, e: Record<string, any>) {
     let need: any = null;
     try {
       need = this.game.engine.need();
@@ -120,14 +122,17 @@ export class PitchChecked {
   // taken. Verified: in step on the rebuilt state, the log whole here. Otherwise the
   // match is out of step and stays on the last good state. Waits for the log when it
   // is not here yet (the socket's `log` pages follow a full state; onLog).
-  rebuildMatch(this: Pitch, m) {
+  rebuildMatch(this: Pitch, m: Record<string, any>) {
     const L = this.room?.log;
-    const acts = L && L.n === m.n ? L.acts.filter((x) => x.seq <= m.seq) : null;
+    const acts =
+      L && L.n === m.n
+        ? L.acts.filter((x: Record<string, any>) => x.seq <= m.seq)
+        : null;
     if (!acts || acts.length !== m.seq) return this.waitForLog(m);
     this.cancelRebuildWait();
     const engine = this.game.engine;
     const start = L.start ?? {};
-    const failed = (err) => ({
+    const failed = (err: any) => ({
       ok: false,
       applied: 0,
       snap: null,
@@ -144,13 +149,17 @@ export class PitchChecked {
             ? { start: start.snap }
             : { setup: start.meta?.setup ?? this.meta?.setup }),
           h0: start.h0 ?? m.h0 ?? undefined,
-          log: acts.map((x) => ({ a: x.a, from: x.m ?? null, h: x.h })),
+          log: acts.map((x: Record<string, any>) => ({
+            a: x.a,
+            from: x.m ?? null,
+            h: x.h,
+          })),
           ctx: { host: this.matchHosts(), players: this.match?.players },
           check: true,
           head: { h: m.hash, ...(m.snap ? { snap: m.snap } : {}) },
         },
         this.game.sliceable?.()
-          ? (full) => {
+          ? (full: Record<string, any>) => {
               if (this.rebuilding !== token) return;
               this.rebuilding = null;
               this.rebuilt(m, acts, start, full);
@@ -212,10 +221,16 @@ export class PitchChecked {
   }
 
   // The rest of rebuildMatch, with rebuild's answer `r`.
-  rebuilt(this: Pitch, m, acts, start, r) {
+  rebuilt(
+    this: Pitch,
+    m: Record<string, any>,
+    acts: Record<string, any>[],
+    start: Record<string, any>,
+    r: Record<string, any>,
+  ) {
     this.uncover();
     // what came in after this head stays queued; what it covers is in the rebuild
-    this.queue = this.queue.filter((e) => e.seq > m.seq);
+    this.queue = this.queue.filter((e: Record<string, any>) => e.seq > m.seq);
     // r.ok: every action of the log was taken, every hash agreed, the start was h0.
     // A head whose snapshot is not the rebuilt one (a forged "Team A won" uploaded with
     // an honest action) is not taken: the rebuilt match is, and it is in step with the
@@ -234,7 +249,11 @@ export class PitchChecked {
       });
     } else {
       // the log is whole here now: the replay at the end needs no api
-      this.acts = acts.map((x) => ({ a: x.a, h: x.h, ts: x.ts ?? null }));
+      this.acts = acts.map((x: Record<string, any>) => ({
+        a: x.a,
+        h: x.h,
+        ts: x.ts ?? null,
+      }));
       this.h0 = start.h0 ?? this.h0;
       this.meta = start.meta ?? this.meta;
       this.note("rebuilt", m.seq);
@@ -251,7 +270,7 @@ export class PitchChecked {
   // line was down, and it was closed): played again on the match as it stands, under the
   // checks another member's action has, and committed. Only while the game comes out as it
   // did then, to the hash; from the first that does not, nothing.
-  takeLeft(this: Pitch, n) {
+  takeLeft(this: Pitch, n: number) {
     const list = this.room?.leftFor?.(n) ?? [];
     // (somebody's action is already on its way here: the match has gone on)
     if (!list.length || this.room.match?.seq !== this.local.seq) return;
@@ -293,7 +312,7 @@ export class PitchChecked {
   // The head's log is on its way (or the pitch could not send it now): nothing is
   // applied or sent meanwhile; asked for again every few seconds, a few times, and the
   // match is out of step if it never comes.
-  waitForLog(this: Pitch, m) {
+  waitForLog(this: Pitch, m: Record<string, any>) {
     const w = this.rebuildWait;
     if (w) {
       w.m = m;
@@ -339,7 +358,15 @@ export class PitchChecked {
 
   // The match cannot go on as it is: one calm card, the last good state kept, nothing
   // more sent for it, the host offered TAKE OFF, NEW MATCH and LEAVE.
-  goOutOfStep(this: Pitch, info) {
+  goOutOfStep(
+    this: Pitch,
+    info: {
+      from: string | null;
+      refused: string | null;
+      seq: number;
+      why: string;
+    },
+  ) {
     if (this.outOfStep) return;
     this.outOfStep = { ...info, n: this.local.n };
     this.queue.length = 0;
@@ -362,7 +389,10 @@ export class PitchChecked {
     this.closeOutOfStep?.();
     const from = o.from;
     const kick =
-      host && from && from !== r.you && r.members.some((x) => x.id === from)
+      host &&
+      from &&
+      from !== r.you &&
+      r.members.some((x: Record<string, any>) => x.id === from)
         ? { name: this.nameOf(from), go: () => this.kickNow(from) }
         : null;
     this.closeOutOfStep = outOfStepCard(this.cards, {
@@ -398,7 +428,7 @@ export class PitchChecked {
     return BLIND_KEY + this.code;
   }
 
-  keepBlind(this: Pitch, kept) {
+  keepBlind(this: Pitch, kept: Map<any, any>) {
     try {
       pruneBlind(localStorage, this.blindKey());
       localStorage.setItem(
@@ -410,7 +440,7 @@ export class PitchChecked {
     }
   }
 
-  restoreBlind(this: Pitch, n) {
+  restoreBlind(this: Pitch, n: number) {
     let saved: any = null;
     try {
       saved = JSON.parse(localStorage.getItem(this.blindKey()) || "null");
@@ -419,7 +449,9 @@ export class PitchChecked {
     }
     if (saved?.n === n && Array.isArray(saved.kept))
       this.game.blindKept = new Map(
-        saved.kept.filter((row) => Array.isArray(row) && row.length === 2),
+        saved.kept.filter(
+          (row: any[]) => Array.isArray(row) && row.length === 2,
+        ),
       );
     else
       try {
@@ -490,7 +522,7 @@ export class PitchChecked {
   }
 
   // What the player is told then. `giveUp` ends the match with no result.
-  lostSealCard(this: Pitch, giveUp) {
+  lostSealCard(this: Pitch, giveUp: (...args: any[]) => any) {
     return {
       title: phrase("Opening throw lost"),
       text: phrase(
@@ -565,7 +597,7 @@ export class PitchChecked {
 
   // The words for a resignation in the throw to go that no turn will end, or null when
   // this is not one: nothing in its first moment.
-  togoLostLine(this: Pitch, need) {
+  togoLostLine(this: Pitch, need: Need) {
     if (!resignedStuck(need)) return null;
     return this.togoLost === this.local.n ? phrase(TOGO_STUCK) : "";
   }
@@ -580,12 +612,12 @@ export class PitchChecked {
   async endTogo(this: Pitch) {
     const { n } = this.local;
     this.note("togo-stuck", n);
-    await this.write((d) => backToLobby(d, n));
+    await this.write((d: Doc) => backToLobby(d, n));
     if (this.mode === "lobby") this.lobby.say(phrase(TOGO_STUCK));
   }
 
   // The host's TAKE OFF (the lobby's member row): asked first, then the pitch's `kick`.
-  askKick(this: Pitch, id) {
+  askKick(this: Pitch, id: string) {
     if (!this.room?.isHost() || id === this.you) return;
     kickCard(this.cards, {
       pitch: this.pitchName() ?? this.pitchTag() ?? null,
@@ -600,7 +632,7 @@ export class PitchChecked {
     });
   }
 
-  kickNow(this: Pitch, id) {
+  kickNow(this: Pitch, id: string) {
     const sent = this.room?.kick(id);
     this.note("kick", id, sent ? "sent" : "not sent");
     // the out-of-step card again, without the member taken off
@@ -610,7 +642,7 @@ export class PitchChecked {
     }
   }
 
-  adoptMatch(this: Pitch, m) {
+  adoptMatch(this: Pitch, m: Record<string, any>) {
     this.queue.length = 0;
     this.local.seq = m.seq;
     this.head = { seq: m.seq, h: m.hash };
@@ -626,7 +658,12 @@ export class PitchChecked {
   // snapshot must also be a name of the match header's players, which the pitch server
   // checked against the members' signed cards (PROTOCOL.md "Typed names"); the snapshot
   // itself is opaque to the server, so a forged start could carry any typed name.
-  snapAllowed(this: Pitch, snap, mm, players) {
+  snapAllowed(
+    this: Pitch,
+    snap: string,
+    mm: string | null | undefined,
+    players: Sides<any> | undefined,
+  ) {
     const e =
       this.engines?.loaded?.(mm) ?? this.newestEngine ?? this.game.engine;
     try {
@@ -640,7 +677,7 @@ export class PitchChecked {
   // Every snapshot from outside is adopted through the engine's strict door
   // (Game.adopt, restoreChecked). A refusal changes nothing in the Game, and the page
   // says the match cannot be shown. Returns whether it was adopted.
-  adoptSnap(this: Pitch, snap, n: any = this.local?.n ?? null) {
+  adoptSnap(this: Pitch, snap: string, n: any = this.local?.n ?? null) {
     // a later snapshot of the match (a resync, its winner card) names no typed name its
     // header's players do not (snapAllowed); the strict door judges the rest
     if (this.match?.players) {
@@ -668,7 +705,7 @@ export class PitchChecked {
 
   // A match whose names the game did not make: not shown. The engine's places are for
   // a developer's log only; the player sees one sentence.
-  refuseNames(this: Pitch, n) {
+  refuseNames(this: Pitch, n: number) {
     if (this.namesRefused === n) return;
     this.namesRefused = n;
     this.note("names-refused", n);

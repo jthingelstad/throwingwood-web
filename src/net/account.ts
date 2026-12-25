@@ -35,12 +35,13 @@ import { type ReadCache, reads } from "./read-cache.ts";
 // An account this sign-in made: the api's verify answer says so in `made` (the first
 // verify of an address makes the account; backend/api/API.md). An answer without it
 // counts nothing.
-export const madeNow = (answer) => answer?.made === true;
+export const madeNow = (answer: Record<string, any> | null) =>
+  answer?.made === true;
 
 // An address worth sending a code to: a name, an at sign, a domain with a dot, no spaces, at most
 // 254 characters. The api checks again; this only keeps SEND off until it could work.
 const EMAIL = /^[^\s@]{1,64}@[^\s@]+\.[^\s@.]{2,}$/;
-export const validEmail = (text) =>
+export const validEmail = (text: string) =>
   typeof text === "string" &&
   text.trim().length <= 254 &&
   EMAIL.test(text.trim());
@@ -56,8 +57,9 @@ export const canSend = ({
 }) => validEmail(email) && !!turnstile;
 
 // Six digits, as the mail shows them; spaces and dashes typed between are dropped.
-export const cleanCode = (text) => String(text ?? "").replace(/[\s-]/g, "");
-export const validCode = (text) => /^\d{6}$/.test(cleanCode(text));
+export const cleanCode = (text: string) =>
+  String(text ?? "").replace(/[\s-]/g, "");
+export const validCode = (text: string) => /^\d{6}$/.test(cleanCode(text));
 
 // The api's error codes, in the game's words (docs/SYSTEM.md "Words", Accounts).
 export const ACCOUNT_WORDS = wordTable({
@@ -73,7 +75,7 @@ export const ACCOUNT_WORDS = wordTable({
   "bad-city": "Pick a city from the list.",
   "accounts-off": "Accounts are not open yet.",
 });
-export const accountWords = (err) =>
+export const accountWords = (err: any) =>
   ACCOUNT_WORDS[err?.code] ??
   phrase("Could not reach the server. Check the connection and try again.");
 
@@ -95,8 +97,8 @@ export function accountApi({
   // A link, code or TV code that has run out is the api's 404 expired, and through
   // CloudFront a 404 arrives as the site's HTML /404.html (src/net/tags.ts), so on these
   // calls the status decides, never the body.
-  const expiring = (answer) =>
-    answer.catch((err) => {
+  const expiring = (answer: Promise<any>) =>
+    answer.catch((err: ApiError) => {
       if (
         err instanceof ApiError &&
         err.status === 404 &&
@@ -105,12 +107,12 @@ export function accountApi({
         throw new ApiError("expired", err.message, 404, err.body);
       throw err;
     });
-  const signedIn = (answer) => {
+  const signedIn = (answer: Record<string, any>) => {
     if (madeNow(answer)) counter().action("account_created");
     return answer;
   };
   return {
-    apple(operation, body) {
+    apple(operation: any, body: Record<string, any>) {
       const result = apiCall({
         base,
         call: "account/apple/" + operation,
@@ -120,23 +122,23 @@ export function accountApi({
       });
       return operation === "create" ? result.then(signedIn) : result;
     },
-    startRecovery(account, email) {
+    startRecovery(account: Record<string, any>, email: string) {
       return call<"POST /account/recovery/start">("account/recovery/start", {
         body: { account, email },
       });
     },
-    verifyRecovery(account, email, code) {
+    verifyRecovery(account: Record<string, any>, email: string, code: string) {
       return call<"POST /account/recovery/verify">("account/recovery/verify", {
         body: { account, email, code },
       });
     },
-    checkDisconnect(account, method) {
+    checkDisconnect(account: Record<string, any>, method: string) {
       return call<"POST /account/disconnect/check">(
         "account/disconnect/check",
         { body: { account, method } },
       );
     },
-    disconnect(account, method) {
+    disconnect(account: Record<string, any>, method: string) {
       return call<"POST /account/disconnect">("account/disconnect", {
         body: { account, method },
       });
@@ -163,12 +165,12 @@ export function accountApi({
         },
       });
     },
-    link(token) {
+    link(token: string) {
       return expiring(
         call<"GET /account/link">("account/link", { query: { t: token } }),
       );
     },
-    verify(args) {
+    verify(args: Record<string, any>) {
       const body = args.token
         ? { token: args.token }
         : {
@@ -203,7 +205,7 @@ export function accountApi({
         }
       };
       return cache.read("account", ask, {
-        scopeOf: (a) => a?.id ?? null,
+        scopeOf: (a: Record<string, any> | null) => a?.id ?? null,
         onFresh,
         wait: !cached,
       });
@@ -214,7 +216,7 @@ export function accountApi({
         body: { name, king, city },
       });
     },
-    async places(q) {
+    async places(q: string) {
       const text = String(q ?? "").trim();
       if (text.length < 2) return [];
       const r = await call<"GET /places">("places", {
@@ -241,14 +243,14 @@ export function accountApi({
       });
       return answer.account;
     },
-    setNewsletter(on) {
+    setNewsletter(on: boolean) {
       return call<"PUT /account/newsletter">("account/newsletter", {
         method: "PUT",
         body: { on: on === true },
       });
     },
     // a game mode's "your turn" notices (API.md "Your turn"), on every device
-    async setTurnNotices(on) {
+    async setTurnNotices(on: boolean) {
       const r = await call<"PUT /account/turn-notices">(
         "account/turn-notices",
         {
@@ -277,20 +279,20 @@ export function accountApi({
         cursor ? { query: { cursor } } : {},
       );
     },
-    approveSteam(code, account) {
+    approveSteam(code: string, account: Record<string, any>) {
       return call<"POST /account/steam/pair/approve">(
         "account/steam/pair/approve",
         { body: { code, account } },
       );
     },
-    cancelSteam(code, account) {
+    cancelSteam(code: string, account: Record<string, any>) {
       return call<"POST /account/steam/pair/cancel">(
         "account/steam/pair/cancel",
         { body: { code, account } },
       );
     },
     // A TV code grants a session only.
-    confirmDevice(code) {
+    confirmDevice(code: string) {
       return expiring(
         call<"POST /account/tv/confirm">("account/tv/confirm", {
           body: { code },
@@ -310,7 +312,9 @@ export function linkToken(hash = globalThis.location?.hash ?? "") {
 }
 
 // A city as the card shows it: "Saint Paul, Minnesota, United States".
-export const cityText = (city) =>
+export const cityText = (
+  city: { country: string; name: string; region: string } | null,
+) =>
   city
     ? [city.name, city.region, city.country]
         .filter((p) => typeof p === "string" && p)

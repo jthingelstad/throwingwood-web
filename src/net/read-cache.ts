@@ -39,7 +39,7 @@ function deviceStorage() {
   }
 }
 
-const same = (a, b) => {
+const same = (a: Record<string, any>, b: Record<string, any>) => {
   try {
     return JSON.stringify(a) === JSON.stringify(b);
   } catch {
@@ -59,26 +59,26 @@ export function createReadCache({
   keepMs?: number;
 } = {}) {
   const accounts = new Set<any>();
-  function heard(value, fresh) {
+  function heard(value: Record<string, any> | null, fresh: boolean) {
     for (const fn of accounts) fn(value, fresh);
   }
   const kept = new Map<any, any>(); // key -> { value, at, sig, pending }
   const store = {
-    get(k) {
+    get(k: string) {
       try {
         return storage?.getItem(k) ?? null;
       } catch {
         return null;
       }
     },
-    set(k, v) {
+    set(k: string, v: string) {
       try {
         storage?.setItem(k, v);
       } catch {
         /* full or blocked: kept in memory only */
       }
     },
-    drop(k) {
+    drop(k: string) {
       try {
         storage?.removeItem(k);
       } catch {
@@ -103,7 +103,7 @@ export function createReadCache({
   // comparing against what this tab actually left there, even on failure.
   let storedScope = scope;
 
-  function entry(key) {
+  function entry(key: string) {
     let e = kept.get(key);
     if (e) return e;
     // seen: asked for on this page; a kept answer from the device is asked for again
@@ -141,7 +141,7 @@ export function createReadCache({
     return e;
   }
 
-  function put(key, value) {
+  function put(key: string, value: any) {
     const e = entry(key);
     e.value = value;
     e.at = now();
@@ -183,7 +183,7 @@ export function createReadCache({
       if (!keep.includes(k.slice(READ_PREFIX.length))) store.drop(k);
   }
 
-  function setScope(id) {
+  function setScope(id: string | null) {
     const next = id ?? null;
     if (next === scope) return;
     clear();
@@ -195,7 +195,14 @@ export function createReadCache({
 
   // own: a caller that waits for the api asks for itself, never sharing an ask in flight;
   // a caller that joins an ask in flight hears its answer too
-  function ask(key, e, load, onFresh, scopeOf, own = false) {
+  function ask(
+    key: string,
+    e: Record<string, any>,
+    load: (...args: any[]) => any,
+    onFresh: ((...args: any[]) => any) | null,
+    scopeOf: ((...args: any[]) => any) | null,
+    own = false,
+  ) {
     if (e.pending && !own) {
       if (onFresh) e.pending.told.push(onFresh);
       return e.pending;
@@ -204,7 +211,7 @@ export function createReadCache({
     const asked = scope;
     const gen = e.gen;
     const told = onFresh ? [onFresh] : [];
-    const tell = (value) => {
+    const tell = (value: any) => {
       for (const fn of told) fn(value);
     };
     const p = Promise.resolve()
@@ -268,13 +275,13 @@ export function createReadCache({
     },
     // The account's private preferences follow confirmed reads and sign-outs.
     // A cached answer can draw the UI but cannot trigger a preference write.
-    watchAccount(fn) {
+    watchAccount(fn: (...args: any[]) => any) {
       accounts.add(fn);
       const e = kept.get("account");
       if (e?.value !== undefined) fn(e.value, e.seen);
       return () => accounts.delete(fn);
     },
-    sameAccount(id) {
+    sameAccount(id: string | null) {
       if (scope !== id) return false;
       try {
         return !storage || storage.getItem(SCOPE_KEY) === storedScope;
@@ -282,8 +289,8 @@ export function createReadCache({
         return true;
       }
     },
-    peek: (key) => entry(key).value,
-    signal: (key) => entry(key).sig,
+    peek: (key: string) => entry(key).value,
+    signal: (key: string) => entry(key).sig,
     put,
     forget,
     clear,
@@ -299,7 +306,7 @@ export function createReadCache({
 // account's own, which a write that answers with the account (a sign-in, a saved
 // profile) replaces.
 export function afterWrite(
-  cache,
+  cache: Record<string, any>,
   { call, method, answer }: { call?: any; method?: any; answer?: any },
 ) {
   // The language controller checks the session and pending choice before
@@ -329,6 +336,6 @@ let shared: ReadCache | null = null;
 export function reads(): ReadCache {
   if (shared) return shared;
   shared = createReadCache();
-  onWrite((w) => afterWrite(shared, w));
+  onWrite((w: Record<string, any>) => afterWrite(shared!, w));
   return shared;
 }

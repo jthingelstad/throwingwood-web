@@ -3,11 +3,19 @@
 // core camera's table, a piece's pose as a renderer item, and the scenes for
 // raising and placing a punishment kubb, all in the defender's view frame.
 
+import type { RaiseNeed } from "./types.ts";
+import type { Need, Pose } from "../engine/answers.ts";
 import { project } from "../render/camera.ts";
 
 // A core camera table looking from eye at target, focal length f for the
 // 400 x 240 frame (principal point cx, cy).
-export function lookAt(eye, target, f = 600, cx = 200, cy = 120) {
+export function lookAt(
+  eye: number[],
+  target: number[],
+  f = 600,
+  cx = 200,
+  cy = 120,
+) {
   let fx = target[0] - eye[0],
     fy = target[1] - eye[1],
     fz = target[2] - eye[2];
@@ -49,7 +57,7 @@ export function lookAt(eye, target, f = 600, cx = 200, cy = 120) {
 }
 
 // Quaternion product a * b, [w, x, y, z].
-function qmul(a, b) {
+function qmul(a: number[], b: number[]) {
   return [
     a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
     a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
@@ -57,14 +65,22 @@ function qmul(a, b) {
     a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
   ];
 }
-const qz = (a) => [Math.cos(a / 2), 0, 0, Math.sin(a / 2)];
-const qx = (a) => [Math.cos(a / 2), Math.sin(a / 2), 0, 0];
+const qz = (a: number) => [Math.cos(a / 2), 0, 0, Math.sin(a / 2)];
+const qx = (a: number) => [Math.cos(a / 2), Math.sin(a / 2), 0, 0];
 
-const HALF = { kubb: [0.035, 0.075], king: [0.045, 0.15] }; // half side, half length
+const HALF: Record<string, number[]> = {
+  kubb: [0.035, 0.075],
+  king: [0.045, 0.15],
+}; // half side, half length
 
 // A pose { x, y, standing, angle } (the session's viewPose: angle in radians;
 // lying, the long axis points along (cos angle, sin angle)) as an item.
-export function poseItem(id, kind, pose, extra: any = {}) {
+export function poseItem(
+  id: string,
+  kind: string,
+  pose: Pose,
+  extra: any = {},
+) {
   const [side, len] = HALF[kind] || HALF.kubb;
   let q, z;
   if (pose.standing !== false) {
@@ -94,7 +110,7 @@ export function poseItem(id, kind, pose, extra: any = {}) {
   };
 }
 
-export function teamOf(id) {
+export function teamOf(id: string) {
   if (typeof id !== "string") return undefined;
   if (/^a\d/.test(id)) return "A";
   if (/^b\d/.test(id)) return "B";
@@ -103,7 +119,7 @@ export function teamOf(id) {
 
 // The pieces round a raise or a punishment: the others, the king, the kubb.
 // (A punishment need names the king only among its keep-out circles.)
-export function settleItems(need, kubbPose: any = need.pose) {
+export function settleItems(need: Need, kubbPose: any = need.pose) {
   const items: any[] = [];
   for (const o of need.others || []) items.push(poseItem(o.id, "kubb", o.pose));
   let king = need.king;
@@ -112,7 +128,7 @@ export function settleItems(need, kubbPose: any = need.pose) {
     if (k) king = { x: k.x, y: k.y, standing: true, angle: 0 };
   }
   if (king) items.push(poseItem("king", "king", king));
-  if (kubbPose) items.push(poseItem(need.kubb, "kubb", kubbPose));
+  if (kubbPose) items.push(poseItem(need.kubb!, "kubb", kubbPose));
   return items;
 }
 
@@ -136,7 +152,7 @@ export const tune = {
 
 // The raise: across the lying kubb from the defender's side, so both ends
 // show, one each side.
-export function raiseCamera(need) {
+export function raiseCamera(need: RaiseNeed) {
   const p = need.pose;
   const a = p.angle || 0;
   let nx = -Math.sin(a),
@@ -157,8 +173,9 @@ export function raiseCamera(need) {
 // the other side's (whoever waits for the placing: the engine turns the spot into the
 // viewer's frame), the same picture of the far half, from up the pitch: without it the
 // one who waits looked at their own empty half.
-const punishFar = (n) => !!n?.frame && !!n.side && n.frame !== n.side;
-export function punishCamera(n) {
+const punishFar = (n: { frame: string; side: string } | undefined) =>
+  !!n?.frame && !!n.side && n.frame !== n.side;
+export function punishCamera(n: { frame: string; side: string } | undefined) {
   const up = punishFar(n) ? tune.punishFarUp : 0;
   const at = ([x, y, z]: any[]) => [x, y + up, z];
   return lookAt(at(tune.punishEye), at(tune.punishAt), tune.punishF);
@@ -168,6 +185,6 @@ export function punishCamera(n) {
 // a kubb on the near baseline (its centre at y = 0.035, half a side in), or the
 // centre line where the half is the far one.
 // Lowest on the screen: the camera looks straight down the pitch.
-export function punishNearY(n) {
+export function punishNearY(n: { frame: string; side: string } | undefined) {
   return project(punishCamera(n), 0, punishFar(n) ? 4 : 0, 0)![1];
 }

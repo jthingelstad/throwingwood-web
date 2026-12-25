@@ -32,7 +32,7 @@ export function chipsApi({
   fetch?: (...args: any[]) => any;
 }) {
   return {
-    async match(body) {
+    async match(body: Record<string, any>) {
       try {
         return await apiCall<ApiAnswers["POST /account/chips/match"]>({
           base,
@@ -76,7 +76,7 @@ export function chipsApi({
 }
 
 // The profile shows chips while the switch is on, or for a preview account.
-export function chipsShown(answer, on) {
+export function chipsShown(answer: Record<string, any> | null, on: boolean) {
   return (
     !!answer && typeof answer === "object" && (on || answer.preview === true)
   );

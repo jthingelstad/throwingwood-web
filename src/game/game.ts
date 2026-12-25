@@ -37,6 +37,15 @@
 // Solo is only this: the local seat owns team A and runs the computer, B.
 // The computer against itself: the seat owns no side and runs the computer,
 // and `unattended` is set, so the match goes on in a hidden tab too.
+import type {
+  Action,
+  Camera,
+  Dial,
+  Need,
+  Side,
+  View,
+} from "../engine/answers.ts";
+import type { RaiseNeed, Stroke } from "./types.ts";
 import { decimal, phrase, sentence } from "./translate.ts";
 import { language } from "./language.ts";
 import { atMark, handCue, correction, handLine, say } from "./hand.ts";
@@ -213,22 +222,22 @@ export const RACE_JOB_MS = 25;
 // rather than drawn on the wrong end (JS never turns it).
 // The far baseline's frame y in an aim camera (the thrower's view frame: y = 8), held
 // to a sane range; null without one (layout.ts worldFit's own anchor then).
-export function farFrameOf(camera) {
+export function farFrameOf(camera: Camera) {
   if (!camera) return null;
   const p = project(camera, 0, 8, 0);
   if (!p || !Number.isFinite(p[1])) return null;
   return Math.max(40, Math.min(180, p[1]));
 }
 
-export function kidLineOf(aim) {
+export function kidLineOf(aim: Record<string, any> | null) {
   const k = aim?.kidY;
   if (k == null) return null;
-  return Math.abs(k - (aim.lineY ?? 0)) <= 4 ? k : null;
+  return Math.abs(k - (aim!.lineY ?? 0)) <= 4 ? k : null;
 }
 
 // A race's playback rate at its time: real speed until a beat after the baton's first
 // touch (the recording's firstContact), the settle fast after it (Game.racePace).
-export function racePlayRate(p) {
+export function racePlayRate(p: Record<string, any>) {
   const touch = p?.rec?.timeline?.firstContact?.t;
   if (p?.pending || !Number.isFinite(touch)) return 1;
   return p.t >= touch + tune.raceBeat ? tune.raceSettle : 1;
@@ -290,7 +299,7 @@ const ZERO = { dx: 0, dy: 0 };
 
 // Whether an engine plays the computer's turn at once (engine 1.4's `cpuPlay`): the
 // computer's skip and a resignation against it that takes at once.
-const cpuPlays = (engine) => {
+const cpuPlays = (engine: any) => {
   const [maj, min] = String(engine?.version ?? "")
     .split(".")
     .map(Number);
@@ -299,7 +308,7 @@ const cpuPlays = (engine) => {
 
 // The raise view's camera: engine 1.4's own (`need.camera`, the whole group from the
 // raiser's end), else the close-up drawn round the kubb (scenes.ts raiseCamera).
-const raiseCam = (n) => n?.camera ?? raiseCamera(n);
+const raiseCam = (n: any) => n?.camera ?? raiseCamera(n);
 
 // The throw to go while this browser has no baton of its own to throw (engine 1.4):
 // whose it waits for, and nothing of a baton already thrown.
@@ -308,7 +317,7 @@ class Queued {
   declare a: any;
   declare trust: any;
 
-  constructor(a, trust) {
+  constructor(a: Record<string, any>, trust: any) {
     this.a = a;
     this.trust = trust;
   }
@@ -322,8 +331,10 @@ export function randomSalt() {
   return [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
-function togoWaiting(n) {
-  const owe = (n.owe || []).map((s) => n.teams?.[s] || sentence`Team ${s}`);
+function togoWaiting(n: Record<string, any>) {
+  const owe = (n.owe || []).map(
+    (s: string) => n.teams?.[s] || sentence`Team ${s}`,
+  );
   return {
     text: owe.length
       ? sentence`WAITING FOR ${owe.join(phrase(" AND ")).toUpperCase()}`
@@ -764,24 +775,27 @@ export class Game {
     this.onRelease = null; // (aimState | null) => void, before onAction
 
     this.hud = new Hud(ui, {
-      slide: (what, f, phase) => this.planSlide(what, f, phase),
-      step: (what, s, fine) => this.planStep(what, s, fine),
+      slide: (what: string, f: number, phase: any) =>
+        this.planSlide(what, f, phase),
+      step: (what: string, s: number, fine: any) =>
+        this.planStep(what, s, fine),
       skip: () => this.skip(),
       speed: () => this.stepCpuSpeed(),
       skipCpu: () => this.skipCpu(),
       cpuTurn: () => this.cpuTurn(),
       cpuSpeedNow: () => this.cpuSpeed,
-      stand: (fx, fy, phase) => this.standAt(fx, fy, phase),
-      standKey: (dx, dy) => this.standStep(dx, dy),
-      open: (key) => this.plateOpened(key),
-      railHeight: (h) => this.setRailH(h),
+      stand: (fx: number, fy: number, phase: any) =>
+        this.standAt(fx, fy, phase),
+      standKey: (dx: number, dy: any) => this.standStep(dx, dy),
+      open: (key: any) => this.plateOpened(key),
+      railHeight: (h: any) => this.setRailH(h),
       // the THROW button (the hint): THROW, then POWER and RELEASE (throwButton)
-      throwPress: (t) => this.throwButton(t),
+      throwPress: (t: any) => this.throwButton(t),
       // a Backyard side of several by its players' names (src/ui/bot-words.ts)
       sideNames: () => this.sideNames(),
       // the score strip's sides (the new look): yours at the left
       mySide: () => this.mySide(),
-      sideLook: (X) => this.sideLook(X),
+      sideLook: (X: any) => this.sideLook(X),
     });
     this.bindInput();
     this.resize();
@@ -804,7 +818,7 @@ export class Game {
     this.enter(this.engine.view() || v);
   }
 
-  newMatch(opts) {
+  newMatch(opts: Record<string, any>) {
     this.mode = "match";
     this.nbSeed = null;
     this.forgetBlind();
@@ -825,7 +839,7 @@ export class Game {
 
   // Play in a game mode (docs/MODES.md): its module's place, parts and moments over this
   // game, until useMode(null). Called before the match is made or adopted.
-  useMode(mod, opts: any = {}) {
+  useMode(mod: any, opts: any = {}) {
     this.modeHost?.destroy();
     this.modeHost = mod
       ? new ModeHost(this, mod, { root: this.ui, ...opts })
@@ -846,14 +860,14 @@ export class Game {
   }
 
   // The mode's own action, logged, hashed and sent like a throw. { ok, why? }.
-  actVariant(action) {
+  actVariant(action: Record<string, any>) {
     const at = this.stamp();
     return this.applyOwn({ ...action, type: "variant", ...(at ? { at } : {}) });
   }
 
   // A mode's question the computer answers (engine 4.0): the frame that asks it gives its
   // action, after a moment for the player to see who is choosing.
-  variantCpuTick(dt) {
+  variantCpuTick(dt: number) {
     const n = this.need;
     if (n?.kind !== "variant" || !n.cpu || !n.local || this.phase !== "wait") {
       this.variantCpuFor = 0;
@@ -869,7 +883,7 @@ export class Game {
     this.enter(this.engine.view());
   }
 
-  setSeat(seat) {
+  setSeat(seat: Record<string, any>) {
     this.seat = seat;
     // put away (putAway): the next state is entered with it
     if (this.phase === "idle" && !this.need) return;
@@ -880,7 +894,7 @@ export class Game {
   // Draw from another engine (a replay of a match from an older engine the site
   // carries, docs/ENGINES.md), or back from it. The engine left keeps its session;
   // the one taken is told the wide box afresh.
-  useEngine(engine) {
+  useEngine(engine: any) {
     this.useThrowEngine(engine?.version);
     if (!engine || engine === this.engine) return;
     // a throw in flight on the engine left is completed there first
@@ -979,7 +993,7 @@ export class Game {
 
   // Ask for the wide view (watching) or the thrower's view. What shows also
   // depends on the window: see applyWide.
-  setWide(on) {
+  setWide(on: boolean) {
     this.wideWanted = !!on;
     this.applyWide();
   }
@@ -1017,7 +1031,7 @@ export class Game {
 
   // A watched match (docs/OBSERVER.md): the free camera may move the wide view. The
   // gate for the wide view is lower for a watcher, so it is asked again.
-  setObserving(on) {
+  setObserving(on: boolean) {
     on = !!on;
     if (this.observing === on) return;
     this.observing = on;
@@ -1034,7 +1048,7 @@ export class Game {
 
   // The camera the pitch is drawn through: the free camera's while a watcher has moved
   // it in the wide view, else the one given (the engine's).
-  viewCam(c) {
+  viewCam(c: any) {
     return this.observing && this.wide ? this.freeCam.camera(c) : c;
   }
 
@@ -1044,7 +1058,7 @@ export class Game {
     return on && !this.wide;
   }
 
-  setPitchView(on) {
+  setPitchView(on: boolean) {
     this.pitchView = !!on;
     this.resize?.();
   }
@@ -1055,7 +1069,7 @@ export class Game {
   // While ARC or TILT is open the engine swings its camera out to the side view
   // (its shoulder camera); the pitch camera swings out to it and back the same way
   // (planMix, eased in drawAim), so the side view is kept.
-  shownAim(c) {
+  shownAim(c: Record<string, any>) {
     if (!this.pitchOn() || !standsInFor(c)) return c;
     // fitted to the room beside the rail, which the view's frame fits (railFit)
     const p = pitchCamera(roomW(this.L, this.W), this.H, this.pitchCam);
@@ -1064,7 +1078,7 @@ export class Game {
   }
 
   // The pitch camera's swing toward the side view, a frame of dt s on.
-  swingPlan(dt) {
+  swingPlan(dt: number) {
     const to = this.pitchOn() && this.planWanted() ? 1 : 0;
     const step = dt > 0 ? dt / planSwing : 1;
     this.planMix =
@@ -1093,7 +1107,7 @@ export class Game {
     if (p) {
       const rec = this.engine.recording();
       const bs = rec?.timeline?.bursts || [];
-      p.bursts.forEach((b, i) => {
+      p.bursts.forEach((b: Record<string, any>, i: number) => {
         if (bs[i]?.anchor) b.anchor = bs[i].anchor;
       });
       // a new box: a held end camera is fitted to it afresh (held-end.ts)
@@ -1101,7 +1115,7 @@ export class Game {
       // only a frame that can be drawn: a playback still waiting for its throw (a sliced
       // race throw, a pitch's rebuild in slices) is answered with no camera, and kept it
       // would be drawn while it waits (playFrame), which throws
-      const s = this.shownAt(p);
+      const s = this.shownAt(p)!;
       p.last = s?.camera && !s.pending ? s : null;
       this.stage.clear();
     } else {
@@ -1141,7 +1155,7 @@ export class Game {
     return st;
   }
 
-  showRemoteAim(state) {
+  showRemoteAim(state: Record<string, any>) {
     if (this.phase !== "aim" || this.mayAct()) return;
     try {
       const r = this.engine.showAim(state);
@@ -1154,7 +1168,7 @@ export class Game {
   // then: with an applyFrom that went in flight (engine 1.7.0's sliced throws), the
   // answer returned is { inFlight } and `then(answer)` is called with apply's own answer
   // once the throw is computed (src/net/pitch.ts goes on from there). Else not called.
-  applyRemote(action, trust: any = null, then: any = null) {
+  applyRemote(action: Action, trust: any = null, then: any = null): any {
     if (action instanceof Queued)
       return this.applyRemote(action.a, action.trust, then);
     if (this.racing && !this.engine.job && this.phase !== "lift")
@@ -1179,7 +1193,8 @@ export class Game {
       const r = this.engine.applyFrom(
         { a: action, from: trust.from, ctx: trust.ctx, check: true },
         this.sliceable()
-          ? (full) => then?.(this.remoteApplied(action, before, full))
+          ? (full: Record<string, any>) =>
+              then?.(this.remoteApplied(action, before, full))
           : null,
       );
       if (r?.inFlight) {
@@ -1192,7 +1207,7 @@ export class Game {
   }
 
   // The rest of applyRemote once the action is in: `r` is apply's (or applyFrom's) answer.
-  remoteApplied(action, before, r) {
+  remoteApplied(action: Action, before: Need, r: Record<string, any>) {
     const pending = this.play?.pending ? this.play : null;
     if (r && r.ok === false) {
       // nothing changed: the match as it stood before the throw came
@@ -1228,7 +1243,7 @@ export class Game {
 
   // A blind baton's release (`frame` held it, no action): sealed with a fresh salt from
   // crypto.getRandomValues, its commitment applied here and sent, its reveal kept.
-  sealHeld(held) {
+  sealHeld(held: Record<string, any>) {
     this.blindKept ??= new Map<any, any>();
     const r = this.engine.togoSeal(randomSalt());
     if (r?.ok && r.action && r.reveal) {
@@ -1278,8 +1293,8 @@ export class Game {
   // to go's reveal, or the last baton in): in slices where it may be (engine 1.7.0), its
   // playback begun from what is computed, and emitted once it is complete. Returns
   // apply's first answer.
-  applyOwn(action) {
-    const land = (r) => {
+  applyOwn(action: Action) {
+    const land = (r: Record<string, any>) => {
       if (r?.ok === false) {
         if (this.play?.pending) {
           this.dropPending();
@@ -1331,7 +1346,12 @@ export class Game {
 
   // After an action that did not throw: a raise is watched, one kubb tipped up, then
   // `view` is entered; anything else enters `view` at once.
-  showAction(before, action, view, { lead = 0 }: { lead?: number } = {}) {
+  showAction(
+    before: Need,
+    action: Action,
+    view: View,
+    { lead = 0 }: { lead?: number } = {},
+  ) {
     if (
       action?.type === "raise" &&
       before?.kind === "raise" &&
@@ -1347,9 +1367,9 @@ export class Game {
   }
 
   startLifts(
-    clips,
+    clips: Record<string, any>[],
     { lead = 0, beat }: { lead?: number; beat?: any },
-    then,
+    then: View,
     cpu = false,
   ) {
     this.liftState = { clips, k: 0, t: 0, lead, beat, then, cpu };
@@ -1362,7 +1382,7 @@ export class Game {
   // One frame of a raise being watched: the lead, then each kubb's beat; a hidden tab
   // ends it at once. Actions waiting behind it hurry it (lift.ts tune.catchUp), so a
   // shared pitch never falls behind the browser that raised.
-  liftFrame(dt) {
+  liftFrame(dt: number) {
     const L = this.liftState;
     if (!L) return;
     // a hidden tab, or a watcher with actions waiting behind (catchingUp): skipped
@@ -1385,7 +1405,7 @@ export class Game {
     this.drawLift(L.clips[L.k], L.lead > 0 ? 0 : L.t / L.beat);
   }
 
-  drawLift(clip, u) {
+  drawLift(clip: any, u: number) {
     if (this.quiet) return;
     const v = this.viewData || {};
     this.fit = clip.need?.camera
@@ -1447,7 +1467,7 @@ export class Game {
   // partWay: a match with actions behind it that did not come with the snapshot (a shared
   // one, joined or reloaded): what its last one did is not news (ModeHost.enter)
   adopt(
-    snapshotText,
+    snapshotText: any,
     trail: any = null,
     { partWay = false }: { partWay?: boolean } = {},
   ) {
@@ -1497,7 +1517,7 @@ export class Game {
 
   // `own`: the hash the engine gave just after this action (a race's frame makes several
   // at once, engine 4.0.6), else the engine's as it stands
-  emit(action, own: any = null) {
+  emit(action: any, own: any = null) {
     if (!action) return;
     const snap = this.track(action, own);
     if (!this.onAction) return;
@@ -1523,7 +1543,7 @@ export class Game {
 
   // An action applied to the engine (here or elsewhere). Returns a match's
   // snapshot after it. `own`: the hash just after it, when the engine gave one (emit).
-  track(action, own: any = null) {
+  track(action: Action, own: any = null) {
     // a breadcrumb for an error report: the action's type only (src/net/crumbs.ts)
     crumb("play", action?.type);
     const t = this.trail;
@@ -1579,7 +1599,8 @@ export class Game {
   }
 
   stepCpuSpeed() {
-    const next = { 1: 2, 2: 4, 4: 1 }[this.cpuSpeed] ?? 1;
+    const next =
+      ({ 1: 2, 2: 4, 4: 1 } as Record<number, number>)[this.cpuSpeed] ?? 1;
     this.cpuSpeed = next;
     prefs.set("cpuSpeed", next);
     return next;
@@ -1604,7 +1625,7 @@ export class Game {
     try {
       r = this.engine.cpuPlay(
         { at: this.stamp() },
-        this.sliceable() ? (full) => this.cpuPlayed(full) : null,
+        this.sliceable() ? (full: any) => this.cpuPlayed(full) : null,
       );
     } catch {
       return false;
@@ -1622,7 +1643,7 @@ export class Game {
     return this.cpuPlayed(r);
   }
 
-  cpuPlayed(r) {
+  cpuPlayed(r: Record<string, any>) {
     if (!r || r.ok === false) {
       this.enter(this.engine.view());
       return false;
@@ -1639,7 +1660,7 @@ export class Game {
     return !this.quiet && !(typeof document !== "undefined" && document.hidden);
   }
 
-  trackSteps(steps) {
+  trackSteps(steps: any[]) {
     const t = this.trail;
     if (!t || t.kind === "practice" || !steps.length) return;
     for (const st of steps) {
@@ -1667,7 +1688,7 @@ export class Game {
   // Match the controls and preference to the negotiated engine before the
   // lobby commits its lineup. A switch reads the other preference without
   // saving over either choice or resetting a practice session in progress.
-  useThrowEngine(version) {
+  useThrowEngine(version: string) {
     if (typeof version !== "string") return;
     const hand4 = version.startsWith("4.");
     if (this.hand4 === hand4) return;
@@ -1685,7 +1706,7 @@ export class Game {
     }
   }
 
-  setThrowLevel(v) {
+  setThrowLevel(v: any) {
     // locked for a match on a pitch (Jamie, 2026-12-19): nothing changes, nothing is kept
     if (this.standardOnly || this.throwLocked?.()) return this.throwLevel;
     const t = saveThrow(prefs, v, this.hand4);
@@ -1721,7 +1742,7 @@ export class Game {
     }
   }
 
-  onThrowLevel(f) {
+  onThrowLevel(f: (value: any) => void) {
     this.throwWatch.add(f);
     return () => this.throwWatch.delete(f);
   }
@@ -1740,7 +1761,7 @@ export class Game {
     return v;
   }
 
-  pickRaiseKubb(id) {
+  pickRaiseKubb(id: string) {
     this.raiseKubb = id;
     this.cards?.clearPanel?.();
   }
@@ -1755,7 +1776,7 @@ export class Game {
     this.fit = this.raiseFromThrower ? this.throwerRaiseFit(view.need) : null;
   }
 
-  resumeMatch(save) {
+  resumeMatch(save: Record<string, any>) {
     this.shownCards.clear();
     this.result = null;
     resetAutoRaise(this.autoRaise);
@@ -1792,21 +1813,21 @@ export class Game {
   // The view on screen and its pitch, which is fixed for the match (engine
   // 1.10.0): the engine fetches it once when a match, practice, restore or replay
   // is installed.
-  adoptView(view) {
+  adoptView(view: View) {
     this.viewData = view;
     this.pitch = this.engine?.ground?.();
   }
 
   // Park can be implicit in a ground descriptor. Match it to the scene in
   // the same committed view, including when a menu previews another scene.
-  pitchForScene(id) {
+  pitchForScene(id: string) {
     return (this.pitch?.scene ?? this.viewData?.scene) === id
       ? this.pitch
       : undefined;
   }
 
   // Take the engine's view and go where its need says.
-  enter(view) {
+  enter(view: View) {
     // a shared pitch settles whose baton this is before any of it is shown (seatForNeed)
     const seat = this.mode === "match" && this.seatForNeed?.(view?.need);
     if (seat) {
@@ -1861,7 +1882,8 @@ export class Game {
       this.raiseDrag = null;
       this.raiseHint = null;
       // the kubb picked stays picked while it still lies (another was raised first)
-      if (!n.lying?.some((e) => e.id === this.raiseKubb)) this.raiseKubb = null;
+      if (!n.lying?.some((e: Record<string, any>) => e.id === this.raiseKubb))
+        this.raiseKubb = null;
       if (this.mode === "match" && !this.mayAct()) this.phase = "wait";
     }
     // the raise screen labels the canvas with its ends (describeRaise)
@@ -1911,13 +1933,14 @@ export class Game {
   // A person looks, steps up and settles; longer when the turn changes hands
   // (the walk to the other baseline) and when the kubbs are in and the batons
   // come out. Nothing here touches the match: only when the throw is shown.
-  zenPauseFor(n) {
+  zenPauseFor(n: Record<string, any>) {
     const z = this.zen;
     if (!z || !n.cpu) return 0;
     const proj = n.setup?.projectile ?? null;
     const last = this.zenLast;
     this.zenLast = { side: n.side, proj };
-    const between = (a) => a[0] + Math.random() * (a[1] - a[0]);
+    const between = (a: Record<string, any>) =>
+      a[0] + Math.random() * (a[1] - a[0]);
     let t = between(z.before);
     if (!last || last.side !== n.side) t += between(z.turn);
     else if (last.proj !== proj) t += between(z.change);
@@ -1993,7 +2016,7 @@ export class Game {
     this.listeners = [];
   }
 
-  tick(dt, now) {
+  tick(dt: number, now: number) {
     // a kept match reopened with its resignation against the computer waiting ends now;
     // a throw still being computed goes in first, as in resign (web 3.1.22: cut while in
     // flight, its action was lost and the pitch stood on a need already past)
@@ -2070,7 +2093,7 @@ export class Game {
 
   // ---------- aiming ----------
 
-  aimFrame(dt, now) {
+  aimFrame(dt: number, now: number) {
     const may = this.mayAct();
     const input: Record<string, any> = { dt };
     // the computer's think and swing at 2x or 4x (solo: the speed button)
@@ -2144,7 +2167,9 @@ export class Game {
         this.startPlayback(null, may, out);
         return;
       }
-      out.actions.forEach((a, i) => this.emit(a, out.hashes?.[i] || null));
+      out.actions.forEach((a: Record<string, any>, i: number) =>
+        this.emit(a, out.hashes?.[i] || null),
+      );
       if (out.event === "release" && out.recording) {
         if (may && this.nudgeEnd) this.nudgeThrown();
         if (may) this.onRelease?.(pre);
@@ -2223,20 +2248,20 @@ export class Game {
   // is sealed at its release (sealHeld).
   releaseSliced() {
     if (!this.sliceable()) return null;
-    if (this.racing) return (full) => this.raceLanded(full);
-    return (full) => this.releaseLanded(full);
+    if (this.racing) return (full: any) => this.raceLanded(full);
+    return (full: any) => this.releaseLanded(full);
   }
 
   // A race's sliced throw complete (engine 4.0.6): its recording to the flight waiting
   // for it, then the actions of the frame that released it, in order, each with its own
   // hash; the throw's (false in that frame) is the one its completion gives.
-  raceLanded(full) {
+  raceLanded(full: Record<string, any> | null) {
     const p = this.play?.pending ? this.play : null;
     if (p && full?.recording) this.fillPlayback(full.recording);
     const held = this.raceSlicedActs;
     this.raceSlicedActs = null;
     if (!held) return;
-    held.actions.forEach((a, i) => {
+    held.actions.forEach((a: Action, i: number) => {
       const own =
         held.hashes[i] === false
           ? (full?.hash ?? null)
@@ -2250,7 +2275,7 @@ export class Game {
   // A sliced release complete: `full` is the release's own answer (its recording, need,
   // aim, camera), as frame gave it unsliced. The playback takes the recording, then the
   // action is emitted as the release did before.
-  releaseLanded(full) {
+  releaseLanded(full: Record<string, any>) {
     const p = this.play?.pending ? this.play : null;
     if (p && full?.recording) this.fillPlayback(full.recording);
     else if (p) {
@@ -2287,7 +2312,7 @@ export class Game {
     );
   }
 
-  standAt(fx, fy, phase) {
+  standAt(fx: number, fy: number, phase: string) {
     if (this.handLocked()) return false;
     this.aimInput();
     if (phase === "down") {
@@ -2324,7 +2349,7 @@ export class Game {
   }
 
   // STAND's arrow keys: a step along the line (dx) or up and back (dy), m.
-  standStep(dx, dy) {
+  standStep(dx: number, dy: number) {
     if (this.handLocked()) return;
     this.aimInput();
     if (this.phase !== "aim" || !this.mayAct() || this.modal) return;
@@ -2336,8 +2361,9 @@ export class Game {
   }
 
   // The held keys of `aim` or `stand` (src/game/inputs.ts keyRows) as a step.
-  keyAxes(what) {
-    const held = (dir) => keysFor(what + dir).some((c) => this.keys.has(c));
+  keyAxes(what: string) {
+    const held = (dir: string) =>
+      keysFor(what + dir).some((c) => this.keys.has(c));
     const dx = (held("Right") ? 1 : 0) - (held("Left") ? 1 : 0);
     const dy = (held("Up") ? 1 : 0) - (held("Down") ? 1 : 0);
     return dx || dy ? { dx: dx * tune.keyMove, dy: dy * tune.keyMove } : ZERO;
@@ -2346,7 +2372,7 @@ export class Game {
   // A step of ARC or TILT/SPIN (R/F, Q/E, PageUp/PageDown on a slider), or with
   // `fine` a tick (an arrow key on a slider) where the engine has ticks (0.9 on,
   // `aim.controls`); an older engine steps.
-  planStep(what, step, fine = false) {
+  planStep(what: string, step: number, fine = false) {
     if (this.handLocked()) return;
     this.aimInput();
     if (this.phase !== "aim" || !this.mayAct()) return;
@@ -2363,7 +2389,7 @@ export class Game {
   }
 
   // A value for ARC, TILT or SPIN, any in range (engine 0.9 on; it clamps).
-  setControl(what, kubb, v) {
+  setControl(what: string, kubb: boolean, v: any) {
     if (what === "arc") return this.engine.setArc(v);
     return kubb ? this.engine.setSpin(v) : this.engine.setTilt(v);
   }
@@ -2392,7 +2418,7 @@ export class Game {
 
   // A plate opened or closed in the tray (key: "arc", "side", "stand" or
   // null): ARC open is the side view, until it closes.
-  plateOpened(key) {
+  plateOpened(key: string | null) {
     this.aimInput();
     this.sound?.unlock();
     this.nudge.input();
@@ -2429,7 +2455,7 @@ export class Game {
   // are signed in. face null is a guest's. A replay plays no side, so there the
   // match's "Computer" side is its level's bot too, as the end card names it (web 3.2.4;
   // Jamie, 2026-12-17: "show the bot's name and face in the web's solo replay").
-  sideLook(X) {
+  sideLook(X: string) {
     const team = this.need?.teams?.[X] ?? sentence`Team ${X}`;
     const mine = this.mySide();
     const many = this.sideNames()?.[team];
@@ -2464,7 +2490,7 @@ export class Game {
   }
 
   // Who is on side X of this match, as it started (end-sides.ts soloSides).
-  lineup(X) {
+  lineup(X: string) {
     const start = this.trail?.start;
     if (this.lineupFor !== start) {
       this.lineupFor = start;
@@ -2474,7 +2500,7 @@ export class Game {
   }
 
   // The first bot on side X, where it plays first there ({ name, bot }), or null.
-  lineupBot(X) {
+  lineupBot(X: string) {
     const p = this.lineup(X)[0];
     return p?.bot ? p : null;
   }
@@ -2501,7 +2527,7 @@ export class Game {
 
   // The header's height as the page draws it (hud.ts): the minimap stands
   // under it (layout.ts minimapBox), so a new height lays the screen out again.
-  setRailH(h) {
+  setRailH(h: number) {
     if (!(h > 0) || h === this.railH) return;
     this.railH = h;
     if (this.W) this.resize();
@@ -2511,7 +2537,7 @@ export class Game {
   // on its track, or cancelled (hidden while held). Nothing reaches the engine here: aimFrame applies the
   // latest place once a frame (applySlide), so a fast drag costs one engine
   // call a frame at most. Returns false when the press is not taken.
-  planSlide(what, f, phase) {
+  planSlide(what: string, f: number, phase: string) {
     if (this.handLocked()) return false;
     this.aimInput();
     if (phase === "down") {
@@ -2567,12 +2593,16 @@ export class Game {
   // rec null: a throw in flight (engine 1.7.0's sliced throws), drawn from what is
   // computed (shownAt) until its recording comes (fillPlayback): no knocks, bursts or
   // length yet.
-  startPlayback(rec, local, out: any = null) {
+  startPlayback(
+    rec: Record<string, any> | null,
+    local: boolean,
+    out: any = null,
+  ) {
     this.liftState = null;
     const pending = !rec;
     const ordinal =
       local && out?.action ? learning.released(this, out.action) : null;
-    if (!pending) learning.landed(ordinal, rec.result);
+    if (!pending) learning.landed(ordinal, rec!.result);
     rec ??= { timeline: {}, duration: Infinity };
     const tl = rec.timeline || {};
     const pid = rec.projectile && rec.projectile.id;
@@ -2589,7 +2619,10 @@ export class Game {
       // the throw's sounds in the scene's voices (src/game/sound.ts cuesOf)
       knocks: cuesOf(tl, pid, this.viewData?.scene),
       ki: 0,
-      bursts: (tl.bursts || []).map((b) => ({ ...b, realAt: null })),
+      bursts: (tl.bursts || []).map((b: Record<string, any>) => ({
+        ...b,
+        realAt: null,
+      })),
       slow: false,
       last: null,
       // reduced motion: the end camera held for the whole throw (held-end.ts)
@@ -2609,7 +2642,7 @@ export class Game {
   // The recording of the throw in flight, now it is complete: its knocks, bursts and
   // length from it, as startPlayback takes them. A knock whose time is already shown
   // sounds now, once; a burst whose start is past starts now (playFrame).
-  fillPlayback(rec) {
+  fillPlayback(rec: Record<string, any>) {
     const p = this.play;
     if (!p?.pending) return false;
     const tl = rec.timeline || {};
@@ -2624,14 +2657,17 @@ export class Game {
       this.sound?.cue(p.knocks[p.ki - 1], this.viewData?.scene);
       this.ownKnockAt = performance.now();
     }
-    p.bursts = (tl.bursts || []).map((b) => ({ ...b, realAt: null }));
+    p.bursts = (tl.bursts || []).map((b: Record<string, any>) => ({
+      ...b,
+      realAt: null,
+    }));
     this.stage.watch(rec);
     if (p.skipWanted) this.skip();
     return true;
   }
 
   // A recording for the playback: the throw in flight's, or a new playback.
-  landPlayback(rec, local) {
+  landPlayback(rec: Record<string, any>, local: boolean) {
     if (!this.fillPlayback(rec)) this.startPlayback(rec, local);
   }
 
@@ -2646,7 +2682,7 @@ export class Game {
   // The playback at its time, as it is drawn: the engine's showAt, but for reduced
   // motion, which holds the other side's end camera at its first frame's for the whole
   // throw (engine 1.4.1 turns it toward the projectile; held-end.ts).
-  shownAt(p) {
+  shownAt(p: Record<string, any>) {
     const r = holdEnd(this.engine.showAt(p.t), p.heldEnd, {
       reduced: this.reduced,
       first: () => this.engine.showAt(0)?.camera,
@@ -2783,7 +2819,7 @@ export class Game {
   // done, the photo): the computer's lanes throw, a mark or the close goes when due. Every
   // frame of a race is given a slice (engine 4.0.12): the computers' throws are worked out
   // ahead of their time, a little a frame, so none stops the picture, a swing or a flight.
-  raceTick(dt) {
+  raceTick(dt: number) {
     if (this.need?.kind === "over") return;
     if (this.raceRushing && this.raceRushOn()) return;
     const now = this.raceNow();
@@ -2793,7 +2829,9 @@ export class Game {
       this.sliceable() ? () => {} : null,
     );
     const acts = out.actions ?? [];
-    acts.forEach((a, i) => this.emit(a, out.hashes?.[i] || null));
+    acts.forEach((a: Action, i: number) =>
+      this.emit(a, out.hashes?.[i] || null),
+    );
     if (acts.length || this.raceMoved(out.need)) this.raceSeen();
   }
 
@@ -2804,7 +2842,7 @@ export class Game {
     if (this.phase === "play") return false;
     if (this.engine.need()?.variant?.computersOnly !== true) return false;
     this.raceGo! -= RACE_RUSH_MS;
-    const done = (r) => {
+    const done = (r: Record<string, any>) => {
       this.raceRushJob = false;
       const steps = r?.steps ?? [];
       for (const st of steps) this.emit(st.a, st.h || null);
@@ -2823,7 +2861,7 @@ export class Game {
 
   // Another lane's action, or the host's: taken whole, never played back here (this
   // screen shows this lane's throws), and the aim in hand left as it is.
-  raceRemote(action, trust) {
+  raceRemote(action: Action, trust: any) {
     const r =
       trust && this.engine.has?.("applyFrom")
         ? this.engine.applyFrom({
@@ -2841,7 +2879,7 @@ export class Game {
 
   // This device's own race action the pitch refused for its seq, applied again
   // unchanged after the other lanes' (lanes commute) and committed anew. { ok, why? }.
-  reapplyRace(action) {
+  reapplyRace(action: Action) {
     if (!this.racing || this.engine.job) return { ok: false, why: "busy" };
     const r = this.engine.apply(action);
     if (r && r.ok === false) return r;
@@ -2859,7 +2897,7 @@ export class Game {
   }
 
   // Whether the race went on to its next part with no action (the count, GO, the limit).
-  raceMoved(need) {
+  raceMoved(need: Need) {
     const a = need?.variant;
     const b = this.need?.variant;
     return !!a && (a.phase !== b?.phase || need.kind !== this.need?.kind);
@@ -2867,7 +2905,7 @@ export class Game {
 
   // The other lanes' pieces, and the frame the engine gave them in: this side's own once it
   // looks on (applySideView), the thrower's until then.
-  seeLanes(view) {
+  seeLanes(view: View) {
     this.raceLanes = view.lanes ?? null;
     this.raceFrame = view.view === "B" ? "B" : "A";
   }
@@ -2919,7 +2957,7 @@ export class Game {
     this.stage.clear();
   }
 
-  playFrame(dt, now) {
+  playFrame(dt: number, now: number) {
     let p = this.play;
     // (nothing playing: the view as it stands)
     if (!p) {
@@ -2937,7 +2975,7 @@ export class Game {
     p = this.play;
     if (!p) return;
     if (!p.done) {
-      const s = this.shownAt(p);
+      const s = this.shownAt(p)!;
       // in flight with nothing computed to draw yet: the pitch as it stood. So too the
       // first moments of the other side's throw while it is computed, when a watch camera
       // is on (engine 1.13.2): a throw in flight comes with the end camera until its
@@ -3048,7 +3086,8 @@ export class Game {
       p.slow = false;
       this.stage.tick(dt);
       const burstsLive = p.bursts.some(
-        (b) => b.realAt > 0 && (now - b.realAt) / 1000 < burstLength(b.kind),
+        (b: Record<string, any>) =>
+          b.realAt > 0 && (now - b.realAt) / 1000 < burstLength(b.kind),
       );
       // the calm rest is for a watcher: a hidden tab keeps the match's
       const race = this.racePace(p);
@@ -3098,32 +3137,36 @@ export class Game {
   // by turning the pitch itself. Since engine 0.17.0 each entry carries its own
   // surroundings (`others`, `king`), drawn as given; `around` (the view's items where
   // they are in the list's frame, else the king alone) is for an entry without them.
-  settledLifts(p, v) {
+  settledLifts(p: Record<string, any>, v: any) {
     const n = v?.need;
     if (!p || n?.kind !== "throw" || !this.watchLifts()) return [];
     const st = n.setup?.settled;
     if (!st?.list?.length) return [];
     const items = v.items || [];
-    const world = !!this.wide && st.list.every((e) => e.frame === "world");
+    const world =
+      !!this.wide &&
+      st.list.every((e: Record<string, any>) => e.frame === "world");
     // the stakes stand alike in either frame (lift.ts); the king on the centre likewise
     const around = world
       ? items
-      : items.filter((it) => it.id === "king" || it.kind === "stake");
+      : items.filter(
+          (it: Record<string, any>) => it.id === "king" || it.kind === "stake",
+        );
     return settledClips(st, {
       around,
       reduced: this.reduced,
-      heightAt: (frame, x, y) =>
+      heightAt: (frame: string, x: number, y: number) =>
         terrainView(this.pitch, frame)?.height(x, y) ?? 0,
     });
   }
 
   // ---------- raise and punishment ----------
 
-  raiseAt(x, y) {
+  raiseAt(x: number, y: number) {
     const n = this.raiseNeed();
     let best: any = null,
       bd = 0.45;
-    (n.ends || []).forEach((e, i) => {
+    (n.ends || []).forEach((e: Record<string, any>, i: number) => {
       const d = Math.hypot(e.pose.x - x, e.pose.y - y);
       if (d < bd) {
         bd = d;
@@ -3142,7 +3185,7 @@ export class Game {
 
   // Engine 1.4 (raise in any order): the lying kubb, other than the one picked, drawn
   // under (x, y), or null. Its id becomes the one picked (raiseKubb).
-  otherLyingAt(x, y) {
+  otherLyingAt(x: number, y: number) {
     const n = this.raiseNeed();
     if (n?.kind !== "raise" || !Array.isArray(n.lying)) return null;
     const cam = raiseCam(n);
@@ -3151,7 +3194,7 @@ export class Game {
       const g = raiseGeometry(
         this.view,
         cam,
-        raiseNeedFor(n, e.id),
+        raiseNeedFor(n, e.id) as RaiseNeed,
         this.shownTerrain(),
       );
       if (onKubb(g, x, y)) return e.id;
@@ -3163,7 +3206,7 @@ export class Game {
   // nearer the tap), a number within reach, a finger's width round the kubb
   // (raise-touch.ts pickEnd, the order engine 1.4.1's close raise camera wants), or near
   // an end's footprint on the ground. null for a tap on none of them.
-  raisePick(x, y) {
+  raisePick(x: number, y: number) {
     const i = pickEnd(this.raiseShape(), this.endPoints(), x, y);
     if (i != null) return i;
     const p = this.ground(x, y, raiseCam(this.raiseNeed()));
@@ -3172,7 +3215,7 @@ export class Game {
 
   // A tap or a drag let go on end i: stand it there, or, when the rules
   // refuse that end, light the one they allow for a moment and send nothing.
-  raiseTap(i) {
+  raiseTap(i: number) {
     const pick = allowedEnd(this.raiseNeed(), i);
     if (pick.ok) return this.raise(pick.i);
     if (pick.i != null)
@@ -3185,7 +3228,7 @@ export class Game {
 
   // A drag that started on the kubb: tip it up toward the end the finger
   // moves to (never toward a refused end: that lights the allowed one).
-  raiseDragTo(p) {
+  raiseDragTo(p: Record<string, any>) {
     const g = p.raiseShape;
     const d = dragOf(g, p.x0, p.y0, p.x, p.y);
     const n = this.raiseNeed();
@@ -3208,14 +3251,14 @@ export class Game {
   // Stand the kubb on end i (an index into need.ends), or the engine's own
   // choice with null.
   raise(
-    i,
+    i: number | null,
     { watch = false, lead = 0 }: { watch?: boolean; lead?: number } = {},
   ) {
     const before = this.need;
     const n = this.raiseNeed();
     if (this.phase !== "raise") return;
     if (this.modeHost?.holding) return { ok: false, why: "wait" };
-    let action;
+    let action: Action;
     // AUTO on engine 1.4: the kubb picked, on the engine's choice of end (an
     // unnamed raise would stand the engine's first lying kubb instead)
     if (i == null)
@@ -3230,7 +3273,9 @@ export class Game {
         // engine 1.4: the kubb picked and its end, by name (any order)
         action = { type: "raise", kubb: n.kubb, which: end.which };
       } else {
-        const ci = (n.choices || []).findIndex((c) => c.which === end.which);
+        const ci = (n.choices || []).findIndex(
+          (c: Record<string, any>) => c.which === end.which,
+        );
         action = { type: "raise", choice: ci >= 0 ? ci + 1 : undefined };
       }
     }
@@ -3260,7 +3305,7 @@ export class Game {
 
   // The raise panel's BY HAND and REST OF GAME: "auto" raises
   // every kubb of this match on the engine's choice (src/game/auto-raise.ts).
-  setRaise(v) {
+  setRaise(v: any) {
     setGame(this.autoRaise, v === "auto");
     this.cards?.clearPanel?.();
   }
@@ -3272,7 +3317,7 @@ export class Game {
     this.cards?.clearPanel?.();
   }
 
-  autoRaiseTick(dt) {
+  autoRaiseTick(dt: number) {
     const st = {
       phase: this.phase,
       need: this.need,
@@ -3289,7 +3334,7 @@ export class Game {
   }
 
   // step: a small move from where it is (the arrows, a stick), not a place pointed at
-  punishMove(x, y, step = false) {
+  punishMove(x: number, y: number, step = false) {
     const n = this.need;
     const place = modePlace(n);
     if (place) {
@@ -3344,7 +3389,7 @@ export class Game {
   // and the pitch's state adopted). Applied only while the need still owes that side's
   // baton in that round and this browser throws it; then committed as a new action.
   // Returns whether it went in.
-  reapplyTogo(action) {
+  reapplyTogo(action: Action) {
     const n = this.need;
     if (
       this.mode !== "match" ||
@@ -3376,7 +3421,7 @@ export class Game {
   // before.
   // `now`: at once, wherever the match stands (a game mode's, engine 4.0.15), where it
   // would wait for the side's turn.
-  resign(side, { now = false }: { now?: boolean } = {}) {
+  resign(side: string, { now = false }: { now?: boolean } = {}) {
     // a throw still being computed goes in first, then the resignation (engine 1.7.0)
     if (this.engine.job) {
       this.engine.whenIdle(() => this.resign(side, { now }));
@@ -3467,14 +3512,14 @@ export class Game {
   // endResignation's actions from pass i: the computer's throws (cpuPlay) computed in
   // slices where they may be (engine 1.7.0), the pitch standing still meanwhile (phase
   // "idle"), each pass going on when its answer is complete.
-  resignSteps(i) {
+  resignSteps(i: number) {
     // each pass makes at least one action or stops; a match has far fewer than this
     for (; i < 200; i++) {
       const n = this.engine.need();
       if (!n || n.kind === "over" || !n.resignPending) break;
       if (n.kind === "throw" && n.cpu) {
         const at = i;
-        const land = (r) => {
+        const land = (r: Record<string, any>) => {
           const steps = r?.ok === false ? [] : r?.steps || [];
           if (!steps.length) return this.resigned();
           this.trackSteps(steps);
@@ -3524,7 +3569,7 @@ export class Game {
   // the resignation already held: the engine ends such a match when it is given the
   // resignation, so it is given once more. An engine that only holds it again changes
   // nothing, and nothing goes in the trail.
-  resignStuck(side) {
+  resignStuck(side: string) {
     const at = this.stamp();
     const action = at ? { type: "resign", side, at } : { type: "resign", side };
     const r = this.engine.apply(action);
@@ -3542,7 +3587,7 @@ export class Game {
   // op: what fn does, for the trail ({ type: "reset" }, { type: "drill", on },
   // { type: "surface", surface }).
   // done: called once the change is made (the practice tray marks its buttons).
-  practiceDo(fn, op: any = null, done: any = null) {
+  practiceDo(fn: (...args: any[]) => any, op: any = null, done: any = null) {
     if (this.mode !== "practice") return;
     if (this.whilePlaying(() => this.practiceDo(fn, op, done))) return;
     if (this.phase !== "aim") return;
@@ -3567,7 +3612,7 @@ export class Game {
 
   // A practice press (BATONS, KUBBS, RESET, a scene) while a throw plays:
   // the throw is skipped to its end and the press made then, never dropped unseen.
-  whilePlaying(fn) {
+  whilePlaying(fn: (...args: any[]) => any) {
     if (this.phase !== "play" || !this.play) return false;
     this.afterPlay = fn;
     this.skip();
@@ -3577,7 +3622,7 @@ export class Game {
   // The practice pitch in another scene (MENU's Scene). The engine keeps a scene
   // from the start and has no setter for a look, so the practice starts again in
   // it, on the scene's own surface (engine 1.10.0: one unit), throwing what it threw.
-  practiceScene(scene) {
+  practiceScene(scene: string) {
     if (this.mode !== "practice") return;
     if (this.whilePlaying(() => this.practiceScene(scene))) return;
     if (this.phase !== "aim") return;
@@ -3591,7 +3636,7 @@ export class Game {
 
   // The device's name, picked in a name row (src/ui/name-row.ts): Settings, the solo
   // card or the lobby. Only a generated name is kept.
-  setPlayerName(text) {
+  setPlayerName(text: string) {
     const name = saveName(prefs, this.names, text);
     if (name === this.playerName) return;
     this.playerName = name;
@@ -3599,12 +3644,12 @@ export class Game {
   }
 
   // f(name) on every change of the device's name; returns the way to stop.
-  onPlayerName(f) {
+  onPlayerName(f: (value: any) => void) {
     this.nameWatch.add(f);
     return () => this.nameWatch.delete(f);
   }
 
-  setTimedHidden(on) {
+  setTimedHidden(on: boolean) {
     this.timedHidden = !!on;
     this.timedLast = null;
   }
@@ -3615,7 +3660,7 @@ export class Game {
 
   // Whether a point (canvas px) is on the controls' own ground: the bar under a tall
   // pitch, or the rail beside a wide one (layout.ts layoutFor), not the pitch.
-  onControlsGround(x, y) {
+  onControlsGround(x: number, y: number) {
     const { bar, rail } = this.L ?? {};
     if (bar && y >= bar.y) return true;
     return !!rail && x >= rail.x && x < rail.x + rail.width;
@@ -3634,7 +3679,10 @@ export class Game {
 
   // The hidden meter, aiming or in the flight: the bar at its home while the ring
   // runs or holds the tap's arm (fading at the end), else the plate.
-  drawTimedMeter(st, { ghost = false }: { ghost?: boolean } = {}) {
+  drawTimedMeter(
+    st: Record<string, any>,
+    { ghost = false }: { ghost?: boolean } = {},
+  ) {
     this.timedDial(st);
     if (this.throwHand) return this.drawHand(st);
     // with a mouse or keys the display stays at its home spot (a pointer hides
@@ -3649,7 +3697,7 @@ export class Game {
 
   // The throw as a hand (render/throw-hand.ts), at rest while the throw is aimed and
   // full size once THROW is tapped; a let-down swing stays where it was missed.
-  drawHand(st) {
+  drawHand(st: Record<string, any>) {
     const t = handTune;
     const now = performance.now();
     const stroke = this.timedSwing;
@@ -3732,7 +3780,7 @@ export class Game {
       : 1;
   }
 
-  setHandTargets(size) {
+  setHandTargets(size: any) {
     this.handTargets = size;
     this.timedSwing = null;
     this.timedLast = null;
@@ -3746,7 +3794,7 @@ export class Game {
 
   // The throw as a heads-up display (render/throw-hud.ts): light marks over
   // the pitch on the bar's geometry, fading with the rest.
-  drawHudMeter(st, alpha = this.timedAlpha) {
+  drawHudMeter(st: Record<string, any>, alpha = this.timedAlpha) {
     const g = linearGeometry(this.meterRect(), this.meterSideNow());
     const mono = (this.shownScene ?? this.viewData?.scene) === "bw";
     this.meterShown = {
@@ -3774,7 +3822,7 @@ export class Game {
 
   // With the meter hidden: a small plate at the foot says what to do (until the
   // device has thrown a few times), the last throw's timing, or the distance.
-  drawSummonHint(st) {
+  drawSummonHint(st: Record<string, any>) {
     const last = this.timedLast;
     const now = performance.now();
     const words =
@@ -3815,7 +3863,7 @@ export class Game {
 
   // What the header row holds beside MENU ("practice", "watch" or null):
   // a linear meter that moves the row in must leave it room (layoutFor).
-  setHeader(header) {
+  setHeader(header: any) {
     this.header = header || null;
     if (this.W) this.resize();
   }
@@ -3823,7 +3871,7 @@ export class Game {
   // The screen edge the meter sits at: "right" or "left" (left-handed
   // players may want it there). The linear meter goes to that edge; the
   // clock does on a wide canvas, and is centred on a tall one either way.
-  setMeterSide(side) {
+  setMeterSide(side: string) {
     this.meterSide = side === "left" ? "left" : "right";
     prefs.set("meterSide", this.meterSide);
     if (this.W) this.resize();
@@ -3838,7 +3886,7 @@ export class Game {
 
   // The throw's display while the timed backswing runs: the descent, then the sweep,
   // drawn from the stroke (the engine hears nothing until the release tap).
-  timedDial(st, now = performance.now() / 1000) {
+  timedDial(st: Record<string, any>, now = performance.now() / 1000) {
     const stroke = this.timedSwing;
     if (stroke) {
       if (timedLate(stroke, now - (stroke.lag ?? 0))) {
@@ -3863,7 +3911,7 @@ export class Game {
         st.grabbed = true;
         st.prompt = this.hand4
           ? say(this.throwStep())
-          : timedPrompt(stroke, st);
+          : timedPrompt(stroke, st as Dial);
         this.timedVisible = true;
         this.timedAlpha = 1;
         return;
@@ -3896,7 +3944,7 @@ export class Game {
   // (render/throw-hud.ts drawThrowGhost): null, or { t, alpha }. It may show only
   // while this player's own throw waits with nothing over the pitch and nothing held
   // (a slider through the side view it brings, STAND by its own drag).
-  nudgeFor(dt, st, mine) {
+  nudgeFor(dt: number, st: Record<string, any>, mine: any) {
     const eligible =
       mine &&
       this.phase === "aim" &&
@@ -3923,7 +3971,7 @@ export class Game {
   // taps on the bar's ring; on touch the THROW button (the hint, over the canvas)
   // presses in at each of the three taps instead, as the player's finger does (web
   // 3.1.15; `nudgeShown.press`, hud.ts).
-  drawGhostOn({ t, alpha }: { t?: any; alpha?: any }, st) {
+  drawGhostOn({ t, alpha }: { t?: any; alpha?: any }, st: Record<string, any>) {
     const reduced = !!this.reducedMotion?.matches;
     const level = this.activeThrowLevel;
     const sweep = sweepFor(level);
@@ -4019,7 +4067,7 @@ export class Game {
     if (this.canvas.width !== w) this.canvas.width = w;
     if (this.canvas.height !== h) this.canvas.height = h;
     const cs = getComputedStyle(document.documentElement);
-    const inset = (n) => parseFloat(cs.getPropertyValue(n)) || 0;
+    const inset = (n: string) => parseFloat(cs.getPropertyValue(n)) || 0;
     this.L = layoutFor(
       W,
       H,
@@ -4126,7 +4174,7 @@ export class Game {
   }
 
   // Pan a tall view after frame x fx (eased; frozen while dragging).
-  pan(fx, dt, center = false) {
+  pan(fx: number, dt: number, center = false) {
     if (this.wide || this.pitchOn() || !isTall(this.W, this.H)) {
       this.fit = null;
       return;
@@ -4142,7 +4190,7 @@ export class Game {
   // A scene id shown over the pitch's own while it is being picked (the solo
   // card, the lobby), so the pitch and the page show what the choice will
   // look like; null goes back to the view's scene.
-  showScene(id) {
+  showScene(id: string) {
     this.shownScene = id ?? null;
     // the practice pitch behind a card is started again in the scene, so it stands
     // on the scene's own ground too (engine 0.14: a scene decides the surface)
@@ -4162,14 +4210,14 @@ export class Game {
   }
 
   // A look object kept over the match's own scene (tests and tools).
-  useLook(look) {
+  useLook(look: Record<string, any>) {
     this.pinnedLook = !!look;
     this.stage.useLook(look);
   }
 
   // The pitch through a camera in the match's scene: the day is exactly
   // drawWorld's picture (tests/render/scene-day.test.mjs).
-  world(camera, scene) {
+  world(camera: Camera, scene: Record<string, any>) {
     camera = this.viewCam(camera);
     if (!this.pinnedLook)
       this.stage.use(this.shownScene ?? this.viewData?.scene);
@@ -4222,7 +4270,7 @@ export class Game {
   // field on entering a Tournament match, practice, replay or watch; close it, and end
   // its worker, on leaving; post the clock, stopped under a card and in a hidden tab
   // (whose ticks are `quiet`, or none at all). docs/SCENES.md "Tournament".
-  sceneryTick(dt) {
+  sceneryTick(dt: number) {
     const scene = this.pinnedLook
       ? this.stage.id
       : (this.shownScene ?? this.viewData?.scene);
@@ -4357,7 +4405,7 @@ export class Game {
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
   }
 
-  drawAim(aim, camera, dial, may, dt) {
+  drawAim(aim: any, camera: Camera, dial: Dial, may: boolean, dt: number) {
     // no aim yet to draw (web 3.1.22): the last frame stays up, never a crash
     if (this.quiet || !aim || !camera) return;
     const v = this.viewData || {};
@@ -4394,7 +4442,9 @@ export class Game {
     const covered = this.modal > 0 || !!(this.cards?.open && this.cards.dims);
     const arc =
       !hideArc && !wide && !covered && !this.scenery && Array.isArray(aim.arc)
-        ? aim.arc.map((q) => (Array.isArray(q) ? q : [q.x, q.y, q.z]))
+        ? aim.arc.map((q: Record<string, any>) =>
+            Array.isArray(q) ? q : [q.x, q.y, q.z],
+          )
         : null;
     this.world(camera, {
       surface: v.surface,
@@ -4454,7 +4504,7 @@ export class Game {
         // a shared pitch): the meter faded, its WATCH on the thrower's team
         // colour (the 1.0 design: "the header, a WATCH tab in the computer's
         // colour and the faded meter")
-        const team = TEAM[this.need?.side];
+        const team = TEAM[this.need?.side as Side];
         st.faded = true;
         if (team && st.prompt === phrase("WATCH")) {
           st.promptFill = team.fill;
@@ -4551,7 +4601,7 @@ export class Game {
     return now < this.slidePeekUntil ? this.slideLast : null;
   }
 
-  drawMap(aim, pieces, extra: any = {}) {
+  drawMap(aim: any, pieces: any[], extra: any = {}) {
     // not drawn where a narrow wide canvas has no room for it (layout.ts planAt)
     if (!this.L.minimap || this.scenery) return;
     const v = this.viewData || {};
@@ -4574,7 +4624,7 @@ export class Game {
     });
   }
 
-  drawPlay(s, now) {
+  drawPlay(s: Record<string, any>, now: number) {
     const p = this.play;
     const v = this.viewData || {};
     // a tall view keeps the pan it had at the release
@@ -4598,7 +4648,7 @@ export class Game {
     const covered = this.modal > 0 || !!(this.cards?.open && this.cards.dims);
     if (!wide && !this.scenery && !covered) {
       const pid = p.rec.projectile && p.rec.projectile.id;
-      const proj = s.items.find((it) => it.id === pid);
+      const proj = s.items.find((it: Record<string, any>) => it.id === pid);
       this.drawMap(null, s.items, {
         baton: proj ? { x: proj.x, y: proj.y } : null,
         advantageY: this.out?.aim?.advY ?? null,
@@ -4648,8 +4698,8 @@ export class Game {
 
   // Crop the engine's baseline perspective around the inkasts. Leave room for
   // the end numbers and neighbouring standing kubbs on all four sides.
-  throwerRaiseFit(need) {
-    const points = (need.lying || [])
+  throwerRaiseFit(need: Need) {
+    const points: any[] = (need.lying || [])
       .map(({ pose }: { pose?: any }) =>
         project(need.camera, pose.x, pose.y, 0),
       )
@@ -4712,7 +4762,7 @@ export class Game {
         surface: v.surface,
         set: v.set,
         items,
-        footprints: (n.ends || []).map((e, i) => ({
+        footprints: (n.ends || []).map((e: Record<string, any>, i: number) => ({
           x: e.pose.x,
           y: e.pose.y,
           angle: e.pose.angle,
@@ -4729,7 +4779,9 @@ export class Game {
         surface: v.surface,
         set: v.set,
         items: [
-          ...this.items.filter((it) => it.id !== place.kubb),
+          ...this.items.filter(
+            (it: Record<string, any>) => it.id !== place.kubb,
+          ),
           poseItem(place.kubb, "kubb", { ...at, standing: true, angle: 0 }),
         ],
         footprints: [{ ...at, angle: 0, chosen: true, allowed: true }],
@@ -4740,7 +4792,7 @@ export class Game {
         projectView(this.view, punishCamera(n), at.x, at.y, 0),
         place.free,
         at.x,
-        { ink: TEAM.A.text, fill: TEAM[place.side].fill },
+        { ink: TEAM.A.text, fill: TEAM[place.side as Side].fill },
       );
     } else if (n.kind === "punish") {
       const at = this.punishAt || n.cursor;
@@ -4758,7 +4810,11 @@ export class Game {
         surface: v.surface,
         set: v.set,
         items,
-        keepOut: (n.keepOut || []).map((k) => ({ x: k.x, y: k.y, r: k.r })),
+        keepOut: (n.keepOut || []).map((k: Record<string, any>) => ({
+          x: k.x,
+          y: k.y,
+          r: k.r,
+        })),
         footprints: [{ x: at.x, y: at.y, angle: 0, chosen: true, allowed: ok }],
       });
       this.css();
@@ -4797,11 +4853,11 @@ export class Game {
 
   // The ends' numbers beside their footprints on the raise screen; `lit`
   // the end drawn chosen (a drag past half way, or the allowed end's hint).
-  drawEndLabels(n, lit = this.raiseSel) {
+  drawEndLabels(n: Record<string, any>, lit = this.raiseSel) {
     // a watcher's moved camera shows the whole pitch, not the close-up they label
     if (this.viewCam(null) !== null) return;
     const ctx = this.ctx;
-    this.endPoints().forEach((q, i) => {
+    this.endPoints().forEach((q: Record<string, any>, i: number) => {
       const e = n.ends[i];
       if (!q) return;
       const pt = [q.lx, q.ly];
@@ -4832,7 +4888,7 @@ export class Game {
     const n = this.raiseNeed();
     if (!n || n.kind !== "raise") return [];
     const cam = raiseCam(n);
-    return (n.ends || []).map((e) => {
+    return (n.ends || []).map((e: Record<string, any>) => {
       const p = projectView(this.view, cam, e.pose.x, e.pose.y, 0);
       // the label: just past the footprint's outer edge, along the kubb from its
       // middle, its circle clear of the footprint (raiseTune.labelGap px) however
@@ -4864,9 +4920,9 @@ export class Game {
 
   // The canvas's label while raising, for a screen reader: which end lies
   // where, which the rules refuse, and how to choose.
-  describeRaise(n) {
+  describeRaise(n: Record<string, any>) {
     const pts = this.endPoints();
-    const parts = (n.ends || []).map((e, i) => {
+    const parts = (n.ends || []).map((e: Record<string, any>, i: number) => {
       const q = pts[i];
       const other = pts[1 - i];
       const where =
@@ -4888,24 +4944,31 @@ export class Game {
 
   // ---------- input ----------
 
-  listen(el, ev, fn, opts?) {
+  listen(
+    el: any,
+    ev: any,
+    fn: (...args: any[]) => any,
+    opts?: Record<string, any>,
+  ) {
     el.addEventListener(ev, fn, opts);
     this.listeners.push([el, ev, fn, opts]);
   }
 
   bindInput() {
     const c = this.canvas;
-    this.listen(c, "pointerdown", (e) => this.down(e));
-    this.listen(c, "pointermove", (e) => this.move(e));
-    this.listen(c, "pointerup", (e) => this.up(e, false));
-    this.listen(c, "pointercancel", (e) => this.up(e, true));
-    this.listen(c, "lostpointercapture", (e) => {
+    this.listen(c, "pointerdown", (e: PointerEvent) => this.down(e));
+    this.listen(c, "pointermove", (e: PointerEvent) => this.move(e));
+    this.listen(c, "pointerup", (e: PointerEvent) => this.up(e, false));
+    this.listen(c, "pointercancel", (e: PointerEvent) => this.up(e, true));
+    this.listen(c, "lostpointercapture", (e: PointerEvent) => {
       if (this.ptr && this.ptr.id === e.pointerId) this.up(e, true);
     });
-    this.listen(c, "contextmenu", (e) => e.preventDefault());
-    this.listen(c, "wheel", (e) => this.wheel(e), { passive: false });
-    this.listen(window, "keydown", (e) => this.keyDown(e));
-    this.listen(window, "keyup", (e) => {
+    this.listen(c, "contextmenu", (e: MouseEvent) => e.preventDefault());
+    this.listen(c, "wheel", (e: WheelEvent) => this.wheel(e), {
+      passive: false,
+    });
+    this.listen(window, "keydown", (e: KeyboardEvent) => this.keyDown(e));
+    this.listen(window, "keyup", (e: KeyboardEvent) => {
       if (this.scenery) return;
       this.keys.delete(e.code);
       this.freeCam.key(e.code, false);
@@ -4918,17 +4981,22 @@ export class Game {
     // every control off where the game drew it (QA 2026-12-04). game.css's
     // touch-action stops it where Safari honours that; WebKit's own gesture event
     // stops the pinch everywhere else on the game's pages.
-    this.listen(document, "gesturestart", (e) => e.preventDefault(), {
-      passive: false,
-    });
+    this.listen(
+      document,
+      "gesturestart",
+      (e: Record<string, any>) => e.preventDefault(),
+      {
+        passive: false,
+      },
+    );
   }
 
-  pos(e) {
+  pos(e: PointerEvent) {
     const r = this.canvas.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   }
 
-  down(e) {
+  down(e: PointerEvent) {
     this.sound?.unlock();
     if (this.handLocked() && this.phase === "aim") {
       e.preventDefault();
@@ -5123,7 +5191,7 @@ export class Game {
   }
 
   // Compare first contact with the original arc until the shot changes.
-  drawHandContact(aim) {
+  drawHandContact(aim: any) {
     if (!this.comparison) return;
     if (this.comparison.key !== handLine(aim)?.key) {
       this.comparison = null;
@@ -5149,7 +5217,7 @@ export class Game {
   }
 
   // A ground point under the displayed aim camera, in CSS pixels.
-  screenOf(pt) {
+  screenOf(pt: Record<string, any>) {
     const camera = this.aimCameraShown();
     if (!pt || !camera) return null;
     const p = projectView(
@@ -5165,7 +5233,7 @@ export class Game {
   // A standing piece's box on the screen (CSS px) under the displayed aim camera:
   // its foot and its top, hw either side of its middle (the king: 0.3 m tall with its
   // crown, 0.09 m across), or null.
-  pieceBox(pt, { hw = 0.06, h = 0.34 }: { hw?: number; h?: number } = {}) {
+  pieceBox(pt: any, { hw = 0.06, h = 0.34 }: { hw?: number; h?: number } = {}) {
     const camera = this.aimCameraShown();
     if (!pt || !camera) return null;
     const xs: any[] = [];
@@ -5186,7 +5254,9 @@ export class Game {
   // The king's box (pieceBox) and the target ring's, as one box: the line from the
   // stance runs through both, so under it is under the king and beside it clears both.
   coachAvoid() {
-    const k = this.pieceBox(this.items?.find((it) => it.kind === "king"));
+    const k = this.pieceBox(
+      this.items?.find((it: Record<string, any>) => it.kind === "king"),
+    );
     const ring = this.targetRing();
     if (!k || !ring?.outline?.length) return k;
     const xs = ring.outline.map((p) => p.x).concat([k.x, k.x + k.width]);
@@ -5210,14 +5280,14 @@ export class Game {
     );
   }
 
-  near(pt, x, y, r) {
+  near(pt: any, x: number, y: number, r: number) {
     const p = this.screenOf(pt);
     return !!p && Math.hypot(p.x - x, p.y - y) <= r;
   }
 
   // For a baton tap, try the visible wood before the ground behind it.
   // Drags never come through here and keep their precise offsets.
-  tapPoint(x, y) {
+  tapPoint(x: number, y: number) {
     const aim = this.out?.aim;
     const cam = this.aimCameraShown();
     if (cam && !this.wide && aim?.projectile === "baton") {
@@ -5240,7 +5310,7 @@ export class Game {
     return this.ground(x, y, cam);
   }
 
-  ground(x, y, cam: any = this.aimCameraShown()) {
+  ground(x: number, y: number, cam: any = this.aimCameraShown()) {
     return cam ? groundUnder(this.view, cam, x, y) : null;
   }
 
@@ -5249,7 +5319,7 @@ export class Game {
   // ground under the camera of the press (the aim camera follows the circle,
   // so the press's camera keeps the drag steady). As the iPhone's: a tap
   // places, a drag nudges.
-  relAim(p) {
+  relAim(p: Record<string, any>) {
     const k = tune.touchAim;
     return this.ground(
       p.rel.x + (p.x - p.x0) * k,
@@ -5258,7 +5328,7 @@ export class Game {
     );
   }
 
-  move(e) {
+  move(e: PointerEvent) {
     if (this.freeCam.pointers.has(e.pointerId)) {
       const { x, y } = this.pos(e);
       if (this.freeOn()) this.freeCam.move({ id: e.pointerId, x, y });
@@ -5331,7 +5401,7 @@ export class Game {
     else if (p.kind === "raise" && p.moved && p.raiseShape) this.raiseDragTo(p);
   }
 
-  up(e, cancelled) {
+  up(e: { pointerId: number }, cancelled: boolean) {
     if (this.freeCam.up({ id: e.pointerId })) return;
     const p = this.ptr;
     if (p?.kind === "two") {
@@ -5376,17 +5446,17 @@ export class Game {
     }
   }
 
-  punishPointer(x, y) {
+  punishPointer(x: number, y: number) {
     const g = this.ground(x, y, punishCamera(this.need));
     if (g) this.punishMove(g.x, g.y);
   }
 
-  aimResult(r) {
+  aimResult(r: Record<string, any>) {
     if (r && r.aim) this.out = { ...this.out, aim: r.aim, camera: r.camera };
   }
 
   // THROW with the timed power (timed.ts beginDescent): the ring starts down.
-  startDescent(t) {
+  startDescent(t: number) {
     // a let-down's half second: the fumbled swing's next tap starts nothing
     if (!timedRearmed(this.timedLast, performance.now())) return false;
     this.cancelSwipe();
@@ -5412,7 +5482,7 @@ export class Game {
   // one press is THROW, then POWER and RELEASE, as Space is, at time t (s). The bar
   // comes up at its home, clear of the finger on the button. False when it took
   // nothing (not this player's throw, a card or the menu over the pitch).
-  throwButton(t, lag = 0) {
+  throwButton(t: number, lag = 0) {
     this.sound?.unlock();
     if (this.modal || this.phase !== "aim" || !this.mayAct()) return false;
     // a mode's card over the pitch (Baseball's between halves): THROW ends it, as its
@@ -5449,7 +5519,7 @@ export class Game {
 
   // POWER: the tap's depth is the pull; the forward swing starts from it, and the
   // next tap is the release (timedTap). A tap too soon lets the throw down.
-  timedPowerTap(stroke, t) {
+  timedPowerTap(stroke: Stroke, t: number) {
     const r = powerTap(stroke, t, this.out?.dial);
     if (r.why) {
       if (this.lesson) this.fumbles++;
@@ -5468,10 +5538,10 @@ export class Game {
   }
 
   // The tap: the throw as touch samples, fed to the engine on the next frame.
-  timedTap(stroke, t) {
+  timedTap(stroke: Stroke, t: number) {
     const r = timedRelease(stroke, t);
     const plan = this.out?.aim?.plan;
-    const off = r.why ? null : timedOff(stroke, r.stop, plan);
+    const off = r.why ? null : timedOff(stroke, r.stop!, plan);
     this.timedLast = {
       words: timedWords(r, off),
       off,
@@ -5528,7 +5598,7 @@ export class Game {
   // px sideways along the line; py up the screen steps forward (toward the
   // advantage line), down steps back: the screen's width is the line, its height the
   // ground from the farthest back to the farthest forward
-  standBy(px, py = 0) {
+  standBy(px: number, py = 0) {
     const span = standSpan(this.out?.aim);
     this.standStep(
       (px / Math.max(1, this.W)) * (span.x1 - span.x0),
@@ -5538,7 +5608,7 @@ export class Game {
 
   // A second finger down while the first is on the pitch: the first's press is let
   // go of, and the two walk the stance.
-  twoFingers(e) {
+  twoFingers(e: PointerEvent) {
     if (e.pointerType !== "touch" || e.pointerId === this.ptr.id) return false;
     if (!this.standWanted()) return false;
     const first = this.ptr;
@@ -5557,7 +5627,7 @@ export class Game {
     return true;
   }
 
-  twoMove(p, e) {
+  twoMove(p: Record<string, any>, e: PointerEvent) {
     if (!p.at.has(e.pointerId)) return;
     e.preventDefault();
     const { x, y } = this.pos(e);
@@ -5568,7 +5638,7 @@ export class Game {
       this.standBy((x - x0) / 2, (y - y0) / 2);
   }
 
-  wheel(e) {
+  wheel(e: WheelEvent) {
     if (
       !this.freeOn() &&
       Math.abs(e.deltaX) > Math.abs(e.deltaY) &&
@@ -5599,7 +5669,7 @@ export class Game {
   // Space or Enter on the throw: true when the key was the throw's. Space on a
   // focused button or field is that control's, never a throw (one that has just given
   // the focus up is no longer: game-input.ts letGo).
-  keyThrow(e) {
+  keyThrow(e: KeyboardEvent) {
     const t = document.activeElement as HTMLElement;
     if (
       isTyping(t) ||
@@ -5642,7 +5712,7 @@ export class Game {
     return true;
   }
 
-  keyDown(e) {
+  keyDown(e: KeyboardEvent) {
     // scenery (the game's home) takes no keys: the page's menu keeps them all
     if (this.scenery) return;
     if (this.modal || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -5683,7 +5753,7 @@ export class Game {
     else if (keyIs("sideRight", e)) this.planStep("side", 1);
     else if (keyIs("planHold", e)) {
       this.planHeld = true;
-      const up = (u) => {
+      const up = (u: Record<string, any>) => {
         if (u.code === code) {
           this.planHeld = false;
           window.removeEventListener("keyup", up);
@@ -5712,7 +5782,7 @@ const HELD = [
 // tab: the plan's own distance, from the stance to the circle (session aimView's
 // plan.dist), else the two points' (an older engine), in the canvas's capitals.
 // metresWords says how it is rounded.
-export function distanceWords(aim) {
+export function distanceWords(aim: Record<string, any> | null) {
   const p = aim?.plan;
   let d = Number.isFinite(p?.dist) ? p.dist : null;
   if (d == null && aim?.marker && aim?.thrower)
@@ -5727,7 +5797,7 @@ export function distanceWords(aim) {
 // out ("8 M"), where a tenth changes nothing a thrower does. Never under 0.1 M;
 // null for no distance.
 export const tenthsUnder = 5;
-export function metresWords(d) {
+export function metresWords(d: number | null | undefined) {
   if (!Number.isFinite(d) || d <= 0) return null;
   const tenth = Math.max(0.1, Math.round(d * 10) / 10);
   return tenth < tenthsUnder
@@ -5736,7 +5806,7 @@ export function metresWords(d) {
 }
 
 // A key pressed in a text box is the text's, not the camera's.
-function isTyping(t) {
+function isTyping(t: any) {
   const tag = t?.tagName;
   return tag === "INPUT" || tag === "TEXTAREA" || !!t?.isContentEditable;
 }

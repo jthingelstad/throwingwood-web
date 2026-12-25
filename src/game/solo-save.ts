@@ -39,9 +39,9 @@ export const UNSURE_KEPT = 8; // records waiting to learn whose they are (holdPe
 
 // A match's identity from its first snapshot: the seed and the start, which no two
 // matches share.
-export function matchId(startText) {
+export function matchId(startText: string | undefined) {
   try {
-    const o = JSON.parse(startText)?.opts;
+    const o = JSON.parse(startText!)?.opts;
     const s = o?.start;
     if (!o || o.seed == null || !s) return null;
     return `${o.seed}@${s.year}-${s.month}-${s.day}T${s.hour}:${s.min}`;
@@ -54,7 +54,7 @@ export function matchId(startText) {
 // action is tracked, before its throw plays, so the page's need may still be the one
 // before: whether the match is over is the engine's (`over`), and a match that is over
 // is kept until its end is shown (main.js startSolo).
-export function saveOf(game, engine) {
+export function saveOf(game: Record<string, any>, engine: string) {
   const t = game.trail;
   if (game.mode !== "match" || t?.kind !== "match" || !t.now) return null;
   const id = matchId(t.start);
@@ -85,7 +85,7 @@ export function saveOf(game, engine) {
 // one than all of them is set aside before the claim, never written over ("unkept" if it
 // cannot be: nothing was written).
 export function keepSave(
-  save,
+  save: Record<string, any>,
   {
     claim = false,
     tab = null,
@@ -120,10 +120,10 @@ export function clearSave(id: any = null, store: any = prefs) {
   return true;
 }
 
-const minors = (engines) =>
+const minors = (engines: any) =>
   [].concat(engines).filter((e) => majorMinor(e) === e);
 
-const isWhole = (s) =>
+const isWhole = (s: Record<string, any>) =>
   s.v === SAVE_VERSION &&
   typeof s.start === "string" &&
   typeof s.snap === "string" &&
@@ -133,21 +133,22 @@ const isWhole = (s) =>
   s.id === matchId(s.start);
 
 // How a whole save's engine stands to every one the page carries: older or newer than all.
-const beyond = (s, carried, sign) => {
+const beyond = (s: Record<string, any>, carried: string[], sign: number) => {
   const mm = majorMinor(s.engine);
   return (
     isWhole(s) &&
     !!mm &&
     mm === s.engine &&
     carried.length > 0 &&
-    carried.every((e) => Math.sign(compareMinor(mm, e)) === sign)
+    carried.every((e: string) => Math.sign(compareMinor(mm, e)) === sign)
   );
 };
-const isNewer = (s, carried) => beyond(s, carried, 1);
+const isNewer = (s: Record<string, any>, carried: string[]) =>
+  beyond(s, carried, 1);
 
 // Whether the slot holds a newer version's match: another match may start, and its claim
 // sets that one aside (keepSave).
-export function newerKept(engines, store: any = prefs) {
+export function newerKept(engines: any, store: any = prefs) {
   const s = store.get(SAVE_KEY, null);
   return !!s && isNewer(s, minors(engines));
 }
@@ -163,7 +164,7 @@ export function newerKept(engines, store: any = prefs) {
 // of the version before, after the newer one was open here). It is left where it is
 // (NEWER_SAVE_WORDS); starting another match sets it aside (keepSave), and it is offered
 // again once the slot is empty on a page that carries its engine.
-export function keptSave(engines, store: any = prefs) {
+export function keptSave(engines: any, store: any = prefs) {
   const carried: any[] = minors(engines);
   let s = store.get(SAVE_KEY, null);
   if (!s) {
@@ -188,13 +189,13 @@ export function offeredSave(store: any = prefs) {
 }
 
 // The kept match if it can be offered (keptSave's `save`), or null.
-export function readSave(engines, store: any = prefs) {
+export function readSave(engines: any, store: any = prefs) {
   return keptSave(engines, store).save;
 }
 
 // ---------- records waiting to be sent ----------
 
-const pendingMap = (store) => {
+const pendingMap = (store: Record<string, any>) => {
   const m = store.get(PENDING_KEY, null);
   return m && typeof m === "object" ? m : {};
 };
@@ -204,7 +205,11 @@ export function pendingRecords(store: any = prefs) {
 }
 
 // A record about to be sent: kept with its try counted first.
-export function addPending(id, message, store: any = prefs) {
+export function addPending(
+  id: string,
+  message: Record<string, any>,
+  store: any = prefs,
+) {
   const m = pendingMap(store);
   m[id] = { message, tries: (m[id]?.tries ?? 0) + 1 };
   store.set(PENDING_KEY, m);
@@ -217,8 +222,8 @@ export function addPending(id, message, store: any = prefs) {
 // for the message. The newest UNSURE_KEPT stay, without their positions, which only make the
 // api's check quicker (src/net/positions.ts).
 export function holdPending(
-  id,
-  message,
+  id: string,
+  message: Record<string, any>,
   guest: any = null,
   store: any = prefs,
 ) {
@@ -233,7 +238,11 @@ export function holdPending(
 
 // Whose a held match is, now known: an account's (`owner`), or a guest's (null). The try
 // about to be made is counted.
-export function bindPending(id, owner, store: any = prefs) {
+export function bindPending(
+  id: string,
+  owner: string | null,
+  store: any = prefs,
+) {
   const m = pendingMap(store);
   const p = m[id];
   if (!p?.message || p.message.forAccount || !(owner || p.unsure)) return;
@@ -242,7 +251,7 @@ export function bindPending(id, owner, store: any = prefs) {
   store.set(PENDING_KEY, m);
 }
 
-export function dropPending(id, store: any = prefs) {
+export function dropPending(id: string, store: any = prefs) {
   const m = pendingMap(store);
   if (!(id in m)) return;
   delete m[id];
@@ -255,7 +264,7 @@ export const RESUME_WORDS = wordTable({
     return bot("PLAY THE COMPUTER");
   },
   title: "Your match is waiting",
-  text: (s, sceneName) => {
+  text: (s: { turn: number }, sceneName: string) => {
     const where = [sceneName, s.turn ? sentence`turn ${s.turn}` : null]
       .filter(Boolean)
       .join(", ");

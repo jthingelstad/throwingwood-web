@@ -1,6 +1,7 @@
+import type { Pitch } from "./pitch.ts";
 import { onEmotesGate, onEmotesBought, onEmotesFavSaved } from "./emotes.ts";
 
-export function subscribeEmotes(pitch) {
+export function subscribeEmotes(pitch: Pitch) {
   const stopGate = onEmotesGate(() => {
     if (pitch.emotesOn() !== pitch.emotesWere) {
       pitch.emotesWere = pitch.emotesOn();
@@ -10,7 +11,7 @@ export function subscribeEmotes(pitch) {
     }
   });
   const stopBought = onEmotesBought(() => pitch.emoteCardAgain(true));
-  const stopFav = onEmotesFavSaved((mine) => {
+  const stopFav = onEmotesFavSaved((mine: Record<string, any>) => {
     if (mine && pitch.emotesOn()) pitch.emoteMine = mine;
   });
 

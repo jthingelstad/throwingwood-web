@@ -1,8 +1,10 @@
+import type { Sides } from "../engine/answers.ts";
+import type { BadgeGroup } from "./api-answers.ts";
 import { phrase, wordTable } from "../game/translate.ts";
 import { UPDATE_WORDS } from "./update-words.ts";
 
 // Which of two engine versions ("0.3") is newer: > 0 when a is.
-export function compareVersions(a, b) {
+export function compareVersions(a: string, b: string) {
   const x = String(a ?? "")
     .split(".")
     .map(Number);
@@ -19,7 +21,12 @@ export function compareVersions(a, b) {
 // The card for a match this browser may not play (docs/MULTIPLAYER.md "Engines"): `mine`,
 // this browser's newest; `theirs`, the match's engine, null when it names none (an older
 // build). `why` "load": the match's engine is carried but did not load here.
-export function versionNotice(mine, theirs, why: any = null, watch = true) {
+export function versionNotice(
+  mine: string,
+  theirs: string,
+  why: any = null,
+  watch = true,
+) {
   if (why === "load")
     return {
       title: phrase("Could not load the match"),
@@ -57,13 +64,20 @@ export function versionNotice(mine, theirs, why: any = null, watch = true) {
 // name's shape the game does not make, which the check passes on its shape alone) is a
 // name of the match header's players, which the pitch server checked against the
 // members' signed cards (PROTOCOL.md "Typed names").
-export function typedFromPlayers(report, players) {
-  const typed = (report?.names ?? []).filter((x) => x.typed === true);
+export function typedFromPlayers(
+  report: Record<string, any>,
+  players: Sides<BadgeGroup[]> | undefined,
+) {
+  const typed = (report?.names ?? []).filter(
+    (x: Record<string, any>) => x.typed === true,
+  );
   if (!typed.length) return true;
   const known = new Set(
-    ["A", "B"].flatMap((s) => (players?.[s] ?? []).map((p) => p?.name)),
+    (["A", "B"] as const).flatMap((s) =>
+      (players?.[s] ?? []).map((p: BadgeGroup) => p?.name),
+    ),
   );
-  return typed.every((x) => known.has(x.text));
+  return typed.every((x: Record<string, any>) => known.has(x.text));
 }
 
 export const START_PITCH = "/p/?make=1";
@@ -105,7 +119,7 @@ export function pitchBody({
 
 // What the making card says when the api would not make the pitch (src/ui/make-pitch.ts
 // shows an error's `code` from FIND_WORDS.placeWords, or its own words)
-export function makeError(err) {
+export function makeError(err: any) {
   const code = err?.code;
   const e: any = new Error("make");
   e.code =

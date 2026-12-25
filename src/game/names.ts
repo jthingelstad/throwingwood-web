@@ -29,12 +29,15 @@
 // team name there is checked as a player's (teamPasses). Slots are 0-based, parts
 // { shape, words }, as the engine has them. A name is kept and sent as its text.
 
+import type { Engine } from "../engine/index.ts";
+import type { BadgeGroup } from "../net/api-answers.ts";
 export const KINDS = ["player", "team"];
 
 // The engine's defaults for a name that is missing or dropped (its names.words
 // `defaults`): "Player n" for a member, "Team A" / "Team B" for a side.
-export const playerDefault = (n) => `Player ${Math.max(1, Math.min(6, n | 0))}`;
-export const teamDefault = (side) => `Team ${side === "B" ? "B" : "A"}`;
+export const playerDefault = (n: number) =>
+  `Player ${Math.max(1, Math.min(6, n | 0))}`;
+export const teamDefault = (side: string) => `Team ${side === "B" ? "B" : "A"}`;
 
 // A whole-number seed from the browser's own randomness (crypto when it has it).
 export function randomSeed() {
@@ -49,7 +52,7 @@ export function randomSeed() {
 
 const doors = new WeakMap();
 
-export function namesOf(engine) {
+export function namesOf(engine: Engine) {
   let d = doors.get(engine);
   if (!d) {
     d = new Names(engine);
@@ -65,7 +68,7 @@ export class Names {
   declare _themes: any;
 
   constructor(
-    engine,
+    engine: Engine,
     { seed = randomSeed }: { seed?: (...args: any[]) => any } = {},
   ) {
     this.engine = engine;
@@ -73,25 +76,25 @@ export class Names {
     this.checked = { player: new Map(), team: new Map() };
   }
 
-  call(name, args) {
+  call(name: string, args: Record<string, any>) {
     return this.engine.call(`names.${name}`, args);
   }
 
-  roll(kind, keep: any = null) {
+  roll(kind: string, keep: any = null) {
     const args: Record<string, any> = { kind, seed: this.seed() };
     if (keep) args.keep = keep;
     return this.call("roll", args);
   }
 
-  step(kind, parts, slot, dir = 1) {
+  step(kind: string, parts: Record<string, any>, slot: number, dir = 1) {
     return this.call("step", { kind, parts, slot, dir });
   }
 
-  choices(kind, parts, slot) {
+  choices(kind: string, parts: Record<string, any>, slot: number) {
     return this.call("choices", { kind, parts, slot }).words;
   }
 
-  valid(kind, text) {
+  valid(kind: string, text: string) {
     if (typeof text !== "string")
       return { ok: false, default: false, parts: null };
     const seen = this.checked[kind];
@@ -104,29 +107,29 @@ export class Names {
     return v;
   }
 
-  isBot(text) {
+  isBot(text: string) {
     return !!this.valid("player", text)?.bot;
   }
 
-  passes(kind, text) {
+  passes(kind: string, text: string) {
     const v = this.valid(kind, text);
     return !!(v.ok || v.default);
   }
 
   // A team's name: a team name, or, on a side of one player, that player's name.
-  teamPasses(text, players = 2) {
+  teamPasses(text: string, players = 2) {
     return (
       this.passes("team", text) ||
       (players === 1 && this.passes("player", text))
     );
   }
 
-  shown(kind, text, fallback) {
+  shown(kind: string, text: string, fallback: string) {
     return this.passes(kind, text) ? text : fallback;
   }
 
   // Every name of a kind (names.all): for measuring, never on a screen.
-  all(kind) {
+  all(kind: string) {
     return this.call("all", { kind }).names;
   }
 
@@ -136,13 +139,13 @@ export class Names {
 
   // ---------- the reels (engine 2.1.0; the engine's docs/SESSION.md "Names") ----------
 
-  parts(kind, text) {
+  parts(kind: string, text: string) {
     return this.call("parts", { kind, text });
   }
 
   // lock: 0-based slots held; theme: a theme's id or null; surprise: a whole new name
   spin(
-    kind,
+    kind: string,
     {
       parts = null,
       lock = [],
@@ -178,7 +181,7 @@ export class Names {
   // plays on one. A classic name comes back as it is; so does anything that is not a
   // name of the kind (the pitch drops it as it would have), and every name on an engine
   // without the call (before 2.1.0, which has only the classic words).
-  typed(kind, text) {
+  typed(kind: string, text: string) {
     try {
       return this.call("typed", { kind, text });
     } catch {
@@ -186,7 +189,7 @@ export class Names {
     }
   }
 
-  classic(kind, text) {
+  classic(kind: string, text: string) {
     if (typeof text !== "string") return text;
     try {
       return this.call("fallback", { kind, text }).text ?? text;
@@ -204,7 +207,7 @@ export class Names {
 // second shows "II", the third "III", by the order given. Never changes a name.
 // list: [{ id, name }] -> Map id -> the name as shown.
 const NUMERALS = ["", " II", " III", " IV", " V", " VI", " VII", " VIII"];
-export function apartNames(list) {
+export function apartNames(list: BadgeGroup[]) {
   const seen = new Map<any, any>();
   const out = new Map<any, any>();
   for (const { id, name } of list) {

@@ -5,27 +5,28 @@
 export const TARGET_SIZES = [1, 1.5, 2];
 export const targetTune = { power: 14, release: 28 };
 
-const known = (v) => (TARGET_SIZES.includes(v) ? v : null);
-export const loadTargets = (prefs) =>
+const known = (v: any) => (TARGET_SIZES.includes(v) ? v : null);
+export const loadTargets = (prefs: Record<string, any>) =>
   known(prefs.get("throwTargets", null)) ?? 1.5;
-export const nextOf = (list, v) => list[(list.indexOf(v) + 1) % list.length];
+export const nextOf = (list: any[], v: any) =>
+  list[(list.indexOf(v) + 1) % list.length];
 
 // How many times as wide a band is drawn.
-const grow = (lo, hi, size, most) => {
+const grow = (lo: number, hi: number, size: number, most: number) => {
   const w = hi - lo;
   return w > 0 ? Math.max(1, Math.min(size, most / w)) : 1;
 };
-const wide = (lo, hi, by) => {
+const wide = (lo: number, hi: number, by: number) => {
   const mid = (lo + hi) / 2;
   return [mid + (lo - mid) * by, mid + (hi - mid) * by];
 };
-const near = (v, lo, hi, by) => {
+const near = (v: number, lo: number, hi: number, by: number) => {
   const mid = (lo + hi) / 2;
   return mid + (v - mid) / by;
 };
 
 // The bands ({ powerLo, powerHi, releaseLo, releaseHi }) as they are drawn.
-export function widerBands(b, size) {
+export function widerBands(b: Record<string, any>, size: number) {
   const out: Record<string, any> = {};
   const t = targetTune;
   if (b?.powerLo != null)
@@ -46,8 +47,8 @@ export function widerBands(b, size) {
 // The throw { back, stop } the taps make against the real bands `b`.
 export function nearerTaps(
   { back, stop }: { back?: any; stop?: any },
-  b,
-  size,
+  b: Record<string, any>,
+  size: number,
 ) {
   const t = targetTune;
   return {

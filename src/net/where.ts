@@ -12,14 +12,14 @@
 
 export const POINT_STEP = 100; // 1 / 0.01 degree
 
-export function roundPoint(lat, lon) {
+export function roundPoint(lat: number | string, lon: number) {
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
   if (Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
-  const r = (v) => Math.round(v * POINT_STEP) / POINT_STEP || 0;
+  const r = (v: number) => Math.round(v * POINT_STEP) / POINT_STEP || 0;
   return { lat: r(lat), lon: r(lon) };
 }
 
-const failed = (code) => Object.assign(new Error(code), { code });
+const failed = (code: string) => Object.assign(new Error(code), { code });
 
 export function locate({
   geolocation = globalThis.navigator?.geolocation,
@@ -28,12 +28,12 @@ export function locate({
   return new Promise((resolve, reject) => {
     if (!geolocation?.getCurrentPosition) return reject(failed("unavailable"));
     geolocation.getCurrentPosition(
-      (pos) => {
+      (pos: Record<string, any>) => {
         const p = roundPoint(pos?.coords?.latitude, pos?.coords?.longitude);
         if (p) resolve(p);
         else reject(failed("unavailable"));
       },
-      (err) =>
+      (err: { code: number }) =>
         reject(
           failed(
             err?.code === 1

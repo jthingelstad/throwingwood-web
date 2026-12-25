@@ -160,7 +160,7 @@ const PIECES = {
 export function avatarName(king, sceneNames: any[] = []) {
   if (!AVATARS.has(king) && !SCENES.has(king)) return null;
   const a = AVATARS.get(avatarId(king))!;
-  const scene = phrase(new Map(sceneNames).get(a.scene) ?? a.scene);
+  const scene = phrase((new Map(sceneNames).get(a.scene) ?? a.scene) as string);
   const team = a.team ? ` ${a.team}` : "";
   return (PIECES[a.piece]?.(scene) ?? scene) + team;
 }

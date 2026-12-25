@@ -32,13 +32,13 @@ export const ART_CACHE = "emotes-v1";
 export const KEPT_ART =
   /^\/art\/emotes\/(animations|sounds|stills)\/[a-z0-9-]+\.[0-9a-f]{12}\.(png|wav)$/;
 
-const uniq = (list) => [...new Set(list.filter(Boolean))];
+const uniq = (list: string[]) => [...new Set(list.filter(Boolean))];
 
 // What the progress line waits for, as [{ url, bytes, kind }]: every still and bubble,
 // the button and chip icons, and the quick ids' animations (with their sounds when
 // `sounds` is a Map from the index).
 export function readySet(
-  cat,
+  cat: Record<string, any> | null,
   {
     quick = cat?.free ?? [],
     sounds = null,
@@ -46,7 +46,7 @@ export function readySet(
 ) {
   if (!cat) return [];
   const pictures = uniq([
-    ...cat.list.map((e) => e.still),
+    ...cat.list.map((e: Record<string, any>) => e.still),
     ...Object.values(cat.shells ?? {}),
     ...Object.values(cat.tierShells ?? {}).flatMap((s) => Object.values(s)),
     cat.button?.url,
@@ -71,7 +71,7 @@ export function readySet(
 
 // The rest, for the Wi-Fi fill: every other animation, and its sound with `sounds`.
 export function restSet(
-  cat,
+  cat: Record<string, any>,
   {
     quick = cat?.free ?? [],
     sounds = null,
@@ -107,12 +107,15 @@ export function mayFill({
 // Run `items` through `get`, AT_ONCE at a time, calling `progress(done, total)` in bytes
 // after each; never rejects.
 export async function fetchAll(
-  items,
-  get,
+  items: Record<string, any>[],
+  get: (...args: any[]) => any,
   progress: (...args: any[]) => any = () => {},
   atOnce = AT_ONCE,
 ) {
-  const total = items.reduce((n, i) => n + i.bytes, 0);
+  const total = items.reduce(
+    (n: number, i: Record<string, any>) => n + i.bytes,
+    0,
+  );
   let done = 0;
   let next = 0;
   progress(done, total);
@@ -137,14 +140,14 @@ export async function fetchAll(
 // Every kept emote file the catalog and the index no longer name goes (the sounds only
 // with an index in hand).
 export async function pruneArt(
-  cat,
-  sounds,
+  cat: Record<string, any> | null,
+  sounds: Map<any, any> | null,
   cacheStorage: any = globalThis.caches,
 ) {
   if (!cat || !cacheStorage) return 0;
   const named = new Set(
     [
-      ...cat.list.flatMap((e) => [e.still, e.anim]),
+      ...cat.list.flatMap((e: Record<string, any>) => [e.still, e.anim]),
       ...[...(sounds?.values() ?? [])].map((s) => s.url),
     ].map((u) => new URL(u, "https://x").pathname),
   );
@@ -194,7 +197,7 @@ export async function preloadGame({
   await Promise.resolve(first).catch(() => {});
   const quick = cat?.free ?? [];
   const ready = readySet(cat, { quick, sounds });
-  const get1 = (item) =>
+  const get1 = (item: Record<string, any>) =>
     item.kind === "anim"
       ? catalog.blob(cat.byId.get(item.id))
       : item.kind === "sound"
@@ -209,7 +212,8 @@ export async function preloadGame({
     if (fill())
       fetchAll(
         restSet(cat, { quick, sounds }),
-        (i) => get(i.url),
+        (i: { bytes: number; id: string; kind: string; url: string }) =>
+          get(i.url),
         undefined,
         1,
       );
@@ -217,13 +221,13 @@ export async function preloadGame({
   return cat;
 }
 
-async function plainGet(url) {
+async function plainGet(url: string) {
   const res = await fetch(url, { credentials: "omit" });
   if (!res.ok) throw new Error(String(res.status));
   await res.arrayBuffer();
 }
 
-function announce(state) {
-  globalThis[PRELOAD_STATE] = state;
+function announce(state: Record<string, any>) {
+  (globalThis as any)[PRELOAD_STATE] = state;
   globalThis.dispatchEvent?.(new CustomEvent(PRELOAD_EVENT, { detail: state }));
 }

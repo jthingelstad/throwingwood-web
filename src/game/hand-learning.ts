@@ -1,6 +1,7 @@
 // Anonymous counts for the first 4.1 hand on this installation. Read before
 // each write so a second tab sees a decision already made. Keep only the
 // milestones, never a player, pitch, throw, or time.
+import type { Action } from "../engine/answers.ts";
 import { counter } from "../net/counts.ts";
 import { prefs } from "./prefs.ts";
 
@@ -10,23 +11,23 @@ export function handLearning(
 ) {
   let memory: Record<string, any> = {};
   const read = () => store.get("handProgress", memory) ?? {};
-  const save = (changes) => {
+  const save = (changes: Record<string, any>) => {
     memory = { ...read(), ...changes };
     store.set("handProgress", memory);
   };
-  const eligible = (game) =>
+  const eligible = (game: Record<string, any>) =>
     !counter().kid &&
     game.hand4 &&
     /^4\.1\./.test(game.engine?.version) &&
     !game.observing &&
     !game.driver;
   return {
-    lesson(game, done) {
+    lesson(game: Record<string, any>, done: boolean) {
       if (!eligible(game) || read().lesson) return;
       save({ lesson: true });
       count(done ? "hand_lesson_done" : "hand_lesson_skip");
     },
-    released(game, action) {
+    released(game: Record<string, any>, action: Action) {
       if (
         !eligible(game) ||
         game.lesson ||
@@ -45,7 +46,7 @@ export function handLearning(
       if (ordinal === 1) count("hand_started");
       return ordinal;
     },
-    landed(ordinal, result) {
+    landed(ordinal: number | null, result: { down: number; legal: boolean }) {
       if (
         counter().kid ||
         !ordinal ||
@@ -59,7 +60,7 @@ export function handLearning(
       save({ hit: true });
       count("hand_hit_" + bin);
     },
-    finished(game) {
+    finished(game: Record<string, any>) {
       if (
         !eligible(game) ||
         game.mode !== "match" ||
@@ -73,7 +74,7 @@ export function handLearning(
     levelChanged() {
       count("hand_level_changed");
     },
-    letDown(game) {
+    letDown(game: Record<string, any>) {
       if (eligible(game) && !game.lesson && !game.racing)
         count("hand_let_down");
     },

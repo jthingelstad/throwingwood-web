@@ -14,6 +14,7 @@
 // and the near pitch below carries the dial. The mapping travels as
 // view.fit, which drawWorld and every un-projection use.
 
+import type { Layout } from "./types.ts";
 import { linearGeometry, knobHit, bodyHit } from "../render/linear.ts";
 import { minimapGeometry, tune as mapTune } from "../render/minimap.ts";
 import { frameScale } from "../render/camera.ts";
@@ -122,7 +123,7 @@ export const tune = {
   railPracticeW: 218,
   headerGap: 8,
 };
-export function isTall(W, H) {
+export function isTall(W: number, H: number) {
   return H > W * tune.tallFrom;
 }
 
@@ -130,7 +131,12 @@ export function isTall(W, H) {
 // centred on centerX (a tall canvas pans; elsewhere null: the renderer's rule).
 // anchorY: the far baseline's frame y in the aim camera (Game.farFrameY), else the
 // usual one.
-export function worldFit(W, H, centerX = 200, anchorY: any = null) {
+export function worldFit(
+  W: number,
+  H: number,
+  centerX = 200,
+  anchorY: any = null,
+) {
   if (!isTall(W, H)) return null;
   const k = (W / 400) * tune.tallZoom;
   const half = W / k / 2; // frame px either side of the centre
@@ -149,8 +155,8 @@ export function worldFit(W, H, centerX = 200, anchorY: any = null) {
 // area's bottom inset); then the same scale, lifted just enough. Elsewhere
 // null: the renderer's rule.
 export function stillFit(
-  W,
-  H,
+  W: number,
+  H: number,
   zoom = 1,
   { lowest = null, bottom = 0 }: { lowest?: any; bottom?: number } = {},
 ) {
@@ -180,7 +186,7 @@ export function stillFit(
 //   the row is too narrow (the rail on a phone on its side), at the pitch's foot,
 //   `bottom` px over the screen's bottom.
 // null where there is no layout or no minimap (the wide view: the CSS default).
-export function verdictBox(L, { adv = false }: { adv?: boolean } = {}) {
+export function verdictBox(L: Layout, { adv = false }: { adv?: boolean } = {}) {
   if (!L?.minimap || !L.header) return null;
   const t = tune;
   const s = L.safe;
@@ -232,8 +238,8 @@ export function verdictBox(L, { adv = false }: { adv?: boolean } = {}) {
 // view's tray, at the top right of the pitch on a wide canvas (short of the rail),
 // under the strip where that row is too short, under the strip at the left of a tall
 // one. null when there is none.
-export function cornerRow(L) {
-  const w = L?.corner ? tune.trayW[L.corner] : null;
+export function cornerRow(L: Layout) {
+  const w = L?.corner ? (tune.trayW as Record<string, number>)[L.corner] : null;
   if (!w || !L.header) return null;
   const s = L.safe ?? {};
   if (L.tall)
@@ -261,7 +267,7 @@ export function cornerRow(L) {
 
 // The width of the room the world is framed in: the canvas's, less the rail's on a
 // wide canvas (Game.shownAim's pitch camera fits it).
-export function roomW(L, W) {
+export function roomW(L: Layout, W: number) {
   return L?.rail ? W - L.rail.width : W;
 }
 
@@ -269,7 +275,7 @@ export function roomW(L, W) {
 // viewFit's): the renderer's scale rule over the room the rail leaves, so nothing
 // the player aims at or picks sits under the opaque rail (Codex on web PR #473: on a
 // phone on its side the rail covered the right of the frame). Null with no rail.
-export function railFit(L) {
+export function railFit(L: Layout | undefined) {
   const r = L?.rail;
   if (!r || !(L.W > 0) || !(L.H > 0)) return null;
   const x0 = r.x > 0 ? 0 : r.width;
@@ -286,7 +292,7 @@ export function railFit(L) {
 // it stands in SKIP's corner, or under the strip beside it without room for both,
 // SKIP goes under the row (Codex on web PR #473). { under, y } (under: moved down from
 // the corner; y the CSS px of its top then), or null upright.
-export function skipPlace(L) {
+export function skipPlace(L: Layout) {
   if (!L?.header || L.tall) return null;
   const t = tune;
   const h = L.header;
@@ -315,7 +321,7 @@ export function skipPlace(L) {
 
 // The frame x the view should centre on to keep frame x `fx` in sight with
 // `room` frame px to spare (a tall canvas; 200 elsewhere).
-export function panFor(W, H, fx, room = 40) {
+export function panFor(W: number, H: number, fx: number, room = 40) {
   if (!isTall(W, H) || fx == null || !Number.isFinite(fx)) return 200;
   const k = (W / 400) * tune.tallZoom;
   const half = W / k / 2;
@@ -327,13 +333,13 @@ export function panFor(W, H, fx, room = 40) {
 // The bar's box on a tall canvas: at the meter's edge under the minimap,
 // linearH of the height (linearHMin to linearHMax), its foot half a margin over
 // the throw tray. On a touchscreen the THROW button brings it up here.
-function linearBox(L) {
+function linearBox(L: Layout) {
   const t = tune;
   const { W, H, safe: s, minimap } = L;
   const m = t.margin;
   const w = Math.max(t.linearWMin, Math.min(t.linearWMax, W * t.linearW));
-  const top = minimap.y + minimap.height + m * 0.7;
-  const bottom = L.bar.y - m * 0.5;
+  const top = minimap!.y + minimap!.height + m * 0.7;
+  const bottom = L.bar!.y - m * 0.5;
   const h = Math.max(
     0,
     Math.min(bottom - top, Math.max(H * t.linearH, t.linearHMin), t.linearHMax),
@@ -361,7 +367,7 @@ function linearBox(L) {
 // end; wide, beside the minimap at the pitch's top left, stripW at most and short of
 // the corner's plates, or under the minimap (`stacked`) where the pitch beside the
 // rail is too narrow for both. game.css reads it as --rail-w, --head-x and --head-y.
-function headerBox(L, railH, mode: any = null) {
+function headerBox(L: Layout, railH: number, mode: any = null) {
   const t = tune;
   const { W, safe: s } = L;
   if (L.tall)
@@ -403,17 +409,17 @@ function headerBox(L, railH, mode: any = null) {
 
 // The minimap's width: min(78, 19%) of a tall canvas's width, 8.5% of a wide one's
 // (56 to 118, at most 16% of the height). It is twice as tall less a twentieth.
-function mapWidth(L) {
+function mapWidth(L: Layout) {
   return L.tall
     ? Math.min(78, L.W * 0.19)
     : Math.max(56, Math.min(118, L.W * 0.085, L.H * 0.16));
 }
 
-const mapHeight = (mw) => mw * 1.95;
+const mapHeight = (mw: number) => mw * 1.95;
 
 // The minimap: under the strip's right end upright; at the pitch's top left on a
 // wide canvas, the strip beside it. It does not move while a control is held.
-function minimapBox(L) {
+function minimapBox(L: Layout) {
   const mw = mapWidth(L);
   const t = tune;
   const box = L.tall
@@ -447,8 +453,8 @@ function minimapBox(L) {
 // (`L.meter`), its box `L.dial`. The swipe and meter arguments are kept for the
 // callers' sake and change nothing.
 export function layoutFor(
-  W,
-  H,
+  W: number,
+  H: number,
   safe: any = {},
   _swipe = false,
   _meter = "linear",
@@ -465,7 +471,7 @@ export function layoutFor(
   const phone = Math.min(W, H) < 520;
   const meterSide = edge === "left" ? "left" : "right";
   const rh = Number.isFinite(railH) && railH > 0 ? railH : t.railBox - 10;
-  const L: Record<string, any> = {
+  const L: any = {
     W,
     H,
     safe: s,
@@ -486,7 +492,7 @@ export function layoutFor(
       height: t.barH + s.bottom,
     };
     L.rail = null;
-    L.pitch = { x0: s.left, x1: W - s.right, y1: L.bar.y };
+    L.pitch = { x0: s.left, x1: W - s.right, y1: L.bar!.y };
   } else {
     const rw = t.railW[phone ? "phone" : "wide"];
     L.bar = null;
@@ -506,7 +512,7 @@ export function layoutFor(
 
 // Where an open plate of width w, from a plate at px, is shifted to stay on the
 // screen (plateEdge inside the safe edges): its dx, 0 where it fits.
-function keepOn(L, px, w) {
+function keepOn(L: Layout, px: number, w: number) {
   const t = tune;
   const lo = L.safe.left + t.plateEdge - px;
   const hi = L.W - L.safe.right - t.plateEdge - (px + w);
@@ -515,13 +521,25 @@ function keepOn(L, px, w) {
 
 // The plates' row (ARC, TILT or SPIN, and STAND, which the timed throw leaves
 // hidden): plates pw by ph from x0 at y, their open sizes grown up to the ceiling.
-function plateRow(L, x0, y, pw, ph, ceiling, beside: any = null) {
+function plateRow(
+  L: Layout,
+  x0: number,
+  y: number,
+  pw: number,
+  ph: number,
+  ceiling: number,
+  beside: any = null,
+) {
   const t = tune;
   const k = L.phone ? "phone" : "wide";
   const gap = t.plateGap;
   const foot = y + ph;
   const room = Math.max(ph, foot - ceiling);
-  const xs = { arc: x0, side: x0 + pw + gap, stand: x0 + 2 * (pw + gap) };
+  const xs: Record<string, number> = {
+    arc: x0,
+    side: x0 + pw + gap,
+    stand: x0 + 2 * (pw + gap),
+  };
   const open: Record<string, any> = {};
   const sizes = {
     arc: [Math.max(pw, t.openArcW), t.openArcH[k]],
@@ -555,10 +573,10 @@ function plateRow(L, x0, y, pw, ph, ceiling, beside: any = null) {
 
 // A tall canvas's parts: the throw tray at the foot, the bar over it, the steps
 // under the strip.
-function barParts(L) {
+function barParts(L: Layout) {
   const t = tune;
   const { W, safe: s } = L;
-  const by = L.bar.y;
+  const by = L.bar!.y;
   const inner = t.barH - 8; // the tray's 8 px of padding at its foot
   const pw = t.plateW.bar;
   const ph = t.plateH.bar;
@@ -590,7 +608,7 @@ function barParts(L) {
     x: s.left + t.plateEdge,
     y: corner ? corner.y + corner.height + t.mapGap : ceiling,
     // its chips' column, short of the minimap beside it on a narrow screen
-    width: Math.min(150, L.minimap.x - t.mapGap - s.left - t.plateEdge),
+    width: Math.min(150, L.minimap!.x - t.mapGap - s.left - t.plateEdge),
     height: 3 * t.stepsH + 2 * t.stepsGap,
     dir: "column",
   };
@@ -606,14 +624,14 @@ function barParts(L) {
 
 // A wide canvas's parts, in the rail: the steps at its top, the bar under them,
 // and at its foot the hint over ARC, TILT and the emote button.
-function railParts(L) {
+function railParts(L: Layout) {
   const t = tune;
   const { H, safe: s } = L;
   const k = L.phone ? "phone" : "wide";
   const pad = t.railPad[k];
   const ph = t.plateH[k];
   const cw = t.railW[k];
-  const cx = L.meterSide === "right" ? L.rail.x : s.left;
+  const cx = L.meterSide === "right" ? L.rail!.x : s.left;
   const emote = {
     x: cx + cw - pad - t.emote,
     y: H - s.bottom - pad - t.emote,
@@ -680,10 +698,10 @@ function railParts(L) {
 // there must still reach. A mouse, and every pointer on a tall canvas, are
 // as before.
 export function linearFirst(
-  L,
-  g,
-  x,
-  y,
+  L: Layout,
+  g: Record<string, any>,
+  x: number,
+  y: number,
   { touch = false, reach }: { touch?: boolean; reach?: any },
 ) {
   const wideTouch = touch && !L.tall;
@@ -702,9 +720,9 @@ export function linearFirst(
 // owner, 2026-11-27): the band is only the meter's half of the width, so a drag on the
 // other half moves the aim. A press on the ring itself is never the zone's (Game.down).
 export function inLinearZone(
-  L,
-  x,
-  y,
+  L: Layout,
+  x: number,
+  y: number,
   {
     touch = false,
     zoneFrom = 0.6,
@@ -721,7 +739,7 @@ export function inLinearZone(
 // frame coordinates by the renderer's scale rule (k = min(W / 400, H / 240),
 // centred; the canvas shows the world beyond the 400 x 240 frame, so the box
 // is the whole window less the HUD's margins). With k, for sizes in CSS px.
-export function wideBox(W, H, safe: any = {}) {
+export function wideBox(W: number, H: number, safe: any = {}) {
   const s = { top: 0, right: 0, bottom: 0, left: 0, ...safe };
   const k = Math.min(W / 400, H / 240);
   const ox = (W - 400 * k) / 2,

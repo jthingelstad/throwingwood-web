@@ -3,6 +3,7 @@
 // (Game.useMode) and tells it each view it takes; the host mounts the module's parts over
 // the canvas, hands them the engine's `need().variant`, plays the moments of what the last
 // action caused, and shows the end. It knows no mode by name.
+import type { Action, Need, View } from "../engine/answers.ts";
 import { h } from "../ui/dom.ts";
 import { keyNamed } from "./inputs.ts";
 
@@ -12,7 +13,7 @@ export const MOMENT_MAX_MS = 8000;
 
 // The maker of a mode's scene: the one named (a match's `scene`) when it is the mode's,
 // else its first.
-export function sceneMaker(mod, id: any = null) {
+export function sceneMaker(mod: Record<string, any> | null, id: any = null) {
   const scenes = mod?.scenes ?? {};
   return (
     (Object.hasOwn(scenes, id ?? "") ? scenes[id] : null) ??
@@ -23,7 +24,7 @@ export function sceneMaker(mod, id: any = null) {
 
 // A revised race can have the same winner but different times, splits
 // or standings. In that case the original card and its pending best are stale.
-const resultOf = (need) =>
+const resultOf = (need: any) =>
   JSON.stringify([
     need?.winner?.winner ?? need?.winner ?? null,
     need?.winner?.how ?? need?.how ?? null,
@@ -58,8 +59,8 @@ export class ModeHost {
   // game: the Game. mod: the module. root: the page's #ui. actions: what the shell offers
   // at the end ({ again, home, games }, each a function or absent).
   constructor(
-    game,
-    mod,
+    game: Record<string, any>,
+    mod: Record<string, any>,
     { root, actions = {} }: { root?: any; actions?: any } = {},
   ) {
     this.game = game;
@@ -101,7 +102,7 @@ export class ModeHost {
   }
 
   // The pitch in the mode's own scene.
-  dress(id) {
+  dress(id: string) {
     const make = sceneMaker(this.mod, id);
     if (!make || make === this.dressed) return;
     this.dressed = make;
@@ -110,7 +111,7 @@ export class ModeHost {
 
   // What a part is given: its own element, and the game through a few calls. A part keeps
   // to these; it never reaches for the Game.
-  context(part) {
+  context(part: string) {
     const { game } = this;
     const host = this;
     return {
@@ -122,18 +123,18 @@ export class ModeHost {
       // a side's { name, face } as the score strip has them
       mayAct: () => game.mayAct() && !host.holding,
       mySide: () => game.mySide(),
-      side: (X) => game.sideLook(X),
+      side: (X: string) => game.sideLook(X),
       // the mode's own action: act({ act: "choose", bat: "last" }) -> { ok, why? }
-      act: (action) => host.act(action),
+      act: (action: Action) => host.act(action),
       // the next tap on the pitch, for a move that is aimed: { kubb } or { x, y } in the
       // frame the view is in, or null when it is given up (cancelPick, Escape)
-      pick: (kind) => host.pick(kind),
+      pick: (kind: string) => host.pick(kind),
       cancelPick: () => host.endPick(null),
       // the whole pitch on the screen, a phone's too, while a move is aimed; as it was on
       // whole(false), the next view, or when the mode goes
-      whole: (on) => host.whole(!!on),
+      whole: (on: boolean) => host.whole(!!on),
       // a ground point ({ x, y }, the view's frame) on the screen, CSS px, or null
-      screenOf: (pt) => game.screenOf(pt),
+      screenOf: (pt: any) => game.screenOf(pt),
       items: () => game.items,
       // a race (pace "race"): its clock, ms since GO, and the other lanes' pieces
       // a race's clock, ms since GO; null for any other mode
@@ -142,7 +143,7 @@ export class ModeHost {
       lanesFrame: () => game.raceFrame ?? "A", // the frame those pieces are in
       // a lane's last throw as it was `t` s after its release: { items, done, view
       // ("B": the items are in that side's frame), ... }
-      laneAt: (L, t) => game.engine?.showAt(t, L) ?? null,
+      laneAt: (L: string, t: number) => game.engine?.showAt(t, L) ?? null,
       // the minimap's box on the screen, CSS px ({ x, y, width, height }), or null
       minimap: () => game.L?.minimap ?? null,
       // a race against the computer held while the page is away, and let go: pause()
@@ -159,7 +160,7 @@ export class ModeHost {
     };
   }
 
-  whole(on) {
+  whole(on: boolean) {
     const { game } = this;
     if (on === (this.wholeWas !== undefined)) return;
     if (on) {
@@ -194,7 +195,7 @@ export class ModeHost {
   }
 
   // The Game took a view (Game.enter).
-  enter(need) {
+  enter(need: Need) {
     const view = need?.variant ?? null;
     if (this.gone) return;
     // practice behind a card (a pitch's lobby, a kept game's) is no mode's game
@@ -241,7 +242,7 @@ export class ModeHost {
       });
   }
 
-  async play(events, view) {
+  async play(events: Record<string, any>[], view: View) {
     if (!events.length || !this.parts.moments?.play) return;
     const turn = (this.turn = (this.turn ?? 0) + 1);
     this.holding = true;
@@ -261,10 +262,10 @@ export class ModeHost {
 
   // One moment, MOMENT_MAX_MS at most. That time does not run while the moment holds the
   // game for a person who is reading (ctx.hold), and starts again once it lets go.
-  async within(play) {
+  async within(play: (...args: any[]) => any) {
     const holds = (this.holds = new Set<any>());
-    let timer;
-    let out;
+    let timer: any;
+    let out: any;
     const late = new Promise((done) => (out = done));
     const run = (this.runCap = () => {
       clearTimeout(timer);
@@ -300,7 +301,7 @@ export class ModeHost {
     return true;
   }
 
-  act(action) {
+  act(action: Action) {
     const { game } = this;
     if (this.holding) return { ok: false, why: "wait" };
     if (!game.mayAct()) return { ok: false, why: "not yours" };
@@ -309,11 +310,11 @@ export class ModeHost {
 
   // ---------- picking on the pitch ----------
 
-  pick(kind) {
+  pick(kind: string) {
     this.endPick(null);
     return new Promise((done) => {
       const { game } = this;
-      const at = (e) => {
+      const at = (e: { clientX: number; clientY: number }) => {
         const box = game.canvas.getBoundingClientRect();
         const x = e.clientX - box.left;
         const y = e.clientY - box.top;
@@ -323,14 +324,14 @@ export class ModeHost {
       };
       const cover = h("div.mode-pick", { "data-test": "mode-pick" });
       cover.addEventListener("pointerup", at);
-      const key = (e) => {
+      const key = (e: KeyboardEvent) => {
         if (!keyNamed("back", e)) return;
         e.stopPropagation();
         this.endPick(null);
       };
       addEventListener("keydown", key, true);
       this.layer.prepend(cover);
-      this.picking = (got) => {
+      this.picking = (got: Record<string, any> | null) => {
         removeEventListener("keydown", key, true);
         cover.remove();
         done(got);
@@ -338,7 +339,7 @@ export class ModeHost {
     });
   }
 
-  endPick(got) {
+  endPick(got: Record<string, any> | null) {
     const end = this.picking;
     this.picking = null;
     end?.(got);
@@ -346,7 +347,7 @@ export class ModeHost {
 
   // The kubb whose box on the screen holds the tap, a finger's width round it, nearest
   // first.
-  kubbAt(x, y, slack = 14) {
+  kubbAt(x: number, y: number, slack = 14) {
     let best: any = null;
     for (const it of this.game.items ?? []) {
       if (it?.kind !== "kubb" || it.id == null) continue;
@@ -360,7 +361,7 @@ export class ModeHost {
     return best && { kubb: best.kubb };
   }
 
-  pointAt(x, y) {
+  pointAt(x: number, y: number) {
     const g = this.game.ground(x, y);
     return g ? { x: g.x, y: g.y } : null;
   }
@@ -369,7 +370,7 @@ export class ModeHost {
 
   // A mode's player done before its match is over (`doneEarly(view)`: out of a race the
   // computers play on in), at Home only: a shared pitch's match is everybody's to the end.
-  doneEarly(view) {
+  doneEarly(view: View) {
     if (!view || !this.mod.doneEarly) return false;
     if (this.game.raceSince) return false;
     return !!this.mod.doneEarly(view);

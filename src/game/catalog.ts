@@ -9,7 +9,11 @@ import extras from "./game-words.json" with { type: "json" };
 export { phrases, sentences, extras };
 
 // A word the English no longer has is left out: tools/languages.mjs lists it.
-export function add(code, words, into: any = { phrases, sentences, extras }) {
+export function add(
+  code: string,
+  words: Record<string, any>,
+  into: any = { phrases, sentences, extras },
+) {
   for (const [name, entries] of Object.entries(into))
     for (const [english, text] of Object.entries(words[name] ?? {}))
       if (text && Object.hasOwn(entries, english))

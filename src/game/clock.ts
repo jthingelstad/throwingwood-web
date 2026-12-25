@@ -33,18 +33,22 @@ export function startStamp(d: any = new Date()) {
   };
 }
 
-const asUtc = (t) =>
+const asUtc = (t: Record<string, any>) =>
   Date.UTC(t.year, t.month - 1, t.day, t.hour ?? 0, t.min ?? 0) / 60000;
 
-export function minutesOf(start, finish) {
+export function minutesOf(
+  start: Record<string, any>,
+  finish: Record<string, any> | null,
+) {
   if (!start || !finish) return null;
-  const whole = (t) => FIELDS.every((k) => Number.isFinite(t[k]));
+  const whole = (t: Record<string, any>) =>
+    FIELDS.every((k) => Number.isFinite(t[k]));
   if (!whole(start) || !whole(finish)) return null;
   const m = Math.round(asUtc(finish) - asUtc(start));
   return m >= 0 && m <= MAX_MINUTES ? m : null;
 }
 
-export function stampOn(start, nowMs = Date.now()) {
+export function stampOn(start: Record<string, any>, nowMs = Date.now()) {
   if (!start || !Number.isFinite(start.utcOffset)) return null;
   const t = new Date(nowMs + start.utcOffset * 60000);
   const at = {

@@ -69,18 +69,20 @@ export const DEVICE_CLASSES = Object.freeze([
 export const LEVELS = Object.freeze(["kid", "beginner", "club", "pro"]);
 export const PRESSURES = Object.freeze(["normal", "warning", "critical"]);
 
-const int = (lo, hi) => (v) => Number.isInteger(v) && v >= lo && v <= hi;
-const num = (lo, hi) => (v) =>
+const int = (lo: number, hi: number) => (v: number) =>
+  Number.isInteger(v) && v >= lo && v <= hi;
+const num = (lo: number, hi: number) => (v: any) =>
   typeof v === "number" && Number.isFinite(v) && v >= lo && v <= hi;
-const bool = (v) => typeof v === "boolean";
-const oneOf = (list) => (v) => list.includes(v);
-const token = (re) => (v) => typeof v === "string" && re.test(v);
+const bool = (v: boolean | number | string) => typeof v === "boolean";
+const oneOf = (list: readonly string[]) => (v: string) => list.includes(v);
+const token = (re: RegExp) => (v: string) =>
+  typeof v === "string" && re.test(v);
 
 // Every field `context` may carry, and what it may hold.
 // A tag in its one form (src/net/tags.ts TAG_RULES): "#" and 8 of its alphabet.
 const MATCH_TAG = /^#[23456789ABCDEFGHJKMNPQRSTVWXYZ]{8}$/;
 
-export const CONTEXT_FIELDS = Object.freeze({
+export const CONTEXT_FIELDS: Record<string, any> = Object.freeze({
   since: int(0, 1e11), // ms since the page loaded or the app launched
   hidden: bool, // the page or app was in the background
   online: bool, // the device said it was online
@@ -93,10 +95,10 @@ export const CONTEXT_FIELDS = Object.freeze({
   turn: int(0, 9999),
   side: oneOf(["A", "B"]), // whose turn
   actions: int(0, 100000), // actions in the match so far
-  settings: (v) => settingsProblem(v) === null, // settings that change play
+  settings: (v: Record<string, any>) => settingsProblem(v) === null, // settings that change play
   osVersion: token(/^\d{1,3}(\.\d{1,3}){0,2}$/), // the apps' OS version
   device: oneOf(DEVICE_CLASSES), // the device's class, never its model
-  viewport: (v) =>
+  viewport: (v: { h: number; w: number }) =>
     v !== null &&
     typeof v === "object" &&
     !Array.isArray(v) &&
@@ -114,7 +116,7 @@ export const CONTEXT_FIELDS = Object.freeze({
   gameTag: token(MATCH_TAG),
 });
 
-function settingsProblem(v) {
+function settingsProblem(v: Record<string, any>) {
   if (v === null || typeof v !== "object" || Array.isArray(v))
     return "`settings` must be an object";
   const keys = Object.keys(v);
@@ -130,7 +132,7 @@ function settingsProblem(v) {
 }
 
 // Why a `context` is refused, or null.
-export function contextProblem(c) {
+export function contextProblem(c: Record<string, any>) {
   if (c === null || typeof c !== "object" || Array.isArray(c))
     return "`context` must be an object";
   for (const [k, v] of Object.entries(c)) {
@@ -142,7 +144,7 @@ export function contextProblem(c) {
 }
 
 // Why `crumbs` are refused, or null.
-export function crumbsProblem(list) {
+export function crumbsProblem(list: { k: string; n: string; t: number }[]) {
   if (!Array.isArray(list)) return "`crumbs` must be a list";
   if (list.length > DETAIL_LIMITS.crumbs)
     return `\`crumbs\` holds at most ${DETAIL_LIMITS.crumbs}`;
@@ -170,10 +172,10 @@ export const PLACEHOLDER_NAME = /^(Team [AB]|Player [AB]\d{1,2})$/;
 export const PLACEHOLDER_ID = /^p[ab][a-z]{1,2}$/;
 export const PLACEHOLDER_KEY = /^member\d{1,3}$/;
 const LETTERS = "abcdefghijklmnopqrstuvwxyz";
-const placeId = (side, i) =>
+const placeId = (side: string, i: number) =>
   `p${side.toLowerCase()}${i < 26 ? LETTERS[i] : LETTERS[Math.floor(i / 26) - 1] + LETTERS[i % 26]}`;
 
-const parse = (text) => {
+const parse = (text: string) => {
   try {
     return typeof text === "string" ? JSON.parse(text) : null;
   } catch {
@@ -182,7 +184,7 @@ const parse = (text) => {
 };
 
 // The team lists a snapshot names: its options' and its game's.
-function teamsOf(snap) {
+function teamsOf(snap: Record<string, any>) {
   const out: any[] = [];
   if (snap?.opts?.teams) out.push(snap.opts.teams);
   if (snap?.save?.game?.teams) out.push(snap.save.game.teams);
@@ -190,7 +192,7 @@ function teamsOf(snap) {
 }
 
 // The swaps for the names, ids and member ids in these snapshots: [original, placeholder].
-export function placeholderSwaps(snapshots) {
+export function placeholderSwaps(snapshots: Record<string, any>[]) {
   const names = new Map<any, any>();
   const ids = new Map<any, any>();
   const keys = new Map<any, any>();
@@ -202,7 +204,7 @@ export function placeholderSwaps(snapshots) {
         const players = Array.isArray(t.players) ? t.players : [];
         if (typeof t.name === "string" && !names.has(t.name))
           names.set(t.name, `Team ${side}`);
-        players.forEach((p, i) => {
+        players.forEach((p: Record<string, any>, i: number) => {
           if (typeof p?.name === "string" && !names.has(p.name))
             names.set(p.name, `Player ${side}${i + 1}`);
           if (typeof p?.id === "string" && !ids.has(p.id))
@@ -219,8 +221,8 @@ export function placeholderSwaps(snapshots) {
 }
 
 const WORD = "[\\p{L}\\p{N}_]";
-const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const longestFirst = (swaps) =>
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const longestFirst = (swaps: string[][]) =>
   [...swaps].sort((a, b) => b[0].length - a[0].length);
 
 // Where the engine's JSON holds a player's name or id (its snapshot, and session/namecheck.lua
@@ -248,24 +250,26 @@ const IDENTITY_OBJECTS = new Set(["inkast", "inkastAt"]);
 // engine keeps one (IDENTITY_VALUES, IDENTITY_OBJECTS), and each name standing as a whole
 // word inside any other string (a line of the score sheet: "Oak Owls resigned: Mighty
 // Moose wins"). Nothing else is touched: numbers keep their text, so the hash holds.
-export function swapTokens(text, swaps) {
+export function swapTokens(text: string, swaps: string[][]) {
   const src = String(text);
   const ordered = longestFirst(swaps);
   const exact = new Map(
     ordered.map(([from, to]) => [JSON.stringify(from), JSON.stringify(to)]),
   );
-  const inner = ordered
+  const inner: [RegExp, string][] = ordered
     .filter(([from, to]) => from.length >= 2 && PLACEHOLDER_NAME.test(to))
-    .map(([from, to]) => [
+    .map(([from, to]): [RegExp, string] => [
       new RegExp(
         `(?<!${WORD})${escapeRe(JSON.stringify(from).slice(1, -1))}(?!${WORD})`,
         "gu",
       ),
       JSON.stringify(to).slice(1, -1),
     ]);
-  const words = (lit) => inner.reduce((t, [re, to]) => t.replace(re, to), lit);
+  const words = (lit: string) =>
+    inner.reduce((t, [re, to]) => t.replace(re, to), lit);
   const stack: any[] = []; // { obj, at: the key it stands under, key: the last key read, wantKey }
-  const under = (top) => (top ? (top.obj ? top.key : top.at) : null);
+  const under = (top: Record<string, any> | undefined) =>
+    top ? (top.obj ? top.key : top.at) : null;
   let out = "";
   let i = 0;
   while (i < src.length) {
@@ -311,9 +315,9 @@ export function swapTokens(text, swaps) {
 }
 
 // Every string in JSON text, keys too, as parsed (escapes read).
-function stringsOf(text) {
+function stringsOf(text: string) {
   const out: any[] = [];
-  const walk = (x) => {
+  const walk = (x: Record<string, any>) => {
     if (typeof x === "string") out.push(x);
     else if (Array.isArray(x)) x.forEach(walk);
     else if (x && typeof x === "object")
@@ -332,7 +336,7 @@ function stringsOf(text) {
 
 // Whether an original name or id is still anywhere in the text as a word, in any case:
 // then that part is not sent.
-export function leaks(text, swaps) {
+export function leaks(text: string, swaps: string[][]) {
   const res = swaps
     .filter(([from]) => from.length >= 2)
     .map(
@@ -375,7 +379,7 @@ export function placeholderGame({
     const nowText = typeof now === "string" ? now : (trail.now ?? null);
     const start = typeof trail.start === "string" ? trail.start : null;
     const swaps = placeholderSwaps([parse(start), parse(nowText)]);
-    const put = (key, text) => {
+    const put = (key: string, text: string) => {
       if (typeof text !== "string") return;
       const out = swapTokens(text, swaps);
       if (leaks(out, swaps)) cut.push(`${key}-names`);
@@ -397,11 +401,14 @@ export function placeholderGame({
   return fitGame(game);
 }
 
-const size = (x) => JSON.stringify(x).length;
+const size = (x: Record<string, any>) => JSON.stringify(x).length;
 
 // The game cut to DETAIL_LIMITS.gameBytes: start and actions first (the snapshot now
 // still shows the moment), then the snapshot now; practice drops its oldest steps.
-export function fitGame(game, max = DETAIL_LIMITS.gameBytes) {
+export function fitGame(
+  game: Record<string, any>,
+  max = DETAIL_LIMITS.gameBytes,
+) {
   if (!game) return null;
   const g: Record<string, any> = { ...game, cut: [...(game.cut ?? [])] };
   if (size(g) > max && g.start !== undefined) {
@@ -436,7 +443,10 @@ const GAME_FIELDS = [
 // snapshot must be a placeholder, every player id and member id too, and a thrower
 // action names a placeholder id; practice's options and steps hold only numbers,
 // booleans and short lower-case tokens.
-export function gameProblem(g, max = DETAIL_LIMITS.gameBytes) {
+export function gameProblem(
+  g: Record<string, any>,
+  max = DETAIL_LIMITS.gameBytes,
+) {
   if (g === null || typeof g !== "object" || Array.isArray(g))
     return "`game` must be an object";
   for (const k of Object.keys(g))
@@ -491,7 +501,7 @@ export function gameProblem(g, max = DETAIL_LIMITS.gameBytes) {
   return null;
 }
 
-function snapshotNamesProblem(snap) {
+function snapshotNamesProblem(snap: Record<string, any>) {
   for (const teams of teamsOf(snap))
     for (const side of ["A", "B"]) {
       const t = teams?.[side];
@@ -512,7 +522,7 @@ function snapshotNamesProblem(snap) {
 
 // Options or a step of practice: an object of numbers, booleans, short tokens and such
 // objects or lists, never free text.
-function plainProblem(x, depth = 0) {
+function plainProblem(x: any, depth = 0): string | null {
   if (depth > 4) return "too deep";
   if (x === null || typeof x === "boolean" || num(-1e9, 1e9)(x)) return null;
   if (typeof x === "string")

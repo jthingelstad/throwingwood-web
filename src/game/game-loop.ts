@@ -11,7 +11,7 @@ export class GameLoop {
   declare pageHidden: any;
   declare poll: any;
 
-  constructor(game, tune) {
+  constructor(game: Record<string, any>, tune: any) {
     this.game = game;
     this.tune = tune;
     this.running = false;
@@ -34,7 +34,7 @@ export class GameLoop {
     if (this.running) return;
     this.running = true;
     this.lastT = performance.now();
-    const step = (now) => {
+    const step = (now: number) => {
       if (!this.running) return;
       this.raf = requestAnimationFrame(step);
       if (document.hidden) {

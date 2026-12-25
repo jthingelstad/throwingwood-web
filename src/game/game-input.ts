@@ -19,7 +19,7 @@ import {
 
 // One listener for the page. Home and standalone cards have no GameLoop.
 // A running pitch takes over polling before advancing the meter each frame.
-export function gameInput(ui) {
+export function gameInput(ui: Record<string, any>) {
   const read = controllerReader();
   const root = document.documentElement;
   let game: any = null,
@@ -33,7 +33,7 @@ export function gameInput(ui) {
   badge.setAttribute("aria-hidden", "true");
   badge.hidden = true;
   document.body.append(badge);
-  function use(next) {
+  function use(next: any) {
     if (family === next) return;
     family = next;
     if (!family) {
@@ -56,7 +56,7 @@ export function gameInput(ui) {
           "--key-" + action,
           JSON.stringify(glyph(next, action) ?? ""),
         );
-      badge.textContent = glyph(next, "select");
+      badge.textContent = glyph(next, "select") as string;
     }
     try {
       if (next) sessionStorage.setItem("kubb:input", next);
@@ -83,7 +83,7 @@ export function gameInput(ui) {
   document.addEventListener("focusin", (e) => {
     tabbed = tabbing ? e.target : null;
   });
-  function letGo(e) {
+  function letGo(e: Record<string, any>) {
     const t = e.target;
     if (
       e.repeat ||
@@ -101,7 +101,7 @@ export function gameInput(ui) {
     t.blur();
   }
 
-  function back(layer) {
+  function back(layer: Record<string, any>) {
     if (checking()) {
       backFromCheck();
       return true;
@@ -115,7 +115,7 @@ export function gameInput(ui) {
     else ui.querySelector(".menu-btn")?.click();
     return true;
   }
-  function key(e) {
+  function key(e: KeyboardEvent & { target: any }) {
     if (!e.isTrusted || e.metaKey || e.altKey || e.ctrlKey) return;
     use("keys");
     const action = menuKeys[e.code];
@@ -200,7 +200,7 @@ export function gameInput(ui) {
     true,
   );
 
-  function onPitch(sample) {
+  function onPitch(sample: Record<string, any>) {
     const { actions, aim, stand, time } = sample;
     const act = actions[0];
     if (act === "view") {
@@ -249,7 +249,7 @@ export function gameInput(ui) {
           items: game.items,
           aim: game.out.aim,
           kingShot: game.need?.setup?.kingShot,
-          screenOf: (p) => game.screenOf(p),
+          screenOf: (p: Record<string, any>) => game.screenOf(p),
         },
         act === "targetLeft" ? -1 : 1,
       );
@@ -266,7 +266,7 @@ export function gameInput(ui) {
     game.punishMove(p.x + 0.05 * dx, p.y + 0.05 * dy, true);
   }
 
-  function dispatch(sample, layer) {
+  function dispatch(sample: Record<string, any>, layer: any) {
     use(sample.family);
     const action = sample.actions[0];
     if (
@@ -359,7 +359,7 @@ export function gameInput(ui) {
     requestAnimationFrame(standalone);
   }
   requestAnimationFrame(standalone);
-  return (g) => {
+  return (g: Record<string, any>) => {
     game = g;
     g.loop.poll = frame;
   };

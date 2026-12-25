@@ -26,6 +26,8 @@
 //   const clip = actionClip(need, a);   // { need, i, final, items(u) } or null
 //   const clips = settledClips(n.setup.settled);                // the engine's own
 //   clip.items(u)                        // the pieces at u (0 to 1) of the clip
+import type { RaiseNeed } from "./types.ts";
+import type { Action, Need, Pose, Settled, Turn } from "../engine/answers.ts";
 import { poseItem, settleItems } from "./scenes.ts";
 import { tiltItem } from "./raise-touch.ts";
 
@@ -52,11 +54,11 @@ export function liftPace(of = 1) {
 }
 
 // The tip's ease: slow off the ground, quicker at the top, as a hand lifts it.
-const ease = (u) => u * u * (3 - 2 * u);
+const ease = (u: number) => u * u * (3 - 2 * u);
 
 // A seat (engine 1.0.0's `seat` on a settled entry: { qw, qx, qy, qz }, the orientation
 // a kubb stands at in the next throw's world, in the entry's frame), or null.
-export function seatOf(seat) {
+export function seatOf(seat: Turn | undefined) {
   if (!seat || typeof seat !== "object") return null;
   const { qw, qx, qy, qz } = seat;
   return [qw, qx, qy, qz].every(Number.isFinite) ? { qw, qx, qy, qz } : null;
@@ -64,7 +66,13 @@ export function seatOf(seat) {
 
 // A standing item turned k of the way (0 to 1) from plumb onto its seat (a few degrees,
 // so a normalised blend is as good as a slerp), or the item itself without one.
-export function seated(item, seat, k = 1, restZ, floor = 0) {
+export function seated(
+  item: Record<string, any>,
+  seat: Turn | null,
+  k = 1,
+  restZ: number | undefined,
+  floor = 0,
+) {
   if (!(k > 0)) return item;
   const t = Math.min(1, k);
   if (Number.isFinite(restZ)) {
@@ -84,7 +92,7 @@ export function seated(item, seat, k = 1, restZ, floor = 0) {
     0
       ? -1
       : 1;
-  const q = ["qw", "qx", "qy", "qz"].map(
+  const q = (["qw", "qx", "qy", "qz"] as const).map(
     (c) => item[c] * (1 - t) + s * seat[c] * t,
   );
   const n = Math.hypot(...q) || 1;
@@ -107,10 +115,10 @@ const SEAT_HALF = [0.035, 0.035, 0.075];
 // its `seat` (engine 1.0.0), settling onto it as it slides home.
 // reduced: no tipping, lying for the first half and standing for the second.
 export function liftKubb(
-  need,
-  i,
-  final,
-  u,
+  need: RaiseNeed,
+  i: number,
+  final: Pose,
+  u: number,
   {
     reduced = false,
     seat = null,
@@ -142,7 +150,7 @@ export function liftKubb(
 // default), and the kubb the engine named among the others, lying where it lies. The
 // need as it is for the engine's own kubb, an unknown id, or a need with no `lying`
 // (engine 1.0).
-export function raiseNeedFor(need, id) {
+export function raiseNeedFor(need: Need, id: string) {
   if (!need || need.kind !== "raise" || !id || id === need.kubb) return need;
   const e = (need.lying || []).find((l) => l?.id === id);
   if (!e) return need;
@@ -161,7 +169,7 @@ export function raiseNeedFor(need, id) {
   };
 }
 
-export function raiseEnd(need, action) {
+export function raiseEnd(need: Need, action: Action) {
   if (action?.kubb) need = raiseNeedFor(need, action.kubb);
   if (!need || need.kind !== "raise" || !need.pose) return null;
   const choices = need.choices || [];
@@ -172,13 +180,15 @@ export function raiseEnd(need, action) {
   const c =
     byWhich || choices[(action?.choice ?? need.default ?? 1) - 1] || choices[0];
   if (!c?.pose) return null;
-  let i = (need.ends || []).findIndex((e) => e.which === c.which);
+  let i = (need.ends || []).findIndex(
+    (e: Record<string, any>) => e.which === c.which,
+  );
   if (i < 0) i = 0;
   return { i, final: { ...c.pose, standing: true } };
 }
 
 // The clip of a raise action applied to `need` (the raise as it stood before).
-export function actionClip(need, action, opts: any = {}) {
+export function actionClip(need: Need, action: Action, opts: any = {}) {
   if (action?.kubb) need = raiseNeedFor(need, action.kubb);
   const end = raiseEnd(need, action);
   if (!end) return null;
@@ -194,7 +204,7 @@ export function actionClip(need, action, opts: any = {}) {
     i: ti,
     final,
     footprints: hasEnds
-      ? ends.map((e, k) => ({
+      ? ends.map((e: Record<string, any>, k: number) => ({
           x: e.pose.x,
           y: e.pose.y,
           angle: e.pose.angle,
@@ -202,9 +212,9 @@ export function actionClip(need, action, opts: any = {}) {
           allowed: e.ok !== false,
         }))
       : [],
-    items(u) {
+    items(u: number) {
       const items = settleItems(need, null);
-      items.push(liftKubb(tipNeed, ti, final, u, opts));
+      items.push(liftKubb(tipNeed as RaiseNeed, ti, final, u, opts));
       return items;
     },
   };
@@ -238,7 +248,7 @@ export function actionClip(need, action, opts: any = {}) {
 // too, in that same frame, with the list's other kubbs lying before their turn and
 // standing after it.
 export function settledClips(
-  settled,
+  settled: any | undefined,
   {
     around = [],
     reduced = false,
@@ -247,7 +257,7 @@ export function settledClips(
 ) {
   const list = Array.isArray(settled?.list) ? settled.list : [];
   const done = list
-    .map((e) => {
+    .map((e: Record<string, any>) => {
       if (e?.kind === "raise" && e.lying && e.standing)
         return {
           e,
@@ -269,15 +279,18 @@ export function settledClips(
     })
     .filter(Boolean);
   if (!done.length) return [];
-  const frameOf = (e) => (e.frame === "world" ? "A" : (e.frame ?? e.side));
-  const ids = new Set(done.map((d) => d.e.id));
+  const frameOf = (e: Settled) =>
+    e.frame === "world" ? "A" : (e.frame ?? e.side);
+  const ids = new Set(done.map((d: any) => d.e.id));
   const rest = (around || []).filter((it) => it && !ids.has(it.id));
   const stakes = rest.filter((it) => it.kind === "stake");
-  return done.map((d, k) => {
+  return done.map((d: any, k: number) => {
     // a need of the raise view's shape: the kubb lying, no footprints (tiltItem tips
     // it toward its end along its own axis)
     const frame = frameOf(d.e);
-    const height = heightAt ? (x, y) => heightAt(frame, x, y) : undefined;
+    const height = heightAt
+      ? (x: number, y: number) => heightAt(frame, x, y)
+      : undefined;
     const need = {
       kind: "raise",
       side: d.e.side,
@@ -292,7 +305,7 @@ export function settledClips(
       i: d.i,
       final: d.final,
       footprints: [],
-      items(u) {
+      items(u: number) {
         const kubb = liftKubb(need, d.i, d.final, u, {
           reduced,
           seat: d.seat,
@@ -300,10 +313,10 @@ export function settledClips(
           height,
         });
         // an earlier entry's kubb at its seat, where it shares this entry's frame
-        const sat = (id, item) => {
-          const j = done.findIndex((o) => o.e.id === id);
-          return j >= 0 && j < k && frameOf(done[j].e) === frame
-            ? seated(item, done[j].seat, 1, done[j].e.restZ)
+        const sat = (id: string, item: Record<string, any>) => {
+          const j = done.findIndex((o: any) => o.e.id === id);
+          return j >= 0 && j < k && frameOf(done[j]!.e) === frame
+            ? seated(item, done[j]!.seat, 1, done[j]!.e.restZ)
             : item;
         };
         if (Array.isArray(d.e.others)) {
@@ -325,7 +338,7 @@ export function settledClips(
         const items = rest.slice();
         for (let j = 0; j < done.length; j++) {
           if (j === k) continue;
-          const o = done[j];
+          const o = done[j]!;
           if (j < k) items.push(sat(o.e.id, poseItem(o.e.id, "kubb", o.final)));
           // a punishment kubb is not on the pitch before it is placed
           else if (!o.placed) items.push(poseItem(o.e.id, "kubb", o.lying));

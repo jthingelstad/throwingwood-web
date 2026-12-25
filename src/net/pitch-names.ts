@@ -39,6 +39,8 @@
 //      pitchNameShown(name)                   is it a name to show (typed)
 //      pitchNameOf(doc)                       the name to show, or null
 //      withPitchName(doc, name)               the document with it (lobbyOf), or null
+import type { Names } from "../game/names.ts";
+import type { Doc } from "./types.ts";
 import { compareMinor } from "../engine/registry.ts";
 import { roomCall } from "./room-engine.ts";
 import { lobbyOf } from "./lobby.ts";
@@ -48,7 +50,7 @@ export const THEMES_FROM = "2.1";
 // The first engine that takes typed names (3.0, its core/typednames).
 export const TYPED_FROM = "3.0";
 
-export function themedEngine(mm) {
+export function themedEngine(mm: string | null) {
   if (typeof mm !== "string" || !/^\d+\.\d+$/.test(mm)) return false;
   return compareMinor(mm, THEMES_FROM) >= 0;
 }
@@ -72,7 +74,7 @@ export function themesSafe({
   );
 }
 
-const typedEngine = (mm) =>
+const typedEngine = (mm: string | null) =>
   typeof mm === "string" &&
   /^\d+\.\d+$/.test(mm) &&
   compareMinor(mm, TYPED_FROM) >= 0;
@@ -96,7 +98,13 @@ export function typedSafe({
 
 // `safe` themesSafe, `typed` typedSafe. A name the engine does not make (a typed one)
 // goes as it is only when `typed`; names.classic gives its fallback otherwise.
-export function pitchSafeName(names, kind, text, safe, typed = false) {
+export function pitchSafeName(
+  names: Names,
+  kind: string,
+  text: string,
+  safe: boolean,
+  typed = false,
+) {
   if (typeof text !== "string") return text;
   if (!names.passes(kind, text))
     return typed ? text : names.classic(kind, text);
@@ -112,7 +120,7 @@ export function pitchSafeName(names, kind, text, safe, typed = false) {
 // ("Club Bot", engine 3.0.3: `bot(name)`) stays; anything else is "Player n"
 // (`fallback(n)`).
 export function checkedLineup(
-  lu,
+  lu: Record<string, any>,
   {
     members = [],
     passing,
@@ -143,12 +151,13 @@ export function checkedLineup(
   });
   const players: Record<string, any> = {};
   for (const s of ["A", "B"])
-    players[s] = (lu.players[s] ?? []).map((p, k) =>
-      passes(p.name) ||
-      (p.cpu && bot(p.name)) ||
-      (!p.cpu && typed.get(p.id) === p.name)
-        ? p
-        : { ...p, name: fallback(k + 1) },
+    players[s] = (lu.players[s] ?? []).map(
+      (p: Record<string, any>, k: number) =>
+        passes(p.name) ||
+        (p.cpu && bot(p.name)) ||
+        (!p.cpu && typed.get(p.id) === p.name)
+          ? p
+          : { ...p, name: fallback(k + 1) },
     );
   return { ...lu, players };
 }
@@ -157,11 +166,11 @@ export function checkedLineup(
 // signed-in player plays under their card's name (Jamie, 2026-12-10: "All account
 // holders use their username"), whatever their me.name says (a classic stand-in sent
 // before the pitch was known to take typed names).
-export function withCardNames(lu, cards) {
+export function withCardNames(lu: Record<string, any>, cards: Map<any, any>) {
   if (!lu || !cards?.size) return lu;
   const players: Record<string, any> = {};
   for (const s of ["A", "B"])
-    players[s] = (lu.players[s] ?? []).map((p) =>
+    players[s] = (lu.players[s] ?? []).map((p: Record<string, any>) =>
       !p.cpu && cards.has(p.id) && cards.get(p.id) !== p.name
         ? { ...p, name: cards.get(p.id) }
         : p,
@@ -171,11 +180,11 @@ export function withCardNames(lu, cards) {
 
 // The lineup for a match on `mm`: an engine before 3.0 takes no typed name, so each
 // becomes its stand-in in the engine's words (pitchSafeName, names.classic).
-export function lineupFor(lu, mm, names) {
+export function lineupFor(lu: any, mm: string, names: Names): any {
   if (!lu || typedEngine(mm)) return lu;
   const players: Record<string, any> = {};
   for (const s of ["A", "B"])
-    players[s] = (lu.players[s] ?? []).map((p) =>
+    players[s] = (lu.players[s] ?? []).map((p: Record<string, any>) =>
       names.passes("player", p.name)
         ? p
         : { ...p, name: names.classic("player", p.name) },
@@ -189,7 +198,11 @@ export const PITCH_NAME_KEY = "pitchName";
 
 // A name for the scene, from the maker's seed; `current` ({ first, second } parts)
 // with both open, so SPIN AGAIN changes both words where it can.
-export function spinPitchName(scene, seed, current: any = null) {
+export function spinPitchName(
+  scene: string,
+  seed: number,
+  current: any = null,
+) {
   try {
     const args: Record<string, any> = { scene, seed };
     if (current?.first && current?.second) {
@@ -202,7 +215,7 @@ export function spinPitchName(scene, seed, current: any = null) {
   }
 }
 
-export function pitchNameOk(name) {
+export function pitchNameOk(name: string) {
   if (typeof name !== "string" || !name) return false;
   try {
     return roomCall("checkName", { name })?.ok === true;
@@ -213,7 +226,7 @@ export function pitchNameOk(name) {
 
 // A pitch name to show: one the engine's pitch.checkName takes as typed (3.0.1), never
 // one it makes from a scene's words (Jamie, 2026-12-10: "Never the name generator").
-export function pitchNameShown(name) {
+export function pitchNameShown(name: string | undefined) {
   if (typeof name !== "string" || !name) return false;
   try {
     const r = roomCall("checkName", { name });
@@ -228,8 +241,11 @@ export function pitchNameShown(name) {
 // name from outside is (docs/MULTIPLAYER.md "Names"). The pitch's name by pitch.checkName,
 // the host's by names.check (`check`, the page engine's call); either refused is null,
 // and the gate's words fall back to "the host".
-export function pinPitchShown(pitch, check) {
-  const name = pitchNameShown(pitch?.name) ? pitch.name : null;
+export function pinPitchShown(
+  pitch: Record<string, any> | null,
+  check: (...args: any[]) => any,
+) {
+  const name = pitchNameShown(pitch?.name) ? pitch!.name : null;
   let host: any = null;
   if (typeof pitch?.host === "string" && pitch.host) {
     try {
@@ -237,7 +253,10 @@ export function pinPitchShown(pitch, check) {
         document: {},
         members: [{ id: "host", me: { name: pitch.host } }],
       });
-      if (out?.allowed === true && out.names?.some((n) => n.ok))
+      if (
+        out?.allowed === true &&
+        out.names?.some((n: Record<string, any>) => n.ok)
+      )
         host = pitch.host;
     } catch {
       // not judged: not shown
@@ -249,7 +268,7 @@ export function pinPitchShown(pitch, check) {
 // The name to show for a pitch's document: a house pitch's fixed name, else the
 // document's `pitchName` when it is a typed one (pitchNameShown), else null: the pitch
 // goes by its tag.
-export function pitchNameOf(doc) {
+export function pitchNameOf(doc: Doc) {
   const level = doc?.house?.level;
   if (typeof level === "string") {
     try {
@@ -265,7 +284,7 @@ export function pitchNameOf(doc) {
 
 // The document with the pitch's name; null when nothing changes, the name is not one,
 // or a match runs (the host's other writes keep to the lobby, as setOptions does).
-export function withPitchName(doc, name) {
+export function withPitchName(doc: Doc, name: string) {
   if (!pitchNameOk(name)) return null;
   const d = lobbyOf(doc);
   if (d.started || d.house || d[PITCH_NAME_KEY] === name) return null;

@@ -2,6 +2,7 @@
 // and the pitch's own, teams and computer seats, the game's options, the names shown on
 // each seat, and drawing it (src/ui/lobby.ts). Methods of Pitch (src/net/pitch.ts mixes
 // them in), so `this` is the pitch.
+import type { Doc, Member } from "./types.ts";
 import type { Pitch } from "./pitch.ts";
 import { phrase, sentence } from "../game/translate.ts";
 import { botName } from "../ui/bot-words.ts";
@@ -47,7 +48,7 @@ export class PitchLobby {
 
   // The lobby document through fn, compare-and-set (pitch.update), with the errors
   // turned into a word in the lobby; resolves the result or null.
-  async write(this: Pitch, fn) {
+  async write(this: Pitch, fn: (...args: any[]) => any) {
     try {
       return await this.room.update(fn);
     } catch (err) {
@@ -62,13 +63,13 @@ export class PitchLobby {
 
   // A name picked in the lobby's name row: kept on the device, which tells
   // nameChanged.
-  setName(this: Pitch, text) {
+  setName(this: Pitch, text: string) {
     if (text == null) return;
     this.game.setPlayerName(text);
   }
 
   // The device's name changed (MENU, or picked in the lobby).
-  nameChanged(this: Pitch, v) {
+  nameChanged(this: Pitch, v: any) {
     const name = v;
     this.lobby?.setName(name);
     this.welcome?.setName(name);
@@ -97,13 +98,13 @@ export class PitchLobby {
       engine: this.roomEngine().engine,
       members: r.members,
       you: r.you,
-      carriedOf: (m) => carriedBy(m.me),
+      carriedOf: (m: Record<string, any>) => carriedBy(m.me),
     });
   }
 
   // The device's name as this browser sends it onto the pitch: in classic words
   // (names.fallback) unless themesSafe.
-  wireName(this: Pitch, text, kind = "player") {
+  wireName(this: Pitch, text: string, kind = "player") {
     return pitchSafeName(
       this.names,
       kind,
@@ -122,7 +123,7 @@ export class PitchLobby {
       engine: this.roomEngine().engine,
       members: r.members,
       you: r.you,
-      carriedOf: (m) => carriedBy(m.me),
+      carriedOf: (m: Record<string, any>) => carriedBy(m.me),
     });
   }
 
@@ -163,7 +164,9 @@ export class PitchLobby {
     const n = this.replay?.data?.n ?? this.local?.n;
     const t =
       this.replay?.data?.tag ??
-      (n ? this.pitchGames?.find?.((l) => l.n === n)?.tag : null);
+      (n
+        ? this.pitchGames?.find?.((l: Record<string, any>) => l.n === n)?.tag
+        : null);
     return readTag(t) === t ? t : null;
   }
 
@@ -174,12 +177,12 @@ export class PitchLobby {
 
   // The person's throw changed (Settings, MENU, the lobby): me.throw, null for Standard
   // (a merge: the field goes when it is null).
-  throwChanged(this: Pitch, t) {
+  throwChanged(this: Pitch, t: string) {
     this.lobby?.setThrow?.(t);
     this.room?.setMe({ throw: t === "standard" ? null : t });
   }
 
-  async pickTeam(this: Pitch, side) {
+  async pickTeam(this: Pitch, side: string) {
     const doc = this.room.doc;
     const full = side && lobbyOf(doc).teams[side].length >= 6;
     const r = await this.write((d) => joinTeam(d, this.you, side));
@@ -192,7 +195,7 @@ export class PitchLobby {
   // team change, through the engine's reducers; each says what it did once to a screen
   // reader (docs/SYSTEM.md "Computer seats").
 
-  async addSeat(this: Pitch, side, level = "club") {
+  async addSeat(this: Pitch, side: string, level = "club") {
     if (!this.room?.isHost() || this.mode !== "lobby") return;
     // no name and no seed (engine 3.0.3): the seat has none in the document, and the
     // lineup names it ("Club Bot", or a generated name while a member takes none)
@@ -214,25 +217,33 @@ export class PitchLobby {
     if (id) this.lobby.announce(SEAT_SAYS.add(this.seatName(id), side, level));
   }
 
-  async seatLevel(this: Pitch, id, level) {
+  async seatLevel(this: Pitch, id: string, level: any) {
     if (!this.room?.isHost() || this.mode !== "lobby") return;
     const r = await this.write((d) => setComputerLevel(d, id, level));
     this.renderLobby();
     if (r) this.lobby.announce(SEAT_SAYS.level(this.seatName(id), level));
   }
 
-  async moveSeat(this: Pitch, id, side, index, how) {
+  async moveSeat(
+    this: Pitch,
+    id: string,
+    side: string,
+    index: number,
+    how: string,
+  ) {
     if (!this.room?.isHost() || this.mode !== "lobby") return;
     const r = await this.write((d) => moveComputer(d, id, side, index));
     this.renderLobby();
     if (!r) return;
     const name = this.seatName(id);
     this.lobby.announce(
-      how === "across" ? SEAT_SAYS.across(name, side) : SEAT_SAYS[how]?.(name),
+      how === "across"
+        ? SEAT_SAYS.across(name, side)
+        : (SEAT_SAYS as Record<string, any>)[how]?.(name),
     );
   }
 
-  async removeSeat(this: Pitch, id) {
+  async removeSeat(this: Pitch, id: string) {
     if (!this.room?.isHost() || this.mode !== "lobby") return;
     const name = this.seatName(id);
     const r = await this.write((d) => removeComputer(d, id));
@@ -243,9 +254,9 @@ export class PitchLobby {
   // A seat's name as the lobby shows it: the lineup's (engine 3.0.3: "Club Bot" by its
   // level, a kept generated name, or one rolled from the seat while a member takes no
   // bot names), when it passes the engine's check; else the level's bot words.
-  seatName(this: Pitch, id) {
+  seatName(this: Pitch, id: string) {
     const p = (this.lobbyLineup()?.players?.[this.seatSide(id)] ?? []).find(
-      (x) => x.cpu && x.id === id,
+      (x: Record<string, any>) => x.cpu && x.id === id,
     );
     const n = p?.name;
     // "Computer" (a 1.13 or 2.1 pitch's seat with no name) is shown as its level's bot
@@ -258,7 +269,7 @@ export class PitchLobby {
     return botName(this.room?.doc?.computers?.[id]?.level);
   }
 
-  seatSide(this: Pitch, id) {
+  seatSide(this: Pitch, id: string) {
     const t = lobbyOf(this.room?.doc).teams ?? {};
     return t.A?.includes(id) ? "A" : "B";
   }
@@ -284,7 +295,7 @@ export class PitchLobby {
     return value;
   }
 
-  async setOption(this: Pitch, k, v) {
+  async setOption(this: Pitch, k: string, v: string) {
     // the scene is the pitch's, chosen when it was made (2.1.2; src/ui/make-pitch.ts)
     if (!this.room.isHost() || k === "scene") return;
     const mm = this.roomEngine().engine ?? ENGINE;
@@ -308,7 +319,7 @@ export class PitchLobby {
     });
     // before engine 3.0 every write names the scene (0.14): the engine holds the
     // surface and set to it; 3.0 is sent the game's options alone (gameOptions)
-    return this.write((d) => {
+    return this.write((d: Doc) => {
       // Someone can join or leave between a pick and its compare-and-set.
       // A stale pick must not change the new catalogue's options.
       if (!this.room.isHost() || (this.roomEngine().engine ?? ENGINE) !== mm)
@@ -362,14 +373,14 @@ export class PitchLobby {
   // their place, "Player n" (n their place on their team, as the engine's lineup
   // numbers a player with no name; a watcher, their place on the pitch). Never the
   // text that failed. Kept per members, document and match.
-  nameOf(this: Pitch, id) {
+  nameOf(this: Pitch, id: string) {
     if (!id) return "";
     return this.shownNames().plain.get(id) ?? phrase("Someone");
   }
 
   // The same in the lobby, where two members with one name are told apart: the
   // second shows "II" (src/game/names.ts apartNames). Never a changed name.
-  lobbyNameOf(this: Pitch, id) {
+  lobbyNameOf(this: Pitch, id: string) {
     if (!id) return "";
     return this.shownNames().apart.get(id) ?? phrase("Someone");
   }
@@ -389,9 +400,14 @@ export class PitchLobby {
     try {
       const out = this.game.engine.call("names.check", {
         document: doc ?? {},
-        members: members.map((m) => ({ id: m.id, me: m.me ?? {} })),
+        members: members.map((m: Record<string, any>) => ({
+          id: m.id,
+          me: m.me ?? {},
+        })),
       });
-      const refused = new Set((out.refused ?? []).map((x) => x.from));
+      const refused = new Set(
+        (out.refused ?? []).map((x: Record<string, any>) => x.from),
+      );
       for (const n of out.names ?? [])
         if ((n.ok || n.default) && !refused.has(n.from)) passing.add(n.from);
     } catch {
@@ -410,7 +426,7 @@ export class PitchLobby {
       return c;
     const passing = this.docNames();
     const teams = doc ? lobbyOf(doc).teams : { A: [], B: [] };
-    const placeOf = (id, i) => {
+    const placeOf = (id: string, i: number) => {
       for (const s of ["A", "B"]) {
         const k = teams[s].indexOf(id);
         if (k >= 0) return k + 1;
@@ -418,7 +434,7 @@ export class PitchLobby {
       return i + 1;
     };
     const plain = new Map<any, any>();
-    members.forEach((m, i) => {
+    members.forEach((m: Record<string, any>, i: number) => {
       const n = m?.me?.name;
       // a signed-in member is their card's name (Jamie, 2026-12-10: "All account holders
       // use their username"), never the classic stand-in their me.name may carry
@@ -434,10 +450,12 @@ export class PitchLobby {
     });
     // a player of the match who has left: the match's own name for them, as checked
     for (const s of ["A", "B"])
-      (this.match?.players?.[s] ?? []).forEach((p, k) => {
-        if (p?.id && !plain.has(p.id))
-          plain.set(p.id, this.headerName(s, k, p.name));
-      });
+      (this.match?.players?.[s] ?? []).forEach(
+        (p: Record<string, any>, k: number) => {
+          if (p?.id && !plain.has(p.id))
+            plain.set(p.id, this.headerName(s, k, p.name));
+        },
+      );
     const apart = apartNames([...plain].map(([id, name]) => ({ id, name })));
     this.shownCache = { members, doc, match: this.match, plain, apart };
     return this.shownCache;
@@ -446,8 +464,8 @@ export class PitchLobby {
   // A member's card name (PROTOCOL.md 3b), when they have a card and this page's engine
   // takes the name: one the game makes, or (3.0) a typed name in the engine's shape. The
   // pitch server let it through from a signed card; the api judged it. Else null.
-  cardNameOf(this: Pitch, m) {
-    const n = cardOf(m)?.name;
+  cardNameOf(this: Pitch, m: Record<string, any>) {
+    const n = cardOf(m as Member)?.name;
     if (typeof n !== "string" || !n) return null;
     if (this.names.passes("player", n)) return n;
     return this.names.typed("player", n)?.ok ? n : null;
@@ -455,7 +473,7 @@ export class PitchLobby {
 
   // A player of the match header as shown: the document's verdict on it when the
   // header is the document's, else its default ("Player n").
-  headerName(this: Pitch, side, k, name) {
+  headerName(this: Pitch, side: string, k: number, name: string) {
     const header = this.room?.doc?.match;
     const ok =
       header?.players?.[side]?.[k]?.name === name &&
@@ -465,7 +483,7 @@ export class PitchLobby {
 
   // A side's team name as the lobby shows it: the document's when the engine passes
   // it (a generated team name), else "Team A" / "Team B".
-  teamNameOf(this: Pitch, side) {
+  teamNameOf(this: Pitch, side: string) {
     const t = this.room?.doc?.teamNames?.[side];
     return typeof t === "string" && this.docNames().has(`teamNames.${side}`)
       ? t
@@ -473,7 +491,7 @@ export class PitchLobby {
   }
 
   // The host picks a side's team name in the lobby (a side of several plays under it).
-  setTeamName(this: Pitch, side, text) {
+  setTeamName(this: Pitch, side: string, text: string) {
     if (!this.room?.isHost() || !this.names.valid("team", text).ok) return;
     const t = this.wireName(text, "team");
     this.write((d) => setTeamName(d, side, t));
@@ -485,12 +503,13 @@ export class PitchLobby {
     const r = this.room;
     if (!r?.isHost() || this.mode !== "lobby" || r.status !== "open") return;
     const l = lobbyOf(r.doc);
-    const ids = new Set(r.members.map((m) => m.id));
+    const ids = new Set(r.members.map((m: Record<string, any>) => m.id));
     for (const side of ["A", "B"]) {
       // people and computer seats together (a team of three computers plays under a
       // team name too)
       const several =
-        l.teams[side].filter((id) => ids.has(id) || isSeat(id)).length > 1;
+        l.teams[side].filter((id: string) => ids.has(id) || isSeat(id)).length >
+        1;
       const has = r.doc?.teamNames?.[side];
       if (several && !this.names.valid("team", has).ok) {
         // one write at a time, and a few tries at most should writes fail
@@ -510,12 +529,12 @@ export class PitchLobby {
 
   // The lineup with every name checked (pitch-names.ts checkedLineup): a typed name
   // stays when the engine passed it on its member, as the lobby shows it.
-  checkedLineup(this: Pitch, lu) {
+  checkedLineup(this: Pitch, lu: Record<string, any>) {
     const cards = this.cardNames();
     return checkedLineup(withCardNames(lu, cards), {
       members: this.room?.members ?? [],
       passing: this.docNames(),
-      passes: (name) => this.names.passes("player", name),
+      passes: (name: string) => this.names.passes("player", name),
       bot: (name) => this.names.isBot(name),
       fallback: playerDefault,
       cards,
@@ -534,11 +553,11 @@ export class PitchLobby {
 
   // The lineup with every name in classic words (names.fallback): for a match on an
   // engine before 2.1. A classic name, a default and a seat's rolled name stay as they are.
-  classicLineup(this: Pitch, lu) {
+  classicLineup(this: Pitch, lu: any): any {
     if (!lu) return lu;
     const players: Record<string, any> = {};
     for (const s of ["A", "B"])
-      players[s] = (lu.players[s] ?? []).map((p) => {
+      players[s] = (lu.players[s] ?? []).map((p: Record<string, any>) => {
         const name = this.names.classic("player", p.name);
         return name === p.name ? p : { ...p, name };
       });
@@ -556,25 +575,25 @@ export class PitchLobby {
       members: r.members,
       doc: r.doc,
       status: r.status,
-      nameOf: (id) => this.lobbyNameOf(id),
+      nameOf: (id: any) => this.lobbyNameOf(id),
       // the pitch's own name (a typed one, or a house pitch's) and its tag (3.0): a
       // pitch with no name goes by its tag (Jamie, 2026-12-10)
       pitchName: this.pitchName(),
       pitchTag: this.pitchTag(),
       pitchRecord: this.record,
-      teamName: (side) => this.teamNameOf(side),
-      seatName: (id) => this.seatName(id),
+      teamName: (side: any) => this.teamNameOf(side),
+      seatName: (id: any) => this.seatName(id),
       // the name says Bot itself ("Club Bot", engine 3.0.3): no bot mark beside it
-      seatIsBot: (id) => this.names.isBot(this.seatName(id)),
+      seatIsBot: (id: string) => this.names.isBot(this.seatName(id)),
       // 2.1: the others' cards and the bot mark (socialOn("pitches"))
       bots: !!this.pitches,
-      cardOf: this.pitches ? (id) => this.cardShown(id) : null,
+      cardOf: this.pitches ? (id: any) => this.cardShown(id) : null,
       // a card's line on its seat card: "Beach king · Göteborg, Sweden"
       cardLine: this.pitches
-        ? (card) => cardLine(card, this.kingNamesOf())
+        ? (card: any) => cardLine(card, this.kingNamesOf())
         : null,
       // the picture before each name (3.0): a card's avatar, a guest's grey mark
-      faceOf: this.pitches ? (id) => this.faceOf(id) : null,
+      faceOf: this.pitches ? (id: any) => this.faceOf(id) : null,
       // the next match's engine: its options are the rows (the computer's level on 0.9)
       engine: this.roomEngine().engine,
       // the owner may change the scene between games (3.0, server 32)

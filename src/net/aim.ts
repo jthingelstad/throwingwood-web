@@ -36,7 +36,8 @@ export const aimTune = {
 // The fields drawn in a straight line between samples; `arm` is an angle in degrees.
 const LINEAR = ["x", "y", "tx", "ty", "release", "tilt", "spin", "back", "mix"];
 
-const isNum = (v) => typeof v === "number" && Number.isFinite(v);
+const isNum = (v: number | undefined) =>
+  typeof v === "number" && Number.isFinite(v);
 
 export class AimSender {
   declare gapMs: number;
@@ -52,13 +53,17 @@ export class AimSender {
   }
 
   // A cast went for something else: the slot is used.
-  spend(now) {
+  spend(now: number) {
     this.last = now;
   }
 
   // The sample to send now, or null (too soon, or nothing changed). `force` sends it
   // even when unchanged and too soon: the release's frame.
-  sample(state, now, { force = false }: { force?: boolean } = {}) {
+  sample(
+    state: Record<string, any>,
+    now: number,
+    { force = false }: { force?: boolean } = {},
+  ) {
     if (!state || typeof state !== "object") return null;
     const key = JSON.stringify(state);
     if (!force) {
@@ -78,7 +83,11 @@ export class AimSender {
 }
 
 // a and b's continuous fields at u (0..1) between them; the rest a's.
-export function lerpAim(a, b, u) {
+export function lerpAim(
+  a: Record<string, any>,
+  b: Record<string, any>,
+  u: number,
+) {
   if (!b || u <= 0) return a;
   if (u >= 1) return b;
   const out: Record<string, any> = { ...a };
@@ -116,7 +125,7 @@ export class AimBuffer {
 
   // A cast from the pitch: { from, d, ts } as the pitch client gives it, and when it
   // came (this page's Date.now()).
-  push({ from, d, ts }: { from?: any; d?: any; ts?: any }, arrival) {
+  push({ from, d, ts }: { from?: any; d?: any; ts?: any }, arrival: number) {
     if (!d || d.t !== "aim" || !d.s || typeof d.s !== "object") return false;
     if (!isNum(ts)) ts = arrival;
     this.gaps.push(arrival - ts);
@@ -144,12 +153,12 @@ export class AimBuffer {
   }
 
   // The render time for `now`, in the server's time.
-  renderTime(now) {
+  renderTime(now: number) {
     return now - (this.offset ?? 0) - this.tune.delayMs;
   }
 
   // The aim to draw at `now`, or null when there is none.
-  at(now) {
+  at(now: number) {
     const list = this.samples;
     if (!list.length) return null;
     const t = this.renderTime(now);
@@ -168,7 +177,7 @@ export class AimBuffer {
 
   // How long an action relayed at server time `ts` should wait so the aim before it
   // has been drawn (0 when there is no recent aim to wait for).
-  holdFor(ts, now) {
+  holdFor(ts: number, now: number) {
     const last = this.samples.at(-1);
     if (!last || !isNum(ts) || this.offset == null) return 0;
     if (ts - last.ts > this.tune.staleMs) return 0;

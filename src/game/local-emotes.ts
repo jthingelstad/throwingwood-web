@@ -115,7 +115,7 @@ export class LocalEmotes {
       ui,
       catalog,
       mine: () => this.mine,
-      send: (id) => this.send(id),
+      send: (id: any) => this.send(id),
     });
     ui.append(this.places.el, this.bar.bar);
     this.stops = [
@@ -206,7 +206,7 @@ export class LocalEmotes {
     this.botAsk({});
   }
 
-  botAsk(arg) {
+  botAsk(arg: any) {
     let r: any = null;
     try {
       r = this.game.engine.call("banter", arg);
@@ -217,7 +217,7 @@ export class LocalEmotes {
   }
 
   // One bot emote, after its delay: at the near place for a bot on your side, else far
-  botShow(e) {
+  botShow(e: Record<string, any>) {
     if (typeof e?.id !== "string") return;
     const n = ++this.botN;
     clearTimeout(this.botTimer);
@@ -271,7 +271,7 @@ export class LocalEmotes {
   }
 
   // One from the picker: it plays here, at your place, and goes nowhere
-  send(id) {
+  send(id: string) {
     if (!this.may() || this.bar.resting()) return;
     // a tap: the game's sound may start (browsers ask for a gesture)
     this.game?.sound?.unlock();
@@ -291,7 +291,7 @@ export class LocalEmotes {
   // Kept for the REPLAY on the end card, as a pitch keeps one: after action s, d ms on,
   // by your side (A), a bot's side, or "w" when you only watch; never once the match is
   // over
-  keep(place, id, side = "A") {
+  keep(place: string, id: string, side = "A") {
     const trail = this.game?.trail;
     if (trail?.kind !== "match" || this.game.need?.kind === "over") return;
     this.track();
@@ -306,7 +306,7 @@ export class LocalEmotes {
     });
   }
 
-  keptFor(trail) {
+  keptFor(trail: Record<string, any>) {
     return trail && this.kept?.start === trail.start && this.kept.list.length
       ? this.kept.list.slice()
       : null;

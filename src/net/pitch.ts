@@ -12,6 +12,8 @@
 // the player cards (pitch-cards.ts), the lobby (pitch-lobby.ts), a match checked move by
 // move (pitch-checked.ts), its end and replay (pitch-end.ts) and emotes
 // (pitch-emotes.ts); what several of them use is in pitch-lines.js.
+import type { Action, Need, Side } from "../engine/answers.ts";
+import type { Doc, Options } from "./types.ts";
 import { phrase, sentence } from "../game/translate.ts";
 import { bot, saysBot } from "../ui/bot-words.ts";
 import { startStamp } from "../game/clock.ts";
@@ -135,7 +137,7 @@ import {
 } from "./pitch-lines.ts";
 
 // PLAY AGAIN with a player gone (startAgain)
-const AGAIN_WAITS = (name) =>
+const AGAIN_WAITS = (name: string) =>
   sentence`Waiting for ${name}. The next match starts when they are back.`;
 
 import {
@@ -155,7 +157,7 @@ export {
   makeError,
 };
 
-export function startPitch(env) {
+export function startPitch(env: any) {
   const p = new Pitch(env);
   p.begin();
   return p;
@@ -360,7 +362,7 @@ export class Pitch {
   // engines: the page's carried engines (src/engine/registry.ts); a finished match is
   //   looked back at (its replay, its score sheet) with its own when carried
   //   (docs/ENGINES.md). Without it, the Game's engine.
-  constructor(env) {
+  constructor(env: Record<string, any>) {
     Object.assign(this, env);
     // a link that skips the PIN (src/ui/share-pitch.ts): its digits are taken once,
     // and out of the address at once, so they are never kept, copied or shared on
@@ -543,7 +545,7 @@ export class Pitch {
       // a card that came after the wait: the pitch is joined again with it (cardCame)
       if (!cardName)
         this.cardKeep.ensure().then(
-          (t) => this.cardCame(t),
+          (t: any) => this.cardCame(t),
           () => this.cardCame(null),
         );
       // a profile made, saved or signed out of in Settings while here (Codex on #395):
@@ -600,12 +602,13 @@ export class Pitch {
     this.lobby = this.makeLobby(name);
 
     // a change of name in MENU (or the first one typed in the lobby): the pitch hears it
-    this.stopName = game.onPlayerName((v) => this.nameChanged(v));
+    this.stopName = game.onPlayerName((v: any) => this.nameChanged(v));
     // a change of throw (Settings, the lobby): the pitch hears it as me.throw
-    this.stopThrow = game.onThrowLevel((t) => this.throwChanged(t));
+    this.stopThrow = game.onThrowLevel((t: any) => this.throwChanged(t));
 
     game.seat = this.seatFor({ sides: [], cpu: false });
-    game.onAction = (a, snap, hash) => this.onAction(a, snap, hash);
+    game.onAction = (a: Action, snap: any, hash: any) =>
+      this.onAction(a, snap, hash);
     // a race's clock: ms since the match's start on the server's clock (Game.raceNow); none
     // while a start is on its way, and the race counts down on this page's own
     game.raceSince = () => {
@@ -613,35 +616,35 @@ export class Pitch {
         this.mode === "match" ? this.room?.startedAt?.(this.local.n) : null;
       return at == null ? null : this.room.serverNow() - at;
     };
-    game.onNeed = (need) => this.onNeed(need);
-    game.seatForNeed = (need) => this.seatForNeed(need);
-    game.whoActs = (need) => this.who(need);
-    game.sideFace = (X) => this.sideFace(X);
+    game.onNeed = (need: any) => this.onNeed(need);
+    game.seatForNeed = (need: any) => this.seatForNeed(need);
+    game.whoActs = (need: any) => this.who(need);
+    game.sideFace = (X: any) => this.sideFace(X);
     game.remoteFeed = () => this.remoteAim();
     // how many actions others made wait behind the one playing (a watcher catches up)
     game.backlogOf = () => this.queue.length;
-    game.onRelease = (pre) => this.castRelease(pre);
+    game.onRelease = (pre: any) => this.castRelease(pre);
     // a blind baton's reveal, kept on the device with the match (keepBlind)
-    game.onBlindKept = (kept) => this.keepBlind(kept);
+    game.onBlindKept = (kept: any) => this.keepBlind(kept);
     // the throw is locked while this browser plays a match here (PROTOCOL.md "me")
     game.throwLocked = () => this.throwLock();
-    cards.who = (need) => this.who(need);
+    cards.who = (need: any) => this.who(need);
 
     room.on("status", () => this.onStatus());
-    room.on("state", (e) => this.onState(e));
+    room.on("state", (e: any) => this.onState(e));
     room.on("members", () => this.onMembers());
     room.on("left", () => this.pruneLater());
-    room.on("doc", (e) => this.onDoc(e));
-    room.on("start", (e) => this.onStart(e));
-    room.on("acts", (acts) => this.onActs(acts));
+    room.on("doc", (e: any) => this.onDoc(e));
+    room.on("start", (e: any) => this.onStart(e));
+    room.on("acts", (acts: any) => this.onActs(acts));
     // revision 2: the match's start and log, after a full state (rebuildMatch)
     room.on("log", () => this.onLog());
-    room.on("ok", (e) => this.onOk(e));
-    room.on("refused", (e) => this.onRefused(e));
-    room.on("cast", (e) => this.onCast(e));
-    room.on("emote", (e) => this.onEmote(e));
-    room.on("move", (e) => this.onMove(e));
-    room.on("error", (e) => {
+    room.on("ok", (e: any) => this.onOk(e));
+    room.on("refused", (e: any) => this.onRefused(e));
+    room.on("cast", (e: any) => this.onCast(e));
+    room.on("emote", (e: any) => this.onEmote(e));
+    room.on("move", (e: any) => this.onMove(e));
+    room.on("error", (e: Record<string, any>) => {
       this.note("pitch", e.code);
       // an emote refused (PROTOCOL.md section 5 "emote"): nothing said; one the card
       // does not own (bought since it was made) or no card: a new card, joined again
@@ -658,17 +661,17 @@ export class Pitch {
     });
     // 2.1: a busy house copy sends this player on to the next (PROTOCOL.md 4b)
     room.on("house", ({ go }: { go?: any }) => this.toHouseCopy(go));
-    room.on("card", (c) => this.onCard(c));
+    room.on("card", (c: any) => this.onCard(c));
     // the PIN (2.1.2, PROTOCOL.md 4c): asked for before a new member is made; whether
     // the pitch has one
-    room.on("pin-ask", (a) => this.askPin(a));
+    room.on("pin-ask", (a: any) => this.askPin(a));
     // the digits this device set are forgotten once the pitch has none, or another
     // member (a host after this one) set a new PIN
     room.on("pin", ({ on, by }: { on?: any; by?: any }) => {
       if (!on || (by && by !== this.room?.you)) this.pinDigits = null;
       this.renderLobby();
     });
-    room.on("failed", (err) => {
+    room.on("failed", (err: any) => {
       if (this.ready) this.joinFailed(err);
     });
 
@@ -685,7 +688,7 @@ export class Pitch {
     this.renderLobby();
     room.ready.then(
       () => this.onReady(),
-      (err) => this.joinFailed(err),
+      (err: any) => this.joinFailed(err),
     );
     this.stuckTimer = setTimeout(() => {
       if (room.status === "connecting") {
@@ -700,7 +703,7 @@ export class Pitch {
   // ---------- what a game mode's pitch does its own way (src/modes/pitch.ts) ----------
 
   // What stands behind the lobby: a practice pitch on the document's options.
-  behind(options, mm?) {
+  behind(options: Options, mm?: string) {
     this.game.newPractice(previewOptions(options, mm));
   }
 
@@ -782,7 +785,7 @@ export class Pitch {
 
   // After the others, in the order that keeps the players playing (MOVE_AFTER). While it
   // waits this page plays no more here and follows no second move; HOME still goes home.
-  followTo(to, variant) {
+  followTo(to: string, variant: string | null) {
     if (!this.others || this.movingOn) return;
     this.movingOn = true;
     if (this.observe) return this.others.go(to, variant, { moved: true });
@@ -820,35 +823,36 @@ export class Pitch {
           cards,
           game,
           {
-            name: (t) => this.setName(t),
+            name: (t: any) => this.setName(t),
             // the name row's SETTINGS: a guest's name changes there (Jamie, 2026-12-10)
             settings: this.menu ? () => this.menu.settingsAlone() : null,
-            teamName: (side, t) => this.setTeamName(side, t),
-            team: (side) => this.pickTeam(side),
-            addComputer: (side, level) => this.addSeat(side, level),
-            seatLevel: (id, level) => this.seatLevel(id, level),
+            teamName: (side: string, t: any) => this.setTeamName(side, t),
+            team: (side: any) => this.pickTeam(side),
+            addComputer: (side: string, level: any) =>
+              this.addSeat(side, level),
+            seatLevel: (id: string, level: any) => this.seatLevel(id, level),
             // the host's MOVE TO on a player's card (the LSeatPerson board)
-            moveMember: (id, side) => this.moveMember(id, side),
+            moveMember: (id: string, side: any) => this.moveMember(id, side),
             // VIEW PROFILE on a player's card
-            view: (id) => this.viewPlayer(id),
+            view: (id: any) => this.viewPlayer(id),
             // READY on everyone's but the host's (me.ready, PROTOCOL.md "me")
-            ready: (on) => this.setReady(on),
+            ready: (on: any) => this.setReady(on),
             // the host's Shuffle teams and Sides (the LMenu and LOptions boards)
             shuffle: () => this.shuffleTeams(),
-            sides: (n) => this.setSides(n),
+            sides: (n: any) => this.setSides(n),
             // the head's picture: the pitch's card (src/ui/pitch-card.ts)
             pitchCard: () => this.openCard(),
             // FOLLOW in the head (Follow a pitch)
             follow: () => this.toggleFollow(),
             root: () => this.ui,
-            moveSeat: (id, side, index, how) =>
+            moveSeat: (id: string, side: string, index: number, how: string) =>
               this.moveSeat(id, side, index, how),
-            removeSeat: (id) => this.removeSeat(id),
-            option: (k, v) => this.setOption(k, v),
+            removeSeat: (id: any) => this.removeSeat(id),
+            option: (k: string, v: any) => this.setOption(k, v),
             // the owner changes the pitch's scene (3.0, server 32)
-            scene: (choices, value) => this.pickScene(choices, value),
+            scene: (choices: any, value: any) => this.pickScene(choices, value),
             start: () => this.start(),
-            kick: (id) => this.askKick(id),
+            kick: (id: any) => this.askKick(id),
             share: () => this.share(),
             replay: () => this.lastReplay && this.watch(this.lastReplay),
             // the host's PLAY SOMETHING ELSE in the lobby's menu, or null
@@ -875,7 +879,7 @@ export class Pitch {
       this.keptBefore =
         !!this.keptBeforeJoin?.replay || this.keptBeforeJoin?.expired === true;
       const players = room.members.filter(
-        (m) => m.connected && m.role !== "observer",
+        (m: Record<string, any>) => m.connected && m.role !== "observer",
       );
       if (this.observe && players.length === 0) return this.nothingToWatch();
     }
@@ -1022,17 +1026,17 @@ export class Pitch {
 
   // CHANGE on the lobby's scene: the picker, then PUT pitch/<code>/scene, then the
   // pitch is asked to read its record again; the new scene comes as the pitch's `doc`.
-  pickScene(choices, value) {
+  pickScene(choices: any, value: any) {
     if (!this.owned || this.mode !== "lobby" || this.room?.doc?.started) return;
     // the Pickers board's Change scene: a tap picks (the pitch behind shows it), DONE
     // keeps it, the scrim or Escape puts it back
-    const pick = async (v) => {
+    const pick = async (v: any) => {
       if (v == null) {
         this.lobby?.showScene?.();
         return;
       }
       if (v === value) return;
-      const name = choices.find(([c]) => c === v)?.[1] ?? v;
+      const name = choices.find(([c]: any[]) => c === v)?.[1] ?? v;
       try {
         const rec = await this.finding.setScene(this.code, v);
         this.owned = { scene: rec?.scene ?? v };
@@ -1057,9 +1061,9 @@ export class Pitch {
       game: this.game,
       go: () => SCENE_TEXT.done,
       test: "lobby-scene-picker",
-      onPreview: (v) => this.game.showScene?.(v),
-      onPick: (v) => pick(v),
-      onClose: (ok) => {
+      onPreview: (v: any) => this.game.showScene?.(v),
+      onPick: (v: any) => pick(v),
+      onClose: (ok: any) => {
         if (!ok) pick(null);
       },
     });
@@ -1068,9 +1072,11 @@ export class Pitch {
 
   // VIEW PROFILE on a player's card in the lobby: their Player page from their tag (the
   // Identity board), else the profile from their card, or a guest's plain sheet.
-  viewPlayer(id) {
+  viewPlayer(id: string) {
     if (!id || isSeat(id)) return null;
-    const card = cardOf(this.room?.members.find((m) => m.id === id));
+    const card = cardOf(
+      this.room?.members.find((m: Record<string, any>) => m.id === id),
+    );
     const sheet =
       card?.tag && id !== this.you && this.finding?.lookup
         ? openPlayer(this.ui, {
@@ -1090,7 +1096,7 @@ export class Pitch {
   // and relays as it does any field of `me` (PROTOCOL.md "me"); the host's lobby shows
   // it on the seat. Nothing waits on it: the host still starts the game. Off again when
   // the match starts or the member leaves their seat.
-  setReady(on) {
+  setReady(on: boolean) {
     if (!this.room || this.mode !== "lobby") return;
     const now = !!this.room.me?.ready;
     if (!!on === now) return;
@@ -1101,7 +1107,7 @@ export class Pitch {
   // The host's Sides (the LOptions board): how many seats each side shows, 1, 2, 3 or
   // 6, kept as the document's own top-level `sides` (src/net/lobby.ts setSides). Open
   // seats on a side someone sits on keep PLAY off until they are filled.
-  async setSides(n) {
+  async setSides(n: number) {
     if (!this.room?.isHost() || this.mode !== "lobby") return;
     await this.write((d) => setSides(d, n));
     this.renderLobby();
@@ -1112,15 +1118,15 @@ export class Pitch {
   async shuffleTeams(rand: (...args: any[]) => any = Math.random) {
     if (!this.room?.isHost() || this.mode !== "lobby") return;
     let stuck = false;
-    const r = await this.write((doc) => {
+    const r = await this.write((doc: Doc) => {
       stuck = false;
       const l = lobbyOf(doc);
-      const same = (a, b) =>
-        a.length === b.length && a.every((x) => b.includes(x));
+      const same = (a: string[], b: string[]) =>
+        a.length === b.length && a.every((x: string) => b.includes(x));
       // A deal that puts everyone on the side they are on already would still rejoin
       // them, which starts a new series and clears its results: deal again, a few
       // times, and change nothing if it keeps coming out the same.
-      let to = shuffled(l.teams, rand);
+      let to: Record<string, any> = shuffled(l.teams, rand);
       for (let i = 0; i < 8 && same(to.A, l.teams.A); i++)
         to = shuffled(l.teams, rand);
       if (same(to.A, l.teams.A) && same(to.B, l.teams.B)) {
@@ -1133,7 +1139,7 @@ export class Pitch {
         if (!isSeat(id)) d = joinTeam(d, id, null) ?? d;
       // A bot can only go to a side with room: move them in passes, so a full side
       // frees a seat before a bot comes to it.
-      const sideNow = (id) =>
+      const sideNow = (id: string) =>
         lobbyOf(d).teams.A.includes(id)
           ? "A"
           : lobbyOf(d).teams.B.includes(id)
@@ -1149,7 +1155,7 @@ export class Pitch {
           }
       }
       for (const side of ["A", "B"])
-        to[side].forEach((id, i) => {
+        to[side].forEach((id: string, i: number) => {
           if (isSeat(id)) d = moveComputer(d, id, side, i) ?? d;
         });
       for (const side of ["A", "B"])
@@ -1170,7 +1176,7 @@ export class Pitch {
 
   // The host's MOVE TO TEAM on a player's sheet: that member to the other side, as their
   // own JOIN would (the engine's joinTeam).
-  async moveMember(id, side) {
+  async moveMember(id: string, side: string) {
     if (!this.room?.isHost() || this.mode !== "lobby" || id === this.you)
       return;
     const full = lobbyOf(this.room.doc).teams[side]?.length >= 6;
@@ -1197,7 +1203,9 @@ export class Pitch {
 
     // the pitch's games, each with its own replay (src/replay/games.ts)
     this.pitchGames = a ? gameLines(a, this.game.names) : this.pitchGames;
-    this.lobby?.setGames?.(this.pitchGames ?? [], (n) => this.watchGame(n));
+    this.lobby?.setGames?.(this.pitchGames ?? [], (n: any) =>
+      this.watchGame(n),
+    );
     this.openHashGame();
     this.lookAgainForResults();
   }
@@ -1210,12 +1218,12 @@ export class Pitch {
     clearTimeout(this.resultTimer);
     const lines = this.pitchGames ?? [];
     // a newer game starts the count again
-    const latest = Math.max(0, ...lines.map((l) => l.n));
+    const latest = Math.max(0, ...lines.map((l: Record<string, any>) => l.n));
     if (latest !== this.resultLatest) {
       this.resultLatest = latest;
       this.resultLooks = 0;
     }
-    const pending = lines.some((l) => l.winner === null);
+    const pending = lines.some((l: Record<string, any>) => l.winner === null);
     if (!pending) {
       this.resultLooks = 0;
       return;
@@ -1244,7 +1252,7 @@ export class Pitch {
 
   // One game of the pitch, played again here: the last one from hand, any other read
   // from the api by its number. A game with no replay says so.
-  async watchGame(n) {
+  async watchGame(n: number) {
     if (this.lastReplay?.n === n) return this.watch(this.lastReplay);
     const a = await askReplay({ ...this.apiOpts(), code: this.code, n });
     const r = replayFrom(a, (r) => this.keptCheck(r));
@@ -1325,7 +1333,7 @@ export class Pitch {
   // pitch it names (this address's other parts kept, as a test's overrides travel)
   joinAnother() {
     openJoinCode(document.getElementById("ui") ?? document.body, {
-      go: (code) => {
+      go: (code: string) => {
         const u = new URL(location.href);
         u.pathname = `/p/${code}`;
         u.hash = "";
@@ -1340,12 +1348,12 @@ export class Pitch {
   // What this browser announces while the room's engine is `engine` (null: not known):
   // since engine 3.0.3 { engine: "3.0.3+engines", engines, features: ["botNames"] }, so
   // every `me` (on join and each speak) says it takes bot names, with the whole version.
-  announcement(engine) {
+  announcement(engine: any) {
     return announce(this.carries, engine) ?? { engine: ENGINE };
   }
 
   // Say it to the room when it changed.
-  speak(engine) {
+  speak(engine: any) {
     const room = this.room;
     if (!room) return;
     const a = this.announcement(engine);
@@ -1419,7 +1427,7 @@ export class Pitch {
   takesTogo(mm: any = undefined) {
     try {
       return (engineConstants(mm).MATCH_OPTIONS || []).some(
-        ([k]) => k === "togo",
+        ([k]: any[]) => k === "togo",
       );
     } catch {
       return false;
@@ -1430,7 +1438,7 @@ export class Pitch {
   // own default is off, the game's is on, and a write by an engine before 1.4 (an
   // iPhone host before this one) drops it. Written once a document while the next
   // match's engine has it, nobody has started, and it is missing.
-  keepTogo(mm) {
+  keepTogo(mm: string | null | undefined) {
     const r = this.room;
     if (!r?.isHost() || !mm || !this.takesTogo(mm)) return;
     const doc = r.doc;
@@ -1451,7 +1459,7 @@ export class Pitch {
   }
 
   // Load a carried engine before it is needed (the room's, ahead of START).
-  prefetch(mm) {
+  prefetch(mm: string | null | undefined) {
     const reg = this.engines;
     if (!mm || !reg?.has(mm) || reg.loaded(mm) || this.prefetching === mm)
       return;
@@ -1462,7 +1470,7 @@ export class Pitch {
         // the lobby's rows are the room engine's: drawn again now it is in
         this.renderLobby();
       },
-      (err) => {
+      (err: any) => {
         this.prefetching = null;
         this.note("prefetch", mm, String(err?.message || err));
       },
@@ -1471,7 +1479,7 @@ export class Pitch {
 
   // The engine a match on major.minor `mm` is played with here: null when the page does
   // not carry it. A promise while it loads.
-  async engineOf(mm) {
+  async engineOf(mm: string | null | undefined) {
     const reg = this.engines;
     if (!reg?.newest) return mm === ENGINE ? this.newestEngine : null;
     if (!reg.has(mm)) return null;
@@ -1483,10 +1491,12 @@ export class Pitch {
   // and the live older ones (docs/ENGINES.md), so a player on an engine older than all
   // of them is told to update, and this page, when it is the older one, to reload. No
   // version numbers: "the newest" says what to get.
-  blockedText(e) {
+  blockedText(e: Record<string, any>) {
     const r = this.room;
-    const byId = new Map<any, any>(r.members.map((m) => [m.id, m]));
-    const carriedOf = (id) =>
+    const byId = new Map<any, any>(
+      r.members.map((m: Record<string, any>) => [m.id, m]),
+    );
+    const carriedOf = (id: string) =>
       id === r.you ? this.carries : carriedBy(byId.get(id)?.me);
     const missing = [...new Set([...e.missing, ...e.unknown])];
     const mine = this.carries[0];
@@ -1505,8 +1515,9 @@ export class Pitch {
       if (list.length && compareEngines(list[0], mine) > 0) newer.push(id);
       else older.push(id);
     }
-    const who = (ids) => namesLine(ids.map((id) => this.nameOf(id)));
-    const has = (ids) => (ids.length > 1 ? "have" : "has");
+    const who = (ids: string[]) =>
+      namesLine(ids.map((id: any) => this.nameOf(id)));
+    const has = (ids: string[]) => (ids.length > 1 ? "have" : "has");
     // kindly (docs/VERSIONS.md "What a pitch says"): the host hears who, everyone else
     // that a player needs to update
     if (older.length)
@@ -1523,7 +1534,7 @@ export class Pitch {
   }
 
   // A refused version can only be watched if its snapshot was readable.
-  showVersion(p, after: any = null) {
+  showVersion(p: Record<string, any>, after: any = null) {
     const v = versionNotice(p.engine, p.match, p.why, !p.unreadable);
     this.note("engine", p.why, p.match ?? null);
     const close = this.cards.notice({
@@ -1552,7 +1563,7 @@ export class Pitch {
     clearTimeout(this.pruneTimer);
     this.pruneTimer = setTimeout(() => {
       if (!this.room.isHost() || this.mode !== "lobby") return;
-      const ids = this.room.members.map((m) => m.id);
+      const ids = this.room.members.map((m: Record<string, any>) => m.id);
       this.write((d) => pruneTeams(d, ids));
     }, 300);
   }
@@ -1561,7 +1572,7 @@ export class Pitch {
   // write checks the room's engine and the lineup again on the document it goes on: a
   // member who joined, left or changed seat meanwhile changes them, and START begins
   // again from there (a few times at most).
-  async start(tries = 0) {
+  async start(tries = 0): Promise<any> {
     const room = this.room;
     if (!room.isHost() || this.mode !== "lobby" || this.starting) return;
     const doc = room.doc;
@@ -1573,10 +1584,10 @@ export class Pitch {
     this.game.useThrowEngine?.(e.speak);
     // setMe has already updated our presence. Its broadcast can still be
     // in flight when the host presses START or requests a rematch.
-    const players = room.members.map((m) =>
+    const players = room.members.map((m: Record<string, any>) =>
       m.id === room.you ? { ...m, me: { ...m.me, throw: room.me?.throw } } : m,
     );
-    let lu = this.checkedLineup(lineup(doc, players, e.engine));
+    let lu: any = this.checkedLineup(lineup(doc, players, e.engine));
     if (!lu) {
       this.lobby.say(phrase("Nobody is on a team yet."));
       return;
@@ -1815,7 +1826,9 @@ export class Pitch {
   seatsAway() {
     const { teams } = lobbyOf(this.room?.doc);
     const here = new Set(
-      (this.room?.members ?? []).filter((m) => m.connected).map((m) => m.id),
+      (this.room?.members ?? [])
+        .filter((m: { connected: boolean; id: string }) => m.connected)
+        .map((m: { connected: boolean; id: string }) => m.id),
     );
     return [...teams.A, ...teams.B].filter(
       (id) => !id.startsWith("cpu:") && !here.has(id),
@@ -1823,7 +1836,7 @@ export class Pitch {
   }
 
   // The lobby's line while PLAY AGAIN waits, and off again; another line is left alone.
-  sayWaiting(text) {
+  sayWaiting(text: string) {
     const was = this.waitingSaid ?? "";
     if (text === was) return;
     this.waitingSaid = text;
@@ -1834,7 +1847,7 @@ export class Pitch {
   // The signed-in player's badges before match n, asked before verification can count
   // it: at its start, or on the way back into it (a page loaded again part way through).
   // Asked only at the end, a level this match earned could look like one held already.
-  takeBadgeStart(n) {
+  takeBadgeStart(n: number) {
     this.badgeStart =
       this.badges &&
       !this.observe &&
@@ -1847,7 +1860,7 @@ export class Pitch {
 
   // A new match's log, kept here so its replay can be watched at its end without asking
   // the api; null when this browser has not seen every action.
-  newLog(n, h0, meta, _lanes?: any) {
+  newLog(n: number, h0: any, meta: any, _lanes?: any) {
     if (this.result?.n !== n) this.result = null;
     this.refusedWait = false;
     this.forgetRace();
@@ -1881,7 +1894,9 @@ export class Pitch {
       players: this.match?.players || NO_PLAYERS,
       cpu: this.match?.cpu ?? null,
       host,
-      connected: members.filter((m) => m.connected).map((m) => m.id),
+      connected: members
+        .filter((m: { connected: boolean; id: string }) => m.connected)
+        .map((m: { connected: boolean; id: string }) => m.id),
     };
     this.ctxKey = { members, host, match: this.match, ctx };
     return ctx;
@@ -1895,7 +1910,7 @@ export class Pitch {
       : controlFor(this.ctx(), this.you, n?.kind === "togo" ? n : null);
   }
 
-  seatFor(control) {
+  seatFor(control: Record<string, any>) {
     // a race's lanes are its racers': a member with none (a watcher who became host)
     // throws for no lane, and still runs the computer's lanes as host (Race:setControl
     // would give it the first person's lane its sides name)
@@ -1907,7 +1922,7 @@ export class Pitch {
       // this member, for a race: its lane is the seat whose key this is (docs/MODES.md)
       me: this.you,
       ...(Array.isArray(control.togo) ? { togo: control.togo } : {}),
-      mayAct: (need) =>
+      mayAct: (need: Need) =>
         this.mode === "match" &&
         !this.refused &&
         !this.observe &&
@@ -1924,7 +1939,7 @@ export class Pitch {
   // The seat for a throw to go the game is about to enter, or null when it stands: a host
   // may stand in for both sides, so without the need's own `togo` its baton would go in
   // for a side that is away until the next refreshSeat.
-  seatForNeed(need) {
+  seatForNeed(need: Need) {
     if (this.mode !== "match" || need?.kind !== "togo") return null;
     const c = this.controlHere(need);
     if (sameControl(c, this.control)) return null;
@@ -1966,7 +1981,7 @@ export class Pitch {
   // and snapshot after it), and play goes on without waiting for the answer. The pitch
   // client sends it again after a reconnect until the pitch answers; a refusal (someone
   // else was first) brings the whole pitch back (onRefused).
-  onAction(action, snap, hash) {
+  onAction(action: Action, snap: string, hash: string) {
     // a race's own action made while a rebuild is awaited (a sliced throw completing in
     // it, Game.adopt): taken again over the pitch's state with any refused (retryRace)
     if (
@@ -2038,7 +2053,7 @@ export class Pitch {
   }
 
   // A snapshot as the pitch takes it: compact where whole it is too large.
-  wireSnap(snap) {
+  wireSnap(snap: string) {
     const engine = this.game.engine;
     const limit = this.room.limits?.snapBytes ?? SNAPSHOT_BYTES;
     return engine.has?.("snapshotTransfer") &&
@@ -2049,7 +2064,10 @@ export class Pitch {
 
   onOk({ seq, dup }: { seq?: any; dup?: any }) {
     this.note("ok", seq, dup ? "dup" : "");
-    if (this.raceSent) this.raceSent = this.raceSent.filter((x) => x.seq > seq);
+    if (this.raceSent)
+      this.raceSent = this.raceSent.filter(
+        (x: Record<string, any>) => x.seq > seq,
+      );
     this.watchTogo(); // a resignation made here counts once the pitch has it
   }
 
@@ -2068,15 +2086,19 @@ export class Pitch {
     // a race's own actions from this seq on wait for the pitch's state (retryRace); one
     // refused because the race is over is dropped there (the engine refuses it too)
     const mine = (this.raceSent ?? []).filter(
-      (x) => x.n === this.local.n && x.seq >= seq,
+      (x: Record<string, any>) => x.n === this.local.n && x.seq >= seq,
     );
     if (mine.length) {
-      const have = new Set((this.raceRetry ?? []).map((x) => x.seq));
+      const have = new Set(
+        (this.raceRetry ?? []).map((x: Record<string, any>) => x.seq),
+      );
       this.raceRetry = [
         ...(this.raceRetry ?? []),
-        ...mine.filter((x) => !have.has(x.seq)),
+        ...mine.filter((x: Record<string, any>) => !have.has(x.seq)),
       ].sort((x, y) => x.seq - y.seq);
-      this.raceSent = this.raceSent.filter((x) => x.seq < seq);
+      this.raceSent = this.raceSent.filter(
+        (x: Record<string, any>) => x.seq < seq,
+      );
     }
     this.room.resync();
   }
@@ -2231,12 +2253,12 @@ export class Pitch {
 
   // This browser's actions after the head `match` that the pitch has not answered, as
   // { seq, h }, when they follow on from it one by one; [] otherwise.
-  ownAhead(match) {
+  ownAhead(match: { n: number; seq: number }) {
     const out: any[] = [];
     let seq = match.seq;
     const mine = (this.room.pending ?? [])
-      .filter((p) => p.n === match.n && p.seq > match.seq)
-      .sort((x, y) => x.seq - y.seq);
+      .filter((p: Record<string, any>) => p.n === match.n && p.seq > match.seq)
+      .sort((x: Record<string, any>, y: Record<string, any>) => x.seq - y.seq);
     for (const p of mine) {
       if (p.seq !== seq + 1) return [];
       seq = p.seq;
@@ -2305,7 +2327,7 @@ export class Pitch {
 
   // Actions others committed, in order. Each must be the next after this browser's;
   // a gap (something missed) asks for the whole pitch.
-  onActs(acts) {
+  onActs(acts: Record<string, any>[]) {
     // Never feed another engine's actions to the practice session behind
     // an update notice. A different match or the lobby clears the refusal.
     if (this.refused?.unreadable) return;
@@ -2412,7 +2434,7 @@ export class Pitch {
           e.action,
           trusted ? { from: e.from, ctx: this.trustCtx(e) } : null,
           // a throw computed in slices (engine 1.7.0): judged once it is complete
-          (full) => {
+          (full: Record<string, any>) => {
             if (this.applied(e, trusted, full)) this.drain();
           },
         );
@@ -2428,7 +2450,7 @@ export class Pitch {
 
   // An incoming action's answer `r` from the Game (applyRemote): refused, out of step;
   // off the committed hash, a resync; else in step. Returns whether to go on.
-  applied(e, trusted, r) {
+  applied(e: Record<string, any>, trusted: boolean, r: Record<string, any>) {
     const game = this.game;
     // engine 1.5.0: a refused action is not a resync: the match is out of step,
     // on the last good state, the one before it
@@ -2456,7 +2478,7 @@ export class Pitch {
   // The match's own engine (docs/ENGINES.md "Playing together"): a carried one not loaded
   // yet holds the pitch's news until it has (waitFor); one this page does not carry is
   // watched, never played, and says so. `m`: the header with n, seq, hash, snap, over.
-  enterMatch(m) {
+  enterMatch(m: Record<string, any>) {
     const mm = majorMinor(m.engine);
     const reg = this.engines?.newest ? this.engines : null;
     const carried = reg ? reg.has(mm) : mm === ENGINE;
@@ -2502,7 +2524,7 @@ export class Pitch {
     const permission = failed
       ? { ok: false, why: "load", engine: ENGINE, match: mm }
       : carried
-        ? mayPlay(mm, m, mm)
+        ? mayPlay(mm!, m, mm!)
         : mayPlay(ENGINE, m);
     this.refused = permission.ok ? null : permission;
     this.matchMm = this.refused ? undefined : mm;
@@ -2586,7 +2608,7 @@ export class Pitch {
 
   // Your online games (src/net/history.ts): a game this device plays a side in, kept
   // on the device with its link; a reload keeps the same line.
-  keepGame(m, mm) {
+  keepGame(m: Record<string, any>, mm: string | null | undefined) {
     const side = this.sideHere();
     if (!side || this.refused) return;
     let sr: any = null;
@@ -2605,7 +2627,7 @@ export class Pitch {
     });
   }
 
-  countMatch(m, mm) {
+  countMatch(m: Record<string, any>, mm: string | null | undefined) {
     if (this.countedMatch === m.n) return;
     this.countedMatch = m.n;
     const kid = this.kidHere(mm);
@@ -2626,7 +2648,7 @@ export class Pitch {
 
   // A match's carried engine is loading: the pitch's news waits, then the whole pitch is
   // asked for afresh.
-  waitFor(mm) {
+  waitFor(mm: string | null | undefined) {
     if (this.engineWait === mm) return;
     this.engineWait = mm;
     this.note("engine-wait", mm);
@@ -2635,7 +2657,7 @@ export class Pitch {
         this.engineWait = null;
         this.catchUp(true);
       },
-      (err) => {
+      (err: any) => {
         this.engineWait = null;
         this.engineFailed = mm;
         this.note("engine-failed", mm, String(err?.message || err));
@@ -2666,8 +2688,8 @@ export class Pitch {
     if (this.mode !== "match" || !need || need.kind === "over") return "";
     if (need.cpu) return "";
     const ctx = this.ctx();
-    const here = (id) => ctx.connected.includes(id);
-    const up = (s) => s.toUpperCase();
+    const here = (id: string) => ctx.connected.includes(id);
+    const up = (s: string) => s.toUpperCase();
     const owner = need.kind === "throw" ? need.setup?.thrower?.key : null;
     const actor = shownActor(need, ctx);
     if (!actor || actor === "cpu") return "";
@@ -2698,7 +2720,7 @@ export class Pitch {
   // Who acts, for the HUD and the engine's cards: the words, (3.0) the picture of whoever
   // acts (actorFace) for the whose-turn line, and the throw owner's (ownerFace) for the
   // header, which names the owner.
-  who(need) {
+  who(need: Need) {
     const w = this.whoWords(need);
     if (!w) return w;
     const face = this.actorFace(need);
@@ -2706,7 +2728,7 @@ export class Pitch {
     return face || ownerFace ? { ...w, face, ownerFace } : w;
   }
 
-  whoWords(need) {
+  whoWords(need: Need) {
     if (this.mode !== "match" || !need || need.kind === "over") return null;
     // the throw to go (engine 1.4): this browser's own baton, else the teams still
     // owing theirs (Game.drawStill says the same while it waits)
@@ -2714,7 +2736,7 @@ export class Pitch {
       if (need.side && this.game.mayAct(need))
         return { text: phrase("YOUR THROW TO GO"), mine: true };
       const owe = (need.owe || []).map((s) =>
-        (need.teams?.[s] || sentence`Team ${s}`).toUpperCase(),
+        (need.teams?.[s as Side] || sentence`Team ${s}`).toUpperCase(),
       );
       return owe.length
         ? {
@@ -2736,7 +2758,7 @@ export class Pitch {
         return {
           text: (saysBot(who)
             ? sentence`${who} THROWS`
-            : sentence`${who} THROWS · ${bot("COMPUTER")} · ${LEVEL_WORD[th.level] ?? th.level ?? ""}`
+            : sentence`${who} THROWS · ${bot("COMPUTER")} · ${LEVEL_WORD[th.level!] ?? th.level ?? ""}`
           ).toUpperCase(),
           mine: false,
           cpu: true,
@@ -2745,7 +2767,7 @@ export class Pitch {
       return { text: bot("COMPUTER THROWS"), mine: false };
     }
     const mine = !this.refused && mayAct(need, ctx, this.you);
-    const up = (s) => s.toUpperCase();
+    const up = (s: string) => s.toUpperCase();
     if (need.kind === "throw") {
       const owner = need.setup?.thrower?.key;
       if (mine)
@@ -2759,7 +2781,7 @@ export class Pitch {
       return { text: sentence`${up(this.nameOf(actor))} THROWS`, mine };
     }
     const team = up(
-      need.team || need.teams?.[need.side] || sentence`TEAM ${need.side}`,
+      need.team || need.teams?.[need.side!] || sentence`TEAM ${need.side}`,
     );
     // a game mode's own question (Baseball's lag winner: bat first or last)
     const choice = need.kind === "variant" && !modePlace(need);
@@ -2777,7 +2799,7 @@ export class Pitch {
             : phrase("PLACE YOUR KUBB"),
         mine,
       };
-    const many = ctx.players[need.side]?.length > 1;
+    const many = ctx.players[need.side!]?.length > 1;
     return { text: `${many ? team : up(this.nameOf(actor))} ${verb}`, mine };
   }
 
@@ -2850,7 +2872,7 @@ export class Pitch {
     });
   }
 
-  onCast(e) {
+  onCast(e: Record<string, any>) {
     const d = e.d;
     if (!d || typeof d !== "object") return;
     // only aim is drawn; anything else is dropped (a `shout`, the retired Holler, the
@@ -2904,7 +2926,7 @@ export class Pitch {
 
   // The throw went (Game.onRelease): the aim as it stood just before, sent to every
   // watcher whatever the rate (`all`), so each sees the swing let go.
-  castRelease(pre) {
+  castRelease(pre: Record<string, any>) {
     if (!this.aiming()) return;
     let st = pre;
     if (!st) {
@@ -2970,12 +2992,14 @@ export class Pitch {
     this.emoteBar = new EmoteBar({
       ui: this.ui,
       mine: () => this.emoteMine,
-      send: (id) => this.sendEmote(id),
+      send: (id: any) => this.sendEmote(id),
     });
     this.ui.append(this.emotePlaces.el, this.emoteBar.bar);
     // who watches, as faces under the header in a match: a tap opens their player card
     // (src/ui/watchers-row.ts; Jamie, 2026-12-19)
-    this.watchersRow = new WatchersRow({ open: (id) => this.openPlayer(id) });
+    this.watchersRow = new WatchersRow({
+      open: (id: any) => this.openPlayer(id),
+    });
     this.ui.append(this.watchersRow.el);
   }
 
@@ -2988,8 +3012,11 @@ export class Pitch {
       !!this.pitches && this.mode === "match" && !coveredByCard(this.ui);
     const list = shown
       ? (this.room?.members ?? [])
-          .filter((m) => m.role === "observer" && m.connected && !isScreen(m))
-          .map((m) => ({
+          .filter(
+            (m: Record<string, any>) =>
+              m.role === "observer" && m.connected && !isScreen(m),
+          )
+          .map((m: Record<string, any>) => ({
             id: m.id,
             name: this.lobbyNameOf(m.id),
             face: this.faceOf(m.id),
@@ -3000,10 +3027,10 @@ export class Pitch {
   }
 
   // Is this member a watcher (an observer: their emotes play in the crowd's bubble)
-  isWatcher(id) {
+  isWatcher(id: string) {
     if (id === this.you) return !!this.observe;
     return this.room?.members?.some(
-      (m) => m.id === id && m.role === "observer",
+      (m: Record<string, any>) => m.id === id && m.role === "observer",
     );
   }
 
@@ -3035,7 +3062,7 @@ export class Pitch {
     }
   }
 
-  note(...what) {
+  note(...what: any[]) {
     this.log.push([Date.now(), ...what]);
     if (this.log.length > 200) this.log.shift();
   }

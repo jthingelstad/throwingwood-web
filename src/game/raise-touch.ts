@@ -10,6 +10,8 @@
 //   nearerEnd(g, x, y)                           // the end nearer the tap: 0 or 1
 //   dragOf(g, x0, y0, x, y)                      // { i, t }: toward end i, t of the way up
 //   tiltItem(need, i, t)                         // the kubb as a renderer item, tipped up
+import type { CanvasView, RaiseNeed } from "./types.ts";
+import type { Camera, Need } from "../engine/answers.ts";
 import { projectView } from "../render/camera.ts";
 import { solid } from "../render/world.ts";
 import { poseItem } from "./scenes.ts";
@@ -30,7 +32,7 @@ const HALF_LEN = 0.075;
 
 // The lying kubb's long axis, a unit vector from its middle toward end i (an index into
 // need.ends), in the view frame on the ground.
-function axisTo(need, i) {
+function axisTo(need: RaiseNeed, i: number) {
   const e = need.ends?.[i];
   const a = need.pose.angle || 0;
   let ux = Math.cos(a),
@@ -48,10 +50,10 @@ function axisTo(need, i) {
 }
 
 // Convex hull of [x, y] points (monotone chain), anticlockwise.
-function hull(pts) {
+function hull(pts: number[][]) {
   const p = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   if (p.length < 3) return p;
-  const cross = (o, a, b) =>
+  const cross = (o: number[], a: number[], b: number[]) =>
     (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
   const lower: any[] = [],
     upper: any[] = [];
@@ -71,7 +73,12 @@ function hull(pts) {
 // The lying kubb on the screen: its outline (the hull of its eight projected corners) and
 // the middles of its two end faces, in CSS px. null when it is not a two-ended raise or
 // a corner is behind the camera.
-export function raiseGeometry(view, cam, need, terrain) {
+export function raiseGeometry(
+  view: CanvasView,
+  cam: Camera,
+  need: RaiseNeed,
+  terrain: Record<string, any>,
+) {
   if (!need?.pose || (need.ends || []).length !== 2) return null;
   const item = poseItem(need.kubb, "kubb", need.pose);
   const groundZ = terrain?.height(item.x, item.y) ?? 0;
@@ -105,7 +112,7 @@ export function raiseGeometry(view, cam, need, terrain) {
 }
 
 // How far (x, y) is outside a convex polygon, in px: 0 inside.
-function outside(poly, x, y) {
+function outside(poly: number[][], x: number, y: number) {
   let inside = true;
   let best = Infinity;
   for (let k = 0; k < poly.length; k++) {
@@ -122,12 +129,17 @@ function outside(poly, x, y) {
 }
 
 // A press at (x, y) on the drawn kubb, or within `margin` px of it.
-export function onKubb(g, x, y, margin = tune.margin) {
+export function onKubb(
+  g: Record<string, any> | null,
+  x: number,
+  y: number,
+  margin = tune.margin,
+) {
   return !!g && outside(g.outline, x, y) <= margin;
 }
 
 // Where (x, y) lies along the kubb from end 0's face (0) to end 1's (1), on the screen.
-function along(g, x, y) {
+function along(g: Record<string, any>, x: number, y: number) {
   const [a, b] = g.caps;
   const ex = b.x - a.x,
     ey = b.y - a.y;
@@ -135,13 +147,18 @@ function along(g, x, y) {
 }
 
 // The end nearer a tap on the kubb: 0 or 1.
-export function nearerEnd(g, x, y) {
+export function nearerEnd(g: Record<string, any>, x: number, y: number) {
   return along(g, x, y) < 0.5 ? 0 : 1;
 }
 
 // The nearest numbered end under the pointer. Use the visible disc before
 // selecting a different lying kubb under its label.
-export function numberedEndAt(labels, x, y, radius = tune.labelR0 + 2) {
+export function numberedEndAt(
+  labels: ({ lx: number; ly: number } | null)[],
+  x: number,
+  y: number,
+  radius = tune.labelR0 + 2,
+) {
   let nearest: any = null;
   let best = radius;
   for (const [i, q] of (labels || []).entries()) {
@@ -163,20 +180,31 @@ export function numberedEndAt(labels, x, y, radius = tune.labelR0 + 2) {
 // where both numbers' reaches cover it and a number moved clear of the footprint can be
 // the nearer to the wrong half); then the nearest number within its reach (labelR); then
 // a finger's width round the kubb (margin), its nearer end.
-export function pickEnd(g, labels, x, y) {
+export function pickEnd(
+  g: Record<string, any> | null,
+  labels: ({ lx: number; ly: number } | null)[],
+  x: number,
+  y: number,
+) {
   const own = numberedEndAt(labels, x, y);
   if (own != null) return own;
-  if (onKubb(g, x, y, 0)) return nearerEnd(g, x, y);
+  if (onKubb(g, x, y, 0)) return nearerEnd(g!, x, y);
   const reach = numberedEndAt(labels, x, y, tune.labelR - 1e-9);
   if (reach != null) return reach;
-  if (onKubb(g, x, y)) return nearerEnd(g, x, y);
+  if (onKubb(g, x, y)) return nearerEnd(g!, x, y);
   return null;
 }
 
 // A drag from (x0, y0) to (x, y): toward which end, and how far up (0 to 1). The finger
 // moves toward the end the kubb will stand on, along the kubb as it is drawn; the drag that
 // tips it all the way is the kubb's drawn length (tune.travelK), never under travelMin.
-export function dragOf(g, x0, y0, x, y) {
+export function dragOf(
+  g: Record<string, any>,
+  x0: number,
+  y0: number,
+  x: number,
+  y: number,
+) {
   const [a, b] = g.caps;
   const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
   const d = ((x - x0) * (b.x - a.x) + (y - y0) * (b.y - a.y)) / len;
@@ -186,15 +214,15 @@ export function dragOf(g, x0, y0, x, y) {
 
 // The end to stand it on, or the one the rules allow when `i` is refused (null when
 // neither is).
-export function allowedEnd(need, i) {
+export function allowedEnd(need: Need, i: number) {
   const ends = need.ends || [];
   if (ends[i] && ends[i].ok !== false) return { i, ok: true };
-  const other = ends.findIndex((e) => e && e.ok !== false);
+  const other = ends.findIndex((e: Record<string, any>) => e && e.ok !== false);
   return { i: other >= 0 ? other : null, ok: false };
 }
 
 // Quaternions [w, x, y, z].
-function qmul(a, b) {
+function qmul(a: number[], b: number[]) {
   return [
     a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
     a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
@@ -209,7 +237,7 @@ function qmul(a, b) {
 // either way up, and the engine's view stands it after). The same motion as the engine's own crank
 // raise (core/raising.lua tipPose, which the session does not hand out), here in the view
 // frame and for drawing only. A renderer item (poseItem's shape).
-export function tiltItem(need, i, t) {
+export function tiltItem(need: RaiseNeed, i: number, t: number) {
   const lying = poseItem(need.kubb, "kubb", need.pose);
   if (!(t > 0)) return lying;
   const [ux, uy] = axisTo(need, i);

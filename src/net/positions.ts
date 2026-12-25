@@ -15,6 +15,8 @@
 // numbers, where in the one before and how many characters.
 
 // As many as a match keeps. A longer match keeps them further apart.
+import type { Action } from "../engine/answers.ts";
+import type { Engine } from "../engine/index.ts";
 export const POSITIONS_MAX = 32;
 const FIRST_EVERY = 3; // throws between two, to begin with
 
@@ -23,14 +25,17 @@ const FIRST_EVERY = 3; // throws between two, to begin with
 const TEXT_MAX = 512 * 1024;
 const ALL_MAX = 8 * 1024 * 1024;
 
-const throwsAfter = (actions, i) => {
+const throwsAfter = (actions: Action[], i: number) => {
   let n = 0;
   for (let k = i; k < actions.length; k += 1)
     if (actions[k]?.type === "throw") n += 1;
   return n;
 };
 
-export function keepPosition(trail, engine) {
+export function keepPosition(
+  trail: Record<string, any> | null,
+  engine: Engine | undefined,
+) {
   if (trail?.kind !== "match" || typeof trail.now !== "string") return false;
   const i = trail.actions.length;
   const kept = (trail.positions ??= { every: FIRST_EVERY, list: [] });
@@ -47,22 +52,25 @@ export function keepPosition(trail, engine) {
   return true;
 }
 
-export const everyOther = (list) => list.filter((_, k) => k % 2 === 1);
+export const everyOther = (list: (number | string)[][]) =>
+  list.filter((_: (number | string)[], k: number) => k % 2 === 1);
 
 // (none after the last action: the match's end is its own)
-export const positionsOfTrail = (trail) =>
-  (trail?.positions?.list ?? []).filter(([i]) => i < trail.actions.length);
+export const positionsOfTrail = (trail: Record<string, any>) =>
+  (trail?.positions?.list ?? []).filter(
+    ([i]: [number, string]) => i < trail.actions.length,
+  );
 
-export function packPositions(start, list) {
+export function packPositions(start: string, list: [number, string][]) {
   let before: string | null = start;
   return list.map(([i, text]) => {
-    const d = delta(before, text);
+    const d = delta(before!, text);
     before = text;
     return [i, d];
   });
 }
 
-export function unpackPositions(start, packed) {
+export function unpackPositions(start: string | null, packed: any) {
   if (typeof start !== "string" || !Array.isArray(packed)) return null;
   if (!packed.length || packed.length > 2 * POSITIONS_MAX) return null;
   const list: any[] = [];
@@ -83,7 +91,7 @@ export function unpackPositions(start, packed) {
 const RUN = 16; // the shortest piece looked for
 const STEP = 4; // of the text before, a piece from every fourth character is known
 
-function delta(before, text) {
+function delta(before: string, text: string) {
   const known = new Map<any, any>();
   for (let i = 0; i + RUN <= before.length; i += STEP) {
     const piece = before.slice(i, i + RUN);
@@ -122,7 +130,7 @@ function delta(before, text) {
   return out;
 }
 
-function undelta(before, d) {
+function undelta(before: string, d: (number | string | null)[]) {
   let text = "";
   for (let i = 0; i < d.length; i += 1) {
     if (typeof d[i] === "string") text += d[i];

@@ -33,17 +33,17 @@ export const MODES_KEPT = 4; // and as many of the game modes'
 export const MESSAGE_MOST = 300 * 1024;
 const KEY = "guestGames";
 
-const dayOf = (t) => {
+const dayOf = (t: number) => {
   const d = new Date(t);
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 };
-const names = (xs) =>
+const names = (xs: string[] | undefined) =>
   (Array.isArray(xs) ? xs : [])
     .filter((x) => typeof x === "string" && x.trim())
     .map((x) => x.trim().slice(0, 40))
     .slice(0, 6);
 
-function clean(g) {
+function clean(g: Record<string, any>) {
   if (!g || typeof g !== "object") return null;
   if (g.kind !== "device" && g.kind !== "pitch") return null;
   if (!Number.isSafeInteger(g.at) || g.at < 0) return null;
@@ -78,12 +78,12 @@ function clean(g) {
   return out;
 }
 
-function all(store) {
+function all(store: Record<string, any>) {
   const list = store.get(KEY, []);
   return (Array.isArray(list) ? list : []).map(clean).filter((g) => g !== null);
 }
 
-function current(now, store) {
+function current(now: number, store: Record<string, any>) {
   const today = dayOf(now);
   return all(store)
     .filter((g) => dayOf(g.at) === today)
@@ -94,11 +94,15 @@ export function guestGamesToday(now = Date.now(), store: any = prefs) {
   return current(now, store).filter((g) => !g.owner && !g.variant);
 }
 
-const same = (x, g) =>
+const same = (x: Record<string, any>, g: Record<string, any>) =>
   x.kind === g.kind &&
   (g.kind === "pitch" ? x.code === g.code && x.n === g.n : x.at === g.at);
 
-export function keepGuestGame(game, now = Date.now(), store: any = prefs) {
+export function keepGuestGame(
+  game: Record<string, any>,
+  now = Date.now(),
+  store: any = prefs,
+) {
   const g = clean({ ...game, at: game?.at ?? now });
   if (!g) return;
   if (
@@ -135,7 +139,7 @@ export function forgetGuestGames(store: any = prefs) {
 
 // Reserve before sending. A later login can only resume its own unfinished games.
 // Re-read after each request so a game added while waiting is never erased.
-function reserve(store, now, owner) {
+function reserve(store: Record<string, any>, now: number, owner: string) {
   const list = current(now, store).filter((g) => g.message || g.proof);
   for (const g of list) g.owner ??= owner;
   store.set(KEY, list);
@@ -177,7 +181,9 @@ export function sendGuestGames({
               message: g.message,
               credentials: "same-origin",
               forAccount,
-              ...(g.variant && onId ? { onId: (id) => onId(g, id) } : {}),
+              ...(g.variant && onId
+                ? { onId: (id: string) => onId(g, id) }
+                : {}),
             }))
           )
             continue;

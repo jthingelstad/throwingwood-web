@@ -17,17 +17,23 @@
 // The waits between asks are `pitchChipsTune.waits`: long enough for a long match's
 // verification (the reel function plays the whole match again: 32 s for a 229-action
 // match on 2026-12-19), few enough to stay far inside the api's day caps.
+import type { Payment } from "./api-answers.ts";
 export const pitchChipsTune = {
   waits: [2000, 3000, 5000, 8000, 10000, 12000, 15000, 20000],
 };
 
-const sleepMs = (ms) => new Promise((r) => setTimeout(r, ms));
+const sleepMs = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 // Match n of pitch `pitch`'s payment in `answer` (account/chips); null when it has none.
-export function paymentFor(answer, pitch, n) {
-  const recent = Array.isArray(answer?.recent) ? answer.recent : [];
+export function paymentFor(
+  answer: Record<string, any> | null,
+  pitch: string,
+  n: number,
+) {
+  if (!answer) return null;
+  const recent = Array.isArray(answer.recent) ? answer.recent : [];
   const hit = recent.find(
-    (p) =>
+    (p: Payment) =>
       p?.kind === "match" &&
       p.pitch === pitch &&
       p.n === n &&

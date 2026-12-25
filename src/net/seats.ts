@@ -12,15 +12,17 @@
 // line), and the controller's clock five times a second: each answer is kept until
 // the need, the ctx object or the member changes, so the bridge is crossed only when
 // one does. The Pitch keeps one ctx object while nothing in it changes (Pitch.ctx).
+import type { Action, Need } from "../engine/answers.ts";
+import type { Member, SeatContext } from "./types.ts";
 import { roomCall } from "./room-engine.ts";
 
-function kept(fn) {
+function kept(fn: (...args: any[]) => any) {
   let last: any = null;
-  return (...keys) => {
+  return (...keys: any[]) => {
     if (
       last &&
       last.keys.length === keys.length &&
-      last.keys.every((k, i) => k === keys[i])
+      last.keys.every((k: any, i: number) => k === keys[i])
     )
       return last.value;
     const value = fn(...keys);
@@ -29,44 +31,46 @@ function kept(fn) {
   };
 }
 
-export const teamIds = (ctx, side) => roomCall("teamIds", { ctx, side });
+export const teamIds = (ctx: Record<string, any>, side: string) =>
+  roomCall("teamIds", { ctx, side });
 
 // The members who may act for `need` now (an array; [] for nobody).
-export const actorsFor = kept((need, ctx) =>
+export const actorsFor = kept((need: Need, ctx: SeatContext) =>
   roomCall("actorsFor", { need, ctx }),
 );
 
 // May member `me` act for `need`? Never for the computer's throw.
-export const mayAct = kept((need, ctx, me) =>
+export const mayAct = kept((need: Need, ctx: SeatContext, me: string) =>
   roomCall("mayAct", { need, ctx, me }),
 );
 
 // The member shown as the one acting (the first who may), "cpu", or null.
-export const shownActor = kept((need, ctx) =>
+export const shownActor = kept((need: Need, ctx: SeatContext) =>
   roomCall("shownActor", { need, ctx }),
 );
 
 // The engine's control for this browser (engine.setControl): { sides, cpu }, and
 // (engine 1.4) given a throw to go's need, `togo`: the sides whose baton this browser
 // throws. Any other need, or none, is left out.
-export const controlFor = kept((ctx, me, need: any = null) =>
-  roomCall(
-    "controlFor",
-    need?.kind === "togo" ? { ctx, me, need } : { ctx, me },
-  ),
+export const controlFor = kept(
+  (ctx: SeatContext, me: string, need: any = null) =>
+    roomCall(
+      "controlFor",
+      need?.kind === "togo" ? { ctx, me, need } : { ctx, me },
+    ),
 );
 
-export const sameControl = (a, b) =>
+export const sameControl = (a: Record<string, any>, b: Record<string, any>) =>
   a === b ? !!a : roomCall("sameControl", { a, b });
 
 // The side member `me` plays for in this match, or null (watching).
-export const playingSide = kept((ctx, me) =>
+export const playingSide = kept((ctx: SeatContext, me: string) =>
   roomCall("playingSide", { ctx, me }),
 );
 
 // The next host when the host has gone: the earliest-joined connected member.
 // members: the room's list in joined order (a new array on every change).
-export const nextHost = kept((members, host) =>
+export const nextHost = kept((members: Member[], host: string) =>
   roomCall("nextHost", { members, host }),
 );
 
@@ -77,7 +81,13 @@ export const nextHost = kept((members, host) =>
 // that side, or a host", so presence, which two browsers can see a moment apart, never
 // decides it. A resignation is only for the sender's own side; the computer's throw is
 // a host's. `ctx.host` may be every host of the match (a list).
-export function senderMay(action, need, ctx, from, mm) {
+export function senderMay(
+  action: Action,
+  need: Need,
+  ctx: SeatContext,
+  from: string,
+  mm: string,
+) {
   if (!from || !need || !action) return false;
   const hosts = ([] as any[]).concat(ctx.host ?? []).filter(Boolean);
   if (action.type === "resign") {

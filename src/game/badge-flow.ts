@@ -23,7 +23,7 @@ import { badgeList } from "../net/badge-list.ts";
 import { openBadgeMoment } from "../ui/badge-moment.ts";
 
 // Whether an engine version ("2.1.0" or "2.1") has badges: 2.1 and later.
-export function engineHasBadges(version) {
+export function engineHasBadges(version: string | undefined) {
   const m = /^(\d+)\.(\d+)/.exec(String(version ?? ""));
   if (!m) return false;
   const a = Number(m[1]);
@@ -98,12 +98,15 @@ export async function runBadgeMoment({
 // facts (runBadgeMoment) with this `open`, which hands your own seat to
 // `onMine(changes, list, me)` (me.guest: a guest's, whose strip is the caller's) and
 // shows nothing else.
-export function badgesOnCard(start, onMine) {
+export function badgesOnCard(
+  start: (...args: any[]) => any,
+  onMine: (...args: any[]) => any,
+) {
   return Promise.resolve()
     .then(() =>
       start({
-        open: (_root, o) => {
-          const me = (o?.players ?? []).find((p) => p.me);
+        open: (_root: any, o: Record<string, any>) => {
+          const me = (o?.players ?? []).find((p: Record<string, any>) => p.me);
           if (me) onMine(me.changes ?? [], o.list ?? null, me);
           return { close() {}, el: null };
         },

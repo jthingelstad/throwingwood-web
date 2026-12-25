@@ -15,6 +15,7 @@
 //
 // The words are PICK_WORDS, in one place: the iPhone and TV say the same
 // (docs/MULTIPLAYER.md "What the iPhone app mirrors").
+import type { ListedPitch } from "./api-answers.ts";
 import {
   localeFor,
   phrase,
@@ -27,7 +28,7 @@ import { PITCH_CODE } from "./pitch-client.ts";
 
 // A pitch's code in what was typed or pasted (src/ui/welcome.ts readCode's rule, here so
 // this module stays free of the page).
-export function readCode(text) {
+export function readCode(text: string) {
   const t = String(text ?? "").trim();
   if (!t) return null;
   const link = /\/p\/([^/?#\s]+)/i.exec(t);
@@ -115,33 +116,34 @@ export const PICK_WORDS = Object.freeze(
     aPitch: "A pitch",
     quick: "Quick Pitch",
     // the Backyard's line: "Beach · you vs Club Bot"
-    youVs: (bot) => sentence`you vs ${bot}`,
+    youVs: (bot: string) => sentence`you vs ${bot}`,
     // Team A (you counted) against Team B: "2 v 2 with bots", "2 v 1 with bots"
-    sidesWithBots: (a, b: any = a) => sentence`${a} v ${b} with bots`,
-    playing: (names) => sentence`${names} playing`,
-    playingCount: (n) => sentence`${n} playing`,
-    needs: (n) => sentence`needs ${n} more`,
-    watching: (n) => sentence`${n} watching`,
+    sidesWithBots: (a: number, b: any = a) => sentence`${a} v ${b} with bots`,
+    playing: (names: string) => sentence`${names} playing`,
+    playingCount: (n: number) => sentence`${n} playing`,
+    needs: (n: number) => sentence`needs ${n} more`,
+    watching: (n: number) => sentence`${n} watching`,
     playedHere: "you played here",
-    lastGame: (when) => sentence`last game ${when}`,
+    lastGame: (when: string) => sentence`last game ${when}`,
     noGames: "no games yet",
-    games: (n) => (n === 1 ? phrase("1 game") : sentence`${n} games`),
-    fadesIn: (n) =>
+    games: (n: number) => (n === 1 ? phrase("1 game") : sentence`${n} games`),
+    fadesIn: (n: number) =>
       n <= 1 ? phrase("fades tomorrow") : sentence`fades in ${n} days`,
-    km: (n) => `${n} km`,
+    km: (n: number) => `${n} km`,
     // a wide screen's card (rowCard): the badge over its picture, the seats left
     live: "Live",
     waiting: "Waiting",
-    seatsFree: (n) =>
+    seatsFree: (n: number) =>
       n === 1 ? phrase("1 seat free") : sentence`${n} seats free`,
-    noMatch: (q) => sentence`No pitch called "${q}".`,
+    noMatch: (q: string) => sentence`No pitch called "${q}".`,
     noMatchMore:
       "A pitch with a PIN opens from its link or #tag. Ask its maker.",
     badTag: "That is not a tag. A tag is # and 8 letters and numbers.",
     nearAsk: "Share your location to see pitches near you.",
     nearAskMore:
       "Allow it for this site, or add a city to your profile, then try again.",
-    pitchCount: (n) => (n === 1 ? phrase("1 pitch.") : sentence`${n} pitches.`),
+    pitchCount: (n: number) =>
+      n === 1 ? phrase("1 pitch.") : sentence`${n} pitches.`,
   }),
 );
 
@@ -186,18 +188,21 @@ export function listQuery({
   return query;
 }
 
-const str = (v) => (typeof v === "string" && v ? v : null);
-const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+const str = (v: string | undefined) => (typeof v === "string" && v ? v : null);
+const num = (v: number | undefined) =>
+  typeof v === "number" && Number.isFinite(v) ? v : null;
 
 // One row as the screen reads it, or null for a row it cannot use (no good code).
-export function readRow(r) {
+export function readRow(r: Record<string, any> | null) {
   if (!r || typeof r !== "object" || !PITCH_CODE.test(r.code ?? ""))
     return null;
   const friends = Array.isArray(r.friends)
     ? r.friends
-        .filter((f) => f && typeof f.name === "string" && f.name)
+        .filter(
+          (f: { name: string }) => f && typeof f.name === "string" && f.name,
+        )
         .slice(0, 3)
-        .map((f) => ({ name: f.name, tag: str(f.tag) }))
+        .map((f: Record<string, any>) => ({ name: f.name, tag: str(f.tag) }))
     : [];
   return {
     code: r.code,
@@ -240,13 +245,13 @@ export function readRow(r) {
 }
 
 // a list of rows, or one row (the api's `fallback` is the house at the level, or null)
-const rows = (list) =>
+const rows = (list: any[]) =>
   (Array.isArray(list) ? list : list ? [list] : [])
     .map(readRow)
     .filter(Boolean);
 
 // The answer, checked: rows the screen cannot use are dropped, never the answer.
-export function readList(answer) {
+export function readList(answer: Record<string, any> | null) {
   const a = answer && typeof answer === "object" ? answer : {};
   return {
     pitches: rows(a.pitches),
@@ -261,22 +266,22 @@ export function readList(answer) {
 // What a row goes by (Jamie, 2026-12-10: a pitch is its name, else its tag; never a spun
 // name): the typed name, a house pitch's name from the engine (pitch.houseNames), else
 // the tag, shown as a tag chip. `tag` true says the text is the tag.
-export function rowTitle(row, house: any = {}) {
+export function rowTitle(row: ListedPitch, house: any = {}) {
   if (row?.quick) return { text: PICK_WORDS.quick, tag: false };
   if (row?.name) return { text: row.name, tag: false };
-  if (row?.house && house[row.house])
-    return { text: house[row.house], tag: false };
+  if (row?.house && house[row.house as any])
+    return { text: house[row.house as any], tag: false };
   if (row?.tag) return { text: row.tag, tag: true };
   return { text: PICK_WORDS.aPitch, tag: false };
 }
 
 const DAY = 86400000;
-const dayStart = (t) => {
+const dayStart = (t: number) => {
   const d = new Date(t);
   d.setHours(0, 0, 0, 0);
   return d.getTime();
 };
-const daysBefore = (at, now) => {
+const daysBefore = (at: number | string, now: number) => {
   const t = new Date(at).getTime();
   if (Number.isNaN(t)) return null;
   return Math.round((dayStart(now) - dayStart(t)) / DAY);
@@ -284,7 +289,7 @@ const daysBefore = (at, now) => {
 
 // When a pitch's last game was, as the board says it: "today", "yesterday", "Sunday"
 // within the week, the month ("November") within the year, else the year.
-export function whenWords(at, now = Date.now()) {
+export function whenWords(at: number | string, now = Date.now()) {
   const days = daysBefore(at, now);
   if (days == null) return null;
   if (days <= 0) return phrase("today");
@@ -298,7 +303,7 @@ export function whenWords(at, now = Date.now()) {
 }
 
 // How long ago, for "you played here · 2 days ago".
-export function agoWords(at, now = Date.now()) {
+export function agoWords(at: number, now = Date.now()) {
   const days = daysBefore(at, now);
   if (days == null) return null;
   if (days <= 0) return phrase("today");
@@ -307,7 +312,7 @@ export function agoWords(at, now = Date.now()) {
   return whenWords(at, now);
 }
 
-const fadeDays = (row, now) => {
+const fadeDays = (row: ListedPitch, now: number) => {
   if (!row.mine || !row.fadesAt) return null;
   const t = new Date(row.fadesAt).getTime();
   if (Number.isNaN(t)) return null;
@@ -315,7 +320,8 @@ const fadeDays = (row, now) => {
   return days >= 0 && days <= FADE_WARN_DAYS ? Math.max(1, days) : null;
 };
 
-const friendNames = (row) => row.friends.map((f) => f.name).join(", ");
+const friendNames = (row: ListedPitch) =>
+  row.friends.map((f: Record<string, any>) => f.name).join(", ");
 
 // The line under a row's name (the Pitches and Filters boards): the scene's name first,
 // then a lock and PIN on a pitch with one, then House and its level on a house pitch,
@@ -323,7 +329,7 @@ const friendNames = (row) => row.friends.map((f) => f.name).join(", ");
 // strings, and { pin: true } where the lock and "PIN" go. `filter` near adds the
 // distance. sceneName(id) names the scene.
 export function rowLine(
-  row,
+  row: ListedPitch,
   {
     sceneName,
     now = Date.now(),
@@ -332,7 +338,7 @@ export function rowLine(
 ) {
   const parts = [sceneName?.(row.scene) ?? row.scene];
   if (row.pin) parts.push({ pin: true });
-  if (row.house) parts.push(PICK_WORDS.house, LEVEL[row.house]);
+  if (row.house) parts.push(PICK_WORDS.house, LEVEL[row.house as any]);
   const W = PICK_WORDS;
   const playing = row.players > 0;
   const last = row.last ? whenWords(row.last, now) : null;
@@ -411,7 +417,7 @@ export function rowLine(
 // says. Faces are not here: the list's rows carry no kings (API.md "The list of
 // pitches").
 export function rowCard(
-  row,
+  row: ListedPitch,
   {
     sceneName,
     now = Date.now(),
@@ -423,7 +429,7 @@ export function rowCard(
   let badge: any = null;
   if (playing) {
     const s = row.score;
-    const whole = (n) => Number.isInteger(n) && n >= 0 && n <= 999;
+    const whole = (n: number) => Number.isInteger(n) && n >= 0 && n <= 999;
     const score =
       s && typeof s === "object" && whole(s.A) && whole(s.B)
         ? `${s.A}\u2013${s.B}`
@@ -441,7 +447,7 @@ export function rowCard(
         ? W.playingCount(row.players)
         : null,
     row.watchers > 0 ? W.watching(row.watchers) : null,
-    playing && row.free > 0 ? W.seatsFree(row.free) : null,
+    playing && row.free! > 0 ? W.seatsFree(row.free) : null,
     row.games > 0 ? W.games(row.games) : playing ? null : W.noGames,
     !playing && last ? W.lastGame(last) : null,
   ].filter(Boolean);
@@ -457,7 +463,7 @@ export function rowCard(
 // the seats are full and a game is on, a chevron otherwise (the row opens the pitch's
 // card). A house pitch always has a seat unless the api says none is free; any other
 // pitch has one open only while someone is on it.
-export function rowAction(row) {
+export function rowAction(row: ListedPitch) {
   const live = row.house || row.players > 0;
   if (live && (row.free == null ? !!row.house : row.free > 0)) return "join";
   if (row.free === 0 && (row.state === "playing" || row.state === "match"))
@@ -472,7 +478,10 @@ export function rowAction(row) {
 // filter that is on), or { kind: "bad-tag" } for "#" and something that is no tag. A
 // word that could be a code or a name is a code only when `rows` (the search's rows for
 // it) is empty, so a name of eight letters still finds its pitch.
-export function fieldIntent(text, { rows = null }: { rows?: any } = {}) {
+export function fieldIntent(
+  text: string,
+  { rows = null }: { rows?: any } = {},
+) {
   const t = String(text ?? "").trim();
   if (!t) return { kind: "name", q: "" };
   if (t.startsWith("#")) {
@@ -495,7 +504,7 @@ export function fieldIntent(text, { rows = null }: { rows?: any } = {}) {
 }
 
 // The live search's text: a "#" or a link is not searched as a name.
-export const searchText = (text) => {
+export const searchText = (text: string) => {
   const t = String(text ?? "").trim();
   return t.startsWith("#") || /\/[pt]\//i.test(t) ? "" : t;
 };
@@ -506,7 +515,7 @@ export const searchText = (text) => {
 // Filters boards). { title, text, signIn?, make? }. q: the search; signedIn: false asks
 // to sign in on Yours, Following and Played on; sceneName names a By scene pick.
 export function emptyWords(
-  filter,
+  filter: string,
   {
     q = "",
     signedIn = true,
@@ -576,7 +585,11 @@ export function emptyWords(
 
 // The line under a whole list that a filter or a search narrowed ("3 pitches you
 // follow.", "4 pitches."); none under All.
-export function countWords(filter, n, { q = "" }: { q?: string } = {}) {
+export function countWords(
+  filter: string,
+  n: number,
+  { q = "" }: { q?: string } = {},
+) {
   if (typeof n !== "number" || n < 1) return null;
   if (q) return PICK_WORDS.pitchCount(n);
   const one = n === 1;
@@ -601,8 +614,8 @@ export function countWords(filter, n, { q = "" }: { q?: string } = {}) {
 }
 
 // Keep the original rank when pages overlap during a rolling server update.
-export function appendRows(previous, incoming) {
-  const seen = new Set(previous.map((row) => row.code));
+export function appendRows(previous: ListedPitch[], incoming: any[]) {
+  const seen = new Set(previous.map((row: ListedPitch) => row.code));
   return [
     ...previous,
     ...incoming.filter(

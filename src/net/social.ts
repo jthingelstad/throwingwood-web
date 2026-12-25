@@ -41,7 +41,7 @@ let ready: any = null;
 
 // The parts a file turns on: each SOCIAL_NAMES name whose value is exactly true, from a
 // file whose schema this page knows. Anything else is {}.
-export function readSocial(file) {
+export function readSocial(file: Record<string, any> | null) {
   const on: Record<string, any> = {};
   if (!file || typeof file !== "object" || file.schema !== VERSIONS_SCHEMA)
     return on;
@@ -64,8 +64,8 @@ export function forcedSocial(search = "", hostname = "") {
   );
 }
 
-const enabled = (name) => forced.has(name) || fromFile[name] === true;
-export function socialOn(name) {
+const enabled = (name: string) => forced.has(name) || fromFile[name] === true;
+export function socialOn(name: string) {
   // The app can ship before the website is ready for Apple authentication.
   if (
     ["appleSignIn", "appleLink", "appleCreate"].includes(name) &&
@@ -79,7 +79,7 @@ export function socialOn(name) {
 // and Apple while the api takes Apple links or sign-ins at all (the api's own rule,
 // API.md "Recovery and disconnect"). Never behind appleWeb: a player linked in the app
 // can disconnect in a browser, which opens no Apple flow.
-export const canDisconnect = (method) =>
+export const canDisconnect = (method: string) =>
   enabled("accountRecovery") ||
   (method === "apple" && (enabled("appleLink") || enabled("appleSignIn")));
 

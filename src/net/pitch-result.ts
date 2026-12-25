@@ -1,3 +1,4 @@
+import type { Need } from "../engine/answers.ts";
 import { phrase } from "../game/translate.ts";
 import { profileId, profileSignedIn } from "../game/profile.ts";
 import {
@@ -24,14 +25,14 @@ export class PitchResult {
   declare momentFor: any;
   declare endExtras: any;
 
-  constructor(pitch) {
+  constructor(pitch: Record<string, any>) {
     this.pitch = pitch;
     this.room = pitch.room;
     this.made = pitch.room?.made;
     this.owner = profileId();
     this.n = pitch.local.n;
   }
-  current(n) {
+  current(n: number) {
     const p = this.pitch;
     return (
       p.result === this &&
@@ -43,7 +44,7 @@ export class PitchResult {
       (p.mode === "match" || p.mode === "replay")
     );
   }
-  async lookForKept(need, m, tries = 0) {
+  async lookForKept(need: Need, m: Record<string, any>, tries = 0) {
     if (!this.current(m.n) || !this.pitch.apiUrl) return;
     const r = await fetchReplay({
       ...this.pitch.apiOpts(),
@@ -76,7 +77,7 @@ export class PitchResult {
   // with badges (2.1: never on a 1.13 match), never a Kid match, never an observer; once
   // a match. The chips the match paid fill their row once the api has verified the
   // match (pitchChips; before web 3.2.22 a pitch's end card never showed them).
-  badgeMoment(need, m, data, winner) {
+  badgeMoment(need: Need, m: any, data: any, winner: any) {
     winner();
     const b = this.pitch.badges;
     if (!b || !data || this.pitch.observe || this.pitch.refused) return;
@@ -120,7 +121,7 @@ export class PitchResult {
         extras.badges = [
           changes,
           {
-            open: (id) =>
+            open: (id: string) =>
               openBadges(this.pitch.ui, {
                 list,
                 mine: me.after ?? {},
@@ -136,7 +137,11 @@ export class PitchResult {
   // The chips match m paid, on its end card once the api has verified it (the pitch's
   // keep push, then "Verified results": src/net/pitch-chips.ts). Signed in only; shown
   // as a device match's are, while socialOn("chips") or for a preview account.
-  async pitchChips(m, extras, card) {
+  async pitchChips(
+    m: { n: number },
+    extras: Record<string, any>,
+    card: (...args: any[]) => any,
+  ) {
     const api = this.pitch.badges?.chips;
     if (!api) return;
     const paid = await pitchPayment({
@@ -165,7 +170,7 @@ export class PitchResult {
 
   // Match n's end card made again: its badge row, or the guest's strip (not once
   // signed in), and its chips row, as the end's calls left them on the first.
-  endExtrasAgain(n) {
+  endExtrasAgain(n: number) {
     if (!this.current(n)) return;
     const x = this.endExtras;
     const card = this.pitch.endCardN === n ? this.pitch.endCard : null;
@@ -175,7 +180,12 @@ export class PitchResult {
     if (x.chips && chipsShown(x, socialOn("chips"))) card.setChips(x.chips);
   }
 
-  async runMoment(m, data, b, openMoment) {
+  async runMoment(
+    m: Record<string, any>,
+    data: any,
+    b: Record<string, any>,
+    openMoment: any,
+  ) {
     // guest or not from the account, never from a failed badges call (momentSelf)
     const start = this.pitch.badgeStart;
     if (start?.n === m.n && start.owner !== profileId()) return null;
@@ -188,10 +198,11 @@ export class PitchResult {
     const members = this.room?.members ?? [];
     const players: any[] = [];
     for (const side of ["A", "B"])
-      (m.players?.[side] ?? []).forEach((p, i) => {
+      (m.players?.[side] ?? []).forEach((p: Record<string, any>, i: number) => {
         if (!p || p.cpu) return;
         const me = p.id === this.pitch.you;
-        const card = members.find((x) => x.id === p.id)?.card ?? null;
+        const card =
+          members.find((x: Record<string, any>) => x.id === p.id)?.card ?? null;
         players.push({
           side,
           seat: i + 1,
@@ -205,7 +216,11 @@ export class PitchResult {
     const meSeat = players.find((p) => p.me);
     // signed in, but the pitch has no card of ours (a revision 2 join): the match is kept
     // for the account by the seat's proof, quietly (backend/api/API.md "Claiming a match")
-    if (mine && meSeat && !members.find((x) => x.id === this.pitch.you)?.card)
+    if (
+      mine &&
+      meSeat &&
+      !members.find((x: Record<string, any>) => x.id === this.pitch.you)?.card
+    )
       this.pitch.claimMatch(m.n).catch(() => {});
     const moment = await runBadgeMoment({
       root: this.pitch.ui,
@@ -213,7 +228,10 @@ export class PitchResult {
       inputs: {
         ...(data.start ? { start: data.start } : { setup: data.setup }),
         h0: data.h0 ?? undefined,
-        log: data.log.map((x) => ({ a: x.a, h: x.h ?? undefined })),
+        log: data.log.map((x: Record<string, any>) => ({
+          a: x.a,
+          h: x.h ?? undefined,
+        })),
         players: data.players ?? undefined,
         // the best of this match is a game of (a 2.0 host's; no badge reads it since 2.1.2)
         series:
