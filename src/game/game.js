@@ -3344,11 +3344,23 @@ export class Game {
     if (this.mode !== "practice") return;
     if (this.whilePlaying(() => this.practiceDo(fn, op, done))) return;
     if (this.phase !== "aim") return;
-    const v = fn();
+    let v = fn();
     if (op && this.trail?.kind === "practice") this.trail.ops.push(op);
     this.result = null;
+    // the pitch set out again, or batons again
+    if (op?.type === "reset" || (op?.type === "drill" && !op.on))
+      v = this.aimAtEnd() ?? v;
     this.enter(v && v.need ? v : this.engine.view());
     done?.();
+  }
+
+  // Practice's batons start at an end kubb, never the middle one behind the King (the
+  // hand of 4.0). The view after it, or null when there is nothing to move.
+  aimAtEnd() {
+    const now = this.engine.view();
+    if (!this.hand4 || now.need?.drill) return null;
+    this.engine.setTarget(2, 8, true);
+    return this.engine.view();
   }
 
   // A practice press (BATONS, KUBBS, RESET, a scene) while a throw plays:
@@ -3371,6 +3383,8 @@ export class Game {
       scene,
       ...(this.need?.drill ? { drill: true } : {}),
     });
+    const v = this.aimAtEnd();
+    if (v) this.enter(v);
   }
 
   // The device's name, picked in a name row (src/ui/name-row.js): Settings, the solo

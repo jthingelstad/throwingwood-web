@@ -2177,10 +2177,8 @@ function startPractice(game, cards, asked) {
   // are one unit)
   const scene = asked ?? prefs.get("practiceScene", "day");
   game.newPractice(sceneOpt(scene));
-  if (game.hand4) {
-    game.engine.setTarget(2, 8, true);
-    game.enter(game.engine.view());
-  }
+  const ends = game.aimAtEnd();
+  if (ends) game.enter(ends);
   count.screen("/practice");
   count.action("practice_started");
   const sceneCount = sceneAction(currentScene(scene));
