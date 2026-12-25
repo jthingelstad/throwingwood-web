@@ -972,7 +972,6 @@
 }
 /* the kind of feedback: real radio inputs drawn as the site's segmented buttons */
 .report-kind {
-  border: 0;
   margin: 10px 0 0;
   padding: 0;
   min-width: 0;
