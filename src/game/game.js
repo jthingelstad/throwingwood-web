@@ -921,6 +921,17 @@ export class Game {
         this.need = v.need;
         this.fit = this.raiseFromThrower ? this.throwerRaiseFit(v.need) : null;
       }
+      // the view turned round while a punishment kubb is placed: its spot, circles and
+      // neighbours are in the frame they were given in, so they are taken again in this one
+      if (
+        this.need?.kind === "punish" &&
+        v.need?.kind === "punish" &&
+        this.need.frame !== v.need.frame
+      ) {
+        this.need = v.need;
+        this.punishAt = { ...v.need.cursor };
+        this.punishCheck = null;
+      }
     }
   }
 
@@ -4464,7 +4475,7 @@ export class Game {
         n.kind === "raise" ? tune.raiseZoom : 1,
         // a phone on its side: the near baseline above the panel's bar
         n.kind === "punish" || place
-          ? { lowest: punishNearY(), bottom: this.L?.safe?.bottom || 0 }
+          ? { lowest: punishNearY(n), bottom: this.L?.safe?.bottom || 0 }
           : undefined,
       );
     else this.pan(200, 0, true);
