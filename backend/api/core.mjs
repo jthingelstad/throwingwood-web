@@ -468,6 +468,10 @@ export function createApi({
   }
 
   async function game(req, msg) {
+    // the computer against itself: a page open since before 4.0 still sends these. Taken,
+    // so it logs no failure, and not kept (Jamie, 2026-12-24)
+    if (msg?.g?.mode === "watch" && !startsMode(msg.g.start))
+      return json(200, { ok: true });
     const g = checkGame(msg, req.body.length, limits);
     if (startsMode(g.start)) return modeGame(req, msg, g);
     // A guest transfer may cross a sign-out or a change of cookie in another tab.

@@ -1,6 +1,6 @@
 // Every match is recorded (AGENTS.md "Recorded games"). A shared pitch is recorded on
 // the server (the pitch server's pushes, backend/api/API.md). A match played in this browser alone,
-// against the computer (?solo=1) or the computer against itself (?watch=1), has no room:
+// against the computer (?solo=1), has no room:
 // when it ends, the browser sends it whole, once, over HTTPS (backend/api/API.md "game"),
 // and the api function keeps it beside the pitches' records.
 //
@@ -14,7 +14,8 @@
 // + actions replay it, and the hashes say where this checkout's engine first goes another
 // way); the end (the winner, how it ended, the last hash); the last snapshot, once it is
 // over; and the game file in Planet Kubb Notation (positions included) with its file name. No user agent, no member id (these
-// matches have none), no address. Practice is not a match and is not recorded.
+// matches have none), no address. Practice is not a match and is not recorded, and nor is
+// the computer against itself (?watch=1; Jamie, 2026-12-24).
 //
 // The whole message is held to GAME_LIMITS.bytes as ASCII JSON. Over it, the parts that
 // only help are dropped in this order (listed in `g.dropped`): the last snapshot (the
@@ -37,7 +38,7 @@ export const GAME_LIMITS = Object.freeze({
   actions: 4000,
 });
 
-export const GAME_MODES = ["solo", "watch"];
+export const GAME_MODES = ["solo"];
 
 // The match as it stands, from the Game (src/game/game.js); null when there is none.
 export function matchRecord({ game, mode, config = {}, now = Date.now }) {
@@ -171,7 +172,7 @@ export async function sendGame({
   return true;
 }
 
-// When a solo or watch match ends: send it once (the trail is marked), in the background.
+// When a solo match ends: send it once (the trail is marked), in the background.
 // Resolves true when the server kept it, false otherwise; never rejects, never throws, so
 // a failed send cannot disturb play.
 export function recordMatch({

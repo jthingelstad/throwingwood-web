@@ -420,20 +420,17 @@ test("overFacts and gameFacts: how long, how it ended, who won as player or comp
     actions: 2,
   });
   // left before the end: no winner and no how
-  assert.deepEqual(
-    productLine("game", gameFacts({ ...g, mode: "watch", end: null })),
-    {
-      event: "product",
-      action: "game",
-      mode: "watch",
-      front: "ios",
-      engine: "1.0",
-      scene: "day",
-      level: "club",
-      outcome: "left",
-      actions: 2,
-    },
-  );
+  assert.deepEqual(productLine("game", gameFacts({ ...g, end: null })), {
+    event: "product",
+    action: "game",
+    mode: "solo",
+    front: "ios",
+    engine: "1.0",
+    scene: "day",
+    level: "club",
+    outcome: "left",
+    actions: 2,
+  });
 });
 
 // A pitch member's `c` from the Apple apps names its device (backend/api/API.md "Logs",

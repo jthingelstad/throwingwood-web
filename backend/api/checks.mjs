@@ -119,7 +119,7 @@ export const PITCH_CODE = /^[2-9a-hjkmnp-z]{8,24}$/;
 export const CLIENT_TAG = /^[a-z0-9.-]{1,32}$/;
 export const ENGINE_TAG = /^[a-z0-9.+-]{1,64}$/;
 
-export const GAME_MODES = Object.freeze(["solo", "watch"]);
+export const GAME_MODES = Object.freeze(["solo"]);
 export const REPORT_MODES = Object.freeze([
   "practice",
   "solo",

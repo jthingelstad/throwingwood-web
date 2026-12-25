@@ -247,7 +247,7 @@ picture to `drawThrowGhost` call for call.
 | `src/ui/scene-tiles.js`                                                                      | The Scene as picture tiles (in three labelled rows, or three by three), the scene picker over the screen, and the scene plate (the solo card, the lobby, practice's MENU, Playing now).                                                                      |
 | `src/ui/report.js`, `src/net/report.js`                                                      | The report card, and what a report carries and how it is sent (below, and `backend/api/API.md`).                                                                                                                                                             |
 | `src/ui/sheet.js`                                                                            | The score sheet card (below).                                                                                                                                                                                                                                |
-| `src/net/record.js`                                                                          | What a solo or watch match's record carries and how it is sent (`POST /api/game`).                                                                                                                                                                           |
+| `src/net/record.js`                                                                          | What a solo match's record carries and how it is sent (`POST /api/game`).                                                                                                                                                                                    |
 | `src/replay/player.js`, `src/replay/fetch.js`                                                | The replay player (`ReplayPlayer`, `startReplay`) and `fetchReplay`, a pitch's kept replay by its code (below).                                                                                                                                              |
 | `src/ui/howto.js`                                                                            | The HOW TO THROW overlay over the game's own throw display.                                                                                                                                                                                                  |
 | `src/ui/dom.js`                                                                              | `h()` and `button()`.                                                                                                                                                                                                                                        |
@@ -2339,7 +2339,7 @@ What can overlap, and what holds (each tested in `tests/game/client.test.mjs` or
 | the save after each action, and a newer match in another tab                           | the newer match's claim wins; the older tab stops writing and is told once           |
 | RESUME in one tab, and the same match live in another                                  | not offered while it is locked there                                                 |
 | a reload during the winning throw                                                      | the save says over; its winner card records it once, whole                           |
-| watching the computer starting its next match                                          | nothing: watching keeps no save and sends its record at each end                     |
+| watching the computer starting its next match                                          | nothing: watching keeps no save and sends nothing                                    |
 | a share request from the winner card                                                   | nothing: they read the match's trail, never the save or the waiting record           |
 
 ## Score sheet
@@ -2392,13 +2392,13 @@ min }`, the start's shape; session.lua `applyThrow` and `resign`) and subtracts 
 
 ## Recording
 
-Every solo and watch match is recorded when it ends (a winner or a resignation), the way
+Every solo match is recorded when it ends (a winner or a resignation), the way
 a shared pitch's are (`backend/api/API.md` "Records"): `recordMatch` in
 `src/net/record.js` sends one `game` message with the mode, the build, the options, the
 match's first snapshot, every action and the engine's hash after each, how it ended and
-the game file. Once a match (`game.trail.recorded`), including from a hidden tab while
-watching; a failure is a console warning and nothing else. No user agent, address or
-member id. Practice is not recorded. It goes as `POST /api/game`. A build without an api address records nothing.
+the game file. Once a match (`game.trail.recorded`); a failure is a console warning and nothing else. No user agent, address or
+member id. Practice is not recorded, and nor is
+Watch bots (Jamie, 2026-12-24). It goes as `POST /api/game`. A build without an api address records nothing.
 
 ## Reports
 

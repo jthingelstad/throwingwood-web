@@ -556,7 +556,7 @@ with }` to `record` (`backend/rooms/recorder.mjs`), which writes one gzipped JSO
   `name` (the Planet Kubb Notation game file, positions included), and `client` and
   `engine` when the client says them (section 2.6). Over 256 KB the
   browser drops, in order, `hashes`, `file`, then `start` and `actions` (`start` becomes
-  `"-"`), and lists them in `g.dropped`; a watch match is about 20 to 70 KB. The server
+  `"-"`), and lists them in `g.dropped`; a match is about 20 to 70 KB. The server
   requires `mode`, `start` and `actions` (objects, at most 4000), `hashes` one an action
   when present, `file` text when present, and keeps `{ t, game }` at
   `games/browser/<yyyy-mm-dd>/<epoch ms, 13 digits>-<8 random>.json.gz`. `browser` can
