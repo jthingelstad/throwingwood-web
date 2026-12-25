@@ -347,11 +347,11 @@ export function rowLine(row, { sceneName, now = Date.now(), filter } = {}) {
       if (!row.house && MODE[row.mode]) why.push(MODE[row.mode]);
       break;
     case "busy":
-      why = row.watchers
-        ? [W.watching(row.watchers)]
-        : playing
-          ? [W.playingCount(row.players)]
-          : [];
+      // who plays, then who watches: "1 watching" alone read as nobody playing
+      why = [
+        playing ? W.playingCount(row.players) : null,
+        row.watchers > 0 ? W.watching(row.watchers) : null,
+      ].filter(Boolean);
       break;
     case "played":
       why = [
