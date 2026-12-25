@@ -131,6 +131,7 @@ export const tune = {
   punishEye: [0, -2.6, 5.4],
   punishAt: [0, 1.05, 0],
   punishF: 300,
+  punishFarUp: 4.5, // m up the pitch for the other side's half, seen by whoever waits
 };
 
 // The raise: across the lying kubb from the defender's side, so both ends
@@ -152,14 +153,21 @@ export function raiseCamera(need) {
   );
 }
 
-// The punishment kubb: the defender's half from high over its baseline.
-export function punishCamera() {
-  return lookAt(tune.punishEye, tune.punishAt, tune.punishF);
+// The punishment kubb: the defender's half from high over its baseline. Where the view is
+// the other side's (whoever waits for the placing: the engine turns the spot into the
+// viewer's frame), the same picture of the far half, from up the pitch: without it the
+// one who waits looked at their own empty half.
+const punishFar = (n) => !!n?.frame && !!n.side && n.frame !== n.side;
+export function punishCamera(n) {
+  const up = punishFar(n) ? tune.punishFarUp : 0;
+  const at = ([x, y, z]) => [x, y + up, z];
+  return lookAt(at(tune.punishEye), at(tune.punishAt), tune.punishF);
 }
 
 // The frame y of the lowest ground a punishment kubb may go on: the front of
-// a kubb on the near baseline (its centre at y = 0.035, half a side in).
+// a kubb on the near baseline (its centre at y = 0.035, half a side in), or the
+// centre line where the half is the far one.
 // Lowest on the screen: the camera looks straight down the pitch.
-export function punishNearY() {
-  return project(punishCamera(), 0, 0, 0)[1];
+export function punishNearY(n) {
+  return project(punishCamera(n), 0, punishFar(n) ? 4 : 0, 0)[1];
 }
