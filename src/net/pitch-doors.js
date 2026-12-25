@@ -475,6 +475,7 @@ export class PitchDoors {
     this.note("sealed", r.n);
     this.game.seatForNeed = null;
     this.game.whoActs = () => null;
+    this.game.sideFace = null;
     this.cards.who = () => null;
     this.game.onNeed = (need) => {
       if (this.mode === "sealed" && need?.kind === "over")

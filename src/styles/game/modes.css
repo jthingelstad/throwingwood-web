@@ -727,6 +727,10 @@ button.lk-tile {
   min-height: 36px;
   font-weight: 700;
 }
+/* the row has its own gap: a face and an open ring keep the names in one line */
+.mode-places .face {
+  margin: 0;
+}
 .mode-places .open {
   color: var(--muted);
   font-weight: 400;

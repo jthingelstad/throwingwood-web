@@ -243,6 +243,16 @@
   flex: none;
   max-width: calc(var(--rail-w, 320px) - 100px);
 }
+/* words too long for one line beside any name (hud.js) wrap, and the name keeps up to two
+   fifths of the rail: cut to what one line left, "Maple Fox" was "M..." beside two */
+.strip-pill.wraps .rail-name:not([hidden]) {
+  flex: none;
+  max-width: calc(var(--rail-w, 320px) * 0.4);
+}
+.strip-pill.wraps .rail-name:not([hidden]) + .rail-what {
+  flex: 0 1 auto;
+  max-width: none;
+}
 .rail-name:not([hidden]) + .rail-what:not([hidden])::before {
   content: "· ";
 }
