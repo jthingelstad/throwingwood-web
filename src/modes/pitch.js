@@ -348,6 +348,9 @@ export class ModePitch extends LanePitch {
   }
 
   renderLobby() {
+    if (this.lobby)
+      this.lobby.joining =
+        !this.observe && !!freeSide(this.room?.doc, this.you);
     super.renderLobby();
     this.showMissing();
     this.fill();
