@@ -1138,6 +1138,10 @@ button.games-pitch {
   flex: 1 1 100%;
   min-width: 0;
 }
+/* what the search says stands clear of the field's focus ring */
+.account-city-search .account-status {
+  margin-top: 12px;
+}
 .account-code {
   font-weight: 700;
   font-size: 22px;
