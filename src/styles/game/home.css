@@ -1129,6 +1129,11 @@ button.games-pitch {
   user-select: text;
   -webkit-user-select: text;
 }
+/* the profile page's row is a flex one: the field is as wide as the page */
+.account-city-search {
+  flex: 1 1 100%;
+  min-width: 0;
+}
 .account-code {
   font-weight: 700;
   font-size: 22px;

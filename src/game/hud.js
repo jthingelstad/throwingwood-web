@@ -613,6 +613,11 @@ export class Hud {
       });
     }
     this.text(what, line);
+    // too long for one line beside a name: the name is not cut for it (.strip-pill.wraps)
+    if (this.cache.get("railWraps") !== line.length > 36) {
+      this.cache.set("railWraps", line.length > 36);
+      this.pill.classList.toggle("wraps", line.length > 36);
+    }
     // the kubbs standing in each half, on the team colours (a match only)
     const sd = !st.practice && need?.standing;
     const score = sd && Number.isInteger(sd.A) && Number.isInteger(sd.B);
