@@ -198,7 +198,9 @@ dialog.opening {
   width: 100%;
   height: 100%;
 }
-.lk-shell:not([data-shown="play"]) .lk-park {
+.lk-shell:not([data-shown="play"]) .lk-park,
+/* a phone's Settings opened from Home: the sky stands behind the bar, not Home */
+.lk-shell:not(.lk-wide)[data-page="settings"] .lk-park {
   visibility: hidden;
 }
 /* a phone: the Park lifted, so the King stands between the word and the card */
@@ -736,7 +738,8 @@ dialog.opening {
    behind the shell (web 3.1.20); the room PLAY stands up in stays clear, and a mode's
    games are on the sky itself */
 .lk-shell:not(.lk-wide):not([data-shown="play"], [data-shown="games"])
-  .lk-bottom {
+  .lk-bottom,
+.lk-shell:not(.lk-wide)[data-page="settings"] .lk-bottom {
   background: linear-gradient(transparent 18px, var(--paper) 18px);
 }
 /* a card open in a tab dims the bars with the page (web 3.1.20): the card's dim
