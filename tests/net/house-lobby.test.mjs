@@ -15,8 +15,8 @@ import {
   openListing,
   pruneTeams,
   setOptions,
-} from "../../src/net/lobby.js";
-import { controlFor } from "../../src/net/seats.js";
+} from "../../src/net/lobby.ts";
+import { controlFor } from "../../src/net/seats.ts";
 import { houseDoc, houseProblem } from "../../backend/pitch-server/core.mjs";
 
 const ANNA = "anna-member-0001";

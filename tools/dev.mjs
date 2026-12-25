@@ -16,7 +16,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import { buildSite } from "./build.mjs";
 import { startPreview } from "./preview.mjs";
-import { LOCAL_PITCH_URL } from "../src/site/site.mjs";
+import { LOCAL_PITCH_URL } from "../src/site/site.ts";
 import { LOCAL_CARD_KEY, LOCAL_PUSH_KEY } from "./pitch-dev.mjs";
 
 const port = Number(process.env.PORT || 4322);

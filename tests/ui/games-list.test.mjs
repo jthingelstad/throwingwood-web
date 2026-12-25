@@ -1,8 +1,8 @@
-// THIS PITCH'S GAMES (src/ui/games-list.js; 2.1.2, the "A pitch over time" board): each
+// THIS PITCH'S GAMES (src/ui/games-list.ts; 2.1.2, the "A pitch over time" board): each
 // game's lines, and how long the pitch stays open.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { GAMES_WORDS, availability } from "../../src/ui/games-list.js";
+import { GAMES_WORDS, availability } from "../../src/ui/games-list.ts";
 
 const line = (o) => ({
   n: 3,

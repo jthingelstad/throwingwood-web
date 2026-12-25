@@ -6,9 +6,9 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { Engine } from "../../src/engine/index.js";
+import { Engine } from "../../src/engine/index.ts";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
-import { clientLabel } from "../../src/net/sync.js";
+import { clientLabel } from "../../src/net/sync.ts";
 
 const pkg = JSON.parse(
   fs.readFileSync(new URL("../../package.json", import.meta.url)),

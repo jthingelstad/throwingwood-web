@@ -1,4 +1,4 @@
-// The reel function's badges jobs (backend/reels/badges.mjs, backend/api/API.md "Badges")
+// The reel function's badges jobs (backend/reels/badges.ts, backend/api/API.md "Badges")
 // on the engine itself: a match on one device (tests/fixtures/solo-3.3-seed22.json, a
 // person against the Club bot, played by tools/solo-match.mjs on engine 3.3.0) gives its
 // seats' facts, the person's counted; a cut log, an engine not carried
@@ -7,14 +7,14 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
-import { runBadges } from "../../backend/reels/badges.mjs";
-import { badgesHandler } from "../../backend/reels/handler.mjs";
-import { hasBadges } from "../../backend/reels/tag.mjs";
-import { whoResigned } from "../../backend/api/chips.mjs";
-import { winnerOf } from "../../backend/api/social.mjs";
+import { runBadges } from "../../backend/reels/badges.ts";
+import { badgesHandler } from "../../backend/reels/handler.ts";
+import { hasBadges } from "../../backend/reels/tag.ts";
+import { whoResigned } from "../../backend/api/chips.ts";
+import { winnerOf } from "../../backend/api/social.ts";
 import engineInfo from "../../vendor/engine.json" with { type: "json" };
-import { Engine } from "../../src/engine/index.js";
-import { useRoomEngine } from "../../src/net/lobby.js";
+import { Engine } from "../../src/engine/index.ts";
+import { useRoomEngine } from "../../src/net/lobby.ts";
 
 const sources = bundleLua();
 const ENGINE = engineInfo.tag.replace(/^v/, "");

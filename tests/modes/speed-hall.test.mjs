@@ -1,8 +1,8 @@
-// The Speedway's walls (src/modes/speed/hall.js): set out once, in metres.
+// The Speedway's walls (src/modes/speed/hall.ts): set out once, in metres.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { HALL, setOut, tune } from "../../src/modes/speed/hall.js";
-import { tune as place } from "../../src/modes/speed/speedway.js";
+import { HALL, setOut, tune } from "../../src/modes/speed/hall.ts";
+import { tune as place } from "../../src/modes/speed/speedway.ts";
 
 test("a wall stays inside its own length and height, and no chequers stand behind a timing board", () => {
   const layers = setOut(2 * place.sideX, place.spacing, place.wallH);

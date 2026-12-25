@@ -1,7 +1,7 @@
-// Kubb 99's tips (src/modes/speed/many-tips.js): each once, when it first matters.
+// Kubb 99's tips (src/modes/speed/many-tips.ts): each once, when it first matters.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { TIP_MS, makeTips } from "../../src/modes/speed/many-tips.js";
+import { TIP_MS, makeTips } from "../../src/modes/speed/many-tips.ts";
 
 const kept = () => {
   const all = {};

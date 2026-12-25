@@ -1,7 +1,7 @@
 // The avatars and badge icons (2.1.2; the owner, 2026-12-09: "renders of the engine's
 // own pieces and scenes", nothing drawn by hand). Each picture is a few of the engine's
 // pieces posed on a scene's own ground, filmed by the engine's camera and drawn by the
-// game's renderer (src/render/world.js through Stage, on
+// game's renderer (src/render/world.ts through Stage, on
 // @napi-rs/canvas): the pieces, sets and paint are the newest carried engine's
 // (`wood.piece`, `wood.sets`, `wood.palette` as the renderer takes them), the camera is
 // the engine's core/camera (`lookAt`, then `fit` to the pieces), and the scenes and
@@ -28,12 +28,12 @@ import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { createCanvas } from "@napi-rs/canvas";
 import { format } from "prettier";
-import { Engine } from "../src/engine/index.js";
+import { Engine } from "../src/engine/index.ts";
 import { bundleLua } from "./lua-bundle.mjs";
-import { Stage } from "../src/render/scenes.js";
-import { setSpriteMaker } from "../src/render/glow.js";
-import { SIZES as PIECE_SIZES } from "../src/render/world.js";
-import { servedList, stepsOf } from "../src/badges/served.js";
+import { Stage } from "../src/render/scenes.ts";
+import { setSpriteMaker } from "../src/render/glow.ts";
+import { SIZES as PIECE_SIZES } from "../src/render/world.ts";
+import { servedList, stepsOf } from "../src/badges/served.ts";
 import { badgesOver } from "./badges-list.mjs";
 import { pictureOf, readPictures } from "./art-pictures.mjs";
 
@@ -378,7 +378,7 @@ export function recorder() {
       },
     );
   };
-  // a sprite canvas (glow.js): its own recording context
+  // a sprite canvas (glow.ts): its own recording context
   const canvas = (w, h) => {
     const id = `canvas#${log.length}`;
     log.push(`${id}(${w},${h})`);
@@ -437,7 +437,7 @@ async function drawingHash(pic, E, cache) {
 const GROUPS = ["avatars", "bots", "badges"];
 export const fileOf = (pic, size) => `${pic.group}/${pic.id}-${size}.png`;
 
-// The web's own short list of the pictures (src/ui/art.js reads it): the ids and what
+// The web's own short list of the pictures (src/ui/art.ts reads it): the ids and what
 // each shows, without the manifest's hashes. Written beside the manifest, checked with it.
 export const LIST = path.join(root, "src", "ui", "art-list.json");
 export function artList(manifest) {

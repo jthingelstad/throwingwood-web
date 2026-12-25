@@ -16,6 +16,7 @@
     "validate:site": "node tools/validate-site.mjs",
     "check": "node tools/check.mjs",
     "golden": "node --test tests/engine/golden.test.mjs",
+    "types": "tsc -p .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "preview": "node tools/preview.mjs",
@@ -60,11 +61,15 @@
     "@aws-sdk/client-sesv2": "3.1152.0",
     "@aws-sdk/client-sts": "3.1152.0",
     "@aws-sdk/lib-dynamodb": "3.1152.0",
+    "@cloudflare/workers-types": "5.20261223.1",
     "@napi-rs/canvas": "1.1.1",
     "@resvg/resvg-wasm": "2.6.2",
+    "@types/node": "24.19.5",
+    "@types/ws": "8.18.2",
     "esbuild": "0.25.10",
     "playwright": "^1.64.1",
     "prettier": "3.9.10",
+    "typescript": "7.1.2",
     "ws": "8.23.0"
   }
 }

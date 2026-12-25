@@ -7,10 +7,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { Engine } from "../../src/engine/index.js";
+import { Engine } from "../../src/engine/index.ts";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
 import { devCarried } from "../../tools/reels-dev.mjs";
-import { Game } from "../../src/game/game.js";
+import { Game } from "../../src/game/game.ts";
 
 // A raise of four kubbs by hand for Team A (Team B the computer).
 const RAISE = fs.readFileSync("tests/fixtures/snap-raise.json", "utf8");

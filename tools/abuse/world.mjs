@@ -15,7 +15,7 @@ import {
   signedOutAsk,
   VIEWPORTS,
 } from "../../tests/game/browser.mjs";
-import { grantModes } from "../../backend/api/modes-flag.mjs";
+import { grantModes } from "../../backend/api/modes-flag.ts";
 import { startPitchServer } from "../pitch-dev.mjs";
 import { startPreview } from "../preview.mjs";
 

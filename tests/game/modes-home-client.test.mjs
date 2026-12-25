@@ -1,4 +1,4 @@
-// The picture behind the home (docs/MODES.md "Home", src/ui/look/scenery.js) in a browser:
+// The picture behind the home (docs/MODES.md "Home", src/ui/look/scenery.ts) in a browser:
 // what is fetched for whom, and that one mode's picture stays until the next one's is over
 // it. Pitch server and api on this machine; `flags` are the modes every account has now.
 import { test, before, after } from "node:test";

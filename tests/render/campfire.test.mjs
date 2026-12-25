@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createCanvas } from "@napi-rs/canvas";
-import { Stage } from "../../src/render/scenes.js";
-import { setSpriteMaker } from "../../src/render/glow.js";
-import { lookAt } from "../../src/game/scenes.js";
-import { campfire } from "../../src/render/campfire.js";
-import { terrainView } from "../../src/render/terrain.js";
+import { Stage } from "../../src/render/scenes.ts";
+import { setSpriteMaker } from "../../src/render/glow.ts";
+import { lookAt } from "../../src/game/scenes.ts";
+import { campfire } from "../../src/render/campfire.ts";
+import { terrainView } from "../../src/render/terrain.ts";
 
 test("the fire lights nothing that moves: its light is fixed, and both ends see it mirrored", () => {
   const pitch = {

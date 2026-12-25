@@ -1,5 +1,5 @@
 {
-  "_": "Words never fine in a name, lower case (backend/api/typed-names.mjs badWord). anywhere: found inside the letters run together, so keep each long and unmistakable; words: only as a whole word, so a name that holds the letters inside another word passes. Haiku judges the rest.",
+  "_": "Words never fine in a name, lower case (backend/api/typed-names.ts badWord). anywhere: found inside the letters run together, so keep each long and unmistakable; words: only as a whole word, so a name that holds the letters inside another word passes. Haiku judges the rest.",
   "anywhere": [
     "asshole",
     "bastard",

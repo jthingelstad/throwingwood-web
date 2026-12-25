@@ -8,7 +8,7 @@ import fs from "node:fs";
 import { chromium } from "playwright";
 import { serve } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
-import fixtures from "../../src/modes/speed/fixtures.js";
+import fixtures from "../../src/modes/speed/fixtures.ts";
 
 let available = false;
 try {

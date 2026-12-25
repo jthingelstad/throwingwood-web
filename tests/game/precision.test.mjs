@@ -1,12 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { aimScale, aimAxes, lensPlace } from "../../src/game/precision.js";
-import { blockerPoint, lensCamera } from "../../src/render/aim-lens.js";
-import { project, projectView } from "../../src/render/camera.js";
-import { visibleWoodAt } from "../../src/render/world.js";
-import { Game } from "../../src/game/game.js";
-import { pitchCamera } from "../../src/game/pitch-view.js";
-import { lookAt } from "../../src/game/scenes.js";
+import { aimScale, aimAxes, lensPlace } from "../../src/game/precision.ts";
+import { blockerPoint, lensCamera } from "../../src/render/aim-lens.ts";
+import { project, projectView } from "../../src/render/camera.ts";
+import { visibleWoodAt } from "../../src/render/world.ts";
+import { Game } from "../../src/game/game.ts";
+import { pitchCamera } from "../../src/game/pitch-view.ts";
+import { lookAt } from "../../src/game/scenes.ts";
 
 test("a baton tap picks the visible face in a tight row, without moving a drag on lift", () => {
   const row = Array.from({ length: 5 }, (_, i) => ({

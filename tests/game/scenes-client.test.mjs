@@ -1,4 +1,4 @@
-// The Scene in a real browser (src/render/scenes.js, docs/SCENES.md): a match option
+// The Scene in a real browser (src/render/scenes.ts, docs/SCENES.md): a match option
 // on engine 0.9, a look only. The solo card keeps it with its options and the pitch
 // behind shows the pick; MENU sets the practice pitch's; on a pitch the host sets it
 // in the lobby (the room's `settings.scene`) and every page draws it. ?scene= picks
@@ -22,7 +22,7 @@ import {
   sit,
 } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
-import { makePitchCode } from "../../src/net/pitch-client.js";
+import { makePitchCode } from "../../src/net/pitch-client.ts";
 
 let available = false;
 try {
@@ -74,7 +74,7 @@ const SCENE_IDS = [
 ];
 const checked = (page, test) =>
   page.getAttribute(`[data-test=${test}] [aria-checked=true]`, "data-value");
-// the scene a plate shows (src/ui/scene-tiles.js scenePlate)
+// the scene a plate shows (src/ui/scene-tiles.ts scenePlate)
 const plate = (page, test) =>
   page.getAttribute(`[data-test=${test}]`, "data-scene");
 
@@ -118,7 +118,7 @@ for (const kind of ["portrait", "desktop"])
             "Mars",
           ],
         );
-        // each tile is its scene's own picture (src/ui/scene-picture.js), nine
+        // each tile is its scene's own picture (src/ui/scene-picture.ts), nine
         // different drawn postcards
         for (const id of SCENE_IDS)
           await page.waitForFunction(
@@ -168,7 +168,7 @@ for (const kind of ["portrait", "desktop"])
           ),
           "night",
         );
-        // the trail a share is made from starts with it (src/net/share.js)
+        // the trail a share is made from starts with it (src/net/share.ts)
         assert.equal(
           await page.evaluate(
             () => JSON.parse(window.__kubb.game.trail.start).opts.scene,

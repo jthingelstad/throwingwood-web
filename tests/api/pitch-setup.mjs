@@ -2,16 +2,16 @@
 // game modes: over the memory table or the DynamoDB table on a fake.
 import assert from "node:assert/strict";
 import { heldToRole } from "./push-role.mjs";
-import { createApi } from "../../backend/api/core.mjs";
-import { memoryStore } from "../../backend/api/memory-store.mjs";
-import { memoryRecords } from "../../backend/api/records.mjs";
+import { createApi } from "../../backend/api/core.ts";
+import { memoryStore } from "../../backend/api/memory-store.ts";
+import { memoryRecords } from "../../backend/api/records.ts";
 import {
   dynamoAccountsStore,
   memoryAccountsStore,
-} from "../../backend/api/accounts-store.mjs";
-import { fakePlaces } from "../../backend/api/accounts-services.mjs";
-import { SOCIAL_LIMITS } from "../../backend/api/social.mjs";
-import { sign } from "../../backend/api/push.mjs";
+} from "../../backend/api/accounts-store.ts";
+import { fakePlaces } from "../../backend/api/accounts-services.ts";
+import { SOCIAL_LIMITS } from "../../backend/api/social.ts";
+import { sign } from "../../backend/api/push.ts";
 import { NAMES } from "../../backend/pitch-server/names.mjs";
 import { fakeDynamo } from "./fake-dynamo.mjs";
 import { OPEN_MODES } from "../open-modes.mjs";
@@ -25,13 +25,13 @@ export function setup({
   kind = "memory",
   policy = OPEN_MODES,
   socialLimits = SOCIAL_LIMITS,
-  // typed names (backend/api/typed-names.mjs) with a stand-in judge, or null: off
+  // typed names (backend/api/typed-names.ts) with a stand-in judge, or null: off
   typedNames = null,
   // each platform's push sender ({ ios, android, web }), or none
   senders = {},
   // the reel function's check of a kept match (api.verify is run by `s.verify`), or null
   verifyMatch = null,
-  // the same in sections (backend/api/sections.mjs), or null: whole alone
+  // the same in sections (backend/api/sections.ts), or null: whole alone
   checkSections = null,
   reelEngines = [],
   // badges' jobs, or null: badges and chips are not open

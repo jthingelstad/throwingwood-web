@@ -1,5 +1,5 @@
-// The throw's distance on the meter's tab (distanceWords in src/game/game.js) and
-// spoken (spokenMetres in src/game/hud.js): to the tenth close in, where a half metre
+// The throw's distance on the meter's tab (distanceWords in src/game/game.ts) and
+// spoken (spokenMetres in src/game/hud.ts): to the tenth close in, where a half metre
 // is much of the throw (a QA note, 2026-11-22: 1.5 m read "2 M"), to the whole metre
 // from 5 m out.
 import { test } from "node:test";
@@ -8,8 +8,8 @@ import {
   distanceWords,
   metresWords,
   tenthsUnder,
-} from "../../src/game/game.js";
-import { spokenMetres } from "../../src/game/hud.js";
+} from "../../src/game/game.ts";
+import { spokenMetres } from "../../src/game/hud.ts";
 
 test("the tab reads tenths under 5 m and whole metres from there", () => {
   assert.equal(tenthsUnder, 5);

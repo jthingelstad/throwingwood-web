@@ -4,7 +4,7 @@
 
 The collection has 34 Beginner, 29 Club and 21 Pro reactions, plus six country flags: the 72 of the launch edit and 18 more (`edition: 3`, numbers 73 to 90). Each has an emotion tag in the roster and catalog. The eight defaults are identified in the catalog. The send control is the blank cream bubble in `public/art/emotes/button.png`. Its accessible name is **Emotes**.
 
-[Chips preview](review/match.html#chips) shows the 24 pt counter icon with a sample balance and the 14 pt icon next to price text. The transparent PNGs, each icon also at the larger sizes it is drawn at (`src/ui/chip-art.js` picks one), and their metadata are under [`public/art/emotes/chips`](../../public/art/emotes/chips/index.json).
+[Chips preview](review/match.html#chips) shows the 24 pt counter icon with a sample balance and the 14 pt icon next to price text. The transparent PNGs, each icon also at the larger sizes it is drawn at (`src/ui/chip-art.ts` picks one), and their metadata are under [`public/art/emotes/chips`](../../public/art/emotes/chips/index.json).
 
 [Review notes](review/review-notes.md) explain the edit. The first 36 match `ad274e08` byte for byte. The first draft is archived at `f980a8bd`.
 

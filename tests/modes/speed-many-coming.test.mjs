@@ -1,6 +1,6 @@
 // What became of the kubbs sent to you in Speed Kubb's second game: blocked, landed, or the
-// one too many (src/modes/speed/many-view.js landing, nextBaton, callouts; race.js cracking;
-// field.js). tests/fixtures/speed-many-batons.json is the engine's own views (4.0.12) just
+// one too many (src/modes/speed/many-view.ts landing, nextBaton, callouts; race.ts cracking;
+// field.ts). tests/fixtures/speed-many-batons.json is the engine's own views (4.0.12) just
 // before and after five batons of one game of eight computers, slimmed to what the page reads.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -12,9 +12,9 @@ import {
   landing,
   nextBaton,
   sentTo,
-} from "../../src/modes/speed/many-view.js";
-import { CRACK_SHOW, Race } from "../../src/modes/speed/race.js";
-import { makeField } from "../../src/modes/speed/field.js";
+} from "../../src/modes/speed/many-view.ts";
+import { CRACK_SHOW, Race } from "../../src/modes/speed/race.ts";
+import { makeField } from "../../src/modes/speed/field.ts";
 
 const BATONS = JSON.parse(
   fs.readFileSync("tests/fixtures/speed-many-batons.json", "utf8"),

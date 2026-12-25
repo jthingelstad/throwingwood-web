@@ -1,5 +1,5 @@
-// A mode's games with other people in its Games (src/modes/online-games.js).
-import { findingApi } from "../../src/net/finding.js";
+// A mode's games with other people in its Games (src/modes/online-games.ts).
+import { findingApi } from "../../src/net/finding.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -7,7 +7,7 @@ import {
   loadOnline,
   onlineRows,
   underWay,
-} from "../../src/modes/online-games.js";
+} from "../../src/modes/online-games.ts";
 
 const href = (code) => `/p/${code}`;
 const game = (code, n, more) => ({

@@ -3,20 +3,20 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
-import { Engine } from "../../src/engine/index.js";
+import { Engine } from "../../src/engine/index.ts";
 import {
   controlOf,
   fractionOf,
   sideLabel,
   valueAt,
-} from "../../src/game/plan-sliders.js";
+} from "../../src/game/plan-sliders.ts";
 import {
   beginDescent,
   descentAt,
   powerTap,
   timedRelease,
   timedSamples,
-} from "../../src/game/timed.js";
+} from "../../src/game/timed.ts";
 
 const directory = process.env.KUBB_DEVELOPMENT_ENGINE;
 test(

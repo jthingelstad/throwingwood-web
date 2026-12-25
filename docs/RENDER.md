@@ -11,14 +11,14 @@ come from the Lua core, in the thrower's view frame (JS never flips the pitch).
 
 | File         | What it exports                                                                                                                                                         |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `camera.js`  | The core camera in JS: `frameScale`, `frameBounds`, `project`, `projectView`, `unproject`, `unprojectView`, `projectPoly`, `projectSegment`, `toView`, `depth`, `NEAR`. |
-| `world.js`   | `drawWorld(ctx, view, camera, scene)`, plus `solid`, `frontOf`, `depthOrder`, `SIZES` and `tune`.                                                                       |
-| `dial.js`    | `drawDial(ctx, rect, st)` and the input geometry `dialGeometry`, `armPoint`, `armAt`, `hitTest`, `unwrapArm`.                                                           |
-| `minimap.js` | `drawMinimap(ctx, rect, st)`, `minimapGeometry`, `toMap`.                                                                                                               |
-| `burst.js`   | `drawBurst(ctx, x, y, kind, phaseTime, opts)`, `burstLength`, `BURSTS`, `tune`.                                                                                         |
-| `palette.js` | Every colour and both type stacks.                                                                                                                                      |
+| `camera.ts`  | The core camera in JS: `frameScale`, `frameBounds`, `project`, `projectView`, `unproject`, `unprojectView`, `projectPoly`, `projectSegment`, `toView`, `depth`, `NEAR`. |
+| `world.ts`   | `drawWorld(ctx, view, camera, scene)`, plus `solid`, `frontOf`, `depthOrder`, `SIZES` and `tune`.                                                                       |
+| `dial.ts`    | `drawDial(ctx, rect, st)` and the input geometry `dialGeometry`, `armPoint`, `armAt`, `hitTest`, `unwrapArm`.                                                           |
+| `minimap.ts` | `drawMinimap(ctx, rect, st)`, `minimapGeometry`, `toMap`.                                                                                                               |
+| `burst.ts`   | `drawBurst(ctx, x, y, kind, phaseTime, opts)`, `burstLength`, `BURSTS`, `tune`.                                                                                         |
+| `palette.ts` | Every colour and both type stacks.                                                                                                                                      |
 
-### camera.js
+### camera.ts
 
 A camera is the table `camera.new()` makes in Lua: `{ px, py, pz, fx, fy, fz, rx, ry, rz, ux,
 uy, uz, f, cx, cy, lx, ly, lz }`. The session sends it as JSON each frame; nothing in JS moves a
@@ -130,7 +130,7 @@ in an ink edge) and the break-up (4 frames: chips of wood and ink fly out and fa
 
 ## Palette
 
-All in `palette.js`; the rest of the client takes its colours from there too. Since engine
+All in `palette.ts`; the rest of the client takes its colours from there too. Since engine
 1.13.13 the scenes' colours there (grass, the wood, stakes and marks, and the `PARK`,
 `BEACH`, `MINNESOTA`, `TOURNAMENT`, `NIGHT` and `NEON` tables) are the engine's served
 look, generated into `scene-paints.json` (docs/VERSIONS.md "/look.json").

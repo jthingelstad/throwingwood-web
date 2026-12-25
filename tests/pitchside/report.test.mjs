@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { analyzeReport } from "../../src/pitchside/report.js";
+import { analyzeReport } from "../../src/pitchside/report.ts";
 import {
   MAX_BYTES,
   MAX_LINE_BYTES,
   readReport,
-} from "../../src/pitchside/read.js";
+} from "../../src/pitchside/read.ts";
 
 const fixture = (name) =>
   readFileSync(

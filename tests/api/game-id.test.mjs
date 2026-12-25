@@ -1,7 +1,7 @@
-// What names a finished match on one device (backend/api/game-id.mjs): what was played.
+// What names a finished match on one device (backend/api/game-id.ts): what was played.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { gameId, gameIds, sentId } from "../../backend/api/game-id.mjs";
+import { gameId, gameIds, sentId } from "../../backend/api/game-id.ts";
 
 const throwOf = (speed, more = {}) => ({
   type: "throw",

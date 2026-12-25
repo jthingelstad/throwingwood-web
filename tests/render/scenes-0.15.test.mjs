@@ -1,5 +1,5 @@
-import { makeMars } from "../../src/render/mars.js";
-// What engine 0.14 and 0.15 brought to the drawing (src/render/scenes.js,
+import { makeMars } from "../../src/render/mars.ts";
+// What engine 0.14 and 0.15 brought to the drawing (src/render/scenes.ts,
 // docs/SCENES.md): the seven scenes and their fallback, the Kid line, the spin
 // drawing, the rings and puffs timed from the engine's ground impacts, the Kid
 // rulings' flags and words, and the options card's rows from the engine.
@@ -11,7 +11,7 @@ import {
   drawWorld,
   lineSegments,
   tune as worldTune,
-} from "../../src/render/world.js";
+} from "../../src/render/world.ts";
 import {
   DAY,
   SCENES,
@@ -23,20 +23,20 @@ import {
   sceneOf,
   spinAmount,
   spinTune,
-} from "../../src/render/scenes.js";
-import { Impacts, tune as impactTune } from "../../src/render/impacts.js";
-import { project } from "../../src/render/camera.js";
-import { makeTournament, NEIGHBOURS } from "../../src/render/tournament.js";
-import { flagFor } from "../../src/game/rulings.js";
-import { verdictSpeech } from "../../src/game/hud.js";
-import { handoffKid, KID_LINES } from "../../src/ui/handoff-words.js";
-import { standCaption, standText } from "../../src/game/stand-pad.js";
-import { soloOptions } from "../../src/game/throw-level.js";
-import { Engine } from "../../src/engine/index.js";
+} from "../../src/render/scenes.ts";
+import { Impacts, tune as impactTune } from "../../src/render/impacts.ts";
+import { project } from "../../src/render/camera.ts";
+import { makeTournament, NEIGHBOURS } from "../../src/render/tournament.ts";
+import { flagFor } from "../../src/game/rulings.ts";
+import { verdictSpeech } from "../../src/game/hud.ts";
+import { handoffKid, KID_LINES } from "../../src/ui/handoff-words.ts";
+import { standCaption, standText } from "../../src/game/stand-pad.ts";
+import { soloOptions } from "../../src/game/throw-level.ts";
+import { Engine } from "../../src/engine/index.ts";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
-import { useRoomEngine, optionRows } from "../../src/net/lobby.js";
-import { throughScene, ROW_ORDER } from "../../src/ui/cards.js";
-import { withoutKid } from "../../src/game/kid-mode.js";
+import { useRoomEngine, optionRows } from "../../src/net/lobby.ts";
+import { throughScene, ROW_ORDER } from "../../src/ui/cards.ts";
+import { withoutKid } from "../../src/game/kid-mode.ts";
 
 let engine;
 before(async () => {
@@ -705,7 +705,7 @@ test("the verdict's spoken line ends with where the throw came to rest", () => {
 // ---------- the options card's rows ----------
 
 // Engine 2.1 lists no Kid on the Computer row, and the web offers none (Kid is gone,
-// src/game/kid-mode.js).
+// src/game/kid-mode.ts).
 test("the card's rows are the engine's for each scene: no Surface row anywhere, no Kid", () => {
   const cat = engine.call("scenes", {});
   for (const s of cat.scenes) {
@@ -756,7 +756,7 @@ test("kept options go through the scene; a kept Kid computer stays Kid", () => {
 });
 
 test("the Kid line is drawn on the thrower's side only (the wide view's Team B keeps an unturned kidY)", async () => {
-  const { kidLineOf } = await import("../../src/game/game.js");
+  const { kidLineOf } = await import("../../src/game/game.ts");
   assert.equal(kidLineOf({ kidY: 2, lineY: 0 }), 2);
   assert.equal(kidLineOf({ kidY: 6, lineY: 8 }), 6);
   assert.equal(kidLineOf({ kidY: 2, lineY: 8 }), null);

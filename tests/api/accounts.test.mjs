@@ -1,14 +1,14 @@
-// Accounts (backend/api/accounts.mjs, API.md "Accounts"): every route over the memory
+// Accounts (backend/api/accounts.ts, API.md "Accounts"): every route over the memory
 // table and over the DynamoDB table on a fake, with the mail, Turnstile, the newsletter
 // and the city search as fakes, so nothing here sends or calls out. Also the abuse
 // cases: limits, wrong codes, links used twice, typed cities, cookies from elsewhere, and
 // that no log line says who.
-import { WORDS } from "../../backend/api/words/index.mjs";
+import { WORDS } from "../../backend/api/words/index.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import { createApi } from "../../backend/api/core.mjs";
-import { memoryStore } from "../../backend/api/memory-store.mjs";
+import { createApi } from "../../backend/api/core.ts";
+import { memoryStore } from "../../backend/api/memory-store.ts";
 import {
   ACCOUNT_LIMITS,
   createAccounts,
@@ -20,25 +20,25 @@ import {
   emailOf,
   networkOf,
   signinMail,
-} from "../../backend/api/accounts.mjs";
+} from "../../backend/api/accounts.ts";
 import {
   dynamoAccountsStore,
   memoryAccountsStore,
-} from "../../backend/api/accounts-store.mjs";
+} from "../../backend/api/accounts-store.ts";
 import {
   FAKE_PLACES,
   buttondownList,
   fakePlaces,
   openMeteoPlaces,
   turnstileVerifier,
-} from "../../backend/api/accounts-services.mjs";
+} from "../../backend/api/accounts-services.ts";
 import {
   accountsFromEnv,
   fromEvent,
   toResult,
   viewerIp,
-} from "../../backend/api/handler.mjs";
-import { MAIL_COLOURS, MAIL_LOGO } from "../../backend/api/signin-mail.mjs";
+} from "../../backend/api/handler.ts";
+import { MAIL_COLOURS, MAIL_LOGO } from "../../backend/api/signin-mail.ts";
 import { NAMES } from "../../backend/pitch-server/names.mjs";
 import {
   grantModes,
@@ -46,7 +46,7 @@ import {
   readModes,
   revokeModes,
   setModes,
-} from "../../backend/api/modes-flag.mjs";
+} from "../../backend/api/modes-flag.ts";
 import { CARD, readCard } from "../../backend/pitch-server/card.mjs";
 import { Harness } from "../pitch-server/harness.mjs";
 import { OPEN_MODES } from "../open-modes.mjs";
@@ -211,7 +211,7 @@ function setup({
 const product = (lines, action) =>
   lines.filter((l) => l.event === "product" && l.action === action);
 
-import { steamVerifier } from "../../backend/api/steam.mjs";
+import { steamVerifier } from "../../backend/api/steam.ts";
 
 test("Valve verifier binds the server App ID, identity and authenticated player, never the shared copy owner", async () => {
   const verify = steamVerifier({

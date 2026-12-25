@@ -6,15 +6,15 @@ import {
   handCue,
   correction,
   atMark,
-} from "../../src/game/hand.js";
-import { loadHand, loadThrow, saveThrow } from "../../src/game/throw-level.js";
+} from "../../src/game/hand.ts";
+import { loadHand, loadThrow, saveThrow } from "../../src/game/throw-level.ts";
 import {
   beginDescent,
   timedArm,
   timedLate,
   powerTap,
   timedRelease,
-} from "../../src/game/timed.js";
+} from "../../src/game/timed.ts";
 
 test("the guide can wait at both marks, a live throw runs past them", () => {
   const stroke = beginDescent(0, "easy");

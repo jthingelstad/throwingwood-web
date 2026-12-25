@@ -3,7 +3,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { chromium } from "playwright";
-import { message } from "../../src/game/messages.js";
+import { message } from "../../src/game/messages.ts";
 import { serve, VIEWPORTS } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
 

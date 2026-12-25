@@ -1,4 +1,4 @@
-// The page's half of the Tournament's live neighbours (src/game/neighbours.js), with no
+// The page's half of the Tournament's live neighbours (src/game/neighbours.ts), with no
 // browser: when a field may be live (the scene gating), the layout, and a worker that
 // never answers, fails or cannot be made: the page goes on, draws the still pitches,
 // and ends the worker; no people on any pitch, and pieces rise rather than pop up.
@@ -12,7 +12,7 @@ import {
   fieldFor,
   riseOf,
   tune,
-} from "../../src/game/neighbours.js";
+} from "../../src/game/neighbours.ts";
 
 test("live only in the Tournament and the Court, in a match or practice, without reduced motion", () => {
   const base = { scene: "tournament", mode: "match" };

@@ -3,7 +3,7 @@
 // head rather than undone (Pitch.ownAhead).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Pitch } from "../../src/net/pitch.js";
+import { Pitch } from "../../src/net/pitch.ts";
 
 const pitchWith = (pending) => {
   const p = Object.create(Pitch.prototype);

@@ -1,4 +1,4 @@
-// The paint on a report (src/net/paint.js; docs/CLIENT.md "Reports",
+// The paint on a report (src/net/paint.ts; docs/CLIENT.md "Reports",
 // backend/api/API.md "report"): what the message carries, what the api accepts, and
 // what the readers make of it (tools/reports.mjs).
 import test from "node:test";
@@ -12,9 +12,9 @@ import {
   piecesUnder,
   paintMap,
   pieceName,
-} from "../../src/net/paint.js";
-import { SIZES } from "../../src/render/world.js";
-import { LIMITS } from "../../backend/api/checks.mjs";
+} from "../../src/net/paint.ts";
+import { SIZES } from "../../src/render/world.ts";
+import { LIMITS } from "../../backend/api/checks.ts";
 import { describePaint } from "../../tools/reports.mjs";
 
 test("the limits are the brief's, and the api holds a report to the same", () => {
@@ -210,7 +210,7 @@ test("the pieces under the paint, and the text map", () => {
 });
 
 test("a painted report's pieces are the ones its picture showed, never dropped", async () => {
-  const { reportMessage } = await import("../../src/net/report.js");
+  const { reportMessage } = await import("../../src/net/report.ts");
   const now = [{ id: "king", kind: "king", x: 0, y: 4 }];
   const rest = [...now, { id: "baton1", kind: "baton", x: 1, y: 7 }];
   const state = { mode: "solo", pieces: now, pickPieces: rest, lastThrow: {} };

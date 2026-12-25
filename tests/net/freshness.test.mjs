@@ -1,5 +1,5 @@
-// The release label and the freshness check (src/site/release.js,
-// src/net/freshness.js): the deployed release is newer only when its web
+// The release label and the freshness check (src/site/release.ts,
+// src/net/freshness.ts): the deployed release is newer only when its web
 // commit differs, the check never reads a cache, waits between asks, and
 // calls onStale once.
 import assert from "node:assert/strict";
@@ -10,8 +10,8 @@ import {
   isStale,
   makeRelease,
   releaseText,
-} from "../../src/site/release.js";
-import { watchFreshness } from "../../src/net/freshness.js";
+} from "../../src/site/release.ts";
+import { watchFreshness } from "../../src/net/freshness.ts";
 
 const A = "a2659b744210e4c5baa5b69c672e11ec87f9bfab";
 const B = "bc5199f0000000000000000000000000000000aa";

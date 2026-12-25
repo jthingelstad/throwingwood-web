@@ -147,7 +147,7 @@
   grid-column: 2;
   justify-self: start;
 }
-/* ---------- the name row (src/ui/name-row.js): the name and CHANGE on one line,
+/* ---------- the name row (src/ui/name-row.ts): the name and CHANGE on one line,
    or the picker (Settings, the profile). It spans the option's whole width, so the widest name fits on a
    phone (tests/game/names-fit-client.test.mjs measures every name against
    NAME_FIT). ---------- */
@@ -180,7 +180,7 @@
   line-height: 1.02;
   white-space: nowrap;
 }
-/* ---------- the name picker (src/ui/name-row.js; 2.1.2, the Names board, option A):
+/* ---------- the name picker (src/ui/name-row.ts; 2.1.2, the Names board, option A):
    a button per word (tap it for the sheet of words), four names to take, SHUFFLE
    THESE. Each control 44 px, 48 to a finger (the touchscreen block below). ---------- */
 .name-words {
@@ -297,7 +297,7 @@
 .you-caption {
   color: var(--muted);
 }
-/* signed in with a profile (src/ui/settings.js youRow): the profile's name, no CHANGE */
+/* signed in with a profile (src/ui/settings.ts youRow): the profile's name, no CHANGE */
 .you-profile {
   display: grid;
   gap: 2px;
@@ -307,7 +307,7 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
-/* a guest's name on a pitch (src/ui/settings.js guestName): the name, and SETTINGS
+/* a guest's name on a pitch (src/ui/settings.ts guestName): the name, and SETTINGS
    beside it, where it changes */
 .you-guest-line {
   display: flex;
@@ -431,7 +431,7 @@
   font-size: 15px;
 }
 
-/* the last match's result once its replay has expired (src/ui/lobby.js setLast) */
+/* the last match's result once its replay has expired (src/ui/lobby.ts setLast) */
 .card .lobby-last {
   margin: 8px 0 0;
 }
@@ -516,7 +516,7 @@
 }
 .emote-bar {
   position: absolute;
-  /* past the minimap where it stands at the top left (game.js --map-clear) */
+  /* past the minimap where it stands at the top left (game.ts --map-clear) */
   left: max(
     calc(var(--safe-left) + 12px + var(--look-l)),
     var(--map-clear, 0px)

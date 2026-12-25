@@ -3,8 +3,8 @@
 // on 127.0.0.1 only. No Cloudflare and no AWS: the pitch core
 // (backend/pitch-server/core.mjs) runs in this process over the `ws` package, its effects
 // carried out as the Durable Object does (as tests/pitch-server/harness.mjs does, without
-// the storage: a pitch here never sleeps), and the api core (backend/api/core.mjs) over
-// its in-memory store (backend/api/memory-store.mjs). Pushes go from one to the other in
+// the storage: a pitch here never sleeps), and the api core (backend/api/core.ts) over
+// its in-memory store (backend/api/memory-store.ts). Pushes go from one to the other in
 // this process, signed with a made-up local key, so the api's pitch records, final
 // snapshots and kept replays are made exactly as on AWS.
 //
@@ -39,7 +39,7 @@
 // them, as production is without its table): no mail is sent, and each sign-in mail is
 // kept in `mails` (the tests read the link and code there) and its code written to the
 // log (the console, run from the command line). Turnstile passes any token but "fail", the newsletter is a list in memory
-// (`newsletter`), the city search is a fixed list (accounts-services.mjs FAKE_PLACES), and
+// (`newsletter`), the city search is a fixed list (accounts-services.ts FAKE_PLACES), and
 // the cookie is `tw_session` without Secure (a __Host- cookie needs https). Watch a
 // pitch's Apple pushes go nowhere: each is kept in `apnsSent` ({ token, sandbox, text,
 // pitch }) and logged; a pitch made with `options.watchPush` sends its `lobby` pushes
@@ -83,9 +83,9 @@ import {
 } from "../backend/pitch-server/src/house.mjs";
 import { pushRequest, sealPush } from "../backend/pitch-server/src/push.mjs";
 import { corsHeaders } from "../backend/pitch-server/src/http.mjs";
-import { createApi } from "../backend/api/core.mjs";
+import { createApi } from "../backend/api/core.ts";
 
-// The local api's typed-name judge (typed-names.mjs's judge contract): never Haiku.
+// The local api's typed-name judge (typed-names.ts's judge contract): never Haiku.
 async function localJudge(kind, list, suggest) {
   return {
     verdicts: list.map((n) =>
@@ -96,18 +96,18 @@ async function localJudge(kind, list, suggest) {
     suggestions: suggest ? ["Happy Grandma", "Grandma Jo", "Sunny Gran"] : [],
   };
 }
-import { memoryStore } from "../backend/api/memory-store.mjs";
-import { memoryRecords } from "../backend/api/records.mjs";
-import { memoryAccountsStore } from "../backend/api/accounts-store.mjs";
+import { memoryStore } from "../backend/api/memory-store.ts";
+import { memoryRecords } from "../backend/api/records.ts";
+import { memoryAccountsStore } from "../backend/api/accounts-store.ts";
 import {
   MODE_POLICY,
   modePolicy,
 } from "../backend/pitch-server/mode-policy.mjs";
-import { MODES_SK } from "../backend/api/modes-flag.mjs";
-import { giftsProblems } from "../backend/api/gifts.mjs";
-import { fakePlaces } from "../backend/api/accounts-services.mjs";
+import { MODES_SK } from "../backend/api/modes-flag.ts";
+import { giftsProblems } from "../backend/api/gifts.ts";
+import { fakePlaces } from "../backend/api/accounts-services.ts";
 import { NAMES } from "../backend/pitch-server/names.mjs";
-import { SOCIAL } from "../src/site/versions.mjs";
+import { SOCIAL } from "../src/site/versions.ts";
 
 // Not a secret: the key this machine's pitch server and api sign and check pushes with.
 export const LOCAL_PUSH_KEY = "local-dev-pushes-only";
@@ -227,7 +227,7 @@ export async function startPitchServer({
       (sk === MODES_SK && pk.startsWith("acct#") ? { pk, sk, modes } : null);
   }
   const apnsSent = [];
-  // Follow a pitch's browser pushes (webpush.mjs) go nowhere either: each is kept in
+  // Follow a pitch's browser pushes (webpush.ts) go nowhere either: each is kept in
   // `webSent` ({ token, keys, title, text, pitch }). The key a browser subscribes with is
   // a local pair made here, so a page can subscribe (a test's stand-in PushManager).
   const webSent = [];

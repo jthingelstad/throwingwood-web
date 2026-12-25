@@ -24,20 +24,20 @@ import {
   pitchLoader,
   resultOf,
   verified,
-} from "../../backend/pages/pitch.mjs";
+} from "../../backend/pages/pitch.ts";
 import { gzipSync } from "node:zlib";
-import { renderer } from "../../backend/pages/render.mjs";
-import { createPages, siteBase } from "../../backend/pages/server.mjs";
+import { renderer } from "../../backend/pages/render.ts";
+import { createPages, siteBase } from "../../backend/pages/server.ts";
 import { MODE_POLICY } from "../../backend/pitch-server/mode-policy.mjs";
 import { registerJsx } from "../../tools/jsx.mjs";
-import * as site from "../../src/site/site.mjs";
-import { gamePage } from "../../src/site/layout.mjs";
-import { pitchCardImage } from "../../src/site/art.mjs";
-import { versionsFile } from "../../src/site/versions.mjs";
+import * as site from "../../src/site/site.ts";
+import { gamePage } from "../../src/site/layout.ts";
+import { pitchCardImage } from "../../src/site/art.ts";
+import { versionsFile } from "../../src/site/versions.ts";
 
 // The modes' modules carry pictures, styles and .jsx parts: read once the hook is in.
 registerJsx();
-const { loadMode, modeIds } = await import("../../src/modes/index.js");
+const { loadMode, modeIds } = await import("../../src/modes/index.ts");
 
 const fixture = (name) => fs.readFile(`tests/fixtures/${name}`, "utf8");
 // The snapshot fixtures were captured with the sides named North and South, typed
@@ -58,7 +58,7 @@ const overGame = JSON.parse(over).save.game;
 // the kept replay's own last snapshot (tools/replay-fixture.mjs writes it)
 const keptGame = JSON.parse(JSON.parse(replay).snap).save.game;
 
-// A pitch's records as the api function keeps them (backend/api/dynamo-store.mjs), as
+// A pitch's records as the api function keeps them (backend/api/dynamo-store.ts), as
 // readPitch hands them on: the state (its latest match) and the kept replay.
 const M = 1_763_700_000_000; // when the pitch object was made
 const r = JSON.parse(replay);
@@ -341,7 +341,7 @@ test("a finished match shows its result only once verified", () => {
 
 test("a match against the computer says so, naming the bot by its level", () => {
   // the engine names a side the computer plays alone "Computer" (its default); the
-  // page, its card and the embed show it as "<Level> Bot" (backend/bot-name.mjs)
+  // page, its card and the embed show it as "<Level> Bot" (backend/bot-name.ts)
   const named = (cpu) => {
     const snap = JSON.parse(over);
     snap.save.game.teams[cpu].name = "Computer";
@@ -796,7 +796,7 @@ test("a pitch with a name of its own (3.0) is that name while it waits; a spun o
   ])
     assert.equal(pitchState({ open, place }).pitch, undefined, place.name);
   // a name the game made (Jamie, 2026-12-10: "Never the name generator") is never
-  // shown: the pitch goes by its tag, kept on the record (backend/api/social.mjs)
+  // shown: the pitch goes by its tag, kept on the record (backend/api/social.ts)
   const TAGGED = "#K7MPQ2RS";
   for (const name of ["Acorn Field", "Brave Kings", null]) {
     const tagged = pitchState({ open, place: { name, tag: TAGGED } });
@@ -886,7 +886,7 @@ test("a pitch opened by its display waits for players, says so without a name, a
 });
 
 // The banner on a game mode's pitch waits for an app in the App Store that plays modes, as
-// /versions.json says (src/site/versions.mjs IOS): never a dead end for who taps it.
+// /versions.json says (src/site/versions.ts IOS): never a dead end for who taps it.
 test("a game mode's page offers the app once the App Store's plays modes", async () => {
   const code = "abcd2345";
   const file = (appStore) =>
@@ -1246,7 +1246,7 @@ test("no reel: an old reel item is not read, and no og:video is written", async 
 });
 
 test("the preview's scene words are the game's", async () => {
-  const { sceneName } = await import("../../src/render/scenes.js");
+  const { sceneName } = await import("../../src/render/scenes.ts");
   for (const [id, word] of Object.entries(SCENE_WORDS))
     assert.equal(word, sceneName(id), id);
 });

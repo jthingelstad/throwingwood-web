@@ -4,8 +4,8 @@ Two Tinylytics sites, one for each thing measured (the owner, 2026-12-04):
 
 | Site                              | Uid                    | What counts there                                                                                                                            | How                                                                                                                                                                                                                                                                                                          |
 | --------------------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Throwing Wood (website analytics) | `gXy1ayRzgXUVfn_G3nvb` | The marketing site, throwingwood.com: its reading pages.                                                                                     | Tinylytics' `script.js` through `public/js/analytics.js`, on the host throwingwood.com only (`TINYLYTICS_SITE`, `src/site/layout.mjs` `analytics`).                                                                                                                                                          |
-| Throwing Wood App (App analytics) | `kBzN1rZU3w1qyYHdjiFm` | The game, on every client: the web game at play.throwingwood.com, the iPhone, iPad, Apple TV and Apple Vision Pro apps, and the Android app. | The collector, `POST https://tinylytics.app/collector/app/kBzN1rZU3w1qyYHdjiFm`, with the platform told apart in each request. The web: `src/net/counts.js` (the game's pages, its home included). The apps: throwingwood-apple `AppCounter` (its docs/ANALYTICS.md); Android: throwingwood-kotlin `Counts`. |
+| Throwing Wood (website analytics) | `gXy1ayRzgXUVfn_G3nvb` | The marketing site, throwingwood.com: its reading pages.                                                                                     | Tinylytics' `script.js` through `public/js/analytics.js`, on the host throwingwood.com only (`TINYLYTICS_SITE`, `src/site/layout.ts` `analytics`).                                                                                                                                                           |
+| Throwing Wood App (App analytics) | `kBzN1rZU3w1qyYHdjiFm` | The game, on every client: the web game at play.throwingwood.com, the iPhone, iPad, Apple TV and Apple Vision Pro apps, and the Android app. | The collector, `POST https://tinylytics.app/collector/app/kBzN1rZU3w1qyYHdjiFm`, with the platform told apart in each request. The web: `src/net/counts.ts` (the game's pages, its home included). The apps: throwingwood-apple `AppCounter` (its docs/ANALYTICS.md); Android: throwingwood-kotlin `Counts`. |
 
 A page has one or the other, never both (`validate:site` and the site tests hold it):
 the reading pages the website's counter; the game's pages (`/practice/`, `/p/<code>`,
@@ -21,7 +21,7 @@ that device in its name (`/tv/...`, `/display/...`, `/vision/...`).
 ## The rules (every client)
 
 - **Names from a fixed list only.** A client can count only the members of its two lists
-  (`SCREENS` and `ACTIONS` in `src/net/counts.js`; `CountedScreen` and `CountedAction` in
+  (`SCREENS` and `ACTIONS` in `src/net/counts.ts`; `CountedScreen` and `CountedAction` in
   the apps), never a string from elsewhere: never a pitch's code or link, a page's
   address, a team, player or generated name, a member id, a score, a seed, a file name or
   anything typed. No per-throw events.
@@ -29,7 +29,7 @@ that device in its name (`/tv/...`, `/display/...`, `/vision/...`).
   minutes, and when the page is hidden or left (the app resigns or goes to the
   background): one POST of JSON, at most 100 events and 16 KB, fire and forget, never
   retried, dropped if it does not go.
-- **Platform**, one spelling each (`PLATFORMS` in `src/net/counts.js`, written to
+- **Platform**, one spelling each (`PLATFORMS` in `src/net/counts.ts`, written to
   `contract/words.json`'s `analytics.platforms`): `Web` (the browser; Tinylytics' own
   default spelling for a web app), `iOS`, `iPadOS`, `macOS` (the iPhone app on a Mac),
   `tvOS`, `visionOS`, `Android`, and the Steam builds by OS and CPU (Jamie, 2026-12-21:
@@ -122,7 +122,7 @@ throwingwood-apple PR 154).
 
 ## Changing the list
 
-The web first: a member of `SCREENS` or `ACTIONS` in `src/net/counts.js`, a row here, its
+The web first: a member of `SCREENS` or `ACTIONS` in `src/net/counts.ts`, a row here, its
 call site and a line on `/privacy/` if it is a new kind of thing. Then the apps take the
 same name for the same thing. Never reuse a name for another meaning: the dashboard keeps
 every day's counts under the name they came in with.

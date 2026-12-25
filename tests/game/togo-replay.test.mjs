@@ -11,8 +11,8 @@ import fs from "node:fs";
 import { chromium } from "playwright";
 import { serve, played, signedOutAsk, lobbyMenu } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
-import { Engine } from "../../src/engine/index.js";
-import { replayOf, useRoomEngine } from "../../src/net/lobby.js";
+import { Engine } from "../../src/engine/index.ts";
+import { replayOf, useRoomEngine } from "../../src/net/lobby.ts";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
 import { SETUP } from "../../tools/replay-fixture.mjs";
 
@@ -109,7 +109,7 @@ before(async () => {
   await rooms.api.store.putKept(CODE, {
     made: 1,
     n,
-    v: Date.now() - 60_000, // inside the replay window (src/replay/window.js)
+    v: Date.now() - 60_000, // inside the replay window (src/replay/window.ts)
     data: JSON.stringify({ ...rest, hash, n }),
     hash,
     exp,

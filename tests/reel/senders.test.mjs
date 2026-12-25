@@ -1,19 +1,19 @@
-// A finished pitch match held to who sent its actions (backend/reels/senders.mjs): real
+// A finished pitch match held to who sent its actions (backend/reels/senders.ts): real
 // matches played through the pitch server's core, their kept replays as the api keeps them,
 // checked whole, for their facts and in sections.
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { test } from "node:test";
-import { Engine } from "../../src/engine/index.js";
-import { useRoomEngine } from "../../src/net/lobby.js";
-import { keptReplay } from "../../backend/api/push.mjs";
+import { Engine } from "../../src/engine/index.ts";
+import { useRoomEngine } from "../../src/net/lobby.ts";
+import { keptReplay } from "../../backend/api/push.ts";
 import { CARD, signCard } from "../../backend/pitch-server/card.mjs";
 import { step } from "../../backend/pitch-server/core.mjs";
 import { BY } from "../../backend/pitch-server/senders.mjs";
 import { modeScene } from "../../backend/pitch-server/variants.mjs";
-import { joinSections, sectionsOf } from "../../backend/reels/cuts.mjs";
-import { checkSection } from "../../backend/reels/sections.mjs";
-import { verifyMatch } from "../../backend/reels/verify.mjs";
+import { joinSections, sectionsOf } from "../../backend/reels/cuts.ts";
+import { checkSection } from "../../backend/reels/sections.ts";
+import { verifyMatch } from "../../backend/reels/verify.ts";
 import { carriedEngines, modesEngine } from "../../tools/lua-bundle.mjs";
 import { devCarried, devReelEngines } from "../../tools/reels-dev.mjs";
 import { Harness, id, start } from "../pitch-server/harness.mjs";

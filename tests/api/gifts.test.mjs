@@ -1,4 +1,4 @@
-// Gifts in the api (backend/api/gifts.mjs, API.md "Gifts"): chips.json's gifts checked;
+// Gifts in the api (backend/api/gifts.ts, API.md "Gifts"): chips.json's gifts checked;
 // a gift paid once, the next time the account's chips settle, however many calls race;
 // who receives it (`existing`, `all`) and its window's edges; an emote owned already;
 // an account's own gift (tools/chips-gift.mjs); the news, seen on one device and gone on
@@ -6,23 +6,23 @@
 // memory and over DynamoDB on a fake. Nothing talks to the cloud.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createApi } from "../../backend/api/core.mjs";
-import { memoryStore } from "../../backend/api/memory-store.mjs";
+import { createApi } from "../../backend/api/core.ts";
+import { memoryStore } from "../../backend/api/memory-store.ts";
 import {
   dynamoAccountsStore,
   memoryAccountsStore,
-} from "../../backend/api/accounts-store.mjs";
-import { fakePlaces } from "../../backend/api/accounts-services.mjs";
-import { createBadges } from "../../backend/api/badges.mjs";
-import { CHIPS_RULES } from "../../backend/api/chips.mjs";
-import { FREE_EMOTES } from "../../backend/api/emotes.mjs";
+} from "../../backend/api/accounts-store.ts";
+import { fakePlaces } from "../../backend/api/accounts-services.ts";
+import { createBadges } from "../../backend/api/badges.ts";
+import { CHIPS_RULES } from "../../backend/api/chips.ts";
+import { FREE_EMOTES } from "../../backend/api/emotes.ts";
 import {
   createGifts,
   giftLive,
   giftProblems,
   giftsProblems,
-} from "../../backend/api/gifts.mjs";
-import { createTags, playerTarget } from "../../backend/api/tags.mjs";
+} from "../../backend/api/gifts.ts";
+import { createTags, playerTarget } from "../../backend/api/tags.ts";
 import { NAMES } from "../../backend/pitch-server/names.mjs";
 import {
   argsOf,
@@ -354,7 +354,7 @@ test("an emote: owned once given; owned already gives nothing more", async () =>
 });
 
 test("a deleted account receives nothing", async () => {
-  const { closeGate } = await import("../../backend/api/social-writes.mjs");
+  const { closeGate } = await import("../../backend/api/social-writes.ts");
   const s = setup();
   await s.made;
   await closeGate(s.store, ID);
@@ -750,7 +750,7 @@ test("the Christmas gift: chips.json's entry passes, buys a Club emote, and pays
 });
 
 // A gift's payment is one transaction (chips, receipt, ledger): over a few
-// TransactionConflicts (accounts-store.mjs `atomic` tries again) it pays once; when every
+// TransactionConflicts (accounts-store.ts `atomic` tries again) it pays once; when every
 // try conflicts it pays nothing, says the gift failed, and the next call pays it.
 test("dynamo: a gift survives transaction conflicts, and never half-pays", async () => {
   const s = setup({ kind: "dynamo" });

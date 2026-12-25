@@ -117,11 +117,11 @@
       <div id="gallery"></div>
     </main>
     <script type="module">
-      import { drawWorld } from "../src/render/world.js";
-      import { drawDial } from "../src/render/dial.js";
-      import { drawMinimap } from "../src/render/minimap.js";
-      import { drawBurst, tune as burstTune } from "../src/render/burst.js";
-      import { projectView, frameScale } from "../src/render/camera.js";
+      import { drawWorld } from "../src/render/world.ts";
+      import { drawDial } from "../src/render/dial.ts";
+      import { drawMinimap } from "../src/render/minimap.ts";
+      import { drawBurst, tune as burstTune } from "../src/render/burst.ts";
+      import { projectView, frameScale } from "../src/render/camera.ts";
 
       const params = new URLSearchParams(location.search);
       const index = await (await fetch("fixtures/index.json")).json();

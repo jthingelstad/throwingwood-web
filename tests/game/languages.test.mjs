@@ -4,13 +4,13 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
 import { build } from "esbuild";
-import { WORDS } from "../../backend/api/words/index.mjs";
-import { add } from "../../src/game/catalog.js";
-import { language, preferredLanguage } from "../../src/game/language.js";
-import { messages } from "../../src/game/messages.js";
-import { placeNumber } from "../../src/game/translate.js";
-import { files, LANGUAGES, table } from "../../src/languages/index.js";
-import { languageRow } from "../../src/ui/settings.js";
+import { WORDS } from "../../backend/api/words/index.ts";
+import { add } from "../../src/game/catalog.ts";
+import { language, preferredLanguage } from "../../src/game/language.ts";
+import { messages } from "../../src/game/messages.ts";
+import { placeNumber } from "../../src/game/translate.ts";
+import { files, LANGUAGES, table } from "../../src/languages/index.ts";
+import { languageRow } from "../../src/ui/settings.ts";
 import {
   behind,
   characters,
@@ -151,19 +151,20 @@ test("place numbers follow the language", (t) => {
 });
 
 test("only a draft build carries the drafts", async () => {
-  const source = fs.readFileSync("src/languages/index.js", "utf8");
-  assert.match(source, /^const drafts = \{/m);
+  const source = fs.readFileSync("src/languages/index.ts", "utf8");
+  assert.match(source, /^const drafts\b[^=]*= \{/m);
   const bundle = async (drafting) => {
     const { outputFiles } = await build({
       stdin: {
         contents:
           'import words from "./draft.json";\n' +
           source.replace(
-            /^const drafts = \{[^]*?\};/m,
+            /^const drafts\b[^=]*= \{[^]*?\};/m,
             'const drafts = { xx: { name: "Draft", words } };',
           ) +
           "\nconsole.log(table);",
         resolveDir: "src/languages",
+        loader: "ts",
       },
       plugins: [
         {

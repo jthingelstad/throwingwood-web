@@ -1,10 +1,10 @@
-// Pictures of every step in fixtures.js at each size, over the development page
+// Pictures of every step in fixtures.ts at each size, over the development page
 // (docs/MODES.md), into build/baseball/:
 //   node src/modes/baseball/dev/shot.mjs [part of a label ...] [--no-build] [--size=wide]
 // --away draws the pitch from the other end; Not part of the site: nothing imports it.
 import fs from "node:fs/promises";
 import { serve, VIEWPORTS } from "../../../../tests/game/browser.mjs";
-import fixtures from "../fixtures.js";
+import fixtures from "../fixtures.ts";
 import { EXTRA, WHEN } from "./shots.mjs";
 
 const args = process.argv.slice(2);

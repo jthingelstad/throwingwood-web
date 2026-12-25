@@ -20,15 +20,15 @@ modules, so each client can test its copy against them.
   the client moves to a newer commit, a new or changed word fails its test until the client
   follows.
 - **What it holds today:**
-  - words: the lobby (`lobby`, `sides`: `src/ui/lobby-words.js`), `active` (one device in
-    use, `src/ui/active-words.js`), Your games (`games`, `src/ui/your-games.js`),
-    `update` (`src/net/update-words.js`), and since 2026-12-21 the tables the Apple app
-    cites most: `away` (`AWAY_WORDS`, `src/net/away-words.js`), `pin` (`PIN_WORDS`),
-    `chips` (`CHIPS_TEXT`, `src/ui/chips.js`), `pitchCard` (`PITCH_CARD_TEXT`), `you`
+  - words: the lobby (`lobby`, `sides`: `src/ui/lobby-words.ts`), `active` (one device in
+    use, `src/ui/active-words.ts`), Your games (`games`, `src/ui/your-games.ts`),
+    `update` (`src/net/update-words.ts`), and since 2026-12-21 the tables the Apple app
+    cites most: `away` (`AWAY_WORDS`, `src/net/away-words.ts`), `pin` (`PIN_WORDS`),
+    `chips` (`CHIPS_TEXT`, `src/ui/chips.ts`), `pitchCard` (`PITCH_CARD_TEXT`), `you`
     (`YOU_TEXT`), `end` (`END_TEXT`), `outOfStep` (`OUT_OF_STEP_WORDS`) and `scene`
-    (`SCENE_TEXT`, `src/ui/scene-tiles.js`). More word lists join the same way.
+    (`SCENE_TEXT`, `src/ui/scene-tiles.ts`). More word lists join the same way.
   - `analytics`: the only screen and action names a client may count, the Kid match's
-    two, and every client's platform label (`src/net/counts.js`, docs/ANALYTICS.md),
+    two, and every client's platform label (`src/net/counts.ts`, docs/ANALYTICS.md),
     the Steam builds by OS and CPU (`Steam macOS arm64`, `Steam Windows x64`,
     `Steam Linux x64`).
   - `api`: the names the api takes, a device's `platform` (API.md "Devices") and the
@@ -37,7 +37,7 @@ modules, so each client can test its copy against them.
     member `c` names its device (`ios` an iPhone, `ipados` an iPad, `mac` the Mac,
     `tvos` an Apple TV), and so does its error report's `os`; its `client` stays the app.
     `errorOses` is every `os` an error report may name (`ERROR_OSES` in
-    `src/net/errors.js`): a Steam build sends `mac`, `windows` or `linux`, and `steam` is
+    `src/net/errors.ts`): a Steam build sends `mac`, `windows` or `linux`, and `steam` is
     still taken from older desktop builds.
   - `numbers`: the timings both native clients must share, as the web's own tunes: the
     aim on the wire (`aim`: samples a second, how far behind a watcher draws, how long
@@ -57,7 +57,7 @@ digest, hashes of all conformance fixtures and the API, protocol, saved-game and
 replay references. Review the changed examples when a hash moves. The switch examples keep the file’s
 values. The browser applies its own Apple gate when reading them.
 
-`input.keys` is the web's keyboard map, `keyRows` in `src/game/inputs.js`: one row an
+`input.keys` is the web's keyboard map, `keyRows` in `src/game/inputs.ts`: one row an
 action, `[action, codes, only]`, each code a `KeyboardEvent.code` (the key's place,
 whatever the layout prints on it). The workstream's INPUTS.md lists every row.
 `only` is `null` where every client with a keyboard has the action, or names the only
@@ -78,8 +78,8 @@ separately from the shared engine checks.
 ## Api exchanges
 
 `api-exchanges.json` holds a request and the api's answer for every route the api takes
-(`routes`, from `ROUTES` in `backend/api/core.mjs`, `ACCOUNT_ROUTES` in `accounts.mjs` and
-the templates `social.mjs` answers, a pitch code written `{code}` and a tag `{tag}`): at least
+(`routes`, from `ROUTES` in `backend/api/core.ts`, `ACCOUNT_ROUTES` in `accounts.ts` and
+the templates `social.ts` answers, a pitch code written `{code}` and a tag `{tag}`): at least
 one that succeeds for each, and the main refusals (signed out, a bad body, the route's own
 error codes such as `bad-pitch`, `expired` or `not-owner`).
 

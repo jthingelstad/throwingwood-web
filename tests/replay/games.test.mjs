@@ -1,4 +1,4 @@
-// A pitch's games over evenings (src/replay/games.js; 2.1.2, No Games setting): every
+// A pitch's games over evenings (src/replay/games.ts; 2.1.2, No Games setting): every
 // START is one game, the pitch keeps the evening's running score, a new evening starts
 // after an hour with nothing played, and a run of three or more wins is marked.
 import { test } from "node:test";
@@ -12,7 +12,7 @@ import {
   gameLines,
   gameWords,
   EVENING_GAP_MS,
-} from "../../src/replay/games.js";
+} from "../../src/replay/games.ts";
 
 const MIN = 60 * 1000;
 const T0 = Date.UTC(2026, 11, 8, 19, 0); // a Tuesday evening

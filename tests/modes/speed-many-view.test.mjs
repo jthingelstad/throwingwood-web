@@ -1,5 +1,5 @@
-// Speed Kubb's second game told to its player (src/modes/speed/many-view.js, race.js,
-// field.js, pages.js): your place, how full your field is, who is in trouble, the callouts,
+// Speed Kubb's second game told to its player (src/modes/speed/many-view.ts, race.ts,
+// field.ts, pages.ts): your place, how full your field is, who is in trouble, the callouts,
 // and whose each sent kubb is. The views are the module's own fixtures.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -18,12 +18,12 @@ import {
   shortName,
   tagOf,
   waitingFrom,
-} from "../../src/modes/speed/many-view.js";
-import { layTags, makeField } from "../../src/modes/speed/field.js";
-import { kingRules, manyRules } from "../../src/modes/speed/pages.js";
-import { manyName } from "../../src/modes/speed/many-hud.js";
-import { Race } from "../../src/modes/speed/race.js";
-import fixtures from "../../src/modes/speed/fixtures.js";
+} from "../../src/modes/speed/many-view.ts";
+import { layTags, makeField } from "../../src/modes/speed/field.ts";
+import { kingRules, manyRules } from "../../src/modes/speed/pages.ts";
+import { manyName } from "../../src/modes/speed/many-hud.ts";
+import { Race } from "../../src/modes/speed/race.ts";
+import fixtures from "../../src/modes/speed/fixtures.ts";
 
 const step = (words) =>
   structuredClone(

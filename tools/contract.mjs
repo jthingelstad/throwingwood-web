@@ -12,29 +12,29 @@
 //   node tools/contract.mjs check    fails on stale generated output
 import fs from "node:fs";
 import { createHash } from "node:crypto";
-import { controls, menuKeys, keyRows } from "../src/game/inputs.js";
-import { SOCIAL_NAMES, VERSIONS_SCHEMA } from "../src/site/versions.mjs";
-import { readSocial } from "../src/net/social.js";
+import { controls, menuKeys, keyRows } from "../src/game/inputs.ts";
+import { SOCIAL_NAMES, VERSIONS_SCHEMA } from "../src/site/versions.ts";
+import { readSocial } from "../src/net/social.ts";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { modesFor } from "../src/modes/index.js";
-import { HAND_EN } from "../src/game/hand.js";
-import { messages, message } from "../src/game/messages.js";
-import { phrases } from "../src/game/catalog.js";
-import { LOBBY_TEXT, SIDE_WORD } from "../src/ui/lobby-words.js";
-import { ACTIVE_TEXT } from "../src/ui/active-words.js";
-import { GAMES_TEXT } from "../src/ui/your-games.js";
-import { UPDATE_WORDS } from "../src/net/update-words.js";
-import { AWAY_WORDS, RESIGN_WORDS } from "../src/net/away-words.js";
-import { PIN_WORDS } from "../src/ui/pin.js";
-import { CHIPS_TEXT } from "../src/ui/chips.js";
-import { OUT_OF_STEP_WORDS } from "../src/ui/out-of-step.js";
-import { SCENE_TEXT } from "../src/ui/scene-tiles.js";
-import { ACTIONS, KID_ACTIONS, PLATFORMS, SCREENS } from "../src/net/counts.js";
-import { aimTune } from "../src/net/aim.js";
-import { pitchTune } from "../src/net/pitch-client.js";
-import { emoteTune } from "../src/net/emotes.js";
-import { ERROR_OSES } from "../src/net/errors.js";
+import { modesFor } from "../src/modes/index.ts";
+import { HAND_EN } from "../src/game/hand.ts";
+import { messages, message } from "../src/game/messages.ts";
+import { phrases } from "../src/game/catalog.ts";
+import { LOBBY_TEXT, SIDE_WORD } from "../src/ui/lobby-words.ts";
+import { ACTIVE_TEXT } from "../src/ui/active-words.ts";
+import { GAMES_TEXT } from "../src/ui/your-games.ts";
+import { UPDATE_WORDS } from "../src/net/update-words.ts";
+import { AWAY_WORDS, RESIGN_WORDS } from "../src/net/away-words.ts";
+import { PIN_WORDS } from "../src/ui/pin.ts";
+import { CHIPS_TEXT } from "../src/ui/chips.ts";
+import { OUT_OF_STEP_WORDS } from "../src/ui/out-of-step.ts";
+import { SCENE_TEXT } from "../src/ui/scene-tiles.ts";
+import { ACTIONS, KID_ACTIONS, PLATFORMS, SCREENS } from "../src/net/counts.ts";
+import { aimTune } from "../src/net/aim.ts";
+import { pitchTune } from "../src/net/pitch-client.ts";
+import { emoteTune } from "../src/net/emotes.ts";
+import { ERROR_OSES } from "../src/net/errors.ts";
 import { registerJsx } from "./jsx.mjs";
 import { baseballHand } from "./baseball-hand.mjs";
 import { recordExchanges } from "./api-exchanges.mjs";
@@ -42,9 +42,9 @@ import { recordExchanges } from "./api-exchanges.mjs";
 // The cards' words come from modules that load .jsx parts: Node loads those once the
 // hook is in (tools/jsx.mjs), so they are imported after it.
 registerJsx();
-const { PITCH_CARD_TEXT } = await import("../src/ui/pitch-card.js");
-const { YOU_TEXT } = await import("../src/ui/you.js");
-const { END_TEXT } = await import("../src/ui/end-card.js");
+const { PITCH_CARD_TEXT } = await import("../src/ui/pitch-card.ts");
+const { YOU_TEXT } = await import("../src/ui/you.ts");
+const { END_TEXT } = await import("../src/ui/end-card.ts");
 
 const here = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const BASEBALL_HAND = path.join(
@@ -79,7 +79,7 @@ const SAMPLES = {
   "lobby.newerOff": [[["Kubb Stacking"]], [["Kubb Stacking", "Wind"]]],
   "lobby.teamName": [["{side}"]],
   "lobby.watchingTitle": [[3]],
-  // Your games (src/ui/your-games.js), phase 2: the log, a game you played or watched
+  // Your games (src/ui/your-games.ts), phase 2: the log, a game you played or watched
   "games.withYou": [[1], [14]],
   "games.team": [["{side}"]],
   "games.sideWon": [["{side}"]],
@@ -106,7 +106,7 @@ const SAMPLES = {
     ["{name}", "raise"],
     ["{name}", "punish"],
   ],
-  // the PIN (src/ui/pin.js)
+  // the PIN (src/ui/pin.ts)
   "pin.line": [
     ["{scene}", "{host}"],
     ["{scene}", null],
@@ -114,7 +114,7 @@ const SAMPLES = {
   "pin.has": [["{host}"], [null]],
   "pin.wrong": [[]],
   "pin.wait": [[1], [5]],
-  // chips (src/ui/chips.js): counts as the web writes them, 1,250 with its comma
+  // chips (src/ui/chips.ts): counts as the web writes them, 1,250 with its comma
   "chips.balance": [[1], [1250]],
   "chips.fresh": [[5]],
   "chips.left": [[1], [3]],
@@ -128,7 +128,7 @@ const SAMPLES = {
   "chips.earned": [[25], [1250]],
   "chips.spent": [[25], [1250]],
   "chips.kubbs": [[3, 5]],
-  // a pitch's card (src/ui/pitch-card.js)
+  // a pitch's card (src/ui/pitch-card.ts)
   "pitchCard.games": [[1], [4]],
   "pitchCard.lastOne": [["{when}"]],
   "pitchCard.youPlayed": [[4]],
@@ -146,7 +146,7 @@ const SAMPLES = {
   "pitchCard.pinDigits": [["{digits}"]],
   "pitchCard.stakesTitle": [["{name}"]],
   "pitchCard.stakesStays": [[0], [1], [4]],
-  // the player's own page (src/ui/you.js)
+  // the player's own page (src/ui/you.ts)
   "you.badgesOwn": [[3, 40]],
   "you.badgesTheirs": [[3]],
   "you.pitchCount": [[1], [4]],
@@ -159,7 +159,7 @@ const SAMPLES = {
   "you.youPlayedCap": [[4]],
   "you.lastGameCap": [["{when}"]],
   "you.fadesIn": [[1], [3]],
-  // the end card (src/ui/end-card.js)
+  // the end card (src/ui/end-card.ts)
   "end.wins": [["{name}"]],
   "end.chips": [[25], [1250]],
   "end.balance": [[0], [1250]],
@@ -168,9 +168,9 @@ const SAMPLES = {
     ["{who}", 1],
     ["{who}", 3],
   ],
-  // the match out of step (src/ui/out-of-step.js)
+  // the match out of step (src/ui/out-of-step.ts)
   "outOfStep.takeOff": [["{name}"]],
-  // the scene picker (src/ui/scene-tiles.js)
+  // the scene picker (src/ui/scene-tiles.ts)
   "scene.changeScene": [["{name}"]],
   "scene.changed": [["{name}"]],
 };
@@ -195,7 +195,7 @@ export const API_FRONTS = Object.freeze([
 // the name says otherwise.
 export function numbers() {
   return {
-    // the aim on the wire (src/net/aim.js): samples a second at most, how far behind a
+    // the aim on the wire (src/net/aim.ts): samples a second at most, how far behind a
     // watcher draws, how long an action waits for its aim, a silent sender
     aim: {
       hz: aimTune.hz,
@@ -203,10 +203,10 @@ export function numbers() {
       holdMaxMs: aimTune.holdMaxMs,
       staleMs: aimTune.staleMs,
     },
-    // the socket (src/net/pitch-client.js): keep-alive, reconnect and backoff, and the
+    // the socket (src/net/pitch-client.ts): keep-alive, reconnect and backoff, and the
     // pace of our own actions
     pitch: { ...pitchTune },
-    // emotes (src/net/emotes.js): how long one plays, the button's rest, the replay's
+    // emotes (src/net/emotes.ts): how long one plays, the button's rest, the replay's
     // wait, how many a match keeps, the picker's page and favorites, Most used
     emotes: {
       playMs: emoteTune.playMs,
@@ -253,7 +253,7 @@ export function contract() {
     // one device in use (backend/api/API.md "The device in use")
     active: walk(ACTIVE_TEXT, "active", used),
     games: walk(GAMES_TEXT, "games", used),
-    // what a pitch says about versions (src/net/update-words.js): the words every client shares
+    // what a pitch says about versions (src/net/update-words.ts): the words every client shares
     update: walk({ olderMatch: UPDATE_WORDS.olderMatchOn }, "update", used),
     // the word tables the Apple app cites most (2026-12-21)
     away: walk(AWAY_WORDS, "away", used),
@@ -265,7 +265,7 @@ export function contract() {
     end: walk(END_TEXT, "end", used),
     outOfStep: walk(OUT_OF_STEP_WORDS, "outOfStep", used),
     scene: walk(SCENE_TEXT, "scene", used),
-    // the analytics names (docs/ANALYTICS.md, src/net/counts.js): only these are counted
+    // the analytics names (docs/ANALYTICS.md, src/net/counts.ts): only these are counted
     analytics: {
       screens: [...SCREENS],
       actions: [...ACTIONS],

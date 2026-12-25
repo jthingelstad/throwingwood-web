@@ -1,17 +1,17 @@
 // What the mode-verify tests share: matches of a mode played here as a pitch or a device
 // keeps them, and the game check asked about them.
 import assert from "node:assert/strict";
-import { Engine } from "../../src/engine/index.js";
-import { useRoomEngine } from "../../src/net/lobby.js";
+import { Engine } from "../../src/engine/index.ts";
+import { useRoomEngine } from "../../src/net/lobby.ts";
 import {
   bundleLua,
   carriedEngines,
   modesEngine,
 } from "../../tools/lua-bundle.mjs";
 import { devCarried } from "../../tools/reels-dev.mjs";
-import { verifyMatch } from "../../backend/reels/verify.mjs";
-import { joinSections, sectionsOf } from "../../backend/reels/cuts.mjs";
-import { checkSection } from "../../backend/reels/sections.mjs";
+import { verifyMatch } from "../../backend/reels/verify.ts";
+import { joinSections, sectionsOf } from "../../backend/reels/cuts.ts";
+import { checkSection } from "../../backend/reels/sections.ts";
 
 export const own = modesEngine();
 

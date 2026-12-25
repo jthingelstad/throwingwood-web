@@ -1,4 +1,4 @@
-// The lobby's words and seat plan (web 3.1.4, src/ui/lobby-words.js; the canvas's
+// The lobby's words and seat plan (web 3.1.4, src/ui/lobby-words.ts; the canvas's
 // LWait, LSeatOpen, LSeatPerson, LSeatBot, LMenu, LOptions and LGuest boards): the head
 // line, the "This game" line, the Watching line, the bots, the seats under Us and Them.
 // The iPhone and the TV mirror these (docs/MULTIPLAYER.md "The lobby").
@@ -23,7 +23,7 @@ const {
   sidesChoices,
   sideWords,
   shuffled,
-} = await import("../../src/ui/lobby-words.js");
+} = await import("../../src/ui/lobby-words.ts");
 
 test("the head pill: the scene, how it is found, a lock for a PIN, the tag", () => {
   assert.deepEqual(headFacts({ scene: "Snow", mode: "nearby", pin: true }), {
@@ -93,7 +93,7 @@ test("a room's display is on the pitch and in no list of who watches", async () 
   );
   // the card between matches says the same
   fakeDom();
-  const { WatchCard } = await import("../../src/ui/watching.js");
+  const { WatchCard } = await import("../../src/ui/watching.ts");
   const card = new WatchCard({}, {}, {}, { code: "k7m2qx4p" });
   const line = (list) => {
     card.update({

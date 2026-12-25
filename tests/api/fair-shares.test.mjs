@@ -3,16 +3,16 @@
 // from Home, and sign-in mail. Over the memory stores and over DynamoDB's on a fake.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ACCOUNT_LIMITS, wideNetworkOf } from "../../backend/api/accounts.mjs";
+import { ACCOUNT_LIMITS, wideNetworkOf } from "../../backend/api/accounts.ts";
 import {
   dynamoAccountsStore,
   memoryAccountsStore,
-} from "../../backend/api/accounts-store.mjs";
-import { fakePlaces } from "../../backend/api/accounts-services.mjs";
-import { LIMITS } from "../../backend/api/checks.mjs";
-import { createApi } from "../../backend/api/core.mjs";
-import { dynamoStore } from "../../backend/api/dynamo-store.mjs";
-import { memoryStore } from "../../backend/api/memory-store.mjs";
+} from "../../backend/api/accounts-store.ts";
+import { fakePlaces } from "../../backend/api/accounts-services.ts";
+import { LIMITS } from "../../backend/api/checks.ts";
+import { createApi } from "../../backend/api/core.ts";
+import { dynamoStore } from "../../backend/api/dynamo-store.ts";
+import { memoryStore } from "../../backend/api/memory-store.ts";
 import { NAMES } from "../../backend/pitch-server/names.mjs";
 import { fakeDynamo } from "./fake-dynamo.mjs";
 

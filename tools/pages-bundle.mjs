@@ -1,5 +1,5 @@
 // The pages function's code (backend/pages, docs/ROOMS.md "11. Pitch pages"):
-// backend/pages/main.mjs bundled by esbuild to one ESM file, index.js, with the AWS
+// backend/pages/main.ts bundled by esbuild to one ESM file, index.js, with the AWS
 // SDK inside it, and beside it package.json (type: module), resvg's WebAssembly
 // and the display face. Zipped the same way every time, and named by a hash of
 // its contents (contentHash).
@@ -15,7 +15,7 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import zlib from "node:zlib";
 
-export const PAGES_ENTRY = "backend/pages/main.mjs";
+export const PAGES_ENTRY = "backend/pages/main.ts";
 
 // A zip of the entries in name order, every field fixed: DOS date 1980-01-01, no
 // extra fields, Unix mode 0644 (or the entry's `mode`, 0o755 for a program).

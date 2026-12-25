@@ -211,7 +211,7 @@ test("team names and computer seats are never typed", () => {
 test("the PIN screen shows a 3.0 pitch's typed name and host; the link's preview gets the host's card name", () => {
   const h = new Harness({ options: { ...options, pin: true } });
   const salt = "AbCdEfGhIjKlMnOpQrStUvWxYz012345";
-  // as the api makes it (backend/api/social.mjs pinHashOf)
+  // as the api makes it (backend/api/social.ts pinHashOf)
   const hash = createHash("sha256")
     .update(`throwing-wood pin ${CODE} ${salt} 1234`)
     .digest("hex");

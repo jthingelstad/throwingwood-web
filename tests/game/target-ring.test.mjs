@@ -2,7 +2,7 @@
 // the meter's half while the ring is in it (the owner, 2026-11-27, of the iPhone app on
 // an iPad: "On iPad I'm trying to move the drill target and when I tap it is activating
 // the throw instead. I can't find a tap target to move the drill location.").
-// src/game/target-ring.js and layout.js inLinearZone, the iPhone app's numbers
+// src/game/target-ring.ts and layout.ts inLinearZone, the iPhone app's numbers
 // (TargetRing.swift, its TargetRingTests). The page's own presses on a real pitch are in
 // tests/game/target-ring-client.test.mjs.
 import { test } from "node:test";
@@ -12,8 +12,8 @@ import {
   onRing,
   zoneNarrows,
   tune,
-} from "../../src/game/target-ring.js";
-import { layoutFor, inLinearZone } from "../../src/game/layout.js";
+} from "../../src/game/target-ring.ts";
+import { layoutFor, inLinearZone } from "../../src/game/layout.ts";
 
 const ellipse = (cx, cy, rx, ry, n = 48) => ({
   center: { x: cx, y: cy },

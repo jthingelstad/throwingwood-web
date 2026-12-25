@@ -1,5 +1,5 @@
 // Every word before a match can be read in every scene. Techno and Night turn the page's
-// ink pale (src/render/palette.js `css`), so a card that keeps a white ground of its own
+// ink pale (src/render/palette.ts `css`), so a card that keeps a white ground of its own
 // shows pale words on white: the lobby's names nearly vanished that way until 4.0.
 //
 // KUBB_CONTRAST_SHOTS=<dir> also saves each screen.
@@ -9,7 +9,7 @@ import fs from "node:fs";
 import { chromium } from "playwright";
 import { addBot, open, serve, sit } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
-import { makePitchCode } from "../../src/net/pitch-client.js";
+import { makePitchCode } from "../../src/net/pitch-client.ts";
 
 const available = fs.existsSync(chromium.executablePath());
 if (!available)

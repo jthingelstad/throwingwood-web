@@ -10,7 +10,7 @@ system" says how it works.
 
 | Token      | Value                      | Where                                                    |
 | ---------- | -------------------------- | -------------------------------------------------------- |
-| ink        | `#16130f`                  | `src/styles/site.css` `--ink`; canvas `INK` (palette.js) |
+| ink        | `#16130f`                  | `src/styles/site.css` `--ink`; canvas `INK` (palette.ts) |
 | paper      | `#f7f0de`                  | cards, plain buttons                                     |
 | baton      | `#fbf6ea`                  | insides: a boxed name row, tiles                         |
 | field      | `#ffffff`                  | the unchosen parts of a segmented bar, steppers          |
@@ -41,7 +41,7 @@ system" says how it works.
 
 ## Controls
 
-- **Buttons** (`src/ui/dom.js` `button(label, fn, kind)`): go `"go"` (marigold, last in
+- **Buttons** (`src/ui/dom.ts` `button(label, fn, kind)`): go `"go"` (marigold, last in
   its row; across the card when it is the card's main action: `"go wide"`), plain `""`,
   quiet `"quiet"` (no line, no shadow, underlined 2 px 4 px under, the full 44/48 px).
 - **Fewer boxes** (the canvas's "Decided, 9 Dec"): outlines are for things
@@ -51,19 +51,19 @@ system" says how it works.
   card with seats), its rows, "You are" and START's foot have hairlines; tags (HOST,
   BOT, Kid) are a tint with no line; the profile's king has no frame; Playing now's and
   the watch card's rows have hairlines. `tests/ui/fewer-boxes.test.mjs` holds it.
-- **Segmented bar** (`src/ui/seg.js`): 3 px ink round the bar, radius 6, 2 px ink between
+- **Segmented bar** (`src/ui/seg.ts`): 3 px ink round the bar, radius 6, 2 px ink between
   parts, each part at least 52 px wide with 12 px each side; chosen ink with paper type.
   One Tab stop; arrow keys, Home and End move the choice and pick.
-- **Name row** (`src/ui/name-row.js`): the name and CHANGE on one line, the name at least
+- **Name row** (`src/ui/name-row.ts`): the name and CHANGE on one line, the name at least
   `NAME_FIT.text` 200 px wide.
-- **Name picker** (`src/ui/name-row.js`, 2.1.2, the Names board's option A): a button per
+- **Name picker** (`src/ui/name-row.ts`, 2.1.2, the Names board's option A): a button per
   word (ink with paper type, Inter 700 15 px, at least `NAME_FIT.word` 120 px, the line
   round it, radius 6) with what it is over it (Inter 700 14 px, muted); four names to take
   (paper, the line round each; the one taken ink with paper type), two a row on a phone;
   SHUFFLE THESE a small plain button under them. The word sheet: the words by theme, a
   hairline between themes, each word a button like a name to take. Every control 44 px,
   48 to a finger.
-- **Scene tiles** (`src/ui/scene-tiles.js` `sceneTiles`; nine scenes): they
+- **Scene tiles** (`src/ui/scene-tiles.ts` `sceneTiles`; nine scenes): they
   wrap, centred. On a screen under 600 px wide **three a row**, 6 px apart, the row
   reaching 6 px into the card's padding on each side (a tile is a third of the card's
   inner width plus 12 px, less 12 px: 107 px wide on a 390 px phone, its name 101 px inside the line), with the final row centred. At 600 px and up the nine scenes keep three rows of three, 8 px apart.
@@ -84,17 +84,17 @@ system" says how it works.
   and "Demanding · changes as you play" (14 px, muted), CHANGE at the right when it may be
   changed: the solo card's first row, the lobby's "The match" for every player (no CHANGE:
   the scene is the pitch's, picked when it is made), practice's MENU Scene row.
-- **Making a pitch** (`src/ui/make-pitch.js`, `.make-pitch`): the scene picker's card
+- **Making a pitch** (`src/ui/make-pitch.ts`, `.make-pitch`): the scene picker's card
   (640 px at most) with three steps under it, each under a 2 px hairline: Scene (the
   grouped tiles and the Name row with SHUFFLE), Who can find it (the segmented bar, its
   note, and the place for Open, nearby), PIN to get in (optional); MAKE THE PITCH across
   the card and CANCEL in the foot. A guest's card (a Quick Pitch, 3.0) has Scene, then a
   Quick Pitch step (its note and a small SIGN IN) in place of the other two.
-- **Header** (`src/game/hud.js`, `src/styles/game/hud.css` `.hud-rail`): one plate 10 px under the
+- **Header** (`src/game/hud.ts`, `src/styles/game/hud.css` `.hud-rail`): one plate 10 px under the
   safe top and 12 px in from the left; padding 5 px (12 px at the left); a grid of the line
   across the top, then the name, the two numbers (chips at least 32 px wide, 6 px apart,
   Inter 700 16) and MENU (2 px line, no shadow); 6 px between them. Its width
-  is fixed for the layout (`layout.js` `headerBox`, the game sets `--rail-w`), so the
+  is fixed for the layout (`layout.ts` `headerBox`, the game sets `--rail-w`), so the
   minimap under its right end never moves: tall, the whole safe width less 12 px each side;
   wide, 40% of the width, 260 to 400 px, and where it can 24 px short of the screen's centre
   (practice: the same where its corner row leaves room, down to 218). 78 px tall with a
@@ -108,7 +108,7 @@ system" says how it works.
   one layer, so the one opened last stands over the one that opened it (CHANGE SCENE's
   picker over a pitch's card, Badges over a profile); a confirm above them all. A new
   sheet takes `var(--layer-sheet)`, never a number of its own.
-- **A scene's picture** is one thing everywhere (`src/ui/scene-picture.js`,
+- **A scene's picture** is one thing everywhere (`src/ui/scene-picture.ts`,
   docs/SCENES.md "A scene's picture"): the scene's drawn postcard, cut to the box.
 - **Pick a pitch** (the game's home; the 3.0 polish boards): the title at the left and your face (34 px) with your whole
   name, or a plain "Sign in", at the right, no box; then one row of the field with a
@@ -170,7 +170,7 @@ system" says how it works.
 - **A dead link**: BACK, the scene's picture faded, "This pitch is gone.", the line, the
   Backyard and two pitches as Pick a pitch's rows, PICK A PITCH outlined (OPEN AGAIN go
   for its maker).
-- **Lobby** (the redesign's LWait to LTablet; `src/ui/lobby.jsx`, `.lb-*` in
+- **Lobby** (the redesign's LWait to LTablet; `src/ui/lobby.tsx`, `.lb-*` in
   `game.css`): two 48 px round buttons at the top (BACK, the pitch menu); the name in
   the pop face at 40 and the facts in an ink pill (Inter 14 bold on paper); one paper
   box (the line width of ink, 14 px corners, a 5 px ink shadow) of two columns, Us and
@@ -179,14 +179,14 @@ system" says how it works.
   foot, "This game: ..." and "Watching: ..." (only while someone watches), as text buttons; the note and PLAY (the
   look's BigButton, xl) or READY at the foot. Wide (1100 by 600 and up) the box is 760
   px with two seats a row a side. Every other part is the look's centred Card
-  (`src/ui/look/parts.jsx`), never a sheet from the bottom: rows of a title, a muted
+  (`src/ui/look/parts.tsx`), never a sheet from the bottom: rows of a title, a muted
   line and a capitals word at the right; segmented bars for options; REMOVE and SIT OUT
   as quiet text buttons.
 
 ## Computer seats (engine 0.17)
 
 While the social switch `bots` is on (docs/VERSIONS.md), every "computer" a player reads
-here says "bot" instead (`src/ui/bot-words.js` holds the pairs); with it off, the words
+here says "bot" instead (`src/ui/bot-words.ts` holds the pairs); with it off, the words
 below are the words shown.
 
 The owner, 2026-11-22: "In online play we should be able to add computer players to the
@@ -194,7 +194,7 @@ match, with a specified level. I may have three friends and we want to play a te
 three computers (two at club and one at pro). Or we want to play 2 v 2 where Tyler and I
 each have a pro computer player as a partner." A team holds people and computer players
 together, six at most, each computer at its own level (the engine's docs/PITCH.md
-"Computer seats"). The lobby's parts (`src/ui/lobby.jsx` `Seat` and its cards, `game.css` `.lb-seat`):
+"Computer seats"). The lobby's parts (`src/ui/lobby.tsx` `Seat` and its cards, `game.css` `.lb-seat`):
 
 - **Adding a bot**: the host taps an open seat; its card's "Or add a bot"
   is a row of three, Beginner, Club and Pro, and a tap seats one last in that side's
@@ -227,7 +227,7 @@ as` with Beginner, Club, Pro, shown only while a side has nobody and no seat. Wi
   `level`), in the lobby's note where the engine's version refusals go: a pitch of
   computers only is refused with the engine's `text`.
 
-In the match (`src/net/pitch.js` `who`, `src/game/hud.js`, `src/ui/cards.js`):
+In the match (`src/net/pitch.ts` `who`, `src/game/hud.ts`, `src/ui/cards.ts`):
 
 - **The header's line** ends `· computer · Pro` while a computer player throws (`Turn 4
 · baton 2 of 6 · computer · Pro`, in the line's capitals), from `need.setup.thrower.cpu`
@@ -242,10 +242,10 @@ In the match (`src/net/pitch.js` `who`, `src/game/hud.js`, `src/ui/cards.js`):
 ## Play screens (stage 3)
 
 The aim, the meter, the verdict, the hand-off and the computer's turn (the build list's
-items 5 to 10 and 13). `src/game/layout.js` (`layoutFor`, `barParts`, `railParts`,
+items 5 to 10 and 13). `src/game/layout.ts` (`layoutFor`, `barParts`, `railParts`,
 `headerBox`, `minimapBox`) has every number; `tests/game/layout.test.mjs` pins them.
 
-- **Match screens** (the new look's boards; `layout.js` `tune`, `barParts`,
+- **Match screens** (the new look's boards; `layout.ts` `tune`, `barParts`,
   `railParts`, `game.css` "the look"):
   - **Score strip**: at 10 px under the safe top and 12 px in, 372 px wide on a wide
     screen (the safe width less MENU upright); faces 40 px with a 3 px ring in the team's
@@ -273,7 +273,7 @@ items 5 to 10 and 13). `src/game/layout.js` (`layoutFor`, `barParts`, `railParts
     under the minimap where they meet). Emotes dim to 0.35 during POWER and RELEASE.
   - **Cards**: set-up 420 px, MENU 440, end 440, each a 3 px ink line, radius 14, a 6 px
     ink shadow; the end's title the pop title, 46 px.
-- **The meter's marks** (`render/dial.js`, `render/linear.js`, every scene): the power band
+- **The meter's marks** (`render/dial.ts`, `render/linear.ts`, every scene): the power band
   striped (its colour in stripes on paper, one every 7.5% of the clock's radius, half
   inked; the deep colour the same across the ring or lane), the release band solid, both
   with heavy ink end-marks (1.8 times the meter's line) at both edges; on the clock's finger
@@ -284,7 +284,7 @@ items 5 to 10 and 13). `src/game/layout.js` (`layoutFor`, `barParts`, `railParts
   `1.5 M`, and to the nearest metre from there, `8 M` (the iPhone's
   `MeterWords.distance` should match): on the clock the pair centred over it, 0.3 of the plate's height apart; on the
   linear meter on the prompt tab's free end.
-- **The verdict** (`hud.js` `verdictChips`, `VERDICT_ICON`): the off word first, inverted,
+- **The verdict** (`hud.ts` `verdictChips`, `VERDICT_ICON`): the off word first, inverted,
   Inter 900 **18 px**, radius 6, with a 14 px arrow in its own colour: down for SHORT and
   LOW, up for LONG and HIGH, left and right for PULLED LEFT and PULLED RIGHT, a wavy line for
   SHAKY, a clock hand for SLOW; the on-target words as small chips after it (14 px). A
@@ -295,10 +295,10 @@ items 5 to 10 and 13). `src/game/layout.js` (`layoutFor`, `barParts`, `railParts
 none`: a press where it is drawn aims as if it were not there), and the first aim
     input takes it away at once (`Game.aimInput`): a press anywhere on the pitch, the
     target ring or the meter, a tray plate opened, a slider or STAND moved, an aim key.
-    Untouched it stays **3.5 s** from the throw coming to rest (`game.js`
+    Untouched it stays **3.5 s** from the throw coming to rest (`game.ts`
     `tune.flagFor`), about 2.7 s of the next aim after the pitch's 0.8 s
     rest.
-  - **Where it stands** (`layout.js` `verdictBox`, `game.css` `.center-placed .center`):
+  - **Where it stands** (`layout.ts` `verdictBox`, `game.css` `.center-placed .center`):
     upright, the band under the header from the minimap's top (header foot + 8), from
     12 px inside the safe left to **8 px** short of the minimap, as tall as its chips
     wrap to (132 px at most: the flag and two rows); a tray column whose top is within
@@ -327,7 +327,7 @@ none`: a press where it is drawn aims as if it were not there), and the first ai
     chips) or 244 (three off words), the target ring from 264; 390 x 844, 12 to 296, 100
     to 211, the ring from 338; 844 x 390, 358 to 832, 10 to 70 (91 with three off
     words), the ring from 147; 1280 x 800, 420 to 860, 10 to 74, the ring from 305.
-- **The thrower's view upright** (`layout.js` `worldFit`, `tune.anchorY`, `anchorAt`):
+- **The thrower's view upright** (`layout.ts` `worldFit`, `tune.anchorY`, `anchorAt`):
   the picture is 1.3 times the width-fit scale, panned after the target, and placed so
   the far baseline stands at **41%** of the canvas's height whoever throws from where:
   its frame y is read from each throw's aim camera (`Game.farFrameY`, `farFrameOf`, held
@@ -339,10 +339,10 @@ none`: a press where it is drawn aims as if it were not there), and the first ai
   (moved in beside a linear meter that reaches the header row); upright the bottom corner
   away from the meter (the right beside the clock, the left beside a linear meter at the
   right).
-- **The hand-off** (`src/ui/cards.js` `cue`, `cueCard`, `src/ui/handoff-words.js`): a
+- **The hand-off** (`src/ui/cards.ts` `cue`, `cueCard`, `src/ui/handoff-words.ts`): a
   status cue, never a card to tap through (the owner, 2026-12-04: no
   confirmation cards in play). A short plate at most 380 px wide in the verdict's box
-  (`layout.js` `verdictBox`: off the header, the minimap, the tray and the meter): the
+  (`layout.ts` `verdictBox`: off the header, the minimap, the tray and the meter): the
   title (Londrina 28 px), one line (Inter 16 px). No button, no dim, no turn number, no
   map; taps pass through it to the pitch, it says itself to a screen reader (role
   status) and fades after 2.5 s (`tune.cueMs`), or at once on the player's first press
@@ -350,11 +350,11 @@ none`: a press where it is drawn aims as if it were not there), and the first ai
   inside a team, the throw to go, and someone else's turn on a shared pitch.
 - **The computer's turn**: no card. The header, the meter at half strength and its prompt
   as a WATCH tab on the computer's team colour (marigold with ink type, violet with paper
-  type) on the tabbed meter; on the heads-up display (`render/throw-hud.js`) WATCH is its
+  type) on the tabbed meter; on the heads-up display (`render/throw-hud.ts`) WATCH is its
   words, light on a dark edge at full strength like the rest (QA: violet type
   on the faded display is lost on Snow); no WATCH pill. The same for any turn this player
   watches.
-- **The coach** (`src/game/coach.js`, `hud.js` `showCoach`): one inverted ink chip
+- **The coach** (`src/game/coach.ts`, `hud.ts` `showCoach`): one inverted ink chip
   (radius 6, Inter 800 15 px capitals) 8 px over the prompt, the SLOW lead on its own line
   inside it; centred over the clock's prompt (moved over, not squeezed, by an open plate
   beside it; on a wide screen kept to the clock's own column, 8 px either side); beside a
@@ -362,14 +362,14 @@ none`: a press where it is drawn aims as if it were not there), and the first ai
 
 ## The raise view
 
-The raise screen's camera (`src/game/scenes.js` `raiseCamera`, `tune`) looks across the
+The raise screen's camera (`src/game/scenes.ts` `raiseCamera`, `tune`) looks across the
 lying kubb from the defender's side, far enough off to show the ground round it (the
 owner, 2026-11-22: "When raising kubbs the camera view is too close. We need to see
 about twice as much to know how to raise them."): **2.3 m** back from the kubb across
 its length and **2.1 m** up, looking at a point **0.24 m** toward the camera from the
 kubb (focal 520 on the 400 x 240 frame). The ground shows in every direction round the
 kubb: its neighbours, the lines near it and often the king. A tall canvas zooms the frame
-1.8 times across (`game.js` `tune.raiseZoom`), its middle at 42% of the height; a wide
+1.8 times across (`game.ts` `tune.raiseZoom`), its middle at 42% of the height; a wide
 one takes the renderer's fit. The kubb is drawn:
 
 | window                  | kubb drawn (long x across) | touch target with the 24 px slop |
@@ -379,7 +379,7 @@ one takes the renderer's fit. The kubb is drawn:
 | 844 x 390 (on its side) | 42 x 27 px                 | 90 x 75 px                       |
 | 1280 x 800              | 82 x 53 px                 | 130 x 101 px                     |
 
-The target is the drawn kubb plus **24 px** all round (`raise-touch.js` `tune.margin`),
+The target is the drawn kubb plus **24 px** all round (`raise-touch.ts` `tune.margin`),
 never under 44 px across; the drag that tips it all the way is 1.1 times its drawn
 length, never under 90 px. The end numbers (17 px circles) stand **4 px** past their
 footprint's outer edge on the screen (`tune.labelR0`, `labelGap`), so however small the
@@ -388,7 +388,7 @@ Because the engine's held raise camera (engine 1.4.1) stands close over the lyin
 and draws a kubb 20 to 40 px long, where both numbers' 40 px reaches cover it, a tap goes,
 in order, to a number's own circle (its 17 px and 2 more), then to the drawn kubb itself (the
 end drawn nearer the tap), then to a number within 40 px, then to the kubb's 24 px slop
-(`raise-touch.js` `pickEnd`, the iPhone app's `raisePick`).
+(`raise-touch.ts` `pickEnd`, the iPhone app's `raisePick`).
 On a phone on its side the panel's bar (80 px) stays under both numbers and the
 punishment half's near baseline (`tests/game/layout.test.mjs`). The punishment view keeps
 its camera: it shows the whole half the kubb may go in.
@@ -398,7 +398,7 @@ its camera: it shows the whole half the kubb may go in.
 Every raise the player does not make by hand is shown on the raise view (above; the
 owner, 2026-11-22: "When you hit auto to raise kubbs you should watch the computer raise
 them."), each kubb tipped up onto the end it stands on with the same
-tip the hand's drag draws, one after another (`src/game/lift.js`, the Game's `lift`
+tip the hand's drag draws, one after another (`src/game/lift.ts`, the Game's `lift`
 phase):
 
 - **Watched**: every raise that comes as a `raise` action with its raise need, the
@@ -414,7 +414,7 @@ phase):
   a punishment kubb it places come with no need and no action. The engine hands them out
   on the next throw need, `setup.settled = { raised, punished, list }`, `list` in the
   order done: `{ kind: "raise", id, side, which, lying, standing, displaced, crowded }`
-  or `{ kind: "punish", id, side, pose }`. `lift.js` `settledClips` makes a clip of each
+  or `{ kind: "punish", id, side, pose }`. `lift.ts` `settledClips` makes a clip of each
   in that order: a raised kubb lies at `lying` and tips onto end `which` (1 the kubb's
   +axis end, 2 the -axis end, as core/raising has them; there are no footprints, so the
   tip goes along its own axis) and then stands, sliding to `standing` if the engine stood
@@ -439,7 +439,7 @@ phase):
     Each entry's `seat` (`{ qw, qx, qy, qz }`, absent where it stands plumb) is the
     orientation it stands at in the next throw's world, in the entry's frame: the clip's
     kubb is plumb at the top of its tip and leans into its seat as it slides home
-    (`lift.js` `seated`, a normalised blend over the same ease, its height set so it
+    (`lift.ts` `seated`, a normalised blend over the same ease, its height set so it
     rests on its lowest edge, up to 2 mm higher than plumb), so its last frame is the
     next throw's pose exactly. A kubb an earlier entry raised stands at its seat among a
     later entry's `others` when the two share a raiser. The other standing kubbs of
@@ -449,7 +449,7 @@ phase):
   - After a restore there is none: the kubbs already stand. Watching the computer keeps
     its zen pause, which comes after the clips (the next throw need is entered when they
     end).
-- **The pace** (`lift.js` `tune`, `liftPace`; `pacing.js` `autoRaiseWait`): the first
+- **The pace** (`lift.ts` `tune`, `liftPace`; `pacing.ts` `autoRaiseWait`): the first
   kubb of a turn's automatic raise lies **0.4 s** on the raise view, then each kubb takes
   a beat of **0.5 s** (its tip **70%** of the beat, eased, then it stands; a kubb a
   crowded raise moved slides to its spot in half the rest), shorter when there are many
@@ -479,7 +479,7 @@ drive"); the web lets a player reach it and see it.
   floor (on engine 3.2 about 2.7 at a kubb a metre away, 8.1 at 1.5 m, 10.6 at 2 m and
   11.1 at 4 m; it moves with the circle and the stance), `max` 165, `knee` 15 (half past 5),
   where the drive begins. The value is never under `min`.
-- **The track** (`src/game/plan-sliders.js` `valueAt`, `fractionOf`, `driveShare`): two
+- **The track** (`src/game/plan-sliders.ts` `valueAt`, `fractionOf`, `driveShare`): two
   straight scales joined at the knee. The part under the knee takes `drive.share` **30%**
   of the track when the floor is 0, times (knee - floor) / knee: on 3.2 about **25%** at
   1 m, **14%** at 1.5 m, **9%** at 2 m and **8%** at 4 m, **none** once the floor is the knee (8 m: nothing under it is
@@ -534,7 +534,7 @@ drive`. The aria range is the floor and 165, rounded.
 
 docs/SCENES.md has the looks; these are the numbers a second client matches.
 
-- **Black & White's tokens** (`MONO_SKIN` in `src/render/mono.js`): ink `#000000`, paper,
+- **Black & White's tokens** (`MONO_SKIN` in `src/render/mono.ts`): ink `#000000`, paper,
   field, baton, wood and the plates `#ffffff`; the go button black with white type
   (`--accent`, `--on-accent`); Team A white (circles on the minimap) and Team B black
   (squares); the meter's bands black, told apart by their shapes alone (the power band
@@ -542,24 +542,24 @@ docs/SCENES.md has the looks; these are the numbers a second client matches.
   card is a 50% checker of black 2 px squares, never a grey. On the pitch every grey is
   an 8 by 8 dither pattern drawn at half a frame px a bit: grass the Playdate's tufts,
   sand a stipple, snow a sparkle; Team A's band a checker, Team B's black.
-- **Team B in the dark scenes** (`DARK_VIOLET` in `src/render/palette.js`): Camping and
+- **Team B in the dark scenes** (`DARK_VIOLET` in `src/render/palette.ts`): Camping and
   Techno draw Team B's controls in `#6c3483` (deep `#4a2259`), not the day's `#8e44ad`,
   so white type on it holds 7:1 (8.55:1; 7.93:1 with the paper `#fbf6ea`): the header's
   chip, the minimap's squares, the WATCH tab and the lobby's team head. The pieces on the
   pitch keep the day's violet. Every other scene keeps `#8e44ad` (5.87:1, over 4.5:1).
-- **The Kid line** (`src/render/world.js`): dots 5 cm long, 9 cm apart, across the pitch
+- **The Kid line** (`src/render/world.ts`): dots 5 cm long, 9 cm apart, across the pitch
   at `kidY` in the line colour (drawn once, as the advantage line, where the two meet);
   a cone at each end 2.85 m from the middle, 30 cm tall, orange `#ff7a1f` with a white
   band and the ink line (Black & White: white with black). On the minimap ten dots and
   two small cones off the sidelines (`HUD.kidCone`).
-- **Rings** (`src/render/impacts.js`, Techno): from 6 cm to 0.22 m + 0.17 m per m/s of
+- **Rings** (`src/render/impacts.ts`, Techno): from 6 cm to 0.22 m + 0.17 m per m/s of
   the strike's `speed`, at most 0.95 m, over 0.75 s of the throw's clock, easing out and
   fading; a 1.4 CSS px core and two glows (7 px at 16%, 3.5 px at 30%) in the piece's
   side's light (A `#ffc94a`, B `#cf8bff`, the king `#ff5c9d`, a baton `#8fefff`); not
   drawn nearer the camera than 2.2 m. Reduced motion: held at 45% of the last radius,
   fading. **Puffs** (Beach, Snow): strikes from 1.4 m/s, 0.55 s, three inked discs of
   4.5 cm (times the strike's weight), never over 11 CSS px a disc.
-- **The spin** (`spinAmount` in `src/render/scenes.js`): a piece's turn since the frame
+- **The spin** (`spinAmount` in `src/render/scenes.ts`): a piece's turn since the frame
   shown before, split into its twist about the long axis and its swing; drawn as a spin
   from a 30 degree twist a frame (fully at 50; a baton's twist never) or a 60 degree swing
   (fully at 100): four solid in-between poses under its own pose, which fades to 45% at
@@ -567,7 +567,7 @@ docs/SCENES.md has the looks; these are the numbers a second client matches.
 
 ## Emotes (3.0)
 
-Numbers in `emoteTune` (`src/net/emotes.js`) and the game's stylesheet (`src/styles/game/`); docs/CLIENT.md
+Numbers in `emoteTune` (`src/net/emotes.ts`) and the game's stylesheet (`src/styles/game/`); docs/CLIENT.md
 "Emotes".
 
 | What             | Number                                                                 |
@@ -593,28 +593,28 @@ Numbers in `emoteTune` (`src/net/emotes.js`) and the game's stylesheet (`src/sty
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | header line    | `Turn 4 · baton 2 of 6`, `· 2 field kubbs`, `· at the king`; practice `Batons · 5 base kubbs`, `Kubbs · target 2.3 m` (shown in capitals)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | header numbers | spoken `Kubbs standing: Mighty Maple 5, Computer 5` (field and base kubbs in each half)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| scene names    | the engine's (its Scene row and `scenes()`; `sceneName` in `src/render/scenes.js` holds the same): Park, Beach, Camping, Tournament, Court, Snow, Black & White, Techno, Mars (ids `day`, `beach`, `night`, `tournament`, `court`, `snow`, `bw`, `neon`, `mars`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| scene names    | the engine's (its Scene row and `scenes()`; `sceneName` in `src/render/scenes.ts` holds the same): Park, Beach, Camping, Tournament, Court, Snow, Black & White, Techno, Mars (ids `day`, `beach`, `night`, `tournament`, `court`, `snow`, `bw`, `neon`, `mars`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | computer level | Beginner, Club, Pro (the engine's values; the row's label "Computer level")                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | Kid match      | hand-off kicker `Kid match · throw from the cones`, the king shot `Kid match · the king from your line`, a raise `Kid match` (`KID_LINES`); flags KING BACK UP, OUT TWICE: PLACED, and a counted helicopter's own `1 DOWN` or `MISS`; STAND `MIDDLE, ON THE KID LINE`, `Stand anywhere from behind your line up to the Kid line.`; the rail `KID LINE  2.0 M` (the engine's)                                                                                                                                                                                                                                                                                                                                                                                  |
 | menu           | SETTINGS, SCORE SHEET, HOW TO THROW, FEEDBACK, Raising (By hand, Automatic), BACK TO THE MATCH, BACK TO THE PITCH, RESIGN, HOME                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| settings       | `SETTINGS_TEXT` in `src/ui/settings.js`: Settings, Kept on this device. Game options are in each game's lobby., Your name for now, SHUFFLE, This device, DONE                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| accounts       | ACCOUNT_TEXT in `src/ui/account.js` and SIGNIN_TEXT in `src/ui/signin.js` (shown only while accounts are on): Earn badges, SIGN IN, Sign in, Email, Send me the newsletter, NOT NOW, SEND CODE, Check your email, The code works for 15 minutes., Send a new one, Send a new code, BACK, Your profile, This is what other players see., Your name, Your king, City (you can skip it), REMOVE, LATER, SAVE, EDIT, MAKE YOUR PROFILE, Account, Newsletter, SIGN OUT, SIGN OUT EVERYWHERE, DOWNLOAD MY DATA, DELETE ACCOUNT, CANCEL; the api's refusals in `ACCOUNT_WORDS` (`src/net/account.js`)                                                                                                                                                                |
-| chips          | CHIPS_TEXT in `src/ui/chips.js` (shown only while chips are): Chips, `1,240 chips`, `5 matches today earn chips.`, `3 more matches earn chips today.`, All five down. More at midnight., `3 wins in a row`, `Won against Club Bot`, `Played a player`, `Matches badge, Club`, `Bought Crying Baton` (with `−250`), Play a match to earn your first chips.                                                                                                                                                                                                                                                                                                                                                                                                     |
-| emotes         | `EMOTES_TEXT` in `src/ui/emotes.js` (shown only while emotes are): Emotes, EMOTES, `1,200 chips`, `12 of 80 yours`, Collection, Shop, Favorites, `5 of 8`, You send these in a match. Tap one to take it off., More of yours, Tap one to make it a favorite., Get more in the Shop., You have eight favorites. Take one off first., Keep at least one favorite., Beginner, Club, Pro, Flags, BUY, Owned, `Need 1,300 more`, Replay, You have every emote. Nice!, Need more chips, Shop closed, That did not work. Try again., Most used, Most used here, `41 times`, `CROWD · WES ELMER`                                                                                                                                                                      |
-| winner         | end card `END_TEXT` in `src/ui/end-card.js`: PLAY AGAIN (on a pitch too), REPLAY, SHARE, FOLLOW; the winner card NEXT MATCH, SCORE SHEET, HOME, STOP THE BOTS                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| settings       | `SETTINGS_TEXT` in `src/ui/settings.ts`: Settings, Kept on this device. Game options are in each game's lobby., Your name for now, SHUFFLE, This device, DONE                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| accounts       | ACCOUNT_TEXT in `src/ui/account.ts` and SIGNIN_TEXT in `src/ui/signin.ts` (shown only while accounts are on): Earn badges, SIGN IN, Sign in, Email, Send me the newsletter, NOT NOW, SEND CODE, Check your email, The code works for 15 minutes., Send a new one, Send a new code, BACK, Your profile, This is what other players see., Your name, Your king, City (you can skip it), REMOVE, LATER, SAVE, EDIT, MAKE YOUR PROFILE, Account, Newsletter, SIGN OUT, SIGN OUT EVERYWHERE, DOWNLOAD MY DATA, DELETE ACCOUNT, CANCEL; the api's refusals in `ACCOUNT_WORDS` (`src/net/account.ts`)                                                                                                                                                                |
+| chips          | CHIPS_TEXT in `src/ui/chips.ts` (shown only while chips are): Chips, `1,240 chips`, `5 matches today earn chips.`, `3 more matches earn chips today.`, All five down. More at midnight., `3 wins in a row`, `Won against Club Bot`, `Played a player`, `Matches badge, Club`, `Bought Crying Baton` (with `−250`), Play a match to earn your first chips.                                                                                                                                                                                                                                                                                                                                                                                                     |
+| emotes         | `EMOTES_TEXT` in `src/ui/emotes.ts` (shown only while emotes are): Emotes, EMOTES, `1,200 chips`, `12 of 80 yours`, Collection, Shop, Favorites, `5 of 8`, You send these in a match. Tap one to take it off., More of yours, Tap one to make it a favorite., Get more in the Shop., You have eight favorites. Take one off first., Keep at least one favorite., Beginner, Club, Pro, Flags, BUY, Owned, `Need 1,300 more`, Replay, You have every emote. Nice!, Need more chips, Shop closed, That did not work. Try again., Most used, Most used here, `41 times`, `CROWD · WES ELMER`                                                                                                                                                                      |
+| winner         | end card `END_TEXT` in `src/ui/end-card.ts`: PLAY AGAIN (on a pitch too), REPLAY, SHARE, FOLLOW; the winner card NEXT MATCH, SCORE SHEET, HOME, STOP THE BOTS                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | share card     | Share this match, COPY LINK, Copied the link., Could not copy. The link is shown to copy., EMBED, BACK                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| name row       | NAME_TEXT in `src/ui/name-row.js`: CHANGE, CANCEL, SAVE, DONE, Tap a word to choose another., Or take one of these, SHUFFLE THESE, Classic, Describing word, Tree, Team word, Choose a describing word, Choose a tree, Choose a team word, `Tree: Birch. Choose another`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| pick a pitch   | `PICK_WORDS` in `src/net/pitch-list.js` and the filters `FILTERS`; the Backyard `BACKYARD_WORDS` and `BOT_ROWS` in `src/ui/backyard.js`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| welcome        | `WELCOME_WORDS` in `src/ui/welcome.js`, `PIN_WORDS` in `src/ui/pin.js`, `SHARE_TEXT` in `src/ui/share-pitch.js`, `GONE_TEXT` in `src/ui/gone-pitch.js`; Your games `GAMES_TEXT` in `src/ui/your-games.js`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| you            | `YOU_TEXT` in `src/ui/you.js` (your profile's top, badges and pitches, Your pitches, another player's page, the confirms): What players see, EDIT, SHARE, Badges, `8 of 27 · newest first`, ALL, Pitches you play on most, `4 games`, SEE ALL 5, Plays on, `14 games with you`, Your pitches, Made by you, Played on, Following, SHOW 4 MORE, `Fades in 9 days without a game`, DONE, BACK                                                                                                                                                                                                                                                                                                                                                                    |
-| pitch card     | `PITCH_CARD_TEXT` in `src/ui/pitch-card.js`: Pitch, DONE, OPEN, OPEN AGAIN, SHARE, `27 games · last one today · 2 on now`, Made by, Played here, SEE ALL 28, Following, FOLLOW, UNFOLLOW, You made this pitch, CHANGE SCENE, `PIN 4071`, Only you see it., PULL UP STAKES, This pitch has faded.                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| make a pitch   | `MAKE_WORDS` in `src/ui/make-pitch.js`: NEW PITCH, Make your pitch, Scene, Name (you can skip it), Who can find it, Invite, Open, Nearby, PIN to get in, Off, On, CANCEL, MAKE THE PITCH, START A QUICK PITCH                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| lobby          | `LOBBY_TEXT`, `BOT_PLAYS` in `src/ui/lobby-words.js`: Back, Pitch menu, PLAY, READY, Us, Them, Tap a seat to play, `2 seats open: tap to fill`, `Them: Club Bot plays`, `Mighty Maple starts the game`, `2 friends ready`, Tap to fill, Tap to sit, you, host, guest, ready, away, `Easy throw`, This game, Watching, Fill this seat, SIT HERE, INVITE BY LINK, Or tell them the tag, Or add a bot, VIEW PROFILE, MOVE TO THEM, REMOVE FROM PITCH, REMOVE BOT, Level, DONE, Your throw, NEW NAME, SIT OUT, No profile yet., Share, Options, EDIT, VIEW, Change scene, PIN, Shuffle teams, Last game, GAMES, REPLAY, This pitch, For the next game only, Sides, `2 v 2`, Quick Pitch, today only; Computer row `An empty side plays as`, `Kid match` (Off, On) |
+| name row       | NAME_TEXT in `src/ui/name-row.ts`: CHANGE, CANCEL, SAVE, DONE, Tap a word to choose another., Or take one of these, SHUFFLE THESE, Classic, Describing word, Tree, Team word, Choose a describing word, Choose a tree, Choose a team word, `Tree: Birch. Choose another`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| pick a pitch   | `PICK_WORDS` in `src/net/pitch-list.ts` and the filters `FILTERS`; the Backyard `BACKYARD_WORDS` and `BOT_ROWS` in `src/ui/backyard.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| welcome        | `WELCOME_WORDS` in `src/ui/welcome.ts`, `PIN_WORDS` in `src/ui/pin.ts`, `SHARE_TEXT` in `src/ui/share-pitch.ts`, `GONE_TEXT` in `src/ui/gone-pitch.ts`; Your games `GAMES_TEXT` in `src/ui/your-games.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| you            | `YOU_TEXT` in `src/ui/you.ts` (your profile's top, badges and pitches, Your pitches, another player's page, the confirms): What players see, EDIT, SHARE, Badges, `8 of 27 · newest first`, ALL, Pitches you play on most, `4 games`, SEE ALL 5, Plays on, `14 games with you`, Your pitches, Made by you, Played on, Following, SHOW 4 MORE, `Fades in 9 days without a game`, DONE, BACK                                                                                                                                                                                                                                                                                                                                                                    |
+| pitch card     | `PITCH_CARD_TEXT` in `src/ui/pitch-card.ts`: Pitch, DONE, OPEN, OPEN AGAIN, SHARE, `27 games · last one today · 2 on now`, Made by, Played here, SEE ALL 28, Following, FOLLOW, UNFOLLOW, You made this pitch, CHANGE SCENE, `PIN 4071`, Only you see it., PULL UP STAKES, This pitch has faded.                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| make a pitch   | `MAKE_WORDS` in `src/ui/make-pitch.ts`: NEW PITCH, Make your pitch, Scene, Name (you can skip it), Who can find it, Invite, Open, Nearby, PIN to get in, Off, On, CANCEL, MAKE THE PITCH, START A QUICK PITCH                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| lobby          | `LOBBY_TEXT`, `BOT_PLAYS` in `src/ui/lobby-words.ts`: Back, Pitch menu, PLAY, READY, Us, Them, Tap a seat to play, `2 seats open: tap to fill`, `Them: Club Bot plays`, `Mighty Maple starts the game`, `2 friends ready`, Tap to fill, Tap to sit, you, host, guest, ready, away, `Easy throw`, This game, Watching, Fill this seat, SIT HERE, INVITE BY LINK, Or tell them the tag, Or add a bot, VIEW PROFILE, MOVE TO THEM, REMOVE FROM PITCH, REMOVE BOT, Level, DONE, Your throw, NEW NAME, SIT OUT, No profile yet., Share, Options, EDIT, VIEW, Change scene, PIN, Shuffle teams, Last game, GAMES, REPLAY, This pitch, For the next game only, Sides, `2 v 2`, Quick Pitch, today only; Computer row `An empty side plays as`, `Kid match` (Off, On) |
 | computer seat  | header line `· computer · Pro`; pill `BOLD BIRCH THROWS · COMPUTER · PRO`; hand-off `Bold Birch throws first · computer · Pro`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | tray           | ARC 22°, DRIVE 3°, DRIVE −5°, TILT 7R, TILT 0, SPIN 1.3L, STAND; spoken Arc, 22 degrees; Arc, 5 degrees down, drive; Tilt, 7 degrees right; Tilt, none; Stand, middle, on the line; the group Throw set-up; DRIVE under ARC's knee                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | meter          | the distance tab `8 M`; WATCH on the thrower's team colour                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | verdict        | SHORT, LONG, LOW, HIGH, SLOW, SHAKY, PULLED LEFT, PULLED RIGHT (off, with arrows); POWER ON, ARC ON, STEADY, STRAIGHT; spoken `Short. Miss. Arc on, steady, straight. 50 cm away.` (the rest text last, when shown)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| hand-off       | Your turn, `Lucky Larch’s turn`; `HANDOFF_LINES` in `src/ui/handoff-words.js`: `Six batons. Two field kubbs to clear first.`, `Six batons. Aim for the base kubbs.`, `Six batons. Go for the king.`, `Throw three kubbs into the other half.`, `Stand your kubbs up.`, `Place one punishment kubb.`; no button (a cue)                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| hand-off       | Your turn, `Lucky Larch’s turn`; `HANDOFF_LINES` in `src/ui/handoff-words.ts`: `Six batons. Two field kubbs to clear first.`, `Six batons. Aim for the base kubbs.`, `Six batons. Go for the king.`, `Throw three kubbs into the other half.`, `Stand your kubbs up.`, `Place one punishment kubb.`; no button (a cue)                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | coach          | The king is in the way (the one throw teaches on its own display)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | stand-ins      | prompt `Wind back, 8 metres`; meter `Throw meter. Press THROW and the ring drops. Press again in the stripes for power, then on the solid mark to release.` (or `Throw meter, shown for watching only.`); minimap `Map of the pitch: Mighty Maple 5 kubbs standing, Computer 4. The target is 8 metres out.`                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | link preview   | `<host> is waiting for players · Kubb: Throwing Wood`; card `CHEERFUL CEDAR` over `IS WAITING FOR PLAYERS`; `IN PLAY · TURN 7 · TAP TO WATCH`; `<WINNER> WON · 9 TURNS · TAP TO WATCH` (with a replay)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |

@@ -23,7 +23,7 @@ import {
   sit,
 } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
-import { makePitchCode } from "../../src/net/pitch-client.js";
+import { makePitchCode } from "../../src/net/pitch-client.ts";
 
 let available = false;
 try {
@@ -301,7 +301,7 @@ browserTest(
         /Wes Elmer/i,
       );
       // it came in from a side of the screen, the same side on every screen (the
-      // watcher's own: src/ui/emotes.js crowdSide), slid in, never a player's place
+      // watcher's own: src/ui/emotes.ts crowdSide), slid in, never a player's place
       const sides = await Promise.all(
         [a, b, w, g].map((p) =>
           p.getAttribute("[data-test=emote-crowd]", "data-side"),

@@ -1,7 +1,7 @@
 # Kubb words in each language
 
 The words every translated line uses (`src/game/phrases.json`, `sentences.json`,
-`game-words.json`, `messages.js`, and through `contract/words.json` the Apple and Kotlin
+`game-words.json`, `messages.ts`, and through `contract/words.json` the Apple and Kotlin
 apps). Settled 2026-12-23 from championship rules, federation and club pages and the
 sheets that come in the box. A new line uses these words. Change a word here and in every
 line at once, never in one line alone.

@@ -9,8 +9,8 @@ import fs from "node:fs";
 import { chromium } from "playwright";
 import { serve, VIEWPORTS, played, signedOutAsk } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
-import { makePitchCode } from "../../src/net/pitch-client.js";
-import { ACTIVE_TEXT } from "../../src/ui/active-words.js";
+import { makePitchCode } from "../../src/net/pitch-client.ts";
+import { ACTIVE_TEXT } from "../../src/ui/active-words.ts";
 
 let available = false;
 try {

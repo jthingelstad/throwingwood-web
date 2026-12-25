@@ -1,5 +1,5 @@
-// The throw's nudge in a real browser (src/game/nudge.js's trigger): a stuck player is
-// shown a ghost of the one throw (render/throw-hud.js drawThrowGhost; the owner,
+// The throw's nudge in a real browser (src/game/nudge.ts's trigger): a stuck player is
+// shown a ghost of the one throw (render/throw-hud.ts drawThrowGhost; the owner,
 // 2026-12-04: "it will be really important to give the user a hint, similar to what we
 // did before if no activity is happening"): a fingertip pulls the knob to the stripes,
 // lets go and taps on the solid mark. A press stops it, and a timed throw counts toward
@@ -8,8 +8,8 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { chromium } from "playwright";
-import { descentFor, sweepFor } from "../../src/game/timed.js";
-import { ghostAt } from "../../src/render/throw-hud.js";
+import { descentFor, sweepFor } from "../../src/game/timed.ts";
+import { ghostAt } from "../../src/render/throw-hud.ts";
 import {
   serve,
   open,
@@ -118,7 +118,7 @@ for (const [kind, touch] of [
           null,
           { timeout: 5000 },
         );
-        // the timed backswing's ghost (render/throw-hud.js ghostAt): THROW, the ring
+        // the timed backswing's ghost (render/throw-hud.ts ghostAt): THROW, the ring
         // down to the stripes, the release swing, done
         const steps = [];
         for (let t = 0.1; t < 3.2; t += 0.1) {

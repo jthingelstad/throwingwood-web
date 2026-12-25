@@ -1,4 +1,4 @@
-// Emotes in lists (src/ui/emotes.js, src/ui/look/locker.jsx, src/ui/look/shop.jsx,
+// Emotes in lists (src/ui/emotes.ts, src/ui/look/locker.tsx, src/ui/look/shop.tsx,
 // docs/EMOTES.md, docs/CLIENT.md "Emotes"): the picker in a match (the favorites, one
 // tap sends), the Locker tab (Your emotes: favorites starred, toggled and saved; New in
 // the shop; SHOP: what is not owned, large, with prices; a tap opens the emote's card,
@@ -8,7 +8,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fakeDom, byTest, allByTest } from "./fake-dom.mjs";
-import { createEmoteCatalog, readCatalog } from "../../src/net/emotes.js";
+import { createEmoteCatalog, readCatalog } from "../../src/net/emotes.ts";
 import {
   lockerModel,
   EmoteBar,
@@ -17,12 +17,12 @@ import {
   emotePreview,
   listShell,
   mostUsedSection,
-} from "../../src/ui/emotes.js";
-import { ACTIVE_TEXT } from "../../src/ui/active-words.js";
-import { NEW_IN_SHOP, openLockerTab } from "../../src/ui/look/locker.jsx";
-import { setFrames } from "../../src/ui/motion.js";
+} from "../../src/ui/emotes.ts";
+import { ACTIVE_TEXT } from "../../src/ui/active-words.ts";
+import { NEW_IN_SHOP, openLockerTab } from "../../src/ui/look/locker.tsx";
+import { setFrames } from "../../src/ui/motion.ts";
 
-// a count (src/ui/motion.js) runs its frames at once here, so a balance reads its end
+// a count (src/ui/motion.ts) runs its frames at once here, so a balance reads its end
 let clock = 0;
 setFrames((step) => step((clock += 10_000)));
 
@@ -49,7 +49,7 @@ const catalogOf = (raw = RAW) =>
     fetch: async () => ({ ok: true, json: async () => raw }),
   });
 
-// the Locker tab in a host of its own (src/ui/look/locker.jsx), its cards over it
+// the Locker tab in a host of its own (src/ui/look/locker.tsx), its cards over it
 const openShop = (root, opts) => openLockerTab(root, opts);
 // Your emotes' tile for an emote, the shop's card, the favorites (starred) and every
 // one owned in order, and SHOP and its back button
@@ -678,7 +678,7 @@ test("an older catalog with no list bubble: the crowd's under every list tile", 
     assertOnBubble(c, crowd);
 });
 
-// ---------- the Shop's card (src/ui/look/shop.jsx, web 3.1.9) ----------
+// ---------- the Shop's card (src/ui/look/shop.tsx, web 3.1.9) ----------
 
 // a catalog whose animations come at once, and sounds that say what they did
 function playable() {

@@ -1,5 +1,5 @@
-// The Tournament's live neighbours in a real browser (src/game/neighbours.js over the
-// worker src/engine/neighbours-worker.js; docs/SCENES.md "Tournament"): a Tournament
+// The Tournament's live neighbours in a real browser (src/game/neighbours.ts over the
+// worker src/engine/neighbours-worker.ts; docs/SCENES.md "Tournament"): a Tournament
 // match shows a neighbour's piece moving within about 30 s of match clock (the test
 // drives the field's clock rather than waiting); no worker in any other scene or with
 // reduced motion; leaving the scene ends the worker; and a worker that never answers

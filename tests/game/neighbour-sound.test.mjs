@@ -1,5 +1,5 @@
-// The Tournament's other pitches heard (src/game/neighbour-sound.js, Field's cues in
-// src/game/neighbours.js, Game.neighbourSounds, Sound.distant): cued from a real
+// The Tournament's other pitches heard (src/game/neighbour-sound.ts, Field's cues in
+// src/game/neighbours.ts, Game.neighbourSounds, Sound.distant): cued from a real
 // neighbour recording's hits and landing (engine 0.16.0), a topple as loud as its hit
 // was hard and a kubb struck and left standing quietly, quieter with distance and never as
 // loud as the player's own knock, at most three at once, and silent wherever it must be.
@@ -11,8 +11,8 @@ import { bundleLua } from "../../tools/lua-bundle.mjs";
 import {
   neighboursHost,
   makeNeighboursEngine,
-} from "../../src/engine/neighbours-host.js";
-import { Field } from "../../src/game/neighbours.js";
+} from "../../src/engine/neighbours-host.ts";
+import { Field } from "../../src/game/neighbours.ts";
 import {
   cuesOf,
   gainFor,
@@ -20,11 +20,11 @@ import {
   capVoices,
   rateFor,
   tune,
-} from "../../src/game/neighbour-sound.js";
-import { tune as soundTune } from "../../src/game/sound.js";
-import { Game } from "../../src/game/game.js";
+} from "../../src/game/neighbour-sound.ts";
+import { tune as soundTune } from "../../src/game/sound.ts";
+import { Game } from "../../src/game/game.ts";
 
-const OWN = soundTune.volume * 0.9; // the player's own knock (game.js playFrame)
+const OWN = soundTune.volume * 0.9; // the player's own knock (game.ts playFrame)
 
 test("a neighbour's throw is heard at each hit, a topple by its strength, a struck kubb that stands quietly, its landing at landing.t", async () => {
   const handle = neighboursHost({
@@ -211,11 +211,11 @@ test("no person is drawn on any path of the Tournament", () => {
   const read = (p) =>
     fs.readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
   for (const f of [
-    "src/render/scenery.js",
-    "src/render/tournament.js",
-    "src/render/scenes.js",
-    "src/game/neighbours.js",
-    "src/site/art.mjs",
+    "src/render/scenery.ts",
+    "src/render/tournament.ts",
+    "src/render/scenes.ts",
+    "src/game/neighbours.ts",
+    "src/site/art.ts",
   ])
     assert.equal(
       /\bperson\s*\(|\.people\b|people:|shirts|watchers|peopleOf/.test(read(f)),

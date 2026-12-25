@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { chromium } from "playwright";
 import { serve } from "./browser.mjs";
-import fixtures from "../../src/modes/speed/fixtures.js";
+import fixtures from "../../src/modes/speed/fixtures.ts";
 
 const available = existsSync(chromium.executablePath());
 if (!available)

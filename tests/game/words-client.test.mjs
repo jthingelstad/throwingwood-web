@@ -100,7 +100,7 @@ browserTest(
   },
 );
 
-// catalog-page.js waits 1, 3 and 9 s between its tries; here the waits are short.
+// catalog-page.ts waits 1, 3 and 9 s between its tries; here the waits are short.
 const hurry = () => {
   const real = window.setTimeout;
   window.setTimeout = (fn, ms, ...rest) =>

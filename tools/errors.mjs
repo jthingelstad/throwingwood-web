@@ -1,5 +1,5 @@
 // The clients' error reports (kind "error", kept for good under errors/ in the pitches
-// stack's games bucket: backend/api/records.mjs, API.md "An error report"): fetch them
+// stack's games bucket: backend/api/records.ts, API.md "An error report"): fetch them
 // and read them grouped by fault, the most common first.
 //
 //   node tools/errors.mjs pull [--since 2026-12-18] [--dir build/errors]
@@ -33,8 +33,8 @@ import { fileURLToPath } from "node:url";
 import { parseRecord, openGamesBucket } from "./games.mjs";
 import { mapStack, mapStore } from "./sourcemap.mjs";
 import { printable } from "./reports.mjs";
-import { errorFingerprint } from "../backend/api/checks.mjs";
-import { tagApi, tagCode } from "../src/net/tags.js";
+import { errorFingerprint } from "../backend/api/checks.ts";
+import { tagApi, tagCode } from "../src/net/tags.ts";
 
 // The live api, for GET tag/<TAG> (a read, with no Origin: the api takes it as an app's).
 export const TAG_API = "https://play.throwingwood.com/api";
@@ -230,7 +230,7 @@ export function describeGroup(g, rank = 1, { stack = null } = {}) {
   return lines.map(printable);
 }
 
-// A report's match tags looked up (`lookup`: src/net/tags.js tagApi's), as lines to
+// A report's match tags looked up (`lookup`: src/net/tags.ts tagApi's), as lines to
 // print. A game's replay, while the api serves it, is written (`save(code, answer)`,
 // which returns where); a pitch is named only by its link, never its code or players.
 export async function describeTags(context, { lookup, save }) {

@@ -1,23 +1,23 @@
-// The api's side of a check in sections (backend/api/sections.mjs, API.md "Checked in
+// The api's side of a check in sections (backend/api/sections.ts, API.md "Checked in
 // sections"): the positions a pitch's pushes and a Home record bring, the sections asked
 // for side by side, and the whole check whenever they do not all hold.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { packPositions } from "../../src/net/positions.js";
-import { LIMITS, checkGame } from "../../backend/api/checks.mjs";
-import { ShareBusy } from "../../backend/api/core.mjs";
-import { dynamoStore } from "../../backend/api/dynamo-store.mjs";
+import { packPositions } from "../../src/net/positions.ts";
+import { LIMITS, checkGame } from "../../backend/api/checks.ts";
+import { ShareBusy } from "../../backend/api/core.ts";
+import { dynamoStore } from "../../backend/api/dynamo-store.ts";
 import {
   lambdaSectionAsker,
   lambdaShareChecker,
-} from "../../backend/api/handler.mjs";
-import { memoryStore } from "../../backend/api/memory-store.mjs";
-import { grantModes } from "../../backend/api/modes-flag.mjs";
+} from "../../backend/api/handler.ts";
+import { memoryStore } from "../../backend/api/memory-store.ts";
+import { grantModes } from "../../backend/api/modes-flag.ts";
 import {
   AT_ONCE,
   createSectionCheck,
   homePositions,
-} from "../../backend/api/sections.mjs";
+} from "../../backend/api/sections.ts";
 import { fakeDynamo } from "./fake-dynamo.mjs";
 import { T0, setup } from "./pitch-setup.mjs";
 

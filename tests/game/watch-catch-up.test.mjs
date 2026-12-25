@@ -3,7 +3,7 @@
 // turn 12 and the players were on turn 14"). Players skip a throw's playback, the rest
 // after it and the raises; a watcher with actions waiting behind the one in flight skips
 // them too (Game.catchingUp), and takes the next without waiting for its aim to play out
-// (src/net/pitch.js drain), so it stays within the throw in flight. Here an observer is
+// (src/net/pitch.ts drain), so it stays within the throw in flight. Here an observer is
 // held while a player and the computer make several actions, then let go: it is live
 // again within moments, not after the rest and the raises of every action it missed.
 // The pitch server and the api (tools/pitch-dev.mjs) and the preview on free 127.0.0.1
@@ -22,7 +22,7 @@ import {
   sit,
 } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
-import { makePitchCode } from "../../src/net/pitch-client.js";
+import { makePitchCode } from "../../src/net/pitch-client.ts";
 
 let available = false;
 try {

@@ -1,4 +1,4 @@
-// Automatic raising (src/game/auto-raise.js): AUTO ALL for the turn, MENU's
+// Automatic raising (src/game/auto-raise.ts): AUTO ALL for the turn, MENU's
 // Raising for the match, one kubb every tune.wait, held under a card.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -10,7 +10,7 @@ import {
   restOfTurn,
   refused,
   step,
-} from "../../src/game/auto-raise.js";
+} from "../../src/game/auto-raise.ts";
 
 const raise = (n, of = 3, turn = 4) => ({
   phase: "raise",

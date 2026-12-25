@@ -13,8 +13,8 @@ import { createECDH, randomBytes } from "node:crypto";
 import { chromium } from "playwright";
 import { serve, VIEWPORTS, played } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
-import { FAKE_PLACES } from "../../backend/api/accounts-services.mjs";
-import { LOBBY_TEXT } from "../../src/ui/lobby-words.js";
+import { FAKE_PLACES } from "../../backend/api/accounts-services.ts";
+import { LOBBY_TEXT } from "../../src/ui/lobby-words.ts";
 
 let available = false;
 try {

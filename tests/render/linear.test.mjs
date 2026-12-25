@@ -1,4 +1,4 @@
-// The linear meter's geometry (src/render/linear.js): the dial's arm angles
+// The linear meter's geometry (src/render/linear.ts): the dial's arm angles
 // on a straight track. 0 (six o'clock) is the middle, the backswing
 // (negative) runs down the screen and the forward swing up, one scale both
 // ways, so the engine is fed the same degrees as from the dial.
@@ -11,7 +11,7 @@ import {
   bodyHit,
   tabRect,
   tune,
-} from "../../src/render/linear.js";
+} from "../../src/render/linear.ts";
 
 const close = (a, b, eps = 1e-9) =>
   assert.ok(Math.abs(a - b) <= eps, `${a} vs ${b}`);

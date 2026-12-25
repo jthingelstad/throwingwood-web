@@ -1,0 +1,396 @@
+// King Race's two screens: the end (your time, theirs, the splits, your best, REMATCH)
+// and the rules on one screen.
+import { phrase, sentence } from "../../game/translate.ts";
+import { h } from "../../ui/dom.ts";
+import { endCard } from "../end-card.ts";
+import { rulesPage } from "../rules-page.ts";
+import { laneName } from "./race.ts";
+import { endShade } from "./end-shade.ts";
+import { keyNamed } from "../../game/inputs.ts";
+import {
+  VERDICT,
+  tooCloseHead,
+  watchVerdict,
+  whenItStands,
+} from "./verdict.ts";
+import { batonGlyph, kingGlyph, kubbGlyph } from "./glyphs.ts";
+import {
+  WORDS,
+  bestOf,
+  clock,
+  finish,
+  finishes,
+  keepBest,
+  otherOf,
+  kubbsOf,
+  progressOf,
+} from "./words.ts";
+
+const glyph = (svg, cls = "") => {
+  const el = h(`i.sp-g${cls}`);
+  el.innerHTML = svg;
+  return el;
+};
+
+// What the end says first: who won, and how. The engine's endings (race.lua): "king" (first
+// to the king), "last" (the other lane went out: an early king, or left), "out" (every
+// lane went out), "time" (most kubbs down at the limit), "dead heat". A lane's `out` says
+// why it went out: "early" or "left".
+function headline(need, view, side, nameOf, player) {
+  const winner = need?.over?.winner ?? need?.winner ?? null;
+  const how = need?.over?.how ?? need?.how ?? null;
+  const won = winner != null && winner === side;
+  const other = otherOf(side);
+  const them = nameOf(other);
+  const outOf = (X) => view?.lanes?.[X]?.out ?? null;
+  const title =
+    winner == null
+      ? WORDS.dead
+      : winner === player
+        ? phrase("You win")
+        : sentence`${nameOf(winner)} wins`;
+  if (how === "dead heat") return { won, title, why: WORDS.deadWhy };
+  if (how === "time")
+    return {
+      won,
+      title,
+      why: sentence`Most kubbs down at ${clock(view?.limit ?? 300000, { tenths: false })}`,
+    };
+  if (how === "last" || how === "out" || how === "early") {
+    const mine = outOf(side);
+    if (player && !won && (mine === "early" || how === "early"))
+      return {
+        won,
+        title: WORDS.early,
+        why: sentence`The king fell before your ${kubbsOf(view)} kubbs`,
+      };
+    const theirs = outOf(other);
+    if (won && (theirs === "early" || how === "early"))
+      return { won, title, why: sentence`${them} toppled the king early` };
+    if (won && theirs === "left")
+      return { won, title, why: sentence`${them} left the race` };
+    if (player && !won && mine === "left")
+      return { won, title, why: phrase("You left the race") };
+  }
+  return { won, title, why: null };
+}
+
+// The big number: your time; lost, the winner's, and how far you got under it. A race won
+// before your king (the other left, or toppled theirs early) has neither: nobody finished.
+export function bigTime({
+  need,
+  view,
+  side,
+  player,
+  nameOf,
+}: {
+  need?: any;
+  view?: any;
+  side?: any;
+  player?: any;
+  nameOf?: any;
+}) {
+  const other = otherOf(side);
+  const me = view?.lanes?.[side] ?? {};
+  const them = view?.lanes?.[other] ?? {};
+  const over = need?.over ?? need;
+  // finished times in hundredths; thousandths where yours and theirs read the same
+  const [mine, theirs] = finishes(me.time, them.time);
+  if (me.time != null) return { big: mine, under: null };
+  if (me.out) return { big: phrase("Out"), under: null };
+  // the headline says most kubbs down won; the splits say how many
+  if (over?.how === "time")
+    return {
+      big: clock(view?.limit ?? 300000, { tenths: false }),
+      under: null,
+    };
+  if (over?.winner === side) return { big: null, under: null };
+  const kubbs = kubbsOf(view);
+  const n = progressOf(me, kubbs);
+  const got =
+    n >= kubbs
+      ? phrase("Your king was open")
+      : sentence`You had ${n} of ${kubbs} kubbs down`;
+  return {
+    big: theirs,
+    under: player ? sentence`${nameOf(other)}'s time. ${got}.` : null,
+  };
+}
+
+// A way on from either game's end card, in the race's own look: Rematch, the rest as links.
+export const endWay = (id, words, onclick, attrs) =>
+  h(
+    id === "again" ? "button.sp-rematch" : "button.sp-home",
+    {
+      type: "button",
+      ...attrs,
+      ...(id === "again" ? { "data-test": "speed-rematch" } : {}),
+      onclick,
+    },
+    id === "again" ? WORDS.rematch : words,
+  );
+
+// The ways on in a row: PLAY AGAIN, and the links together, under it where the row is short.
+export const endWays = (again, ...links) =>
+  h("div.sp-end-go", again, h("div.sp-end-links", ...links));
+
+// The top of either game's end card: who won, and how. It can change once shown
+// (verdict.ts), and is read out when it does.
+export function endHead() {
+  const title = h("h2.sp-word.sp-end-title");
+  const why = h("p.sp-end-why.sp-word");
+  const el = h("div.sp-end-head", { role: "status" }, title, why);
+  const put = (
+    card,
+    { won, title: words, why: more }: { won?: any; title?: any; why?: any },
+  ) => {
+    title.textContent = words;
+    why.textContent = more ?? "";
+    why.hidden = !more;
+    card.classList.toggle("sp-won", !!won);
+    card.setAttribute("aria-label", words);
+  };
+  return {
+    el,
+    say(card, state, head, close) {
+      el.dataset.state = state;
+      put(
+        card,
+        state === "held"
+          ? { title: VERDICT.held, why: VERDICT.heldWhy }
+          : state === "close"
+            ? close()
+            : head,
+      );
+    },
+  };
+}
+
+export function end(ctx) {
+  const root = h("div.sp-end", { "data-test": "speed-end" });
+  const unshade = endShade(root);
+  ctx.root.append(root);
+  let shown = null;
+  let unwatch = null;
+  let unkeep = null;
+  return {
+    show(need, view) {
+      // A watcher sees the winner's splits and time first. The race's
+      // camera lane does not make the watcher a player.
+      const player = ctx.mySide();
+      const side =
+        player ?? need?.over?.winner ?? need?.winner ?? view?.lane ?? "A";
+      if (shown === view) return;
+      shown = view;
+      const other = otherOf(side);
+      const nameOf = (X) =>
+        X === player
+          ? phrase("You")
+          : laneName(ctx, view?.lanes?.[X], X, sentence`Lane ${X}`);
+      const me = view?.lanes?.[side] ?? {};
+      const them = view?.lanes?.[other] ?? {};
+      const head = headline(need, view, side, nameOf, player);
+
+      const { big, under } = bigTime({ need, view, side, player, nameOf });
+
+      // the splits: each kubb's time, and the king's, the faster of the two marked
+      const cols = [0, 1, 2, 3, 4, 5];
+      // the king's split is the lane's time (the race keeps the five kubbs' splits)
+      const at = (lane, i) => lane.splits?.[i] ?? (i === 5 ? lane.time : null);
+      const cell = (lane, i, mine) => {
+        const t = at(lane, i);
+        const o = at(mine ? them : me, i);
+        const faster = t != null && (o == null || t < o);
+        return h(`td${faster ? ".sp-fast" : ""}`, finishes(t, o)[0]);
+      };
+      // Both names can be long when watching. Let each wrap by word.
+      const nameCell = (X) => {
+        const name = nameOf(X);
+        const words =
+          X === player
+            ? name
+            : name
+                .split(/\s+/)
+                .flatMap((w, i) => [i ? " " : "", h("span.sp-name-word", w)]);
+        return h("th", { scope: "row" }, words);
+      };
+      const table = h(
+        "table.sp-splits",
+        h(
+          "thead",
+          h(
+            "tr",
+            h("th", { scope: "col" }, h("span.visually-hidden", phrase("Who"))),
+            cols.map((i) =>
+              h(
+                "th",
+                {
+                  scope: "col",
+                  "aria-label":
+                    i < 5 ? sentence`Kubb ${i + 1}` : phrase("King"),
+                },
+                i < 5 ? glyph(kubbGlyph()) : glyph(kingGlyph(), ".sp-k"),
+              ),
+            ),
+            h(
+              "th",
+              { scope: "col", "aria-label": phrase("Batons") },
+              glyph(batonGlyph(), ".sp-bt"),
+            ),
+          ),
+        ),
+        h(
+          "tbody",
+          h(
+            "tr.sp-me",
+            nameCell(side),
+            cols.map((i) => cell(me, i, true)),
+            h("td", String(me.batons ?? 0)),
+          ),
+          h(
+            "tr",
+            nameCell(other),
+            cols.map((i) => cell(them, i, false)),
+            h("td", String(them.batons ?? 0)),
+          ),
+        ),
+      );
+
+      // your best: a time counts for it once the race is known to stand
+      const bestLine = h("p.sp-end-best");
+      // (a faster time than it is about to be the new one: nothing until then)
+      const sayBest = () => {
+        const best = bestOf(view?.game);
+        if (best != null && me.time != null && me.time < best) return;
+        bestLine.textContent =
+          best != null ? sentence`Your best ${finish(best)}` : "";
+      };
+      const keep = () => {
+        const before = keepBest(view?.game, me.time);
+        if (me.time == null || (before != null && me.time >= before))
+          return sayBest();
+        bestLine.replaceChildren(
+          h(
+            "b.sp-new",
+            before == null
+              ? phrase("Your first King Race time")
+              : sentence`New best, ${finish(before - me.time)} faster`,
+          ),
+        );
+      };
+      const top = endHead();
+      const paid = ctx.actions?.paid?.() || null;
+      const card = endCard(
+        ctx,
+        "div.sp-end-in",
+        { title: head.title, way: endWay },
+        ({
+          again,
+          other: elsewhere,
+          home,
+          games,
+        }: {
+          again?: any;
+          other?: any;
+          home?: any;
+          games?: any;
+        }) => [
+          top.el,
+          big
+            ? h("p.sp-end-time.sp-word", { "data-test": "speed-end-time" }, big)
+            : null,
+          under ? h("p.sp-end-under", under) : null,
+          bestLine,
+          h("div.sp-splits-wrap", table),
+          paid,
+          endWays(again, elsewhere, home, games),
+        ],
+      );
+      if (player) {
+        sayBest();
+        unkeep = whenItStands(
+          view,
+          paid,
+          { won: head.won, time: me.time },
+          keep,
+        );
+      }
+      unwatch?.();
+      unwatch = watchVerdict(view, paid, (state, row) => {
+        top.say(card.el, state, head, () => tooCloseHead(view, row, side));
+      });
+      root.replaceChildren(card.el);
+      card.focus();
+    },
+    // (gone for a rematch, the time is still kept once the race's row has it)
+    destroy({ replaced = false }: { replaced?: boolean } = {}) {
+      unwatch?.();
+      if (replaced) unkeep?.();
+      unshade();
+      root.remove();
+    },
+  };
+}
+
+// King Race's rules, one line each.
+export const kingRules = () => [
+  phrase(
+    "You and your opponent each get a pitch of your own, side by side, and as many batons as you can throw.",
+  ),
+  phrase(
+    "At GO, knock down your five baseline kubbs. Every throw is from your baseline.",
+  ),
+  phrase("Then the king. First king down wins."),
+  phrase("Topple the king before your five are down and you are out."),
+  phrase("After five minutes, the most kubbs down wins."),
+];
+
+// The second game's, its numbers the view's (`many`) where there is one.
+export function manyRules(view) {
+  const n = view?.lanes ? Object.keys(view.lanes).length : 8;
+  const max = view?.many?.fieldMax ?? 5;
+  const out = view?.many?.cracksOut ?? 3;
+  return [
+    sentence`${n} players, each on their own pitch, all at once. The last one in wins.`,
+    phrase(
+      "A kubb you knock down flies to a rival, or stops one coming at you.",
+    ),
+    phrase(
+      "Kubbs sent to you stand in your field, with their sender's number. Take those first, then your five, then the king.",
+    ),
+    sentence`Your field holds ${max}. One more and your pitch cracks. ${out} cracks and you are out.`,
+    phrase("Clear it all, king too, to mend a crack and send more."),
+    phrase("King down early and you are out. Later on, each kubb sends more."),
+  ];
+}
+
+// The rules on one screen: the game being played's, or with no game (from Home) both, King
+// Race's first and the second game's under its own line (its name is the engine's, and
+// there is no engine here).
+export function how(ctx) {
+  const view = ctx.view?.() ?? null;
+  const rules = (list) =>
+    h(
+      "ol",
+      list.map((words) => h("li", words)),
+    );
+  const page = rulesPage(ctx, {
+    title: view?.many ? (view.many.name ?? WORDS.name) : WORDS.game,
+    test: "speed-how",
+    cls: "sp-how",
+    body: [
+      rules(view?.many ? manyRules(view) : kingRules()),
+      view ? null : [h("h2", WORDS.manyLine), rules(manyRules(null))],
+    ],
+  });
+  const key = (e) => {
+    if (keyNamed("back", e)) ctx.close();
+  };
+  addEventListener("keydown", key);
+  return {
+    destroy() {
+      removeEventListener("keydown", key);
+      page.parentNode?.remove();
+    },
+  };
+}

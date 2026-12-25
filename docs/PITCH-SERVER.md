@@ -194,8 +194,8 @@ hash check catches it, and the client resyncs (a test in `tests/pitch-server/` s
 
 ## 7. Client work
 
-Web (done in step 4): `src/net/pitch-client.js` (the pitch client, replacing
-`src/net/room.js`), `src/net/aim.js`, `src/net/pitch.js`, and `src/net/api.js` for the
+Web (done in step 4): `src/net/pitch-client.ts` (the pitch client, replacing
+`src/net/room.js`), `src/net/aim.ts`, `src/net/pitch.ts`, and `src/net/api.ts` for the
 HTTPS calls (replacing `src/net/ask.js`). docs/MULTIPLAYER.md "What the iPhone app
 mirrors" is the list for the iPhone.
 

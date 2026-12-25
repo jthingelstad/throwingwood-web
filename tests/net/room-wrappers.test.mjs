@@ -29,7 +29,7 @@ import {
   optionLabel,
   sideOf,
   openListing,
-} from "../../src/net/lobby.js";
+} from "../../src/net/lobby.ts";
 import {
   actorsFor,
   mayAct,
@@ -38,9 +38,9 @@ import {
   sameControl,
   playingSide,
   nextHost,
-} from "../../src/net/seats.js";
-import { decide, rider, asciiSize, aimKey } from "../../src/net/sync.js";
-import { roomCallCount } from "../../src/net/room-engine.js";
+} from "../../src/net/seats.ts";
+import { decide, rider, asciiSize, aimKey } from "../../src/net/sync.ts";
+import { roomCallCount } from "../../src/net/room-engine.ts";
 
 const members = [
   {

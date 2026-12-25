@@ -6,9 +6,9 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { build } from "esbuild";
-import { createApi } from "../../backend/api/core.mjs";
-import { buildInfo } from "../../backend/api/build.mjs";
-import { memoryStore } from "../../backend/api/memory-store.mjs";
+import { createApi } from "../../backend/api/core.ts";
+import { buildInfo } from "../../backend/api/build.ts";
+import { memoryStore } from "../../backend/api/memory-store.ts";
 import { sourceCommit } from "../../tools/api-bundle.mjs";
 
 const call = (api, method, p) =>
@@ -56,7 +56,7 @@ test("bundled, the api names the commit it was given and hashes its own file", a
   await build({
     stdin: {
       contents:
-        'import { buildInfo } from "./backend/api/build.mjs"; export default buildInfo;',
+        'import { buildInfo } from "./backend/api/build.ts"; export default buildInfo;',
       resolveDir: process.cwd(),
     },
     bundle: true,
@@ -86,9 +86,9 @@ test("the source commit: the newest commit of the inputs, dirty or unknown", () 
       throw new Error("unexpected");
     };
   const files = [
-    "backend/api/core.mjs",
+    "backend/api/core.ts",
     "node_modules/x/index.js",
-    "backend/log.mjs",
+    "backend/log.ts",
   ];
   assert.equal(sourceCommit(files, git()), sha);
   // node_modules is named by the lock file; paths sorted, so every build agrees
@@ -97,12 +97,12 @@ test("the source commit: the newest commit of the inputs, dirty or unknown", () 
     "-1",
     "--format=%H",
     "--",
-    "backend/api/core.mjs",
-    "backend/log.mjs",
+    "backend/api/core.ts",
+    "backend/log.ts",
     "package-lock.json",
   ]);
   assert.equal(
-    sourceCommit(files, git({ status: " M backend/log.mjs" })),
+    sourceCommit(files, git({ status: " M backend/log.ts" })),
     `${sha}+dirty`,
   );
   assert.equal(sourceCommit(files, git({ shallow: "true" })), null);

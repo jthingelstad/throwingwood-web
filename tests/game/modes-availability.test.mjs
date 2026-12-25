@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { availability, publicModes } from "../../src/modes/availability.js";
+import { availability, publicModes } from "../../src/modes/availability.ts";
 const policy = {
   engine: "4.1",
   public: ["baseball", "power"],

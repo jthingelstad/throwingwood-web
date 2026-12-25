@@ -18,7 +18,7 @@ test("versions compare by number, not by text", () => {
 });
 
 test("a change a player gets must bump above the base", () => {
-  const files = ["src/main.js", "tests/game/x.test.mjs"];
+  const files = ["src/main.ts", "tests/game/x.test.mjs"];
   assert.equal(judge({ files, base: "3.2.37", head: "3.2.37" }).ok, false);
   assert.equal(judge({ files, base: "3.2.37", head: "3.2.38" }).ok, true);
   // a rebase that left the version under main's
@@ -27,7 +27,7 @@ test("a change a player gets must bump above the base", () => {
     "public/game.css",
     "content/x.md",
     "vendor/engine.json",
-    "backend/api/handler.mjs",
+    "backend/api/handler.ts",
   ])
     assert.equal(
       judge({ files: [f], base: "3.2.37", head: "3.2.37" }).ok,
@@ -87,14 +87,14 @@ test("a catalog-only change needs no bump, with its docs and tests", () => {
 
 test("anything beyond the catalog's own files still needs the bump", () => {
   for (const extra of [
-    "src/ui/emotes.js",
+    "src/ui/emotes.ts",
     "src/styles/game/look.css",
     "src/site/changelog.json",
-    "src/badges/served.js",
+    "src/badges/served.ts",
     "public/game.css",
     "public/art/emotes/button.png",
     "public/art/badges/winner-club-128.png", // its checksum is in the installed worker
-    "backend/api/handler.mjs",
+    "backend/api/handler.ts",
     "vendor/engine.json",
     "content/x.md",
     "tools/build.mjs", // a full deploy, with the catalog's files in it
@@ -115,7 +115,7 @@ test("anything beyond the catalog's own files still needs the bump", () => {
 
 test("a commit's No-Version-Bump trailer excuses a change a player does not see", () => {
   const r = judge({
-    files: ["src/net/social.js"],
+    files: ["src/net/social.ts"],
     base: "3.2.37",
     head: "3.2.37",
     reasons: ["behind a switch that is off"],

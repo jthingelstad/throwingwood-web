@@ -3,39 +3,39 @@ import { globSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { parsers } from "prettier/plugins/babel";
 import { fakeDom } from "../ui/fake-dom.mjs";
-import { soloSides } from "../../src/game/end-sides.js";
-import { lights } from "../../src/modes/baseball/score.js";
-import { matchTeams, seatNames } from "../../src/game/backyard.js";
-import { metresWords } from "../../src/game/game.js";
-import { standText } from "../../src/game/stand-pad.js";
-import { sideLabel, sideValueText } from "../../src/game/plan-sliders.js";
-import { togoWords } from "../../src/game/rulings.js";
-import { embedSnippet } from "../../src/ui/embed.js";
-import { laneWords } from "../../src/modes/speed/hud.js";
-import { clock, gapOf, standing } from "../../src/modes/speed/words.js";
+import { soloSides } from "../../src/game/end-sides.ts";
+import { lights } from "../../src/modes/baseball/score.ts";
+import { matchTeams, seatNames } from "../../src/game/backyard.ts";
+import { metresWords } from "../../src/game/game.ts";
+import { standText } from "../../src/game/stand-pad.ts";
+import { sideLabel, sideValueText } from "../../src/game/plan-sliders.ts";
+import { togoWords } from "../../src/game/rulings.ts";
+import { embedSnippet } from "../../src/ui/embed.ts";
+import { laneWords } from "../../src/modes/speed/hud.ts";
+import { clock, gapOf, standing } from "../../src/modes/speed/words.ts";
 import {
   flagWords,
   restWords,
   verdictChips,
   railCount,
   spokenMetres,
-} from "../../src/game/hud.js";
-import { language } from "../../src/game/language.js";
-import { phrase, sentence, wordRows } from "../../src/game/translate.js";
+} from "../../src/game/hud.ts";
+import { language } from "../../src/game/language.ts";
+import { phrase, sentence, wordRows } from "../../src/game/translate.ts";
 import {
   phrases as shared,
   extras as extra,
   sentences,
-} from "../../src/game/catalog.js";
-import { LANGUAGES } from "../../src/languages/index.js";
-import { LEVEL_NAMES } from "../../src/net/badges.js";
-import { LOBBY_TEXT, SIDE_WORD } from "../../src/ui/lobby-words.js";
-import { howWords } from "../../src/modes/power/pages.js";
-import { seatLabel } from "../../src/ui/bot-words.js";
-import { endSentence, resultWords } from "../../src/ui/end-card.js";
-import { MOMENT_TEXT } from "../../src/ui/badge-moment.js";
-import { chipsPartsLine } from "../../src/ui/chips.js";
-import { ordinal } from "../../src/modes/baseball/words.js";
+} from "../../src/game/catalog.ts";
+import { LANGUAGES } from "../../src/languages/index.ts";
+import { LEVEL_NAMES } from "../../src/net/badges.ts";
+import { LOBBY_TEXT, SIDE_WORD } from "../../src/ui/lobby-words.ts";
+import { howWords } from "../../src/modes/power/pages.ts";
+import { seatLabel } from "../../src/ui/bot-words.ts";
+import { endSentence, resultWords } from "../../src/ui/end-card.ts";
+import { MOMENT_TEXT } from "../../src/ui/badge-moment.ts";
+import { chipsPartsLine } from "../../src/ui/chips.ts";
+import { ordinal } from "../../src/modes/baseball/words.ts";
 
 test("live labels distinguish actions, field states, Baseball, and the target", () => {
   const choices = wordRows([
@@ -165,12 +165,12 @@ test("each tagged game sentence is in every language, with valid substitutions",
     }
   };
   for (const file of globSync([
-    "src/{game,net,ui,modes,render,replay,embed,badges}/**/*.{js,jsx}",
-    "src/main.js",
+    "src/{game,net,ui,modes,render,replay,embed,badges}/**/*.{ts,tsx}",
+    "src/main.ts",
   ])) {
     const code = readFileSync(file, "utf8");
     if (code.includes("sentence`"))
-      visit(parsers.babel.parse(code, { filepath: file }).program);
+      visit(parsers["babel-ts"].parse(code, { filepath: file }).program);
   }
   for (const text of used) {
     const words = sentences[text] ?? shared[text];

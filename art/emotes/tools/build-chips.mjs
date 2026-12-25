@@ -4,7 +4,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 
 const output = new URL("../../../public/art/emotes/chips/", import.meta.url);
 // Each icon at its own size (`filename`, 3x) and at the larger pixel sizes it is drawn at
-// (src/ui/chip-art.js picks one): every file is drawn from the paths below, never scaled
+// (src/ui/chip-art.ts picks one): every file is drawn from the paths below, never scaled
 // from another.
 const variants = [
   { id: "counter", points: 24, filename: "counter.png", larger: [144, 288] },

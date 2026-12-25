@@ -1,4 +1,4 @@
-// /changelog/ (src/site/changelog.mjs over src/site/changelog.json): the entries are
+// /changelog/ (src/site/changelog.ts over src/site/changelog.json): the entries are
 // well formed and newest first, the newest web, engine and Playdate entries are what
 // the site ships, and nothing public is said that the site rules forbid.
 import assert from "node:assert/strict";
@@ -14,9 +14,9 @@ import {
   entryTitle,
   longDay,
   playingNow,
-} from "../../src/site/changelog.mjs";
-import { PAGES } from "../../src/site/pages.mjs";
-import { playdateBuildVersion } from "../../src/site/landing.mjs";
+} from "../../src/site/changelog.ts";
+import { PAGES } from "../../src/site/pages.ts";
+import { playdateBuildVersion } from "../../src/site/landing.ts";
 
 const read = (p) =>
   JSON.parse(fs.readFileSync(new URL(`../../${p}`, import.meta.url), "utf8"));

@@ -1,11 +1,11 @@
 // The end of a match (the 3.0 polish's MatchEnd board, "one card in place of three"):
-// src/game/badge-flow.js badgesOnCard hands your own seat's new badge levels to the end
-// card and shows no moment of its own; src/ui/end-card.js says the result, how and the
+// src/game/badge-flow.ts badgesOnCard hands your own seat's new badge levels to the end
+// card and shows no moment of its own; src/ui/end-card.ts says the result, how and the
 // sides as the board does.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { badgesOnCard } from "../../src/game/badge-flow.js";
-import { endSentence, endTitle } from "../../src/ui/end-card.js";
+import { badgesOnCard } from "../../src/game/badge-flow.ts";
+import { endSentence, endTitle } from "../../src/ui/end-card.ts";
 
 test("badgesOnCard: your seat's changes, nothing for the others, nothing shown", async () => {
   const got = [];

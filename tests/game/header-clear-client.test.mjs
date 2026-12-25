@@ -113,7 +113,7 @@ browserTest(
   async () => {
     const page = await open(375, 667, "&variant=power");
     const { default: fixtures } =
-      await import("../../src/modes/power/fixtures.js");
+      await import("../../src/modes/power/fixtures.ts");
     const { view, need } = fixtures.steps.find((s) => s.label === "Over");
     await page.evaluate(
       ([view, need]) => {

@@ -1,4 +1,4 @@
-// Closing the tab mid-match asks first (src/game/leave-guard.js): which pages count as a
+// Closing the tab mid-match asks first (src/game/leave-guard.ts): which pages count as a
 // match being played, and the listener's answer. The browser side is in
 // tests/game/play-now-client.test.mjs.
 import { test, beforeEach } from "node:test";
@@ -10,7 +10,7 @@ import {
   inPlay,
   leave,
   resetLeave,
-} from "../../src/game/leave-guard.js";
+} from "../../src/game/leave-guard.ts";
 
 const playing = (over = {}) => ({
   mode: "match",

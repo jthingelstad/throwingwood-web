@@ -5,7 +5,7 @@
     /* the foot of the header, with 4 px under it (its height from the HUD) */
     --below-rail: calc(var(--safe-top) + 14px + var(--rail-h, 64px));
   }
-  /* the header spans the safe width (layout.js headerBox), the minimap under
+  /* the header spans the safe width (layout.ts headerBox), the minimap under
      its right end */
   .hud-rail {
     max-width: var(
@@ -39,7 +39,7 @@
     left: calc(var(--safe-left) + 80px);
   }
   /* a line on the pitch (somebody away, a resignation, RECONNECTING): the throw's
-     verdict under it (--net-h: its height, src/net/pitch.js) */
+     verdict under it (--net-h: its height, src/net/pitch.ts) */
   .center-placed #ui:has(> .net:not([hidden])) .center {
     top: max(
       var(--center-t),
@@ -90,7 +90,7 @@
     transform: none;
   }
   /* while the throw's steps show, their column stands under the header's left end
-     (layout.js barParts: three 30 px chips 6 px apart, 8 px under the header): the
+     (layout.ts barParts: three 30 px chips 6 px apart, 8 px under the header): the
      line goes under it, where beside it it ran over THROW on a phone 390 px wide or
      narrower. Once they hide, the verdict takes that place and the line goes back. */
   #ui:has(> .look-steps:not([hidden])) > .adv {
@@ -132,7 +132,7 @@
   /* the raise and punishment panel: a bar under the near baseline, the
      words on the left and the buttons in a row on the right, so it covers
      neither the kubb being raised nor the half a punishment kubb goes in
-     (layout.js stillFit keeps the baseline above it) */
+     (layout.ts stillFit keeps the baseline above it) */
   .panel {
     left: calc(var(--safe-left) + 12px);
     right: calc(var(--safe-right) + 12px);
@@ -207,7 +207,7 @@
   }
 }
 
-/* ---------- the pitch link's welcome (src/ui/welcome.js) ---------- */
+/* ---------- the pitch link's welcome (src/ui/welcome.ts) ---------- */
 .brand-chip {
   display: inline-block;
   margin: 0 0 10px;

@@ -1,4 +1,4 @@
-// Pitch places, pitches near me and Watch a pitch (backend/api/social.mjs, API.md "Pitch
+// Pitch places, pitches near me and Watch a pitch (backend/api/social.ts, API.md "Pitch
 // places", "Pitches near me", "Watch a pitch"): every route over the memory table and
 // over the DynamoDB table on a fake; the maker's proof; the `lobby` push and its limits,
 // with Apple's side a fake transport, so nothing here calls out; `keep` counting a
@@ -7,17 +7,17 @@ import assert from "node:assert/strict";
 import { generateKeyPairSync, verify as verifySig } from "node:crypto";
 import { test } from "node:test";
 import { heldToRole } from "./push-role.mjs";
-import { createApi } from "../../backend/api/core.mjs";
-import { memoryStore } from "../../backend/api/memory-store.mjs";
+import { createApi } from "../../backend/api/core.ts";
+import { memoryStore } from "../../backend/api/memory-store.ts";
 import {
   dynamoAccountsStore,
   memoryAccountsStore,
-} from "../../backend/api/accounts-store.mjs";
+} from "../../backend/api/accounts-store.ts";
 import {
   APNS_HOSTS,
   apnsSender,
   fakePlaces,
-} from "../../backend/api/accounts-services.mjs";
+} from "../../backend/api/accounts-services.ts";
 import {
   SOCIAL_LIMITS,
   areaOf,
@@ -31,14 +31,14 @@ import {
   pushText,
   seatAccounts,
   turnText,
-} from "../../backend/api/social.mjs";
-import { WORDS } from "../../backend/api/words/index.mjs";
-import { watchFromEnv } from "../../backend/api/handler.mjs";
-import { sign } from "../../backend/api/push.mjs";
+} from "../../backend/api/social.ts";
+import { WORDS } from "../../backend/api/words/index.ts";
+import { watchFromEnv } from "../../backend/api/handler.ts";
+import { sign } from "../../backend/api/push.ts";
 import { NAMES } from "../../backend/pitch-server/names.mjs";
 import PITCH_NAME_LIST from "../../backend/pitch-server/pitch-names.json" with { type: "json" };
 import { fakeDynamo } from "./fake-dynamo.mjs";
-import { webPushSender } from "../../backend/api/webpush.mjs";
+import { webPushSender } from "../../backend/api/webpush.ts";
 import { browser, vapidPair } from "./webpush.test.mjs";
 
 const T0 = Date.UTC(2026, 11, 9, 18, 0, 0);
@@ -82,7 +82,7 @@ function setup({
   kind = "memory",
   socialLimits = SOCIAL_LIMITS,
   apns = "fake",
-  web = null, // a webPushSender (webpush.mjs), or none
+  web = null, // a webPushSender (webpush.ts), or none
 } = {}) {
   let t = T0;
   const now = () => t;

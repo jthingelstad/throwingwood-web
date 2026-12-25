@@ -217,7 +217,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* a field kubb stands on the baseline (words.js firstLine) */
+/* a field kubb stands on the baseline (words.ts firstLine) */
 .bb-pill.bb-first {
   background: #a92d26;
 }
@@ -307,7 +307,7 @@
 .bb-flash {
   position: absolute;
   top: 46%;
-  /* over the middle of the pitch, which a wide screen draws off its own (moments.js) */
+  /* over the middle of the pitch, which a wide screen draws off its own (moments.ts) */
   right: calc(12px - var(--bb-x, 0px));
   left: calc(12px + var(--bb-x, 0px));
   display: flex;

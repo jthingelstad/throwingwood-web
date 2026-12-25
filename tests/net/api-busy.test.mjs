@@ -1,9 +1,9 @@
-// A 429 with no code of ours is Lambda with no room for the call (src/net/api.js): the
+// A 429 with no code of ours is Lambda with no room for the call (src/net/api.ts): the
 // function never ran, so the call is asked again a little later, a write too. A 429 that
 // names its reason is the api's own answer and is final.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { apiCall, BUSY_WAITS_MS } from "../../src/net/api.js";
+import { apiCall, BUSY_WAITS_MS } from "../../src/net/api.ts";
 
 const full = () =>
   new Response('{"Message":"Rate Exceeded."}', { status: 429 });

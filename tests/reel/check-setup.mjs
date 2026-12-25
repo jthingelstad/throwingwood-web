@@ -1,9 +1,9 @@
 // What the share check's tests share: a match played here, and the check asked about it.
-import { Engine } from "../../src/engine/index.js";
-import { useRoomEngine } from "../../src/net/lobby.js";
+import { Engine } from "../../src/engine/index.ts";
+import { useRoomEngine } from "../../src/net/lobby.ts";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
 import { playSolo, soloSetup } from "../../tools/solo-match.mjs";
-import { checkShare } from "../../backend/reels/check.mjs";
+import { checkShare } from "../../backend/reels/check.ts";
 import engineInfo from "../../vendor/engine.json" with { type: "json" };
 
 export const sources = bundleLua();

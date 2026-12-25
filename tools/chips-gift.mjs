@@ -17,9 +17,9 @@
 // in tests/api/gifts.test.mjs.
 import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { GIFT_ID, GOT, OWN, giftProblems } from "../backend/api/gifts.mjs";
-import { openGate } from "../backend/api/social-writes.mjs";
-import { tagOf } from "../backend/api/tags.mjs";
+import { GIFT_ID, GOT, OWN, giftProblems } from "../backend/api/gifts.ts";
+import { openGate } from "../backend/api/social-writes.ts";
+import { tagOf } from "../backend/api/tags.ts";
 import RULES from "../src/chips/chips.json" with { type: "json" };
 
 // The gift for the account a tag names, checked: { ok: true, tag, gift, row } or
@@ -135,8 +135,8 @@ async function main(argv) {
   const { STSClient, GetCallerIdentityCommand } =
     await import("@aws-sdk/client-sts");
   const { dynamoAccountsStore } =
-    await import("../backend/api/accounts-store.mjs");
-  const { createTags } = await import("../backend/api/tags.mjs");
+    await import("../backend/api/accounts-store.ts");
+  const { createTags } = await import("../backend/api/tags.ts");
   const config = JSON.parse(await fs.readFile("infra/deployment.json", "utf8"));
   const settings = { region: config.region, maxAttempts: 5 };
   const identity = await new STSClient(settings).send(

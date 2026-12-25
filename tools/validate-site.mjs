@@ -6,12 +6,12 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { contentType } from "./delivery-plan.mjs";
 import { loadViewerRequest, cloudfrontRequest } from "./preview.mjs";
-import { PAGES } from "../src/site/pages.mjs";
-import { LOVE } from "../src/site/landing.mjs";
-import { webpSize } from "../src/site/media.mjs";
-import { NAV } from "../src/site/layout.mjs";
-import { NEWSLETTER_PAGES } from "../src/site/newsletter.mjs";
-import { robotsTxt } from "../src/site/robots.mjs";
+import { PAGES } from "../src/site/pages.ts";
+import { LOVE } from "../src/site/landing.ts";
+import { webpSize } from "../src/site/media.ts";
+import { NAV } from "../src/site/layout.ts";
+import { NEWSLETTER_PAGES } from "../src/site/newsletter.ts";
+import { robotsTxt } from "../src/site/robots.ts";
 import {
   NEWSLETTER_ACTION,
   ORIGIN,
@@ -27,14 +27,14 @@ import {
   APPLE_TV_IN_STORE,
   VISION_IN_STORE,
   gameBase,
-} from "../src/site/site.mjs";
-import { COLLECTOR as COUNTS_COLLECTOR } from "../src/net/counts.js";
-import { IOS, PITCH_SERVERS, versionsFile } from "../src/site/versions.mjs";
+} from "../src/site/site.ts";
+import { COLLECTOR as COUNTS_COLLECTOR } from "../src/net/counts.ts";
+import { IOS, PITCH_SERVERS, versionsFile } from "../src/site/versions.ts";
 import { NAMES_WORDS_PATH, WORDS_FILE, wordsText } from "./names-words.mjs";
 import { LOOK_MAX, LOOK_PATH, lookText, madeLook } from "./look.mjs";
 import { BADGES_PATH, badgesText, engineServed } from "./badges-list.mjs";
-import { iconFile, stepsOf } from "../src/badges/served.js";
-import { Engine } from "../src/engine/index.js";
+import { iconFile, stepsOf } from "../src/badges/served.ts";
+import { Engine } from "../src/engine/index.ts";
 import { bundleLua } from "./lua-bundle.mjs";
 
 async function walk(dir, skip = () => false) {
@@ -72,7 +72,7 @@ function resolves(ref, hops = 0) {
 
 // Analytics only in the deploy build: the website's counter (the marketing site's
 // Tinylytics site) on the reading pages once a site id is set, and the game's counts
-// (the apps' App analytics, src/net/counts.js) on the game's pages and launcher once
+// (the apps' App analytics, src/net/counts.ts) on the game's pages and launcher once
 // the game is on its own host (docs/ANALYTICS.md). Never both on one page.
 const production = process.env.KUBB_PRODUCTION === "true";
 const analytics = production && TINYLYTICS_SITE;
@@ -398,7 +398,7 @@ for (const image of ["share/kubb.png", "favicon.png", "apple-touch-icon.png"])
 assert.equal(
   await read("robots.txt"),
   robotsTxt(ORIGIN),
-  "robots.txt is src/site/robots.mjs",
+  "robots.txt is src/site/robots.ts",
 );
 assert.match(
   await read("robots.txt"),
@@ -433,7 +433,7 @@ const ACCOUNT = /\b\d{12}\b/;
 const TEXT = [".html", ".txt", ".xml", ".css", ".js", ".json", ".map"];
 // The one exception: Jamie's public contact address on the two support pages,
 // /support/ and /pitchside/support/ (SUPPORT_EMAIL and SUPPORT_PAGES,
-// src/site/site.mjs), where it must be.
+// src/site/site.ts), where it must be.
 const SUPPORT_FILES = SUPPORT_PAGES.map((p) =>
   path.join("dist", p.slice(1), "index.html"),
 );

@@ -1,5 +1,5 @@
 // A guest who finishes a game mode's match against the computer is asked to sign in on its
-// end card, and the game goes to the account they sign in to, once (src/modes/paid.js
+// end card, and the game goes to the account they sign in to, once (src/modes/paid.ts
 // guestLine). The Locker then shows the mode's day beside Kubb's. All on this machine.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";

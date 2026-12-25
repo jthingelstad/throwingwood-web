@@ -416,7 +416,7 @@ test("the keep push carries what badges need: the starter's account, the series,
     await import("../../backend/pitch-server/src/push.mjs");
   const { memberKey } = await import("../../backend/pitch-server/core.mjs");
   const { seatCommitment: apiCommitment, seatProof } =
-    await import("../../backend/api/badges.mjs");
+    await import("../../backend/api/badges.ts");
   const h = new Harness({ options });
   h.join("a", "anna", rev3({ card: card() }));
   h.join("b", "bert");
@@ -461,7 +461,7 @@ test("the keep push carries what badges need: the starter's account, the series,
 });
 
 test("a card's king: a scene id alone or an avatar id; never anything else", () => {
-  // the api holds a card to the 28 avatars (backend/api/accounts.mjs AVATARS); the pitch
+  // the api holds a card to the 28 avatars (backend/api/accounts.ts AVATARS); the pitch
   // reads the shape, and the mac proves the api signed it
   for (const king of ["snow", "mars-king", "neon-kubb-b", "tournament-baton"])
     assert.equal(readCard(card({ king }), KEY, NOW).card?.king, king, king);

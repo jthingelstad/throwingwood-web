@@ -23,8 +23,8 @@ import {
   lobbyOptions,
 } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
-import { makePitchCode } from "../../src/net/pitch-client.js";
-import { ONLINE_NOTE } from "../../src/site/versions.mjs";
+import { makePitchCode } from "../../src/net/pitch-client.ts";
+import { ONLINE_NOTE } from "../../src/site/versions.ts";
 
 let available = false;
 try {
@@ -482,7 +482,7 @@ browserTest(
       });
       assert.match(
         await other.textContent("[data-test=host-refused]"),
-        // the bot words (`bots` on, src/ui/bot-words.js)
+        // the bot words (`bots` on, src/ui/bot-words.ts)
         /the bots cannot take their turns from here/,
       );
       const st = await pst(other);

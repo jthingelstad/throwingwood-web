@@ -13,7 +13,7 @@ import {
   rankOf,
   servedList,
   stepsOf,
-} from "../../src/badges/served.js";
+} from "../../src/badges/served.ts";
 import { badgesOver, engineBadges } from "../../tools/badges-list.mjs";
 
 const { list, scenes } = await engineBadges();

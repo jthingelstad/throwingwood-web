@@ -1,11 +1,11 @@
-// Reduced motion holds the end camera (src/game/held-end.js; engine 1.4.1, its
+// Reduced motion holds the end camera (src/game/held-end.ts; engine 1.4.1, its
 // docs/CLIENTS.md "1.4.1 on top"; the iPhone app's Playback.heldEnd): the other side's
 // throw seen from the player's end keeps the first frame's camera for the whole of it,
 // and nothing else changes. The engine's own frames are played in
 // tests/game/held-end-client.test.mjs.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { holdEnd } from "../../src/game/held-end.js";
+import { holdEnd } from "../../src/game/held-end.ts";
 
 const endAt = (yaw) => ({ kind: "end", eye: [0, -1.2, 1.6], yaw });
 const shownAt = (t, camera) => ({ t, camera, items: [{ id: "b", t }] });

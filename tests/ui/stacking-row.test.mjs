@@ -4,12 +4,12 @@
 // and that a match started with it on is a stacking match (its game file says so).
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
-import { Engine } from "../../src/engine/index.js";
+import { Engine } from "../../src/engine/index.ts";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
-import { SOLO_DEFAULTS, ROW_ORDER } from "../../src/ui/cards.js";
-import { LOBBY_TEXT, gameLine } from "../../src/ui/lobby-words.js";
+import { SOLO_DEFAULTS, ROW_ORDER } from "../../src/ui/cards.ts";
+import { LOBBY_TEXT, gameLine } from "../../src/ui/lobby-words.ts";
 import { engine } from "../net/room-engine.mjs";
-import { setOptions, optionsOf, optionRows } from "../../src/net/lobby.js";
+import { setOptions, optionsOf, optionRows } from "../../src/net/lobby.ts";
 
 const JAMIE =
   "When thrown kubbs touch in the opposing half, stand them together as a stack where they landed, making them easier to knock down.";

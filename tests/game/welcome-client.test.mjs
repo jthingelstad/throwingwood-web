@@ -1,5 +1,5 @@
 // The pitch link's welcome (the Throwing Wood 1.0 design, "Pitch link welcome";
-// src/ui/welcome.js) in a real browser on the local pitch server: a device that has
+// src/ui/welcome.ts) in a real browser on the local pitch server: a device that has
 // never played sees one card before the lobby, naming who invited it, with two
 // sentences on kubb, its generated name and SHUFFLE, JOIN THE GAME and the quiet JUST
 // WATCH and HOW TO THROW; a device that has played, and the host who made the pitch,
@@ -11,8 +11,8 @@ import fs from "node:fs";
 import { chromium } from "playwright";
 import { drawnPicture, serve, VIEWPORTS, sit, youCard } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
-import { makePitchCode } from "../../src/net/pitch-client.js";
-import { WELCOME_WORDS } from "../../src/ui/welcome.js";
+import { makePitchCode } from "../../src/net/pitch-client.ts";
+import { WELCOME_WORDS } from "../../src/ui/welcome.ts";
 
 let available = false;
 try {
@@ -91,7 +91,7 @@ browserTest(
       );
       assert.equal(await text(guest, "welcome-title"), WELCOME_WORDS.title);
       assert.equal(await visible(guest, "welcome-scene"), true);
-      // the scene's own picture (src/ui/scene-picture.js), drawn
+      // the scene's own picture (src/ui/scene-picture.ts), drawn
       await guest.waitForFunction(
         drawnPicture,
         "[data-test=welcome-scene] .scene-pic",

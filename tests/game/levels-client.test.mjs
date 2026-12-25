@@ -1,4 +1,4 @@
-// The levels in a real browser (src/game/throw-level.js): the computer's is a match
+// The levels in a real browser (src/game/throw-level.ts): the computer's is a match
 // option ("Computer level", engine 0.9 on), on the solo card and, set by the host,
 // in a pitch's lobby. A person's own level is no longer picked anywhere (engine
 // 0.13: every person throws on one meter); a device's stored one is kept and passed
@@ -19,7 +19,7 @@ import {
   lobbyOptions,
 } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
-import { makePitchCode } from "../../src/net/pitch-client.js";
+import { makePitchCode } from "../../src/net/pitch-client.ts";
 
 let available = false;
 try {

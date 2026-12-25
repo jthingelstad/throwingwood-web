@@ -1,4 +1,4 @@
-// The pitch record (Throwing Wood 3.0; backend/api/social.mjs, API.md "The pitch
+// The pitch record (Throwing Wood 3.0; backend/api/social.ts, API.md "The pitch
 // record"): making a lasting pitch and a Quick Pitch, reading it back, the owner's PIN,
 // pulling up stakes, account/pitches, the 90-day fade, and the signed `record` read the
 // pitch server makes when a pitch opens. Every route over the memory table and over the
@@ -12,7 +12,7 @@ import {
   makerCommitment,
   makerProof,
   pinHashOf,
-} from "../../backend/api/social.mjs";
+} from "../../backend/api/social.ts";
 import { publicCard, readCard } from "../../backend/pitch-server/card.mjs";
 import { CARD_KEY, T0, setup } from "./pitch-setup.mjs";
 
@@ -684,7 +684,7 @@ for (const kind of ["memory", "dynamo"]) {
         s.advance(1000);
         await s.keep(pitch.code, ++n, { A: [a.id], B: [b.id] });
       }
-    // a badge row, as badges.mjs keeps it (times in seconds; a level earned before
+    // a badge row, as badges.ts keeps it (times in seconds; a level earned before
     // that change kept milliseconds, the larger number)
     await s.store.put({
       pk: `acct#${a.id}`,

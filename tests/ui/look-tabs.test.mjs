@@ -1,11 +1,11 @@
-// The tabs' pages (web 3.1.2; src/ui/look/page.jsx, you.jsx, settings.jsx, badges.jsx,
-// docs/CLIENT.md "The tabs") and the browser's back between tabs (shell.jsx's
+// The tabs' pages (web 3.1.2; src/ui/look/page.tsx, you.tsx, settings.tsx, badges.tsx,
+// docs/CLIENT.md "The tabs") and the browser's back between tabs (shell.tsx's
 // addresses), drawn into the small stand-in DOM (tests/ui/fake-dom.mjs) with a stand-in
 // address bar and history.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fakeDom, byTest, allByTest } from "./fake-dom.mjs";
-import { Engine } from "../../src/engine/index.js";
+import { Engine } from "../../src/engine/index.ts";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
 
 // the engine's badge list, read before the stand-in DOM and address bar go in (wasmoon
@@ -66,16 +66,16 @@ const reset = (hash = "") => {
   at = 0;
 };
 
-const { h } = await import("../../src/ui/dom.js");
+const { h } = await import("../../src/ui/dom.ts");
 const { mountShell, tabFromHash, TAB_HASH, SETTINGS_HASH } =
-  await import("../../src/ui/look/shell.jsx");
+  await import("../../src/ui/look/shell.tsx");
 const { openYouTab, youNumbers, YOU_TAB_TEXT } =
-  await import("../../src/ui/look/you.jsx");
-const { openSettingsTab } = await import("../../src/ui/look/settings.jsx");
+  await import("../../src/ui/look/you.tsx");
+const { openSettingsTab } = await import("../../src/ui/look/settings.tsx");
 const { openBadgesTab, badgesOrder, tileLine } =
-  await import("../../src/ui/look/badges.jsx");
-const { badgesModel } = await import("../../src/ui/badges-board.js");
-const { mountScreen } = await import("../../src/ui/look/page.jsx");
+  await import("../../src/ui/look/badges.tsx");
+const { badgesModel } = await import("../../src/ui/badges-board.ts");
+const { mountScreen } = await import("../../src/ui/look/page.tsx");
 
 // a choice's button in a card, by its value
 const choiceIn = (card, v) =>
@@ -289,7 +289,7 @@ test("signing out inside Settings keeps Settings, with PLAY under it", async () 
   ui.remove();
 });
 
-// the account model You and Settings draw, as account.js's accountModel answers
+// the account model You and Settings draw, as account.ts's accountModel answers
 function fakeAccount(account, more = {}) {
   const listeners = new Set();
   const did = [];

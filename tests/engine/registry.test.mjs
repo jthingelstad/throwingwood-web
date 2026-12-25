@@ -1,15 +1,15 @@
 // Carrying more than one engine on a page (docs/ENGINES.md): the page config's
-// engines map (src/site/config.js, tools/build.mjs), the registry that makes each
-// engine once (src/engine/registry.js), and room calls on the page's one engine
-// (src/net/room-engine.js, lobby.js), refusing any other major.minor.
+// engines map (src/site/config.ts, tools/build.mjs), the registry that makes each
+// engine once (src/engine/registry.ts), and room calls on the page's one engine
+// (src/net/room-engine.ts, lobby.ts), refusing any other major.minor.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
-import { Engine } from "../../src/engine/index.js";
-import { makeRegistry, compareMinor } from "../../src/engine/registry.js";
-import { withEngines } from "../../src/site/config.js";
-import { ENGINE, engineConstants, useRoomEngine } from "../../src/net/lobby.js";
-import { roomCall, roomEngine } from "../../src/net/room-engine.js";
+import { Engine } from "../../src/engine/index.ts";
+import { makeRegistry, compareMinor } from "../../src/engine/registry.ts";
+import { withEngines } from "../../src/site/config.ts";
+import { ENGINE, engineConstants, useRoomEngine } from "../../src/net/lobby.ts";
+import { roomCall, roomEngine } from "../../src/net/room-engine.ts";
 import { bundleLua, carriedEngines } from "../../tools/lua-bundle.mjs";
 import { configEngines } from "../../tools/build.mjs";
 

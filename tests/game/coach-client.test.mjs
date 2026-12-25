@@ -1,4 +1,4 @@
-// The throw's coach chip in a real browser (src/game/coach.js, Hud.showCoach): the
+// The throw's coach chip in a real browser (src/game/coach.ts, Hud.showCoach): the
 // one throw teaches on its own display, so a new device sees no chip, only the
 // throw's own words.
 import { test, before, after } from "node:test";
@@ -48,8 +48,8 @@ const coach = (page) =>
     };
   });
 
-// Since web 1.26.0 the one throw teaches on its own display (src/game/timed.js
-// timedPrompt, render/throw-hud.js): the coach's stroke lines were for the clock and
+// Since web 1.26.0 the one throw teaches on its own display (src/game/timed.ts
+// timedPrompt, render/throw-hud.ts): the coach's stroke lines were for the clock and
 // the linear meter, so the chip stays down; it still carries the king in the line
 // (king-line-client.test.mjs).
 for (const [kind, words, name] of [

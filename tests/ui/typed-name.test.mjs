@@ -1,13 +1,13 @@
-// The typed name field's words (src/ui/typed-name.js; 3.0, behind social.typedNames):
-// a refusal's why says the api's own words (backend/api/typed-names.mjs TYPED_WORDS),
+// The typed name field's words (src/ui/typed-name.ts; 3.0, behind social.typedNames):
+// a refusal's why says the api's own words (backend/api/typed-names.ts TYPED_WORDS),
 // and the longest name is the engine's. The pitch-making card keeps a refusal's why,
 // suggestions and picker (makeError), so the field can say them.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { TYPED_WORDS, TYPED_MAX } from "../../src/ui/typed-name.js";
-import { TYPED_WORDS as API_WORDS } from "../../backend/api/typed-names.mjs";
-import { makeError } from "../../src/net/pitch.js";
-import { ApiError } from "../../src/net/api.js";
+import { TYPED_WORDS, TYPED_MAX } from "../../src/ui/typed-name.ts";
+import { TYPED_WORDS as API_WORDS } from "../../backend/api/typed-names.ts";
+import { makeError } from "../../src/net/pitch.ts";
+import { ApiError } from "../../src/net/api.ts";
 
 test("every why the api sends has the api's own words here", () => {
   assert.deepEqual({ ...TYPED_WORDS.why }, { ...API_WORDS });

@@ -5,7 +5,7 @@
 // member's rebuild then refused the log (both out of step at the race's end).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Pitch } from "../../src/net/pitch.js";
+import { Pitch } from "../../src/net/pitch.ts";
 
 const pitchWith = (game) => {
   const p = Object.create(Pitch.prototype);

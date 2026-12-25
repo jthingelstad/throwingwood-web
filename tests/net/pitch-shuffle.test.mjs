@@ -5,8 +5,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import "./room-engine.mjs";
-import { Pitch } from "../../src/net/pitch.js";
-import { addComputer, joinTeam, lobbyOf } from "../../src/net/lobby.js";
+import { Pitch } from "../../src/net/pitch.ts";
+import { addComputer, joinTeam, lobbyOf } from "../../src/net/lobby.ts";
 
 function pitchOn(doc) {
   const p = Object.create(Pitch.prototype);

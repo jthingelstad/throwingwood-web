@@ -15,7 +15,7 @@ import {
   openEngine,
   poseItem,
 } from "../../tools/render-art.mjs";
-import { servedList, stepsOf } from "../../src/badges/served.js";
+import { servedList, stepsOf } from "../../src/badges/served.ts";
 import { badgesOver } from "../../tools/badges-list.mjs";
 import {
   PICTURE,

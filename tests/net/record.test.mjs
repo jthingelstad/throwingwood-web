@@ -1,17 +1,13 @@
 // Matches played in one browser (solo, watching the computer): what the browser sends
-// when one ends (src/net/record.js), the api function's `game` call and the object it
-// keeps (backend/api/core.mjs, backend/api/records.mjs), and the replay (tools/games.mjs).
+// when one ends (src/net/record.ts), the api function's `game` call and the object it
+// keeps (backend/api/core.ts, backend/api/records.ts), and the replay (tools/games.mjs).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { gzipSync } from "node:zlib";
-import { GAME_MODES, LIMITS, asciiJson } from "../../backend/api/checks.mjs";
-import { createApi } from "../../backend/api/core.mjs";
-import { memoryStore } from "../../backend/api/memory-store.mjs";
-import {
-  gameKey,
-  gameText,
-  memoryRecords,
-} from "../../backend/api/records.mjs";
+import { GAME_MODES, LIMITS, asciiJson } from "../../backend/api/checks.ts";
+import { createApi } from "../../backend/api/core.ts";
+import { memoryStore } from "../../backend/api/memory-store.ts";
+import { gameKey, gameText, memoryRecords } from "../../backend/api/records.ts";
 import {
   GAME_LIMITS,
   GAME_MODES as CLIENT_MODES,
@@ -19,13 +15,13 @@ import {
   matchRecord,
   recordMatch,
   resendGame,
-} from "../../src/net/record.js";
-import { keepPosition, unpackPositions } from "../../src/net/positions.js";
-import { homeLog, homePositions } from "../../backend/api/sections.mjs";
-import { joinSections, sectionsOf } from "../../backend/reels/cuts.mjs";
-import { checkSection } from "../../backend/reels/sections.mjs";
+} from "../../src/net/record.ts";
+import { keepPosition, unpackPositions } from "../../src/net/positions.ts";
+import { homeLog, homePositions } from "../../backend/api/sections.ts";
+import { joinSections, sectionsOf } from "../../backend/reels/cuts.ts";
+import { checkSection } from "../../backend/reels/sections.ts";
 import { devCarried, devReelEngines } from "../../tools/reels-dev.mjs";
-import { Engine } from "../../src/engine/index.js";
+import { Engine } from "../../src/engine/index.ts";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
 import {
   browserMatch,
@@ -37,7 +33,7 @@ const sources = await bundleLua();
 const T0 = 1_763_300_000_000; // 2025-11-16
 
 // The api function with only what `game` needs: POST /api/game { g } as the browser
-// sends it (src/net/record.js sendGame). `kept` is what was recorded, key -> text.
+// sends it (src/net/record.ts sendGame). `kept` is what was recorded, key -> text.
 function harness({ recordGame, limits } = {}) {
   const records = memoryRecords();
   const api = createApi({
@@ -61,7 +57,7 @@ function harness({ recordGame, limits } = {}) {
 }
 
 // A short computer-against-computer match played to its end, with the Game's trail as
-// src/game/game.js fills it (the start, every action, the hash after each).
+// src/game/game.ts fills it (the start, every action, the hash after each).
 async function playedMatch({
   maxTurns = 3,
   names: [north, south] = ["North", "South"],
@@ -485,7 +481,7 @@ test("keys and text of a kept match", () => {
 });
 
 test("a signed-in match the api kept keeps its tag on the trail, for an error report", async () => {
-  const { errorDetailOf } = await import("../../src/game/error-game.js");
+  const { errorDetailOf } = await import("../../src/game/error-game.ts");
   const game = await playedMatch();
   // what sendGame hands on: the answer's tag, only in its one form
   const send = async ({ onTag }) => {

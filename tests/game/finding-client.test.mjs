@@ -24,8 +24,8 @@ import {
   youCard,
 } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
-import { FAKE_PLACES } from "../../backend/api/accounts-services.mjs";
-import { makePitchCode } from "../../src/net/pitch-client.js";
+import { FAKE_PLACES } from "../../backend/api/accounts-services.ts";
+import { makePitchCode } from "../../src/net/pitch-client.ts";
 
 let available = false;
 try {
@@ -75,7 +75,7 @@ async function newPage(
     localStorage.setItem("kubb:howtoSeen", "true");
   }, name);
   // make: a new pitch's maker is asked its scene, who can find it and a PIN
-  // (src/ui/make-pitch.js), as a player is
+  // (src/ui/make-pitch.ts), as a player is
   if (make)
     await ctx.addInitScript(() =>
       localStorage.setItem("kubb:testMakePitch", '"on"'),
@@ -124,7 +124,7 @@ async function openPitch(page, code, social) {
   );
 }
 
-// A new pitch made through its card (src/ui/make-pitch.js): the scene, who can find it
+// A new pitch made through its card (src/ui/make-pitch.ts): the scene, who can find it
 // (Open, nearby with the device's location), a PIN; then the lobby.
 async function makePitch(
   page,
@@ -169,7 +169,7 @@ async function makePitch(
 
 const close = (...pages) => Promise.all(pages.map((p) => p.context().close()));
 
-// Pick a pitch's list (GET /api/pitches/list, src/ui/pick-pitch.js) answered by a route
+// Pick a pitch's list (GET /api/pitches/list, src/ui/pick-pitch.ts) answered by a route
 // mock: the api's list is its own tests' (tests/api/); here the page's side of it.
 async function mockList(page, answer) {
   const asked = [];
@@ -1599,7 +1599,7 @@ browserTest(
 );
 
 // A pitch with a PIN lets this page's player in, as the pitch server tells the api when
-// they are on it (backend/api/pitch-door.mjs): then they may follow it.
+// they are on it (backend/api/pitch-door.ts): then they may follow it.
 async function letIn(page, code) {
   const r = await page.request.get(`${env.base}/api/account`);
   const { id } = (await r.json()).account;
@@ -1667,7 +1667,7 @@ browserTest(
         /Camping · .*PIN.* · no games yet/,
       );
       // the row shows its scene's own picture, the drawn postcard, not the sky and
-      // ground it stands on until then (src/ui/scene-picture.js)
+      // ground it stands on until then (src/ui/scene-picture.ts)
       await maker.waitForFunction(drawnPicture, `${row} .pick-pic`);
       assert.equal(
         await maker.getAttribute(`${row} .pick-pic`, "data-scene"),

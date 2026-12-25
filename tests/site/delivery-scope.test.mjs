@@ -16,11 +16,8 @@ test("delivery scopes and recovery", () => {
     "none",
   );
   assert.equal(scope(["content/marketing.md"]), "full");
-  assert.equal(
-    scope(["backend/api/social.mjs", "tests/api/s.test.mjs"]),
-    "api",
-  );
-  assert.equal(scope(["backend/api/a.mjs", "src/main.js"]), "full");
+  assert.equal(scope(["backend/api/social.ts", "tests/api/s.test.mjs"]), "api");
+  assert.equal(scope(["backend/api/a.mjs", "src/main.ts"]), "full");
   const sha = "a".repeat(40),
     before = "b".repeat(40);
   const prior = {
@@ -140,9 +137,9 @@ test("content publication leaves the client, pages and release markers alone", a
     ]),
     "catalog",
   );
-  assert.equal(scope(["src/badges/badges-over.json", "src/main.js"]), "full");
+  assert.equal(scope(["src/badges/badges-over.json", "src/main.ts"]), "full");
   assert.equal(
-    scope(["src/badges/badges-over.json", "src/site/versions.mjs"]),
+    scope(["src/badges/badges-over.json", "src/site/versions.ts"]),
     "full",
   );
   for (const k of [

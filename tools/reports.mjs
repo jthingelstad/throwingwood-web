@@ -1,4 +1,4 @@
-// Players' reports (MENU, SEND FEEDBACK: a throw or anything else; backend/api/records.mjs): fetch them, read
+// Players' reports (MENU, SEND FEEDBACK: a throw or anything else; backend/api/records.ts): fetch them, read
 // them, and play the reported moment again through this checkout's engine (the report's
 // own when the checkout carries it, else the newest: docs/ENGINES.md).
 //
@@ -27,7 +27,7 @@ import {
   paintProblem,
   pieceName,
   piecesUnder,
-} from "../src/net/paint.js";
+} from "../src/net/paint.ts";
 
 const PREFIX = "reports/";
 const KEY = /^(\d{4}-\d{2}-\d{2})\/(\d{13}-[2-9a-hjkmnp-z]{4,16}\.json\.gz)$/;
@@ -120,7 +120,7 @@ export function describeReport(obj, file = "") {
   return lines.map(printable);
 }
 
-// The paint on a report (src/net/paint.js) as lines: the strokes, the pieces under it
+// The paint on a report (src/net/paint.ts) as lines: the strokes, the pieces under it
 // and a text map of the pitch with the painted ground.
 export function describePaint(r) {
   const paint = r?.paint;

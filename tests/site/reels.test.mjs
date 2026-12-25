@@ -3,12 +3,12 @@
 // sheets), so the templates give it no layer, no bucket and no table, and its package
 // carries the engines and wasmoon alone.
 import assert from "node:assert/strict";
-import { AT_ONCE } from "../../backend/api/sections.mjs";
+import { AT_ONCE } from "../../backend/api/sections.ts";
 import fs from "node:fs/promises";
 import test from "node:test";
 import { bundleReels } from "../../tools/reels-bundle.mjs";
 import { replayUpdate, replayCodeOnly } from "../../tools/replay-update.mjs";
-import { majorMinor, parseEngines } from "../../backend/reels/tag.mjs";
+import { majorMinor, parseEngines } from "../../backend/reels/tag.ts";
 
 const json = async (file) => JSON.parse(await fs.readFile(file, "utf8"));
 

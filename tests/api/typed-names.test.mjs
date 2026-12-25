@@ -1,18 +1,18 @@
-// Typed names in the api (backend/api/typed-names.mjs, API.md "Typed names"): the port of
+// Typed names in the api (backend/api/typed-names.ts, API.md "Typed names"): the port of
 // the engine's names.typed, held to the vendored engine on a corpus; the word list; and
 // the check with a stand-in for Claude Haiku. No test here ever calls the real model.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Engine } from "../../src/engine/index.js";
+import { Engine } from "../../src/engine/index.ts";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
-import { memoryAccountsStore } from "../../backend/api/accounts-store.mjs";
+import { memoryAccountsStore } from "../../backend/api/accounts-store.ts";
 import {
   TYPED_LIMITS,
   badWord,
   createTypedNames,
   haikuJudge,
   typedShape,
-} from "../../backend/api/typed-names.mjs";
+} from "../../backend/api/typed-names.ts";
 import RULES from "../../backend/api/typed-rules.json" with { type: "json" };
 import PITCH_NAME_LIST from "../../backend/pitch-server/pitch-names.json" with { type: "json" };
 

@@ -12,12 +12,12 @@ globalThis.history = { pushState() {}, replaceState() {}, back() {} };
 globalThis.addEventListener ??= () => {};
 globalThis.removeEventListener ??= () => {};
 
-const { h } = await import("../../src/ui/dom.js");
-const { mountShell } = await import("../../src/ui/look/shell.jsx");
+const { h } = await import("../../src/ui/dom.ts");
+const { mountShell } = await import("../../src/ui/look/shell.tsx");
 const { GamesScreen, KUBB_MODE, modeBeside } =
-  await import("../../src/ui/look/modes.jsx");
-const { mountScenery } = await import("../../src/ui/look/scenery.js");
-const { mount } = await import("../../src/ui/preact/bridge.js");
+  await import("../../src/ui/look/modes.tsx");
+const { mountScenery } = await import("../../src/ui/look/scenery.ts");
+const { mount } = await import("../../src/ui/preact/bridge.ts");
 
 const IN = { state: "in", name: "Ole", king: "day-king" };
 const A = {
@@ -248,7 +248,7 @@ test("a picture that does not load leaves the one before it", async () => {
 
 test("a mode's name in a list is its module's own", async () => {
   const { loadMode, modeIds, modeName } =
-    await import("../../src/modes/index.js");
+    await import("../../src/modes/index.ts");
   for (const id of modeIds())
     assert.equal(modeName(id), (await loadMode(id)).name);
   assert.equal(modeName("chess"), null);

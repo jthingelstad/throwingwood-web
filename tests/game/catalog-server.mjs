@@ -38,9 +38,9 @@ registerHooks({
 });
 
 const { memoryAccountsStore } =
-  await import("../../backend/api/accounts-store.mjs");
-const { createEmotes } = await import("../../backend/api/emotes.mjs");
-const { createBadges } = await import("../../backend/api/badges.mjs");
+  await import("../../backend/api/accounts-store.ts");
+const { createEmotes } = await import("../../backend/api/emotes.ts");
+const { createBadges } = await import("../../backend/api/badges.ts");
 const { Harness } = await import("../pitch-server/harness.mjs");
 const { CARD, signCard } = await import("../../backend/pitch-server/card.mjs");
 const store = memoryAccountsStore();

@@ -1,7 +1,7 @@
 // The hand's trial in practice: larger marks that throw what they show.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { nearerTaps, widerBands } from "../../src/game/hand-targets.js";
+import { nearerTaps, widerBands } from "../../src/game/hand-targets.ts";
 
 const far = { powerLo: 127, powerHi: 131, releaseLo: 55, releaseHi: 65 };
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} is ${b}`);

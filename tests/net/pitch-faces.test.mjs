@@ -1,10 +1,10 @@
-// The picture beside a name where a player acts (Throwing Wood 3.0, src/ui/art.js
+// The picture beside a name where a player acts (Throwing Wood 3.0, src/ui/art.ts
 // faceImg): a signed-in member's avatar, a bot seat's level avatar, a guest's grey mark.
 // A match keeps each player's as it was at START (Pitch.takeFaces), so one who drops
 // keeps theirs to the winner card.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Pitch } from "../../src/net/pitch.js";
+import { Pitch } from "../../src/net/pitch.ts";
 import "./room-engine.mjs"; // the room engine isSeat asks
 
 const card = (king) => ({ name: "Grandma Jo", king, signedIn: true });

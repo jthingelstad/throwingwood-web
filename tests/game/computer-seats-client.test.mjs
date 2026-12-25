@@ -26,7 +26,7 @@ import {
   addBot,
 } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
-import { makePitchCode } from "../../src/net/pitch-client.js";
+import { makePitchCode } from "../../src/net/pitch-client.ts";
 
 let available = false;
 try {
@@ -751,7 +751,7 @@ browserTest(
     });
     assert.deepEqual(fit, { over: 0, small: 0, wide: true });
 
-    // Kid: gone from the web (src/game/kid-mode.js), so no Kid match switch. (A Kid
+    // Kid: gone from the web (src/game/kid-mode.ts), so no Kid match switch. (A Kid
     // pitch on 1.13 went with web 3.2.0: 3.2 alone, docs/ENGINES.md.)
     assert.equal(
       await host.locator("[data-key=computer-kid]").count(),

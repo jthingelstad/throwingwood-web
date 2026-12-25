@@ -18,19 +18,19 @@ import {
   trayOrder,
   whyNot,
   whyWords,
-} from "../../src/modes/power/moves.js";
-import { boulderArea, spotOk, targetsOf } from "../../src/modes/power/hud.js";
-import { bestWords, endWords, howWords } from "../../src/modes/power/pages.js";
-import power from "../../src/modes/power/index.js";
-import fixtures, { at, MOVES } from "../../src/modes/power/fixtures.js";
-import { PowerFx, ribbon, world } from "../../src/modes/power/fx.js";
-import { makeForge, sideAt } from "../../src/modes/power/forge.js";
-import { SCENES, Stage } from "../../src/render/scenes.js";
+} from "../../src/modes/power/moves.ts";
+import { boulderArea, spotOk, targetsOf } from "../../src/modes/power/hud.ts";
+import { bestWords, endWords, howWords } from "../../src/modes/power/pages.ts";
+import power from "../../src/modes/power/index.ts";
+import fixtures, { at, MOVES } from "../../src/modes/power/fixtures.ts";
+import { PowerFx, ribbon, world } from "../../src/modes/power/fx.ts";
+import { makeForge, sideAt } from "../../src/modes/power/forge.ts";
+import { SCENES, Stage } from "../../src/render/scenes.ts";
 import {
   drawMinimap,
   minimapGeometry,
   toMap,
-} from "../../src/render/minimap.js";
+} from "../../src/render/minimap.ts";
 
 test("every move has a picture and a few words, and the engine's come first", () => {
   for (const m of MOVES) {
@@ -365,7 +365,7 @@ test(
       EARNS.map(([, n]) => n),
       ["baton", "field", "base", "extra", "lost"].map(pay),
     );
-    const pages = fs.readFileSync("src/modes/power/pages.js", "utf8");
+    const pages = fs.readFileSync("src/modes/power/pages.ts", "utf8");
     assert.ok(pages.includes(`?.cap ?? ${pay("cap")}}`));
     const named = [...lua.matchAll(/id = "(\w+)", name = "([^"]+)"/g)].map(
       ([, id, name]) => `${id}: ${name}`,

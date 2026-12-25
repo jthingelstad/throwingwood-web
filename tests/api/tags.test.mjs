@@ -1,19 +1,19 @@
-// Tags (Throwing Wood 3.0; backend/api/tags.mjs, API.md "Tags"): the format, one pool for
+// Tags (Throwing Wood 3.0; backend/api/tags.ts, API.md "Tags"): the format, one pool for
 // players, pitches and games, a tag never used twice, and the lookup by tag with what it
 // shows of each kind. Over the memory table and the DynamoDB table on a fake; nothing
 // here calls out.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import { createApi } from "../../backend/api/core.mjs";
-import { memoryStore } from "../../backend/api/memory-store.mjs";
+import { createApi } from "../../backend/api/core.ts";
+import { memoryStore } from "../../backend/api/memory-store.ts";
 import {
   dynamoAccountsStore,
   memoryAccountsStore,
-} from "../../backend/api/accounts-store.mjs";
-import { fakePlaces } from "../../backend/api/accounts-services.mjs";
-import { SOCIAL_LIMITS } from "../../backend/api/social.mjs";
-import { sign } from "../../backend/api/push.mjs";
+} from "../../backend/api/accounts-store.ts";
+import { fakePlaces } from "../../backend/api/accounts-services.ts";
+import { SOCIAL_LIMITS } from "../../backend/api/social.ts";
+import { sign } from "../../backend/api/push.ts";
 import {
   TAG_ALPHABET,
   createTags,
@@ -21,7 +21,7 @@ import {
   pitchGameTarget,
   playerTarget,
   tagOf,
-} from "../../backend/api/tags.mjs";
+} from "../../backend/api/tags.ts";
 import { NAMES } from "../../backend/pitch-server/names.mjs";
 import { fakeDynamo } from "./fake-dynamo.mjs";
 

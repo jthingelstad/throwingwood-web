@@ -3,13 +3,13 @@
 import fs from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import fixtures from "../../src/modes/baseball/fixtures.js";
+import fixtures from "../../src/modes/baseball/fixtures.ts";
 import {
   markFirst,
   homeIsNear,
   makeBallpark,
-} from "../../src/modes/baseball/ballpark.js";
-import { cells, onKings } from "../../src/modes/baseball/score.js";
+} from "../../src/modes/baseball/ballpark.ts";
+import { cells, onKings } from "../../src/modes/baseball/score.ts";
 import {
   batting,
   brief,
@@ -22,15 +22,15 @@ import {
   lastInning,
   ordinal,
   status,
-} from "../../src/modes/baseball/words.js";
-import { SCENES, takesScene } from "../../src/render/scenes.js";
+} from "../../src/modes/baseball/words.ts";
+import { SCENES, takesScene } from "../../src/render/scenes.ts";
 
 const name = (X) => (X === "A" ? "Mighty Maple" : "Computer");
 const step = (label) => fixtures.steps.find((s) => s.label === label);
 const view = (label) => step(label).view;
 const event = (v, kind) => v.events.find((e) => e.kind === kind);
 
-// A camera at (x, y, h) that looks at a point of the ground (camera.js's own fields).
+// A camera at (x, y, h) that looks at a point of the ground (camera.ts's own fields).
 function lookAt({ x, y, h, tx, ty, f }) {
   const [dx, dy, dz] = [tx - x, ty - y, -h];
   const l = Math.hypot(dx, dy, dz);

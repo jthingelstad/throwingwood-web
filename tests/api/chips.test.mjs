@@ -1,17 +1,17 @@
-// Chips in the api (backend/api/chips.mjs, API.md "Chips"): what a match pays by its
+// Chips in the api (backend/api/chips.ts, API.md "Chips"): what a match pays by its
 // opponent, the baseline kubbs left standing and the run of wins; a match kept once is
 // paid once; the first five matches of the player's own day pay; a badge level reached
 // since chips began pays once; nothing from before `start`; a zone changed mid-day keeps
 // the day's end. On the accounts table in memory and over DynamoDB on a fake. The
 // engine's jobs are a fake here.
-import { createModeChips } from "../../backend/api/mode-chips.mjs";
+import { createModeChips } from "../../backend/api/mode-chips.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   dynamoAccountsStore,
   memoryAccountsStore,
-} from "../../backend/api/accounts-store.mjs";
-import { createBadges } from "../../backend/api/badges.mjs";
+} from "../../backend/api/accounts-store.ts";
+import { createBadges } from "../../backend/api/badges.ts";
 import {
   CHIPS_RULES,
   createChips,
@@ -23,7 +23,7 @@ import {
   nextMidnight,
   zoneOf,
   ledgerMatch,
-} from "../../backend/api/chips.mjs";
+} from "../../backend/api/chips.ts";
 import { fakeDynamo } from "./fake-dynamo.mjs";
 
 const START = Date.UTC(2026, 11, 14, 0, 0, 0);
@@ -726,7 +726,7 @@ test("who may resign: a side with nobody on it leaves a match played, and not wo
 });
 
 test("whoResigned: only a win over a side with nobody on it", async () => {
-  const { samePay } = await import("../../backend/api/badges.mjs");
+  const { samePay } = await import("../../backend/api/badges.ts");
   const rec = { side: "A", result: "won", opponent: "pro", standing: null };
   const over = { winner: "A", how: "resigned", people: { A: 1, B: 0 } };
   const out = whoResigned(over, { ...rec, king: true, earlyResign: true });
@@ -753,7 +753,7 @@ test("whoResigned: only a win over a side with nobody on it", async () => {
 });
 
 test("the fast pay and its check agree on an early resignation, or pay again", async () => {
-  const { samePay } = await import("../../backend/api/badges.mjs");
+  const { samePay } = await import("../../backend/api/badges.ts");
   const rec = { result: "won", opponent: "club", standing: null };
   assert.equal(samePay(rec, { ...rec }), true);
   assert.equal(samePay(rec, { ...rec, earlyResign: true }), false);
@@ -770,7 +770,7 @@ test("ledgerMatch: the pitch match a payment's ledger key names", () => {
 });
 
 // DynamoDB cancels a transaction that meets another write to one of its items
-// (TransactionConflict): accounts-store.mjs `atomic` tries it again, up to five times in
+// (TransactionConflict): accounts-store.ts `atomic` tries it again, up to five times in
 // all, then throws. A match's payment over a few conflicts pays exactly as without
 // them; over five, nothing of it is written and the match can be sent again.
 test("dynamo: a match's payment survives transaction conflicts, and never half-pays", async () => {

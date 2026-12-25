@@ -21,8 +21,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { Engine } from "../src/engine/index.js";
-import { useRoomEngine } from "../src/net/lobby.js";
+import { Engine } from "../src/engine/index.ts";
+import { useRoomEngine } from "../src/net/lobby.ts";
 import { bundleLua } from "./lua-bundle.mjs";
 
 export const OUT = "build/solo-matches";

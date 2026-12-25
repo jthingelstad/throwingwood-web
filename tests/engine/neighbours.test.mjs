@@ -1,6 +1,6 @@
-// The Tournament's neighbours' worker protocol (src/engine/neighbours-host.js) against
+// The Tournament's neighbours' worker protocol (src/engine/neighbours-host.ts) against
 // the real engine bundle under wasmoon, as the worker runs it: open, advance to a first
-// recording, the page's playback (src/game/neighbours.js, the engine's playRecording)
+// recording, the page's playback (src/game/neighbours.ts, the engine's playRecording)
 // ending where neighbours.view says, close. And the page's model built from those
 // messages alone equals view after every advance, turned or not.
 import { test } from "node:test";
@@ -9,8 +9,8 @@ import { bundleLua } from "../../tools/lua-bundle.mjs";
 import {
   neighboursHost,
   makeNeighboursEngine,
-} from "../../src/engine/neighbours-host.js";
-import { Field, fieldFor, playRecording } from "../../src/game/neighbours.js";
+} from "../../src/engine/neighbours-host.ts";
+import { Field, fieldFor, playRecording } from "../../src/game/neighbours.ts";
 
 const sources = bundleLua();
 const host = () =>

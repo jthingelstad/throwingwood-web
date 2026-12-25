@@ -5,22 +5,22 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createCanvas } from "@napi-rs/canvas";
-import { Game } from "../../src/game/game.js";
-import { Engine } from "../../src/engine/index.js";
+import { Game } from "../../src/game/game.ts";
+import { Engine } from "../../src/engine/index.ts";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
 import {
   terrainView,
   groundUnder,
   drawTerrain,
-} from "../../src/render/terrain.js";
-import { Stage, sceneFromQuery } from "../../src/render/scenes.js";
+} from "../../src/render/terrain.ts";
+import { Stage, sceneFromQuery } from "../../src/render/scenes.ts";
 import {
   drawMinimap,
   minimapGeometry,
   toMap,
-} from "../../src/render/minimap.js";
-import { projectView } from "../../src/render/camera.js";
-import { lookAt } from "../../src/game/scenes.js";
+} from "../../src/render/minimap.ts";
+import { projectView } from "../../src/render/camera.ts";
+import { lookAt } from "../../src/game/scenes.ts";
 
 const pitches = JSON.parse(
   fs.readFileSync(new URL("../fixtures/scene-pitches.json", import.meta.url)),

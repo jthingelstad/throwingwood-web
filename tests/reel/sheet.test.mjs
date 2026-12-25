@@ -1,14 +1,14 @@
-// A game's score sheet on the reel function (backend/reels/sheet.mjs, backend/api/API.md
+// A game's score sheet on the reel function (backend/reels/sheet.ts, backend/api/API.md
 // "A game's score sheet"): a kept pitch replay and a one-device recording played again
 // on their own engine give the engine's own sheet; anything else is refused with why.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import { Engine } from "../../src/engine/index.js";
-import { useRoomEngine } from "../../src/net/lobby.js";
+import { Engine } from "../../src/engine/index.ts";
+import { useRoomEngine } from "../../src/net/lobby.ts";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
 import { playSolo, soloSetup } from "../../tools/solo-match.mjs";
-import { sheetOf } from "../../backend/reels/sheet.mjs";
+import { sheetOf } from "../../backend/reels/sheet.ts";
 import engineInfo from "../../vendor/engine.json" with { type: "json" };
 
 const sources = bundleLua();

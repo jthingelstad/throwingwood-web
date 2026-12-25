@@ -9,7 +9,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { makeRelease } from "../src/site/release.js";
+import { makeRelease } from "../src/site/release.ts";
 import { startPreview } from "./preview.mjs";
 
 const solo = "/p/backyard?solo=1";

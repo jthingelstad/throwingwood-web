@@ -1,14 +1,14 @@
 // A short Baseball game on the web reference engine. Only raw input, names,
 // seeds and the save point are scripted. Keep Lua's canonical snapshots as text.
 import assert from "node:assert/strict";
-import { Engine } from "../src/engine/index.js";
-import { handCue, atMark } from "../src/game/hand.js";
+import { Engine } from "../src/engine/index.ts";
+import { handCue, atMark } from "../src/game/hand.ts";
 import {
   beginDescent,
   powerTap,
   timedRelease,
   timedRearmed,
-} from "../src/game/timed.js";
+} from "../src/game/timed.ts";
 import { bundleLua, modesEngine } from "./lua-bundle.mjs";
 
 const at = { year: 2026, month: 12, day: 23, hour: 8, min: 0 };

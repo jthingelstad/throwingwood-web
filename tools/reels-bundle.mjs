@@ -5,7 +5,7 @@
 //   node tools/reels-bundle.mjs   write build/reels.zip and print the key it would be
 //                                 uploaded as
 //
-// The package: backend/reels/handler.mjs bundled by esbuild to one ESM file, index.mjs
+// The package: backend/reels/handler.ts bundled by esbuild to one ESM file, index.mjs
 // (the AWS SDK left out: the runtime has it), and beside it package.json (type: module),
 // one Lua bundle per engine the site carries with its version (engines/<major.minor>.json,
 // { engine, sources }: tools/lua-bundle.mjs packagedEngines, including preview and stage;
@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 import { bundleLua, clientEngines, packagedEngines } from "./lua-bundle.mjs";
 import { contentHash, zipFiles } from "./pages-bundle.mjs";
 
-export const REELS_ENTRY = "backend/reels/handler.mjs";
+export const REELS_ENTRY = "backend/reels/handler.ts";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 const read = (p) => fs.readFileSync(path.join(root, p));

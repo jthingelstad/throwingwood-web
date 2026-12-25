@@ -1,4 +1,4 @@
-// The functions' error lines (backend/log.mjs, API.md "Logs"): where it happened, the
+// The functions' error lines (backend/log.ts, API.md "Logs"): where it happened, the
 // error's name, message and the first frames of its stack, never an email address; and
 // a background job that throws writes its line before Lambda tries it again.
 import { test } from "node:test";
@@ -9,8 +9,8 @@ import {
   noAddresses,
   stackOf,
   STACK_LINES,
-} from "../../backend/log.mjs";
-import { makeHandler } from "../../backend/api/handler.mjs";
+} from "../../backend/log.ts";
+import { makeHandler } from "../../backend/api/handler.ts";
 
 function captured(run) {
   const lines = [];

@@ -1,4 +1,4 @@
-// Who can find it (src/ui/pitch-place.js; 2.1.2, the canvas's Lobby board): one choice
+// Who can find it (src/ui/pitch-place.ts; 2.1.2, the canvas's Lobby board): one choice
 // in place of Who can join and Listed. Invite only, Open, Open, nearby.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -6,8 +6,8 @@ import {
   VISIBILITY,
   placeLine,
   visibilityOf,
-} from "../../src/ui/pitch-place.js";
-import { FIND_WORDS } from "../../src/net/finding.js";
+} from "../../src/ui/pitch-place.ts";
+import { FIND_WORDS } from "../../src/net/finding.ts";
 
 test("the three choices, in order, in the canvas's words", () => {
   assert.deepEqual(

@@ -1,8 +1,8 @@
-// /t/<TAG> (src/ui/tag-page.js), drawn into a small stand-in DOM (tests/ui/fake-dom.mjs)
+// /t/<TAG> (src/ui/tag-page.ts), drawn into a small stand-in DOM (tests/ui/fake-dom.mjs)
 // from a fake api's answers, one of each kind as the api gives them
 // (tests/api/tags.test.mjs): a player, an Open and an Invite only pitch, a kept game and
 // one past the replay window, and the answers that find nothing. Also the tag line
-// (src/ui/tag-line.js) and Find by tag (src/ui/find-tag.js).
+// (src/ui/tag-line.ts) and Find by tag (src/ui/find-tag.ts).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fakeDom, byTest, allByTest } from "./fake-dom.mjs";
@@ -14,10 +14,10 @@ const {
   gameResultWords,
   seatName,
   TAG_PAGE_TEXT: T,
-} = await import("../../src/ui/tag-page.js");
-const { tagLine, TAG_LINE_TEXT } = await import("../../src/ui/tag-line.js");
-const { findTagForm, FIND_TAG_TEXT } = await import("../../src/ui/find-tag.js");
-const { EXPIRED_REPLAY } = await import("../../src/replay/player.js");
+} = await import("../../src/ui/tag-page.ts");
+const { tagLine, TAG_LINE_TEXT } = await import("../../src/ui/tag-line.ts");
+const { findTagForm, FIND_TAG_TEXT } = await import("../../src/ui/find-tag.ts");
+const { EXPIRED_REPLAY } = await import("../../src/replay/player.ts");
 const { body, copied } = fakeDom();
 
 const text = (el) => el?.textContent ?? null;
@@ -258,7 +258,7 @@ test("tag page: a game: who won, its players by name and tag, its pitch, WATCH",
   assert.match(text(pitch), /#P2TCH5XY/);
   // nothing on the page names a pitch's code
   assert.ok(!/\/p\//.test(JSON.stringify(root.textContent)));
-  // WATCH plays the replay, wrapped as a kept replay is (src/replay/fetch.js)
+  // WATCH plays the replay, wrapped as a kept replay is (src/replay/fetch.ts)
   byTest(root, "tag-page-watch").dispatch("click");
   await new Promise((r) => setTimeout(r, 0));
   assert.equal(watched.length, 1);

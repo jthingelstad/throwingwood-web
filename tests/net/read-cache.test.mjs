@@ -1,4 +1,4 @@
-// The kept answers (src/net/read-cache.js): shown at once, asked again behind them,
+// The kept answers (src/net/read-cache.ts): shown at once, asked again behind them,
 // forgotten on a write, a sign out or another account. Nothing here talks to a network.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -7,10 +7,10 @@ import {
   SCOPE_KEY,
   afterWrite,
   createReadCache,
-} from "../../src/net/read-cache.js";
-import { apiCall, onWrite } from "../../src/net/api.js";
-import { chipsApi } from "../../src/net/chips.js";
-import { accountApi } from "../../src/net/account.js";
+} from "../../src/net/read-cache.ts";
+import { apiCall, onWrite } from "../../src/net/api.ts";
+import { chipsApi } from "../../src/net/chips.ts";
+import { accountApi } from "../../src/net/account.ts";
 
 function memoryStorage() {
   const m = new Map();

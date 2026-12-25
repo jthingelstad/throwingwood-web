@@ -23,7 +23,7 @@ const mime = {
   ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
-  // the installed game's manifest (src/site/pwa.mjs)
+  // the installed game's manifest (src/site/pwa.ts)
   ".webmanifest": "application/manifest+json",
   ".map": "application/json; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
@@ -41,14 +41,14 @@ const mime = {
 
 const PAGE = "public, max-age=0, s-maxage=60, must-revalidate";
 const HASHED = "public, max-age=31536000, immutable";
-// version.json says which release is deployed now (src/net/freshness.js): no
+// version.json says which release is deployed now (src/net/freshness.ts): no
 // browser or CloudFront copy (the cache policy's MinTTL is 0, so CloudFront
 // keeps nothing an origin marks no-store).
 const NEVER = "no-store, max-age=0";
 
 // Published last, after every page, so no browser is told of a release whose
 // pages are not up yet (tools/deploy.mjs).
-// sw.js (the installed game's worker, src/site/pwa.mjs) goes with them: a browser that
+// sw.js (the installed game's worker, src/site/pwa.ts) goes with them: a browser that
 // finds the new worker caches the new pages, and the worker refuses an older one.
 export const MARKERS = ["sw.js", "revision.json", "version.json"];
 
@@ -89,7 +89,7 @@ export function cacheControl(key) {
     return HASHED;
   if (key.startsWith("fonts/") || key.startsWith("shared/fonts/"))
     return "public, max-age=2592000";
-  // sw.js (the installed game's worker, src/site/pwa.mjs) is a .js: a page's, so the
+  // sw.js (the installed game's worker, src/site/pwa.ts) is a .js: a page's, so the
   // browser finds a deploy's new worker on its next visit
   if (
     [".html", ".txt", ".xml", ".css", ".js", ".webmanifest"].includes(

@@ -26,17 +26,17 @@ import {
   setOptions,
   startCheck,
   startMatch,
-} from "../../src/net/lobby.js";
-import { controlFor, mayAct, shownActor } from "../../src/net/seats.js";
-import { checkedLineup } from "../../src/net/pitch-names.js";
+} from "../../src/net/lobby.ts";
+import { controlFor, mayAct, shownActor } from "../../src/net/seats.ts";
+import { checkedLineup } from "../../src/net/pitch-names.ts";
 import {
   seatLine,
   seatSpoken,
   SEAT_SAYS,
   COMPUTER_ROW,
-} from "../../src/ui/lobby.js";
-import { handoffCpu } from "../../src/ui/handoff-words.js";
-import { headerLine } from "../../src/game/hud.js";
+} from "../../src/ui/lobby.ts";
+import { handoffCpu } from "../../src/ui/handoff-words.ts";
+import { headerLine } from "../../src/game/hud.ts";
 
 const me = (name) => ({ name, level: "club", engine: ENGINE });
 const members = [

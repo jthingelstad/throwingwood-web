@@ -1,14 +1,14 @@
 // A game mode's finished match played again on the modes' engine for its seats' facts
-// (backend/reels/verify.mjs, backend/api/API.md "Modes"), and Kubb's checks untouched by it.
+// (backend/reels/verify.ts, backend/api/API.md "Modes"), and Kubb's checks untouched by it.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
 import { stagedEngine } from "../../tools/lua-bundle.mjs";
 import { engineEntries, reelEngines } from "../../tools/reels-bundle.mjs";
-import { revStep, verifyMatch } from "../../backend/reels/verify.mjs";
-import { sectionsOf } from "../../backend/reels/cuts.mjs";
-import { checkSection } from "../../backend/reels/sections.mjs";
-import { MODE_CHIPS, payRecord } from "../../backend/api/mode-chips.mjs";
+import { revStep, verifyMatch } from "../../backend/reels/verify.ts";
+import { sectionsOf } from "../../backend/reels/cuts.ts";
+import { checkSection } from "../../backend/reels/sections.ts";
+import { MODE_CHIPS, payRecord } from "../../backend/api/mode-chips.ts";
 import { VARIANTS, snapFacts } from "../../backend/pitch-server/variants.mjs";
 import {
   own,

@@ -2,9 +2,9 @@
 // engine's rooms know who answers it.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Engine } from "../../src/engine/index.js";
-import { useRoomEngine } from "../../src/net/lobby.js";
-import { Pitch } from "../../src/net/pitch.js";
+import { Engine } from "../../src/engine/index.ts";
+import { useRoomEngine } from "../../src/net/lobby.ts";
+import { Pitch } from "../../src/net/pitch.ts";
 import { bundleLua, modesEngine } from "../../tools/lua-bundle.mjs";
 
 useRoomEngine(await Engine.create({ sources: bundleLua(modesEngine().dir) }));

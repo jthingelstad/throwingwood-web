@@ -1,4 +1,4 @@
-// src/game/clock.js: a match's start and its actions' stamps on one basis (Codex on
+// src/game/clock.ts: a match's start and its actions' stamps on one basis (Codex on
 // #117). The engine subtracts wall-clock fields with no time zone, so a stamp must be
 // on the start's own clock: the host's offset at the start, from the sender's UTC.
 import { test } from "node:test";
@@ -9,7 +9,7 @@ import {
   stampOn,
   minutesOf,
   MAX_MINUTES,
-} from "../../src/game/clock.js";
+} from "../../src/game/clock.ts";
 
 const utc = (y, mo, d, h, mi) => Date.UTC(y, mo - 1, d, h, mi);
 // a start as a host at `offset` minutes east of UTC writes it at the UTC instant `at`
@@ -81,14 +81,14 @@ test("a stamp that cannot be true is not made; an old start gets none", () => {
 });
 
 test("solo, watch and a pitch's START make the start with the same function", () => {
-  const main = fs.readFileSync("src/main.js", "utf8");
-  // pitch.js and the parts it mixes in (import { Pitch<Part> } from "./pitch-<part>.js")
-  const top = fs.readFileSync("src/net/pitch.js", "utf8");
+  const main = fs.readFileSync("src/main.ts", "utf8");
+  // pitch.ts and the parts it mixes in (import { Pitch<Part> } from "./pitch-<part>.ts")
+  const top = fs.readFileSync("src/net/pitch.ts", "utf8");
   const pitch = [
     top,
     ...[
       ...top.matchAll(
-        /^import \{ Pitch\w+ \} from "\.\/(pitch-[a-z-]+\.js)";$/gm,
+        /^import \{ Pitch\w+ \} from "\.\/(pitch-[a-z-]+\.ts)";$/gm,
       ),
     ].map((m) => fs.readFileSync(`src/net/${m[1]}`, "utf8")),
   ].join("\n");
@@ -102,7 +102,7 @@ test("solo, watch and a pitch's START make the start with the same function", ()
 // on every frame, and on the raise, punish and resign actions): a match then has a real
 // length, the same in every browser; with no stamp it has none (not "0 minutes").
 test("engine 0.18: the throws a frame makes carry its stamp, and the match has a length", async () => {
-  const { Engine } = await import("../../src/engine/index.js");
+  const { Engine } = await import("../../src/engine/index.ts");
   const { bundleLua } = await import("../../tools/lua-bundle.mjs");
   const play = async (stamped) => {
     const e = await Engine.create({ sources: bundleLua() });

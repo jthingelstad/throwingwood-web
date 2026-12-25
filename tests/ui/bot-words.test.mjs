@@ -1,10 +1,10 @@
-// "Bot" for "computer" (src/ui/bot-words.js), behind the social switch `bots`: with it
+// "Bot" for "computer" (src/ui/bot-words.ts), behind the social switch `bots`: with it
 // off every phrase is today's, byte for byte; on, the bot words. Only words change.
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { startSocial, resetSocial } from "../../src/net/social.js";
-import { VERSIONS_SCHEMA } from "../../src/site/versions.mjs";
+import { startSocial, resetSocial } from "../../src/net/social.ts";
+import { VERSIONS_SCHEMA } from "../../src/site/versions.ts";
 import {
   bot,
   botsOn,
@@ -13,12 +13,12 @@ import {
   shownSide,
   botLevelOf,
   sideNamesOf,
-} from "../../src/ui/bot-words.js";
-import { seatLine, seatSpoken } from "../../src/ui/lobby.js";
-import { handoffCpu } from "../../src/ui/handoff-words.js";
-import { headerLine, headerName, mapSummary } from "../../src/game/hud.js";
-import { RESUME_WORDS } from "../../src/game/solo-save.js";
-import { homeScreen } from "../../src/site/landing.mjs";
+} from "../../src/ui/bot-words.ts";
+import { seatLine, seatSpoken } from "../../src/ui/lobby.ts";
+import { handoffCpu } from "../../src/ui/handoff-words.ts";
+import { headerLine, headerName, mapSummary } from "../../src/game/hud.ts";
+import { RESUME_WORDS } from "../../src/game/solo-save.ts";
+import { homeScreen } from "../../src/site/landing.ts";
 
 beforeEach(() => resetSocial());
 
@@ -104,7 +104,7 @@ test("every bot word says bot, never computer", () => {
 });
 
 test("Pick a pitch never says the computer: the Backyard is you and bots", () => {
-  // src/site/landing.mjs homeScreen (3.0 polish): no Play a bot or Watch the bots
+  // src/site/landing.ts homeScreen (3.0 polish): no Play a bot or Watch the bots
   // buttons any more; the Backyard row's line says the bot by its level
   const page = homeScreen();
   assert.doesNotMatch(page, /computer/i);

@@ -25,8 +25,8 @@
 //       docs/MODES.md "The engine"): none of the engines above moves
 //   node tools/vendor.mjs retire <major.minor>
 //       stops playing new matches on a live older engine: it stays for replays only,
-//       pinned with `replaysUntil`, 28 days on (src/replay/window.js). Done once
-//       src/site/versions.mjs `onlinePlay` names no iPhone version on it
+//       pinned with `replaysUntil`, 28 days on (src/replay/window.ts). Done once
+//       src/site/versions.ts `onlinePlay` names no iPhone version on it
 //   node tools/vendor.mjs drop <major.minor>
 //       stops carrying an older engine (a retired one, once its 28 days are over)
 //   node tools/vendor.mjs check
@@ -46,7 +46,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { bundleText, compareMinor, majorMinor } from "./lua-bundle.mjs";
-import { REPLAY_DAYS } from "../src/replay/window.js";
+import { REPLAY_DAYS } from "../src/replay/window.ts";
 
 const here = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const REPOSITORY = "jthingelstad/kubb-engine";
@@ -174,7 +174,7 @@ function extract(repo, tag, dest) {
 }
 
 // An engine a newer minor replaces is carried for REPLAY_DAYS more, so every match
-// played on it can be watched again for its whole replay window (src/replay/window.js;
+// played on it can be watched again for its whole replay window (src/replay/window.ts;
 // docs/ENGINES.md). Its last day, YYYY-MM-DD (UTC), from the day it was replaced.
 export function replaysUntil(today) {
   const t = new Date(today);
@@ -499,7 +499,7 @@ const liveOf = (pin) =>
     .reverse();
 
 // The older engines a pitch still plays on, newest first (the build marks them in the
-// page's engines map, src/site/config.js).
+// page's engines map, src/site/config.ts).
 export const liveEngines = (root = here) => liveOf(readPin(root));
 
 function main(argv) {
@@ -562,7 +562,7 @@ function main(argv) {
   for (const mm of live)
     console.log(
       `engine ${mm} is live beside the newest: retire it (node tools/vendor.mjs retire ${mm}) ` +
-        `once src/site/versions.mjs onlinePlay names no iPhone version on it`,
+        `once src/site/versions.ts onlinePlay names no iPhone version on it`,
     );
   // past its replays' last day: no match inside the window is on it any more
   for (const mm of due)

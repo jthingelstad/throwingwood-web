@@ -240,7 +240,7 @@
   flex-direction: column;
   align-items: center;
 }
-/* a race against the computer held while the page was away (hud.js) */
+/* a race against the computer held while the page was away (hud.ts) */
 .sp-paused {
   position: absolute;
   inset: 0;
@@ -773,7 +773,7 @@
   }
 }
 
-/* the throw's verdict (Kubb's, src/game/hud.js) stands under the race, never on the clock */
+/* the throw's verdict (Kubb's, src/game/hud.ts) stands under the race, never on the clock */
 #ui[data-variant="speed"] .center,
 #ui[data-variant="speed"].center-placed .center {
   top: max(var(--center-t, 0px), calc(var(--safe-top, 0px) + 150px));
@@ -853,7 +853,7 @@
   }
 }
 
-/* words for a screen reader only (hud.js laneWords) */
+/* words for a screen reader only (hud.ts laneWords) */
 .sp-sr {
   position: absolute;
   width: 1px;
@@ -863,7 +863,7 @@
   white-space: nowrap;
 }
 
-/* ---------- the second game (many-hud.js): a block at the top, in the free band between the
+/* ---------- the second game (many-hud.ts): a block at the top, in the free band between the
    minimap and MENU (--many-left, --many-right), kept short so it stands above the far
    kubbs: your place and the clock, the rivals as tiles, your plate, one callout. */
 .many {

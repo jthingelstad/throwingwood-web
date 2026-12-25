@@ -1,5 +1,5 @@
 // The frame the Tournament's neighbours are drawn in is the frame of whatever the Game
-// is drawing (pitchFrameOf in src/game/neighbours.js, Game.pitchFrame), checked against
+// is drawing (pitchFrameOf in src/game/neighbours.ts, Game.pitchFrame), checked against
 // the engine itself: a match walked through throws by both sides, their playbacks,
 // raises, punishment kubbs, the end and a restored snapshot, in the thrower's view and
 // the wide view. At each step the poses the Game draws on that path are compared with
@@ -7,9 +7,9 @@
 // pitch is in Team A's frame, where they stand turned about (0, 4) it is Team B's.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Engine } from "../../src/engine/index.js";
+import { Engine } from "../../src/engine/index.ts";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
-import { pitchFrameOf } from "../../src/game/neighbours.js";
+import { pitchFrameOf } from "../../src/game/neighbours.ts";
 
 const sources = bundleLua();
 const START = { year: 2026, month: 11, day: 16, hour: 9, min: 5 };

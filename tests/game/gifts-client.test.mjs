@@ -1,4 +1,4 @@
-// The gift card in a real browser (src/ui/look/gift.jsx; API.md "Gifts"), against the
+// The gift card in a real browser (src/ui/look/gift.tsx; API.md "Gifts"), against the
 // api on this machine (tools/pitch-dev.mjs with badges on and its own gifts): a
 // signed-in player opening the home gets the card once, focus on its go button; Escape
 // is LATER and marks it seen, so the next load has none; a guest never gets one. On a

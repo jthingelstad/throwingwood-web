@@ -28,9 +28,9 @@ import {
   createModeBadges,
   gameOfRow,
   liveBadges,
-} from "../backend/api/mode-badges.mjs";
-import { withRival } from "../backend/api/mode-games.mjs";
-import { listModes } from "../backend/api/modes-flag.mjs";
+} from "../backend/api/mode-badges.ts";
+import { withRival } from "../backend/api/mode-games.ts";
+import { listModes } from "../backend/api/modes-flag.ts";
 
 // The races an account won that lack `rivalDown`, by row key: their facts with it.
 async function rivals(store, id) {
@@ -102,7 +102,7 @@ async function main(argv) {
   const { STSClient, GetCallerIdentityCommand } =
     await import("@aws-sdk/client-sts");
   const { dynamoAccountsStore } =
-    await import("../backend/api/accounts-store.mjs");
+    await import("../backend/api/accounts-store.ts");
   const config = JSON.parse(await fs.readFile("infra/deployment.json", "utf8"));
   const settings = { region: config.region, maxAttempts: 5 };
   const identity = await new STSClient(settings).send(

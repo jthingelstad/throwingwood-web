@@ -19,7 +19,7 @@ It is on: `"pitchesStack": true` in `infra/deployment.json` since 2026-11-21 (do
 | The pitch server's pushes | `<ApiUrl>push`, the function URL of `throwing-wood-api` (a pitches stack output)                                                                                                                       |
 
 Every shipped client uses the first row: the web's `API_URL` is `/api` on its own origin
-(`src/site/site.mjs`), and the iPhone app's production base is
+(`src/site/site.ts`), and the iPhone app's production base is
 `https://throwingwood.com/api/` in every tagged build, the App Store's 1.1.0 and 1.0.0 before it among them.
 No client has ever called the function URL for anything but `push`. So the function
 can hold every other call to CloudFront ("The origin gate").
@@ -51,7 +51,7 @@ whole contract: nothing here needs the retired `docs/ROOMS.md`.
 
 ### report
 
-`r` as the clients build it (`src/net/report.js`): `kind` (`"throw"`, the default, or
+`r` as the clients build it (`src/net/report.ts`): `kind` (`"throw"`, the default, or
 `"feedback"`), `mode` (`practice`, `solo`, `watch`, `pitch`, or `settings` for feedback sent from Settings with no game open), `happened` and `should`
 (throw: text, 1000 characters each, at least one not blank) or `text` (feedback: 2000
 characters after trimming), optional `pitch` (a code), `client`, `engine`, `language` (two letters, the one the game was in), optional `paint`, and the game
@@ -71,7 +71,7 @@ reports and `ReportBytesPerDay` bytes a UTC day are kept, all devices together (
 day's caps"); past them `429 too-many`.
 
 **An error report** (`kind: "error"`, the web game's own uncaught errors and unhandled
-rejections; `src/net/errors.js` builds it and is the one source of its shape) carries
+rejections; `src/net/errors.ts` builds it and is the one source of its shape) carries
 exactly these fields and no other (any other is `400 bad-message`): `source` (`error` or
 `rejection`), `message` (1 to 300 characters), optional `stack` (at most 60 lines and 8000 characters), `version`
 (the web's, `1.30.0`), `commit` (7 to 40 hex), `engine`, `client`, `mode` (`home`,
@@ -86,14 +86,14 @@ Its `mode` is optional and no game goes with it. The function scrubs the message
 to the log ("Logs") and keeps the report as checked, and nothing more, privately for good, as
 a typed report is kept (Jamie, 2026-12-18: "keep them for good, like player reports"):
 `{ t, error }` gzipped under `errors/<yyyy-mm-dd>/<ms>-<random>.json.gz` in the private
-games bucket (`keepError`, records.mjs), with no lifecycle rule. (Web 3.2.13 shipped them
+games bucket (`keepError`, records.ts), with no lifecycle rule. (Web 3.2.13 shipped them
 with a one-year rule, `ErrorReportsExpire`; it was removed the same day, before any
 report was a day old.) Never a name, member id, address, pitch code or user agent. A write that fails is logged
 (`error keep`) and the report still answers `{ "ok": true }`. Each carries `fp`, its
 fingerprint (16 hex): a hash of the `client`, the message with every number (and `0x`
 run) made `#`, and the stack's top three frames with their origin, the bundle's content
 hash and every number taken out, so one fault groups across builds, hosts and devices
-of a client (`errorFingerprint`, checks.mjs). `npm run errors:pull` copies them to
+of a client (`errorFingerprint`, checks.ts). `npm run errors:pull` copies them to
 `build/errors/` as `cloud-engineer` and `npm run errors:show` groups them by `fp`, the
 most reports first, with first and last seen, clients, versions, engines, modes and
 devices (`tools/errors.mjs`); never into git. Its own day's caps are in the code (`LIMITS`
@@ -106,7 +106,7 @@ a day a device, and never retries.
 have enough information for Claude to be able to investigate and work on it"; web 3.2.15).
 The bar: the kept report alone lets someone find the cause and, usually, play the game
 again to the moment it failed. A version 2 report adds `v: 2` and three optional parts,
-whose rules are `src/net/error-detail.js` (the one source, the server's checks and the
+whose rules are `src/net/error-detail.ts` (the one source, the server's checks and the
 web's builder alike). The privacy rule is the error report's: never a name (generated or
 typed), member id, account id, email, address, pitch code or user agent, and nothing
 linked to an account. A part that is not as the game makes it is left out, never kept,
@@ -181,7 +181,7 @@ an app's `client`), and no other field: never a name, member id, pitch code, dev
 locale, a file path from the device or anything typed (the OS's version only in
 `context.osVersion`, from version 2). Before sending, the app
 takes out of `message` and `stack` every URL's query and fragment and every pitch code
-(the web's `scrubMessage`, src/net/errors.js, is the reference); the function scrubs
+(the web's `scrubMessage`, src/net/errors.ts, is the reference); the function scrubs
 again (also every UUID, such as an app container's in a path, and a home directory's
 name) and adds `sig` and `fp`, and keeps it for good as the web's. The `client-error`
 line's `front` is the `client`. An app sends
@@ -234,7 +234,7 @@ and the match is kept all the same.
   the engine wrote it (`snapshot()`; on the apps the save written as the match ended),
   never rebuilt or reformatted. Its engine hash is the last entry of `hashes`, which is
   how a client knows it has the right one: the web takes `engine.snapshot()` when
-  `need.kind` is `over` (src/net/record.js); the iPhone, Apple TV and Vision Pro keep the
+  `need.kind` is `over` (src/net/record.ts); the iPhone, Apple TV and Vision Pro keep the
   save on the finished match when its FNV hash is the last action's
   (`FinishedSoloMatch.final`, `game(client:)`); Android sends the track's `snap` when its
   `hash` is the last action's `h` (`SoloGame.message`). Nothing else is needed: `end`,
@@ -242,7 +242,7 @@ and the match is kept all the same.
 - **Missing or `null`.** The match is played again in the request, as before: slower, but
   kept and paid the same. A client that cannot be sure it has the last snapshot leaves it
   out.
-- **Not a string.** The whole `game` is refused, `400 bad-message` (checks.mjs
+- **Not a string.** The whole `game` is refused, `400 bad-message` (checks.ts
   `checkGame`): a client sends a string or nothing.
 - **A string the engine cannot read** (not over, not a snapshot, an engine the reel
   function does not carry): logged `badges` `final-<why>`, then played again in the
@@ -255,7 +255,7 @@ and the match is kept all the same.
 
 **`positions`, the client's side** (optional; "Checked in sections"): what lets a long match
 be checked in seconds. `[[i, delta], ...]`, `i` the actions before the position, rising, each
-under the number of actions; `src/net/positions.js` is the one source of its shape
+under the number of actions; `src/net/positions.ts` is the one source of its shape
 (`packPositions`, `unpackPositions`).
 
 - **What a position is.** The engine's `snapshot()` after action `i`, exactly as it wrote it.
@@ -273,7 +273,7 @@ under the number of actions; `src/net/positions.js` is the one source of its sha
 
 The pitches stack's parameters, handed to the function as environment
 (`GAMES_PER_DAY`, `GAME_BYTES_PER_DAY`, `REPORTS_PER_DAY`, `REPORT_BYTES_PER_DAY`;
-`capsFromEnv` in `checks.mjs`). Absent or 0 is no cap: so a function whose stack has
+`capsFromEnv` in `checks.ts`). Absent or 0 is no cap: so a function whose stack has
 not been applied since they came in caps nothing.
 
 | Cap                 | Default | Why that number                                                                                                        |
@@ -284,7 +284,7 @@ not been applied since they came in caps nothing.
 | `ReportBytesPerDay` | 32 MiB  | 500 reports at the 64 KB limit                                                                                         |
 
 The pitch server's pushes have a day's cap too, in the function itself (`LIMITS` in
-`checks.mjs`, so it holds from the deploy of the code with no stack change):
+`checks.ts`, so it holds from the deploy of the code with no stack change):
 `pushesPerDay` 100 000 and `pushBytesPerDay` 2 GiB (the signed bodies' bytes), every
 pitch together, counted on `games#<day> | pushes` (`n`, `b`) before the push is written.
 About 1000 real matches a day fit (a match is tens to a few hundred pushes of about 5 to
@@ -324,7 +324,7 @@ never disturbing play. A counter that cannot be written lets the record in (and 
 
 So that the day stays open to everyone, no one sender may use all of it. Each of these
 may use a part of both `GamesPerDay` and `GameBytesPerDay` (`LIMITS.gameShares` in
-`checks.mjs`; at the default caps):
+`checks.ts`; at the default caps):
 
 | Who                                       | Part | Games | Bytes   |
 | ----------------------------------------- | ---- | ----- | ------- |
@@ -375,7 +375,7 @@ match `n`; otherwise `replay` is `null` and `v` 0. A pitch made again under its 
 replaces an older pitch's match `n`. The client can retry the read
 before opening a live connection.
 
-**The replay window** (the owner, 2026-12-04; `src/replay/window.js`): a kept replay is
+**The replay window** (the owner, 2026-12-04; `src/replay/window.ts`): a kept replay is
 served for 28 days after its match ended (`v`). After that the answer carries no replay,
 and says how the match ended instead:
 
@@ -399,7 +399,7 @@ and says how the match ended instead:
 ```
 
 `n` is the match's number on the pitch; `result` is read from the kept final snapshot
-here (`backend/pages/pitch.mjs` `resultOf`), each team name checked against the
+here (`backend/pages/pitch.ts` `resultOf`), each team name checked against the
 engine's word lists as the pitch's link card checks it (a name the game did not make is
 `Team A` / `Team B`), `winner` `"A"`, `"B"` or null, `computer` `{ side, level }` or null,
 and `result` itself null when the snapshot cannot be read. `winner`, `turn` and `how` are
@@ -432,14 +432,14 @@ teams and that the match is over, and nothing from the snapshot. A shared match
   it again. A push sent again asks again while the match has no verdict.
 - That invocation reads the match's `game#<n>` item and asks the reel function, which
   carries the engines, with `{ verify: <the kept replay, with its final snapshot> }`,
-  waiting at most 280 seconds, of which at most 50 for a free place. The reel function (`backend/reels/verify.mjs`) loads the
+  waiting at most 280 seconds, of which at most 50 for a free place. The reel function (`backend/reels/verify.ts`) loads the
   replay as a share is checked (from its setup, or from a start snapshot only when it is exactly a new match's, `checkStart`; every action taken in order, the hashes the log carries,
   the computer's throws its own, each person's throw one the dial could make, every
   name one the engine allows), requires the match over at its last action and its own
   final snapshot to be the kept one, every action whose log entry has `by` (who sent it:
   pitch server 65, its PROTOCOL.md "Who sent it") to be its sender's to send by the
   engine's own rule, a host standing in only for a side whose people were away
-  (`step: "sender"`, `backend/reels/senders.mjs`), and answers `{ ok: true }` or `{ ok: false, why,
+  (`step: "sender"`, `backend/reels/senders.ts`), and answers `{ ok: true }` or `{ ok: false, why,
 step }`. It reads and writes nothing.
 - A match the host took a player off during (`removed: true` in its `keep` and its kept
   replay; pitch server 65, its PROTOCOL.md "kick") is refused without asking (`verify`
@@ -454,7 +454,7 @@ step }`. It reads and writes nothing.
   match's line yet throws, and Lambda tries the invocation twice more.
 - Readers show the result only when `sealed`, or `checked.ok` is true for the very
   version they read (`checked.v` equal to the item's `v`): the pitch pages
-  (`backend/pages/pitch.mjs` `verified`), the expired `result` and the `games` lines.
+  (`backend/pages/pitch.ts` `verified`), the expired `result` and the `games` lines.
 - A match kept before 2026-12-08 has no verdict and shows no winner.
 - A game mode's match goes the same way with differences of its own ("Modes", "Chips and
   facts"): an engine the reel function does not carry is no verdict, and its players see
@@ -471,7 +471,7 @@ Nearly all of a check is the physics of the throws, one after the other, so a lo
 mode took 38 seconds of it (December 2026). A game that has its **positions**, the engine's
 own snapshots every few actions, is instead cut at them, and its sections are played at the
 same time, each by an invocation of the reel function of its own
-(`backend/reels/cuts.mjs`, `sections.mjs`; asked for by `backend/api/sections.mjs`).
+(`backend/reels/cuts.ts`, `sections.ts`; asked for by `backend/api/sections.ts`).
 
 - **What it proves.** The first section starts as the whole check does: from the setup, or
   from a start `checkStart` vouches for. Every other starts from a position, and each has to
@@ -639,7 +639,7 @@ first:
 3. `engine`'s major.minor not among the reel function's (`REEL_ENGINES`, every engine the
    site carries; `docs/ENGINES.md`): `engine`;
 4. what the reel function would refuse anyway, without spending the day's count or the
-   reel function on it (`shareProblem` in `checks.mjs`): an empty `log`, an action with no
+   reel function on it (`shareProblem` in `checks.ts`): an empty `log`, an action with no
    `type`, an `end.throws` that is not the log's own count of `throw` actions (the
    reel function's replay counts the same), or a `start` that is not a snapshot (JSON with
    its `opts`): `does-not-replay`. A finished match with no throw at all (a resignation)
@@ -651,7 +651,7 @@ first:
    and waits up to 20 s, asking again every 2 s while it is throttled. A reel function that
    does not answer in time is `busy`.
 
-The reel function (`backend/reels/check.mjs`) plays it through the engine of that
+The reel function (`backend/reels/check.ts`) plays it through the engine of that
 major.minor and answers; it writes nothing:
 
 1. the engine is one it carries: else `engine`;
@@ -705,8 +705,8 @@ Accounts are optional (Jamie, 2026-12-08): every mode works without one. An acco
 email address that no other player ever sees, and a player card (a generated name, one of
 the nine scene kings and a city) that the players on a pitch with you will see. Nothing
 about age is asked (Jamie, 2026-12-11; `over13` is ignored, "Signing in"). The code
-is `accounts.mjs` (the rules), `accounts-store.mjs` (the table, in memory and on
-DynamoDB) and `accounts-services.mjs` (the mail, Turnstile, the newsletter and the city
+is `accounts.ts` (the rules), `accounts-store.ts` (the table, in memory and on
+DynamoDB) and `accounts-services.ts` (the mail, Turnstile, the newsletter and the city
 search, each behind a function the tests and the stand-in replace). Only the client
 function (`throwing-wood-site-api`, and the Web Function `throwing-wood-web-api` with the
 same code) answers them; the push function answers 404.
@@ -714,7 +714,7 @@ same code) answers them; the push function answers 404.
 They are closed (`503 accounts-off`, nothing read) while the function has no accounts
 table or no sender (`ACCOUNTS_TABLE`, `MAIL_FROM`), so production is safe until the
 pitches stack with the table is applied. The web shows nothing about accounts until
-`/versions.json`'s `social.accounts` is `true` (the web's `src/net/social.js`). The Apple
+`/versions.json`'s `social.accounts` is `true` (the web's `src/net/social.ts`). The Apple
 apps call none of them before 2.1.
 
 | Call                   | Method | Body or query                                          | Answer                                                            |
@@ -806,7 +806,7 @@ to it earlier still works.
 
 The mail (from the stack's sender, play@ on throwingwood.com, through its configuration
 set, which does not send to an address that bounced or complained) is plain text with an
-HTML twin dressed as the game's home (`signin-mail.mjs`, "The park": tables and inline
+HTML twin dressed as the game's home (`signin-mail.ts`, "The park": tables and inline
 styles, a dark palette for readers that ask for one, the code copying as six digits). It
 fetches one thing, the site's and the same for every mail, so it tells nobody who opened
 which mail: the logo, `https://throwingwood.com/mail/logo.png` (`public/mail/logo.png`);
@@ -864,7 +864,7 @@ after a sign-in made meanwhile. The hourly
 write is conditional on the session's row still being there, so a session that a sign-out
 removed while a request was reading it stays signed out. Through
 the function URL the cookie comes in the event's `cookies` and goes out in the answer's
-`cookies` (payload 2.0); `fromEvent` and `toResult` in `handler.mjs` carry it. The local
+`cookies` (payload 2.0); `fromEvent` and `toResult` in `handler.ts` carry it. The local
 stand-in's cookie is `tw_session` without Secure, on http://127.0.0.1.
 
 Signed in on any number of devices (Jamie, 2026-12-19, replacing "one sign-in at a time"
@@ -1045,7 +1045,7 @@ The direct email link also invalidates both reservations.
 ### Sign in with Apple
 
 These POSTs are gated independently by the server's switches in
-`src/site/versions.mjs`. The public flags start off. Keep the account cookie
+`src/site/versions.ts`. The public flags start off. Keep the account cookie
 on all calls, use JSON and keep codes, proofs and tokens out of URLs and logs.
 Browser requests (with Origin) also require `appleWeb`, including the later
 steps of an existing flow. Cancellation and server notifications stay open.
@@ -1186,7 +1186,7 @@ while typed names are on, a name the player typed, judged as "Typed names" says 
 in its clean form; a default name ("Player 1") or anything else is `400 bad-name`. `king` is the card's avatar
 (Throwing Wood 2.1.2; Jamie, 2026-12-09: any of the 28): one of the 28 ids in
 `public/art/manifest.json`'s `avatars[].id` (`<scene>-<piece>` with an optional `-b`, such
-as `day-king` or `neon-kubb-b`; `AVATARS` in `accounts.mjs`, held to the manifest by a
+as `day-king` or `neon-kubb-b`; `AVATARS` in `accounts.ts`, held to the manifest by a
 test), or, as a card saved before the avatars says, one of the nine scene ids alone (that
 scene's king: `mars` is `mars-king`). Anything else, a URL or an upload included, is
 `400 bad-king`. `city` is optional (Throwing Wood 2.1.2, the profile's "city
@@ -1245,7 +1245,7 @@ takes a byte past the end as zero). It is the pitch server's `emoteBits` and `ow
 (`backend/pitch-server/card.mjs`) byte for byte. The pitch lets the free eight through
 whatever `e` says; the api sets their bits anyway. The free eight alone are `_QAAAAQ`; all 72 are 12 characters. `signCard`
 keeps only the fields it knows, so the api adds `e` to its payload and signs it again with
-the same key (`withCardBits` in `backend/api/emotes.mjs`). After a purchase the client
+the same key (`withCardBits` in `backend/api/emotes.ts`). After a purchase the client
 asks for a new token.
 
 From the game modes on ("Modes") the payload carries `m`, the modes the account may play
@@ -1320,7 +1320,7 @@ A network is the device's IPv4 address's /24 or IPv6 address's /64, kept only as
 The device's address is CloudFront's `CloudFront-Viewer-Address` when the origin request
 policy passes it, else the last `X-Forwarded-For` entry that is not CloudFront's own (the
 entries before it are the viewer's to write and are not believed): `viewerIp` in
-`handler.mjs`. A code's try is counted before the code is looked at, so codes sent
+`handler.ts`. A code's try is counted before the code is looked at, so codes sent
 together share the five. With five tries a login and five logins an address an hour, a
 code is guessed at most 25 times an hour in a million.
 
@@ -1370,7 +1370,7 @@ account without access. Its card token carries the same list as `m` ("The card t
 which a pitch server from before 71 read. The flag has no say in who makes a mode's pitch or
 plays on one: since web 4.0.2 anybody may (Jamie, 2026-12-25: "Once live everyone should
 engage with them the same."). No call of the api sets it: the operator
-does, with the workstream's `./tw modes` (`backend/api/modes-flag.mjs`: `grantModes`,
+does, with the workstream's `./tw modes` (`backend/api/modes-flag.ts`: `grantModes`,
 `revokeModes`, `listModes`). Which players hold it is in the table alone.
 
 **A mode taken away.** A match that began before may finish, and is kept, checked, paid and
@@ -1627,7 +1627,7 @@ ones it made as `modePlaces`, absent when there are none.
 `/badges.json` or an engine's list, on a card or another player's page, or in
 `account/badges`' own answer, and they pay no chips and count for nothing of Kubb's (the
 king's band, levels, ranks, streaks, seasons). The list, its words, what each badge counts
-and every level are `src/badges/mode-badges.json`; the counting is `backend/api/mode-badges.mjs`.
+and every level are `src/badges/mode-badges.json`; the counting is `backend/api/mode-badges.ts`.
 
 - **`GET account/badges?variant=any`** (or one mode's id): `200 { "groups": [{ id, name,
 variant?, game? }], "badges": [{ id, group, name, words, levels, icon, count, level, earned,
@@ -1666,7 +1666,7 @@ true` is the fewest of something (`unit`, its word for one and for many): its le
 - **They pay no chips for now** (`pays` is false in the list, and nothing reads it yet).
   Every level keeps when it came (`earned`, seconds, on its `mode-badge#` row), so levels
   reached before can be paid if that changes. How it is to work, not built:
-  - `payBadges` (chips.mjs) reads the account's `mode-badge#` rows beside its `badge#` rows
+  - `payBadges` (chips.ts) reads the account's `mode-badge#` rows beside its `badge#` rows
     when `pays` is true, and takes each level up to the row's `level` that is not in the
     `chips` row's `badges` list under `mode.<badge>.<level>`.
   - The payment, its ledger rows and those keys go in the one conditional write a Kubb badge
@@ -1687,7 +1687,7 @@ the engine says what they are worth.
 
 - **The jobs.** The api carries no engine. It asks the reel function, which carries every
   engine, with `{ badges: job }` (synchronous, the share checker's key and its way of
-  waiting: `backend/reels/badges.mjs`). A `facts` job runs the engine's `badges.facts`
+  waiting: `backend/reels/badges.ts`). A `facts` job runs the engine's `badges.facts`
   over a kept replay or a device game and answers each seat's record; a `count` job runs
   `badges.count` on the newest engine with badges over an account's kept records and
   answers its badges, levels and adornment step. A `count` job lists each account's kept
@@ -1704,7 +1704,7 @@ the engine says what they are worth.
   taken out) for a guest's claim.
 - **A device match.** A signed-in `game` ("game") keeps the person's seat as
   `match#device#<id>`, the engine run with `where: "device"`: such a match earns
-  Throws and Matches only. `<id>` comes from what was played (`game-id.mjs`): 32 hex
+  Throws and Matches only. `<id>` comes from what was played (`game-id.ts`): 32 hex
   of a SHA-256 (a null field counts as absent) of the start's seed, its game mode and game, and the computer's first throw
   (not a race's), never the names, the date, the engine's patch or a field no engine reads.
   So the same match sent twice is kept, and earns, once. It is paid to one account: the
@@ -1844,7 +1844,7 @@ seat in a game mode's match (`403 not-yours`): a guest who signs in keeps the ga
 
 What a signed-in player earns by playing (Jamie, 2026-12-13), a balance that buys emotes
 ("Emotes"). The numbers are
-`src/chips/chips.json`; `backend/api/chips.mjs` keeps them. Chips ride on the badges
+`src/chips/chips.json`; `backend/api/chips.ts` keeps them. Chips ride on the badges
 (above): with `BADGES` off nothing is paid. The api pays from `start` in that file (the
 deploy), whatever the site's `social.chips` switch says. No match before it is paid, but
 every badge level an account holds is, those reached before it too (Jamie, 2026-12-13). The switch only shows them (docs/VERSIONS.md).
@@ -1875,7 +1875,7 @@ every badge level an account holds is, those reached before it too (Jamie, 2026-
   (`PAY_FIELDS`). Matches kept before 2026-12-18 are not paid again.
 - **An account that earns none** (Jamie, 2026-12-23; badges 2026-12-24). The owner may stop
   an account earning chips from matches and badge levels, in every mode, on a pitch or from Home: its row `chips-stop`, written
-  only by the operator's `./tw chips` (`backend/api/chips-stop.mjs`), never by a call or by
+  only by the operator's `./tw chips` (`backend/api/chips-stop.ts`), never by a call or by
   itself. Its matches end as they do past the day's paid matches: kept and counted, the run
   of wins going on, `paid` 0, and none of the day's five used. Its badges are earned and kept
   as before, but a level reached pays nothing: it joins the chips row's `badges` with no
@@ -1967,7 +1967,7 @@ badges off every call here is `503 badges-off`. Signed out is `401 signed-out`.
 answer }`. One already owned, a free one included, is `200` with `bought: false` and
   charges nothing. An id the catalog does not have is `400 bad-emote`; too few chips
   `409 chips`. Buying is open while the site's `social.chips` switch is on
-  (`src/site/versions.mjs`), or for an account whose tag is one of `chips.json`'s
+  (`src/site/versions.ts`), or for an account whose tag is one of `chips.json`'s
   `preview` tags; otherwise `403 chips-off`. Reading and favorites are not behind it.
 - **`PUT account/emotes/fav`** `{ fav: [<id>] }`: at most eight, each one owned, none
   twice, else `400 bad-fav`. `[]` clears them. Answers as the GET.
@@ -2001,7 +2001,7 @@ answer }`. One already owned, a free one included, is `200` with `bought: false`
 
 Chips, and at most one emote, that we give a player rather than play earning them (Jamie,
 2026-12-18: "a gift chip allocation to each registered player of 1,000 chips so that
-they can get a free emote"). `backend/api/gifts.mjs`. Gifts ride on chips: with badges
+they can get a free emote"). `backend/api/gifts.ts`. Gifts ride on chips: with badges
 off nothing is paid and `account/news` is `503 badges-off`; signed out is
 `401 signed-out`. Like badges' chips they are paid whatever the site's `social.chips`
 switch says.
@@ -2079,7 +2079,7 @@ message, at, seen }], waiting }`, `waiting` the account's own gifts not yet paid
 
 ### The gift screen
 
-What the web shows (web 3.2.12, `src/ui/look/gift.jsx`, docs/CLIENT.md "Gifts"); the
+What the web shows (web 3.2.12, `src/ui/look/gift.tsx`, docs/CLIENT.md "Gifts"); the
 apps show the same. Signed in, the home asks `account/news` once as it opens, and again
 when the player comes back to it (at most every five minutes, per account), and, when
 it has gifts, shows one card over the home once nothing else is over it (the opening, a
@@ -2136,7 +2136,7 @@ address; the stand-in's accounts are in memory and go when it stops.
 A signed-in player types their own name (`account/card`) and the name of each lasting
 pitch they make (`POST pitches`), and names must stay family friendly with nobody
 reviewing them (Jamie, 2026-12-10). Guests and Quick Pitches keep the names the game
-makes. `backend/api/typed-names.mjs` judges a name in three gates, cheapest first:
+makes. `backend/api/typed-names.ts` judges a name in three gates, cheapest first:
 
 1. **The shape**, the engine's own rules (`names.typed`, kubb-engine `docs/NAMES.md`
    section 13): 3 to 24 letters (Latin scripts only), digits (at most 4), spaces and
@@ -2188,7 +2188,7 @@ taps, and sending one back passes without another ask. `picker` true: offer the 
 picker (the game's own names) instead.
 
 **The switch** is `/versions.json`'s `social.typedNames` (docs/VERSIONS.md): the api
-imports the same `SOCIAL` from `src/site/versions.mjs`, so one merge turns typed names on
+imports the same `SOCIAL` from `src/site/versions.ts`, so one merge turns typed names on
 or off for the api and every client together. Off, only made names pass (`why: "off"`,
 `picker: true`). It ships off.
 
@@ -2208,7 +2208,7 @@ social connection, made by any player and lasting while it is used. Its name, mo
 PIN are fixed when it is made, and its scene is too, but for its owner, who may change it
 (Jamie, 2026-12-11: "the owner of a pitch should be able to change its scene."); the game
 options are the host's, before each START.
-The record is the pitch's `place` row in the accounts table, grown (`social.mjs` "the
+The record is the pitch's `place` row in the accounts table, grown (`social.ts` "the
 pitch record"), so the regulars, the map, Watch a pitch, the export and deleting an
 account read it as before.
 
@@ -2266,7 +2266,7 @@ with (`with#`), and is null on any other; `sort=last` puts the rows without one 
 others, by games.
 
 **Pitches with a PIN.** Who plays on a pitch with a PIN is told only to its maker and to
-the signed-in players it let in (`pitch-door.mjs`): those who finished a match there, who
+the signed-in players it let in (`pitch-door.ts`): those who finished a match there, who
 followed it after being let in, or whom a `lobby` push named in the last day. For anyone
 else `pitch/<code>` and `tag/<TAG>` have `playersHidden: true`, `players` empty and
 `maker` null, and `pitch/<code>/players` is `{ players: [], total: 0, next: null,
@@ -2281,7 +2281,7 @@ name); `scene` a scene id (`400 bad-scene`). A pitch is known by its tag or a na
 to it, never a spun one (Jamie, 2026-12-10: "Never the name generator"): one of the
 engine's pitch names (an app from before) is taken and kept as none, and a pitch with no
 name goes by its tag. Every answer's `name` follows the same rule
-(`backend/pitch-shown.mjs`): a name the game made, kept on a pitch from before, is
+(`backend/pitch-shown.ts`): a name the game made, kept on a pitch from before, is
 answered as null, so those pitches go by their tags with no migration.
 
 - A lasting pitch needs a session (`401 signed-out`) and becomes the account's (`made#`
@@ -2354,7 +2354,7 @@ player, pitch and game shows a tag that is "immutable and guaranteed unique"; "T
 the unique IDs"). A tag is `#` and 8 characters of `23456789ABCDEFGHJKMNPQRSTVWXYZ`
 (`#K7QM3RXT`), the engine's one form (3.0.2, `names.tag`): the api keeps and answers
 it so, `#` and capitals, and a link or a call's path carries the 8 characters alone. Players,
-pitches and games share one pool, and a tag is never used again. The code is `tags.mjs`.
+pitches and games share one pool, and a tag is never used again. The code is `tags.ts`.
 
 - **Who gets one.** An account when it is made; a pitch when it is made, a Quick Pitch's
   too (2026-12-10: a pitch with no name goes by its tag); a game when the api keeps it:
@@ -2418,7 +2418,7 @@ status, not the body. Closed like the account calls (`503 accounts-off`).
 
 A pitch's maker can give it a place (Jamie, 2026-12-08; the plan's "Pitches near me"): a
 generated name, its scene, where it is, and whether it is listed for "near me". A pitch
-is unlisted by default. `social.mjs` is the code.
+is unlisted by default. `social.ts` is the code.
 
 Where it is is a point, not a town (Jamie, 2026-12-09: "for players having a city the way
 we are doing it today works. For pitches though I think those need to be location based
@@ -2462,7 +2462,7 @@ and it proves it without sending it:
 - the commitment = sha256, hex, of the proof's 64 hex characters.
 
 The first signed-in account to send a `proof` whose sha256 is the commitment becomes the
-place's maker (`makerProof` and `makerCommitment` in `social.mjs`); from then on only that
+place's maker (`makerProof` and `makerCommitment` in `social.ts`); from then on only that
 account changes the place, with or without the proof (`403 not-maker` for anyone else,
 and for a pitch whose `open` has no commitment: made before the pitch server sent one, or
 its 30 days gone). The api keeps neither the key nor the proof. Once cards come, the pitch
@@ -2647,7 +2647,7 @@ device is not counted as pushed and keeps its hour. Who is on the pitch is the p
 `accounts`: the accounts of the signed-in players connected to it, from their cards
 (PROTOCOL.md section 3b); without cards it is empty and the hour is the only guard.
 
-The words (`pushText` in `social.mjs`), the pitch's name from its place ("a pitch you
+The words (`pushText` in `social.ts`), the pitch's name from its place ("a pitch you
 follow" without one), its level the last match's bot played (Beginner, Club or Pro; left
 out when none did):
 
@@ -2668,9 +2668,9 @@ pitch (`/p/<code>` on the web):
   answers 410, or 400 `BadDeviceToken`, `Unregistered` or `DeviceTokenNotForTopic`, is
   deleted. Without the Team ID and topic no Apple push goes.
 - **Android**: FCM HTTP v1, a data message `{ pitch, text }`, high priority, ten minutes,
-  collapsed by the pitch (`fcm.mjs`); the app shows it. A token FCM answers 404
+  collapsed by the pitch (`fcm.ts`); the app shows it. A token FCM answers 404
   `UNREGISTERED` is deleted. Without `FCM_SERVICE_ACCOUNT` none goes (`unconfigured`).
-- **Web**: Web Push (`webpush.mjs`): the JSON `{ title: "Kubb: Throwing Wood", body, pitch }`
+- **Web**: Web Push (`webpush.ts`): the JSON `{ title: "Kubb: Throwing Wood", body, pitch }`
   encrypted for the subscription (RFC 8291, aes128gcm) and posted to its endpoint with a
   VAPID JWT (RFC 8292, ES256, subject `https://throwingwood.com/support/`), `TTL` ten
   minutes, `Urgency: high`, `Topic` the pitch's code (a newer push replaces one not yet
@@ -2685,7 +2685,7 @@ who ("Logs").
 **Regulars.** A `keep` push (a match finished) adds one to its pitch's place's `games` and
 sets `last`. For each signed-in player it names (`body.accounts`, the seats' accounts of
 PROTOCOL.md section 3b, `{ A: [acct | null], B: [...] }`, read by `seatAccounts` in
-`social.mjs`: each account once, the empty seats left out), it counts that player's games
+`social.ts`: each account once, the empty seats left out), it counts that player's games
 there, and their first match on a pitch with a place makes them a regular: one
 transaction marks their `player#` row `counted` and adds one to the place's `regulars`,
 so a player who played before the pitch had a place is counted at their next match
@@ -2806,7 +2806,7 @@ slow-down`).
 or { engine, start, actions, hashes }> }`, synchronous like the share checker,
   answering `{ ok: true, engine, name, text }` or `{ ok: false, why }` (`shape`,
   `engine`, `kid`, `does-not-replay`, `no-sheet`, `engine-error`;
-  `backend/reels/sheet.mjs`). A refusal is `404 no-sheet` (an `engine-error` is logged
+  `backend/reels/sheet.ts`). A refusal is `404 no-sheet` (an `engine-error` is logged
   too); no answer, or one the api does not know, is `503 unavailable`.
 - **Kept privately**: an answer is cached on the account (`acct#<id>` `sheet#<TAG>`, at
   most 300 KB), so asking again plays nothing. It goes with the account and is never
@@ -2927,7 +2927,7 @@ The function URL is public (it must be, for the pitch server's pushes), and its 
 is in this repository. Without a gate anyone could call `report`, `game`, `reel` and
 `share` there, round CloudFront and the site's web ACL. So CloudFront adds a key to
 every request it forwards to the api origin, as the header `x-throwing-wood-edge`
-(`ORIGIN_HEADER` in `checks.mjs`), and with the gate on the function refuses every call
+(`ORIGIN_HEADER` in `checks.ts`), and with the gate on the function refuses every call
 but `push` (signed already) that does not carry it: `403 forbidden`, nothing read or
 kept. The key is compared in constant time (both sides hashed first). The same five-minute
 cache as the push keys bounds rotation even when the old key still matches. An expired
@@ -3130,7 +3130,7 @@ pushes above, `games/browser/` and `reports/` as the rooms function wrote them, 
 "The newsletter, your data, leaving"); no role may delete an object's version.
 
 `replays/<code>/<made, 13 digits>/<n, 4 digits>.json.gz` is the backup of every kept
-replay (`backend/api/records.mjs`): `{ code, made, n, v, hash, replay }`, `replay` the
+replay (`backend/api/records.ts`): `{ code, made, n, v, hash, replay }`, `replay` the
 engine's replay as the `replay` item holds it. A pitch's match is written from its `keep`
 push, before the table's half; a shared match once its share is kept, under its code (a
 backup that fails there is logged as `share backup` and the share still answers). Written
@@ -3145,7 +3145,7 @@ format: each line the code writes is one record, `{ timestamp, level, requestId,
 message }`, with the line itself as the object `message`, so a query reads its fields as
 `message.event`, `message.route` and so on. Lambda's own lines are records too (the
 `platform.report` one has the duration and memory). The lines are written by `logLine`
-(`backend/log.mjs`). The site api's Web Function (`throwing-wood-web-api`, "The site api
+(`backend/log.ts`). The site api's Web Function (`throwing-wood-web-api`, "The site api
 on Lambda Web Functions") writes to the same group, its lines the same objects under
 `message` (each record also carries `requestId`, `endpointName` and `region`), but its own
 records are a Web Function's: `platform.initStart` and `platform.initReport` (an
@@ -3188,7 +3188,7 @@ see of the pitch server, which keeps its own log at Cloudflare
 
 **A product line never says who.** It has no pitch code, name, member id, typed text or
 address: only what happened and a few plain facts about it. The whole list is
-`PRODUCT_FIELDS` in `backend/api/product.mjs`; `productLine` drops any field that is not
+`PRODUCT_FIELDS` in `backend/api/product.ts`; `productLine` drops any field that is not
 on it and any value that is not the plain kind its field takes (a generated name has a
 capital and a space, so it is never a value), and `tests/api/product.test.mjs` pins the
 list. Adding a field is a decision made there.
@@ -3333,8 +3333,8 @@ the origin back to the original domain restores that route.
 Jamie, 2026-12-14: "Yes I think we will get better performance from a lambda web
 function." The client routes move from the Lambda function `throwing-wood-site-api` to
 the Web Function `throwing-wood-web-api` in the same stack: the same code
-(`handler.mjs` `apiFromEnv` builds the api for both), served by an ordinary Node HTTP
-server (`main.mjs`, `web.mjs`). An environment keeps running between requests and
+(`handler.ts` `apiFromEnv` builds the api for both), served by an ordinary Node HTTP
+server (`main.ts`, `web.ts`). An environment keeps running between requests and
 answers up to 16 at once, so a burst of a player's calls finds it warm, and the api, its
 clients and its keys' first reads are made as the environment starts, before its first
 request.

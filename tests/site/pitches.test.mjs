@@ -369,7 +369,7 @@ test("the origin gate: off by default in both stacks, the key by dynamic referen
     true,
     "the verified deployment requires the origin header",
   );
-  const { ORIGIN_HEADER } = await import("../../backend/api/checks.mjs");
+  const { ORIGIN_HEADER } = await import("../../backend/api/checks.ts");
   assert.equal(ORIGIN_HEADER, headers[0].HeaderName);
 });
 

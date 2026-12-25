@@ -4,7 +4,7 @@
 // pitch with a PIN, and following it, only to those the pitch let in.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { roughKm } from "../../backend/api/social.mjs";
+import { roughKm } from "../../backend/api/social.ts";
 import { readCard } from "../../backend/pitch-server/card.mjs";
 import { CARD_KEY, setup } from "./pitch-setup.mjs";
 

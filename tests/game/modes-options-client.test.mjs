@@ -1,4 +1,4 @@
-// What a player picks before a mode's game (src/modes/options.js), in the real page:
+// What a player picks before a mode's game (src/modes/options.ts), in the real page:
 // Baseball Kubb's innings on the card before a game, on a pitch while the host waits, through to the
 // scoreboard both players see. Pitch server and api on this machine (tools/pitch-dev.mjs).
 //

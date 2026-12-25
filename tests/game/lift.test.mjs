@@ -1,4 +1,4 @@
-// Watching a raise (src/game/lift.js): the pace, the clip of a raise action (the end
+// Watching a raise (src/game/lift.ts): the pace, the clip of a raise action (the end
 // the engine's choice stands it on, the same tip as the hand's drag), and the seam for
 // the kubbs the engine raises itself, which has none to give until the engine hands
 // them out.
@@ -11,11 +11,11 @@ import {
   settledClips,
   liftKubb,
   tune,
-} from "../../src/game/lift.js";
-import { tiltItem } from "../../src/game/raise-touch.js";
-import { poseItem } from "../../src/game/scenes.js";
-import { Engine } from "../../src/engine/index.js";
-import { terrainView } from "../../src/render/terrain.js";
+} from "../../src/game/lift.ts";
+import { tiltItem } from "../../src/game/raise-touch.ts";
+import { poseItem } from "../../src/game/scenes.ts";
+import { Engine } from "../../src/engine/index.ts";
+import { terrainView } from "../../src/render/terrain.ts";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
 
 test("half a second a kubb, quicker when there are many, the whole raise 4 s at most", () => {

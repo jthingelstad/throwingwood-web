@@ -7,11 +7,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { Engine } from "../../src/engine/index.js";
+import { Engine } from "../../src/engine/index.ts";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
-import { arcInAir } from "../../src/render/world.js";
-import { spinAmount } from "../../src/render/scenes.js";
-import { platePicture, plateWords } from "../../src/game/tray.js";
+import { arcInAir } from "../../src/render/world.ts";
+import { spinAmount } from "../../src/render/scenes.ts";
+import { platePicture, plateWords } from "../../src/game/tray.ts";
 
 const ADVANTAGE = fs.readFileSync("tests/fixtures/snap-advantage.json", "utf8");
 
@@ -123,7 +123,7 @@ test("the ARC plate's picture of a drive falls into the kubb; a lob rises", asyn
 });
 
 test("the meter at a drive: the power band far round, short of the overpowered zone, never past 12 o'clock", async () => {
-  const { overFrom } = await import("../../src/render/dial.js");
+  const { overFrom } = await import("../../src/render/dial.ts");
   for (const [d, floor] of [
     [4, false],
     [4, true],

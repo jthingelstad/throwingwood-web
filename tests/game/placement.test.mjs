@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { modePlace, onLine } from "../../src/game/placement.js";
+import { modePlace, onLine } from "../../src/game/placement.ts";
 
 const free = [
   { x0: -2, y0: 0, x1: -1, y1: 0 },

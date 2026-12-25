@@ -1,6 +1,6 @@
 // The game's service worker (docs/CLIENT.md "Installed and offline"): what lets
 // play.throwingwood.com be installed and play with no network. tools/build.mjs writes
-// it to dist/sw.js with BUILD filled in (src/site/pwa.mjs swSource); public/js/pwa.js
+// it to dist/sw.js with BUILD filled in (src/site/pwa.ts swSource); public/js/pwa.js
 // registers it, on the game's host only.
 //
 // One cache per build, "kubb-<version>", filled whole at install with the game's
@@ -15,18 +15,18 @@
 //                           deployed game; the cached page when the network fails or
 //                           is slower than BUILD.networkMs. /p/<code> is the pitch
 //                           page; solo and watch play offline, a shared pitch says
-//                           it needs the internet (src/main.js).
+//                           it needs the internet (src/main.ts).
 //   a cached file           from the cache
 //   an emote's art          from ART_CACHE, kept across deploys
 //   anything else           the network (the api, the pitch server,
-//                           version.json for src/net/freshness.js, this file)
+//                           version.json for src/net/freshness.ts, this file)
 const BUILD = /* BUILD */ null;
 const CACHE = `kubb-${BUILD.version}`;
 const PITCH = /^\/p\/[2-9a-hjkmnp-z]{8,24}\/?$/;
 // The emotes' art (docs/EMOTES.md "Kept on the device"): a content-addressed animation,
 // sound or still is kept in a cache of its own that outlives deploys, fetched once and
 // again only when its art changes (a new name). The page prunes it to what the catalog
-// names (src/net/preload.js pruneArt).
+// names (src/net/preload.ts pruneArt).
 const ART_CACHE = "emotes-v1";
 const KEPT_ART =
   /^\/art\/emotes\/(animations|sounds|stills)\/[a-z0-9-]+\.[0-9a-f]{12}\.(png|wav)$/;
@@ -57,7 +57,7 @@ async function plain(response) {
   });
 }
 
-// The first 16 hex digits of a file's SHA-256, as src/site/pwa.mjs writes them.
+// The first 16 hex digits of a file's SHA-256, as src/site/pwa.ts writes them.
 async function sum(bytes) {
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
   return [...digest.slice(0, 8)]
@@ -219,9 +219,9 @@ async function cachedFile(request) {
   return response;
 }
 
-// An avatar or badge icon (src/ui/art.js) not in the cache: from the network, kept for
+// An avatar or badge icon (src/ui/art.ts) not in the cache: from the network, kept for
 // this build (so cache first from then on); with no network, the same picture at any
-// size already kept, the install's 128 px avatars first (src/site/pwa.mjs precacheFiles).
+// size already kept, the install's 128 px avatars first (src/site/pwa.ts precacheFiles).
 const ART_SIZES = ["128", "64", "256", "512"];
 
 async function artFile(cache, request, path) {
@@ -256,7 +256,7 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(cachedFile(request));
 });
 
-// Follow a pitch (src/net/web-push.js, backend/api/webpush.mjs): the api's push is
+// Follow a pitch (src/net/web-push.ts, backend/api/webpush.ts): the api's push is
 // `{ title, body, pitch }`. Every push shows a notification (the browser asks it of
 // a subscription made `userVisibleOnly`), one a pitch, a newer one in its place.
 // Tapping it opens the pitch, or brings forward a window already on it.

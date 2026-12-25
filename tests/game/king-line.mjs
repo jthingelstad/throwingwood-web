@@ -6,13 +6,13 @@
 // offered (the circle and the stance never touched), the computer's its own. Shared by
 // tests/engine/king-line.test.mjs (the scripted turns) and
 // tests/game/king-line-client.test.mjs (a position to adopt in the page).
-import { Engine } from "../../src/engine/index.js";
+import { Engine } from "../../src/engine/index.ts";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
 
 export const START = { year: 2026, month: 12, day: 2, hour: 10, min: 0 };
 
-// A solo match as the page starts one (src/main.js play): the person is Team A and
-// throws first, the computer Team B; PLAY NOW's options (src/ui/cards.js FIRST_MATCH)
+// A solo match as the page starts one (src/main.ts play): the person is Team A and
+// throws first, the computer Team B; PLAY NOW's options (src/ui/cards.ts FIRST_MATCH)
 // but the throw to go, which the browser tests leave out.
 export const matchOptions = ({
   seed,

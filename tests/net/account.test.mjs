@@ -1,4 +1,4 @@
-// Accounts' api client (src/net/account.js), against a fake api: the contract's routes,
+// Accounts' api client (src/net/account.ts), against a fake api: the contract's routes,
 // methods and bodies, the cookie carried on the page's own origin, the sheet's rule
 // that SEND stays off until the address looks right and the check passed. No age
 // question (Jamie, 2026-12-11): start never sends over13.
@@ -14,8 +14,8 @@ import {
   madeNow,
   validCode,
   validEmail,
-} from "../../src/net/account.js";
-import { startCounts } from "../../src/net/counts.js";
+} from "../../src/net/account.ts";
+import { startCounts } from "../../src/net/counts.ts";
 
 test("SEND stays off until the address looks right and the check passed", () => {
   const ok = { email: "player@example.com", turnstile: "tok" };

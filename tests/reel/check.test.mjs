@@ -1,12 +1,12 @@
-// The renderer's check of a shared match against the computer (backend/reels/check.mjs,
+// The renderer's check of a shared match against the computer (backend/reels/check.ts,
 // backend/api/API.md "share") on a real match: a short club game played the way the
 // iPhone's solo game plays it (tools/solo-match.mjs), then changed one way at a time.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Engine } from "../../src/engine/index.js";
-import { useRoomEngine } from "../../src/net/lobby.js";
-import { checkShare } from "../../backend/reels/check.mjs";
-import { checkHandler } from "../../backend/reels/handler.mjs";
+import { Engine } from "../../src/engine/index.ts";
+import { useRoomEngine } from "../../src/net/lobby.ts";
+import { checkShare } from "../../backend/reels/check.ts";
+import { checkHandler } from "../../backend/reels/handler.ts";
 import {
   sources,
   ENGINE,

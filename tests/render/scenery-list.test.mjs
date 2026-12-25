@@ -1,11 +1,11 @@
-// The scenery list (src/render/scenery-list.js) is the file the iPhone app holds its
+// The scenery list (src/render/scenery-list.ts) is the file the iPhone app holds its
 // Swift scenery to: tests/fixtures/scenery.json. A change to where something stands
 // is made in the scene's file, then `UPDATE_SCENERY=1 node --test
 // tests/render/scenery-list.test.mjs` writes the file again, and the app copies it.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { sceneryList } from "../../src/render/scenery-list.js";
+import { sceneryList } from "../../src/render/scenery-list.ts";
 
 const file = new URL("../fixtures/scenery.json", import.meta.url);
 

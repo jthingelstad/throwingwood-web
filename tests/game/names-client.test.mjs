@@ -19,7 +19,7 @@ import {
   lobbyOptions,
 } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
-import { makePitchCode } from "../../src/net/pitch-client.js";
+import { makePitchCode } from "../../src/net/pitch-client.ts";
 
 // The forgery Codex found: the replay fixture's last snapshot with only the saved
 // game's side A name changed; its options keep the generated names.
@@ -279,7 +279,7 @@ browserTest(
 
 // Since engine 3.0 names.check({ snap }) takes any name of a typed name's shape
 // ("Riverside"), so a typed name in a start's snapshot must also be one of the header's
-// players, which the pitch server checked (src/net/pitch.js snapAllowed). Open from 3.0
+// players, which the pitch server checked (src/net/pitch.ts snapAllowed). Open from 3.0
 // until web 3.2.1; it was hidden while this test was pinned to engine 1.13.
 browserTest(
   "a start whose names the server cannot read but whose snapshot holds a typed one is not shown",

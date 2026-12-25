@@ -1,4 +1,4 @@
-// Emote sounds (src/game/emote-sound.js, the sound index in src/net/emotes.js,
+// Emote sounds (src/game/emote-sound.ts, the sound index in src/net/emotes.ts,
 // docs/EMOTES.md "Sound"): the index read and checked against the catalog, each WAV
 // checked against the index, the players' emotes at full volume and the crowd's at half,
 // one crowd sound at a time, a newer emote at a place taking its sound with a 12 ms fade,
@@ -12,15 +12,15 @@ import {
   createEmoteCatalog,
   readCatalog,
   readSoundIndex,
-} from "../../src/net/emotes.js";
+} from "../../src/net/emotes.ts";
 import {
   EmoteSounds,
   emoteSoundTune,
   emoteVolume,
-} from "../../src/game/emote-sound.js";
+} from "../../src/game/emote-sound.ts";
 import { fakeDom } from "../ui/fake-dom.mjs";
-import { EmoteBar, EmotePlaces, mostUsedSection } from "../../src/ui/emotes.js";
-import { openLockerTab } from "../../src/ui/look/locker.jsx";
+import { EmoteBar, EmotePlaces, mostUsedSection } from "../../src/ui/emotes.ts";
+import { openLockerTab } from "../../src/ui/look/locker.tsx";
 
 fakeDom();
 document.addEventListener ??= () => {};

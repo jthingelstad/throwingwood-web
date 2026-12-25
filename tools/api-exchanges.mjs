@@ -15,27 +15,27 @@
 //   node tools/contract.mjs write    writes the file with the words contract
 import crypto from "node:crypto";
 import { syncBuiltinESMExports } from "node:module";
-import { ROUTES, createApi } from "../backend/api/core.mjs";
-import { memoryStore } from "../backend/api/memory-store.mjs";
-import { memoryAccountsStore } from "../backend/api/accounts-store.mjs";
-import { ACCOUNT_ROUTES } from "../backend/api/accounts.mjs";
-import { fakePlaces } from "../backend/api/accounts-services.mjs";
+import { ROUTES, createApi } from "../backend/api/core.ts";
+import { memoryStore } from "../backend/api/memory-store.ts";
+import { memoryAccountsStore } from "../backend/api/accounts-store.ts";
+import { ACCOUNT_ROUTES } from "../backend/api/accounts.ts";
+import { fakePlaces } from "../backend/api/accounts-services.ts";
 import {
   makerCommitment,
   makerProof,
   socialRoute,
-} from "../backend/api/social.mjs";
-import { seatCommitment, seatProof } from "../backend/api/badges.mjs";
-import { sign } from "../backend/api/push.mjs";
-import { grantModes } from "../backend/api/modes-flag.mjs";
+} from "../backend/api/social.ts";
+import { seatCommitment, seatProof } from "../backend/api/badges.ts";
+import { sign } from "../backend/api/push.ts";
+import { grantModes } from "../backend/api/modes-flag.ts";
 import { modePolicy } from "../backend/pitch-server/mode-policy.mjs";
 import { VARIANTS } from "../backend/pitch-server/variants.mjs";
-import { memoryRecords } from "../backend/api/records.mjs";
+import { memoryRecords } from "../backend/api/records.ts";
 import { NAMES } from "../backend/pitch-server/names.mjs";
 
 // ---------- the routes ----------
 
-// The templates social.mjs answers (socialRoute); a dynamic segment is `{code}` or
+// The templates social.ts answers (socialRoute); a dynamic segment is `{code}` or
 // `{tag}`. Each is held to socialRoute below, so a template that no longer resolves
 // fails the import.
 const SOCIAL_TEMPLATES = [
@@ -68,9 +68,7 @@ function socialKeys() {
   for (const [method, template] of SOCIAL_TEMPLATES) {
     const route = socialRoute(filled(template));
     if (!route || !route.methods.includes(method))
-      throw new Error(
-        `${method} ${template} is not a route social.mjs answers`,
-      );
+      throw new Error(`${method} ${template} is not a route social.ts answers`);
     listed.set(template, [...(listed.get(template) ?? []), method]);
   }
   // and every method each of them takes is listed
@@ -138,9 +136,9 @@ function seeded(seed) {
 }
 
 // Some modules draw from node:crypto (or Math.random) directly, with no option to give
-// them a source: a pitch's code and PIN salt (social.mjs), a tag (tags.mjs), a page of
-// the list (pitch-list.mjs), a record's key (records.mjs), a ttl's jitter
-// (push-receiver.mjs). While recording, node:crypto's randomInt, randomBytes and
+// them a source: a pitch's code and PIN salt (social.ts), a tag (tags.ts), a page of
+// the list (pitch-list.ts), a record's key (records.ts), a ttl's jitter
+// (push-receiver.ts). While recording, node:crypto's randomInt, randomBytes and
 // randomUUID and Math.random draw from the seeded stream (syncBuiltinESMExports carries
 // the change to every module's named import), and are put back after.
 async function withSeededCrypto(rng, run) {
@@ -193,7 +191,7 @@ const GIFT = Object.freeze({
   until: new Date(T0 + 3 * DAY).toISOString(),
   who: "existing",
 });
-// the engine's jobs (badges.mjs runBadges), faked: every match is a person on A1
+// the engine's jobs (badges.ts runBadges), faked: every match is a person on A1
 // against a bot, won by A at the king
 function runBadges(job) {
   if (job.facts) {
@@ -247,7 +245,7 @@ function runBadges(job) {
   };
 }
 
-// Apple's service (apple-provider.mjs), a stub: no keys, no network. A flow's identity
+// Apple's service (apple-provider.ts), a stub: no keys, no network. A flow's identity
 // token says who the stub verifies ("apple-<who>"); sealing is plain base64url JSON.
 function appleStub(now) {
   const enc = (v) => Buffer.from(JSON.stringify(v)).toString("base64url");
@@ -525,7 +523,7 @@ function world(rng) {
       text: m.text,
     };
   };
-  // the recovery code in the last mail (account-recovery.mjs)
+  // the recovery code in the last mail (account-recovery.ts)
   const lastRecoveryCode = () =>
     /recovery code is (\d{6})/.exec(mails.at(-1).text)[1];
   // the verifications the pushes asked for, run as the push function would
@@ -552,7 +550,7 @@ function world(rng) {
 const ABOUT =
   "Every route the Throwing Wood api answers (backend/api/API.md), each with at least one " +
   "request that succeeds and its main refusals, recorded by running the api's own handlers " +
-  "(backend/api/core.mjs) over in-memory stores and stubbed outside services, in one " +
+  "(backend/api/core.ts) over in-memory stores and stubbed outside services, in one " +
   'made-up world with a fixed clock (tools/api-exchanges.mjs; contract/README.md "Api ' +
   'exchanges"). Each exchange stands alone: `request` is exactly what a client sends ' +
   "(method, path, query, the headers that matter, the body), cookies included as an earlier " +

@@ -1,10 +1,10 @@
-// The timed release trial (src/game/timed.js): the pull, the let-go that starts the
+// The timed release trial (src/game/timed.ts): the pull, the let-go that starts the
 // sweep, the tap that sets the release, and the touch samples the engine takes
 // unchanged (session/touch.lua) on the newest engine.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { Engine } from "../../src/engine/index.js";
+import { Engine } from "../../src/engine/index.ts";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
 import {
   beginTimed,
@@ -15,7 +15,7 @@ import {
   timedSamples,
   timedTune,
   trackTimed,
-} from "../../src/game/timed.js";
+} from "../../src/game/timed.ts";
 
 // Pinned copies of these cases also drive the Apple and Playdate tests.
 // Times are measured from the start of the swing to the judged press.
@@ -125,7 +125,7 @@ test("3.2 takes the samples unchanged: EARLY pulls right, LATE pulls left, ON TI
 test("another member's live check takes a timed throw", async () => {
   const { engine: thrower } = await import("../net/room-engine.mjs");
   const { ENGINE, lineup, matchOptions, announce } =
-    await import("../../src/net/lobby.js");
+    await import("../../src/net/lobby.ts");
   const checker = await Engine.create({ sources: bundleLua() });
   const me = announce([ENGINE]);
   const members = [

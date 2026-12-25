@@ -4,7 +4,7 @@
 // went (found by playing a shared match, 2026-12-25).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Game } from "../../src/game/game.js";
+import { Game } from "../../src/game/game.ts";
 
 test("a new header height keeps the picture; a new window size sizes the canvas", (t) => {
   const kept = {

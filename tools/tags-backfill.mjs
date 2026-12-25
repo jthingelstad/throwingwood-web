@@ -13,7 +13,7 @@
 // The pure part (backfillTags) is tested in tests/api/tags-backfill.test.mjs.
 import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { isRecord } from "../backend/api/social.mjs";
+import { isRecord } from "../backend/api/social.ts";
 import {
   createTags,
   deviceGameTarget,
@@ -21,7 +21,7 @@ import {
   pitchGameTarget,
   pitchTarget,
   playerTarget,
-} from "../backend/api/tags.mjs";
+} from "../backend/api/tags.ts";
 
 const GAME = /^game#\d+$/;
 const DEVICE = "match#device#";
@@ -156,7 +156,7 @@ async function main(argv) {
   const { STSClient, GetCallerIdentityCommand } =
     await import("@aws-sdk/client-sts");
   const { dynamoAccountsStore } =
-    await import("../backend/api/accounts-store.mjs");
+    await import("../backend/api/accounts-store.ts");
   const config = JSON.parse(await fs.readFile("infra/deployment.json", "utf8"));
   const settings = { region: config.region, maxAttempts: 5 };
   const identity = await new STSClient(settings).send(

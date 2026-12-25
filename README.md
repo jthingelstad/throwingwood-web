@@ -39,7 +39,7 @@ On throwingwood.com (a game path there answers 301 to play.):
 | Path                                                                   | What                                                                                |
 | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | `/`                                                                    | The landing page: what the game is, every platform, the nine scenes, the newsletter |
-| `/ios/`                                                                | The iPhone, iPad, Apple TV and Vision Pro apps (src/site/site.mjs)                  |
+| `/ios/`                                                                | The iPhone, iPad, Apple TV and Vision Pro apps (src/site/site.ts)                   |
 | `/playdate/`                                                           | The Playdate game                                                                   |
 | `/engine/`                                                             | The Kubb Engine                                                                     |
 | `/kubb/`, `/throw/`, `/play-together/`, `/scenes/`, `/faq/`, `/press/` | Reading pages in Markdown (`content/`)                                              |
@@ -53,9 +53,9 @@ Finished games offer **Pitchside stats** on their score sheet. You can also open
 completed standard-rules `.pkn` or `.txt` file directly in the [web report](https://throwingwood.com/pitchside/stats/).
 The browser computes team comparisons, player statistics and turn summaries locally.
 
-Every page is in `src/site/`: the landing pages and the game's home in `landing.mjs`,
-rules, privacy, support and the game pages in `pages.mjs`, the Markdown pages from
-`content/` through `markdown.mjs`. A path without its trailing slash
+Every page is in `src/site/`: the landing pages and the game's home in `landing.ts`,
+rules, privacy, support and the game pages in `pages.ts`, the Markdown pages from
+`content/` through `markdown.ts`. A path without its trailing slash
 redirects to it (`infra/viewer-request.js`). The landing pages' pictures are real
 captures in `public/landing/` (WebP; each `<img>` takes its size from the file).
 

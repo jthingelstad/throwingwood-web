@@ -1,4 +1,4 @@
-// Names on a shared pitch in 2.1 (src/net/pitch-names.js; the engine's docs/NAMES.md
+// Names on a shared pitch in 2.1 (src/net/pitch-names.ts; the engine's docs/NAMES.md
 // section 12): a name with a themed word (engine 2.1.0) goes onto a pitch only once it
 // is open and every member's engine has the themes. A pitch's own name rides in the
 // document's top-level `pitchName`, kept by the engine's reducers, shown only when the
@@ -14,8 +14,8 @@ import {
   lobbyOf,
   setOptions,
   joinTeam,
-} from "../../src/net/lobby.js";
-import { Names } from "../../src/game/names.js";
+} from "../../src/net/lobby.ts";
+import { Names } from "../../src/game/names.ts";
 import {
   checkedLineup,
   lineupFor,
@@ -27,8 +27,8 @@ import {
   themedEngine,
   typedSafe,
   withPitchName,
-} from "../../src/net/pitch-names.js";
-import { Pitch } from "../../src/net/pitch.js";
+} from "../../src/net/pitch-names.ts";
+import { Pitch } from "../../src/net/pitch.ts";
 
 let n = 1;
 const names = new Names(engine, { seed: () => n++ });
@@ -252,8 +252,8 @@ test("START keeps a typed name the engine passed on its member, on a 3.0 match",
 // Codex on #408: before 3.0's record the pitch server does not judge pitchTag, so the
 // lobby's title takes the document's tag only in its one form, never other text.
 test("the lobby's tag is a tag or nothing: other text in pitchTag never titles a pitch", async () => {
-  const { Pitch } = await import("../../src/net/pitch.js");
-  const social = await import("../../src/net/social.js");
+  const { Pitch } = await import("../../src/net/pitch.ts");
+  const social = await import("../../src/net/social.ts");
   social.resetSocial();
   await social.startSocial({
     fetch: null,

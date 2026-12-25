@@ -6,7 +6,7 @@
 // strokes; low on the other half of the screen aims and low on the meter's half strokes.
 // Since web 3.1.15 no press on the pitch throws on touch: THROW is the button (Jamie,
 // 2026-12-14: "I do not like the swipe down to start a throw at all").
-// src/game/target-ring.js, Game.down; the iPhone app's TargetRingTests.
+// src/game/target-ring.ts, Game.down; the iPhone app's TargetRingTests.
 // Skipped with a notice when Playwright's Chromium is not installed.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";

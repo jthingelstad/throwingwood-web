@@ -1,7 +1,7 @@
 // What stands over the pitch in a shared match, in real browsers: the line that says who is
 // away, and the faces of who watches, clear of the header, the throw's steps, the watch
 // view's button and each other, on a phone upright and on its side and on a wide screen
-// (src/ui/watchers-row.js, .net in src/styles/game/). Skipped with a notice when
+// (src/ui/watchers-row.ts, .net in src/styles/game/). Skipped with a notice when
 // Playwright's Chromium is not installed.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -9,7 +9,7 @@ import fs from "node:fs";
 import { chromium } from "playwright";
 import { serve, VIEWPORTS, played, signedOutAsk, sit } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
-import { makePitchCode } from "../../src/net/pitch-client.js";
+import { makePitchCode } from "../../src/net/pitch-client.ts";
 
 let available = false;
 try {

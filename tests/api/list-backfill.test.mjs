@@ -3,7 +3,7 @@
 // one pulled up, nothing written on a dry run, the same rows when run again.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { memoryAccountsStore } from "../../backend/api/accounts-store.mjs";
+import { memoryAccountsStore } from "../../backend/api/accounts-store.ts";
 import { backfillList } from "../../tools/list-backfill.mjs";
 
 const T0 = Date.UTC(2026, 11, 11, 18, 0, 0);

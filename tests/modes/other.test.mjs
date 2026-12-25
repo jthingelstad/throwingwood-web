@@ -1,4 +1,4 @@
-// "Play something else" (src/modes/other.js) and the pitch's `move` frame (PROTOCOL.md
+// "Play something else" (src/modes/other.ts) and the pitch's `move` frame (PROTOCOL.md
 // section 5): the client's half, on a socket of the test's own.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -7,9 +7,9 @@ import {
   movedAgain,
   moveEveryone,
   openOther,
-} from "../../src/modes/other.js";
+} from "../../src/modes/other.ts";
 import { fakeDom } from "../ui/fake-dom.mjs";
-import { PitchClient } from "../../src/net/pitch-client.js";
+import { PitchClient } from "../../src/net/pitch-client.ts";
 
 const api = (code, asked = []) => ({
   asked,

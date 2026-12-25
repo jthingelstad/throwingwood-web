@@ -6,10 +6,10 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { chromium } from "playwright";
-import { message } from "../../src/game/messages.js";
-import { saveOf } from "../../src/game/solo-save.js";
-import { handBox } from "../../src/render/throw-hand.js";
-import { makePitchCode } from "../../src/net/pitch-client.js";
+import { message } from "../../src/game/messages.ts";
+import { saveOf } from "../../src/game/solo-save.ts";
+import { handBox } from "../../src/render/throw-hand.ts";
+import { makePitchCode } from "../../src/net/pitch-client.ts";
 import {
   serve,
   VIEWPORTS,

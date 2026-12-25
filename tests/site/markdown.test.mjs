@@ -10,11 +10,11 @@ import {
   parse,
   render,
   wordsFor,
-} from "../../src/site/markdown.mjs";
-import { llmsTxt } from "../../src/site/llms.mjs";
-import { lessonHref } from "../../src/game/hand.js";
-import { PAGES } from "../../src/site/pages.mjs";
-import { PLAY_ORIGIN } from "../../src/site/site.mjs";
+} from "../../src/site/markdown.ts";
+import { llmsTxt } from "../../src/site/llms.ts";
+import { lessonHref } from "../../src/game/hand.ts";
+import { PAGES } from "../../src/site/pages.ts";
+import { PLAY_ORIGIN } from "../../src/site/site.ts";
 import { contentType } from "../../tools/delivery-plan.mjs";
 
 test("markdown: the blocks the site uses", () => {

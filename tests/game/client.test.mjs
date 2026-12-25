@@ -21,16 +21,16 @@ import {
   skipBadgeMoment,
   openScoreSheet,
 } from "./browser.mjs";
-import { linearGeometry } from "../../src/render/linear.js";
-import { tune as layoutTune } from "../../src/game/layout.js";
+import { linearGeometry } from "../../src/render/linear.ts";
+import { tune as layoutTune } from "../../src/game/layout.ts";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
-import { Engine } from "../../src/engine/index.js";
+import { Engine } from "../../src/engine/index.ts";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
 import { replayReport } from "../../tools/reports.mjs";
-import { paintProblem } from "../../src/net/paint.js";
+import { paintProblem } from "../../src/net/paint.ts";
 
 // The local api's kept records under `prefix` ("reports/", "games/browser/"), oldest
-// first and read afresh on every look: [{ key, text }] (backend/api/records.mjs keys).
+// first and read afresh on every look: [{ key, text }] (backend/api/records.ts keys).
 const keptUnder = (server, prefix) => ({
   get kept() {
     return [...server.api.records.kept]
@@ -491,7 +491,7 @@ browserTest(
   },
 );
 
-// Raising (src/game/auto-raise.js): the panel, MENU's row and the game's
+// Raising (src/game/auto-raise.ts): the panel, MENU's row and the game's
 // frame together. A raise is stood in for the engine's (a match takes a
 // minute to reach one): `need` as the engine gives it, and game.raise
 // recording what it was asked. The timing itself is auto-raise.test.mjs's, and the
@@ -597,7 +597,7 @@ browserTest(
   },
 );
 
-// Touch the kubb to raise it (src/game/raise-touch.js): a raise need staged with
+// Touch the kubb to raise it (src/game/raise-touch.ts): a raise need staged with
 // the engine's shape (session.lua raiseInfo: two ends 11 cm out along the kubb,
 // end 1 first, as core/raising.lua footprints; compared with the engine's own in
 // the test after this one), drawn with the real raise camera and projection, and
@@ -1705,7 +1705,7 @@ browserTest("a press on the knob starts the ring down on its own", async () => {
 });
 
 // The corner's plates (practice's BATONS | KUBBS and RESET, the watch view's tray) are no
-// wider than layout.js reserves for them (cornerRow) and keep apart from the strip and
+// wider than layout.ts reserves for them (cornerRow) and keep apart from the strip and
 // the rail (web 3.1.8: the rail replaced the meter's room).
 browserTest(
   "the corner's plates fit the room the strip and the rail leave them",
@@ -2233,7 +2233,7 @@ browserTest(
           null,
           { timeout: 2000 },
         );
-      // Enter is MENU's once a player went to it with Tab, else the throw's (game-input.js)
+      // Enter is MENU's once a player went to it with Tab, else the throw's (game-input.ts)
       for (let i = 0; i < 20 && (await focused()) !== "menu"; i++)
         await page.keyboard.press("Tab");
       assert.equal(await focused(), "menu");
@@ -3014,7 +3014,7 @@ browserTest(
     await skipBadgeMoment(page);
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    // reloading mid-match asks first (src/game/leave-guard.js): the test says leave
+    // reloading mid-match asks first (src/game/leave-guard.ts): the test says leave
     let asked = 0;
     page.on("dialog", (d) => {
       if (d.type() !== "beforeunload") return;

@@ -1,9 +1,9 @@
-// Build dist/: the files in public/, the game client bundled from src/main.js,
+// Build dist/: the files in public/, the game client bundled from src/main.ts,
 // wasmoon's WebAssembly Lua VM, the Lua sources (tools/lua-bundle.mjs), the
 // pages from src/site/, and the files written from them (sitemap.xml,
 // robots.txt, llms.txt, .well-known/security.txt, revision.json, version.json, versions.json,
 // names-words.json, look.json, badges.json, and the installed game's manifest.webmanifest and sw.js:
-// src/site/pwa.mjs).
+// src/site/pwa.ts).
 //
 // names-words.json is the newest vendored engine's own names.words answer (its hash is
 // the engine's), for the Apple apps to give their engines (names.extend, docs/VERSIONS.md
@@ -12,11 +12,11 @@
 // badges.json is that engine's badges.list with src/badges/badges-over.json laid over it
 // (tools/badges-list.mjs, docs/VERSIONS.md "/badges.json").
 //
-// version.json is the release (src/site/release.js): the web game's version
+// version.json is the release (src/site/release.ts): the web game's version
 // (package.json), the web commit (GITHUB_SHA in CI, else git rev-parse HEAD)
 // and the vendored kubb-engine's version. The pages carry the
 // same object as config.release; the client asks for version.json to tell a
-// player when a newer deploy is out (src/net/freshness.js).
+// player when a newer deploy is out (src/net/freshness.ts).
 //
 //   node tools/build.mjs                          local, preview and CI checks
 //   KUBB_PRODUCTION=true node tools/build.mjs     the deploy build
@@ -24,7 +24,7 @@
 // Everything under dist/assets/ carries a content hash in its name and is
 // cached for a year; the pages name those files, so a page always loads the
 // client it was built with. The deploy build differs in two ways: the pitch
-// server's address is the production one (PITCH_URL in src/site/site.mjs) and
+// server's address is the production one (PITCH_URL in src/site/site.ts) and
 // the pages load Tinylytics (once its site id is set, and only on the
 // production host).
 //
@@ -36,14 +36,14 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
-import { PAGES } from "../src/site/pages.mjs";
-import { gamePage, setPreloads, setStylesheets } from "../src/site/layout.mjs";
+import { PAGES } from "../src/site/pages.ts";
+import { gamePage, setPreloads, setStylesheets } from "../src/site/layout.ts";
 import { piecesData } from "./pieces.mjs";
-import { makeRelease } from "../src/site/release.js";
-import { versionsFile } from "../src/site/versions.mjs";
-import { Engine } from "../src/engine/index.js";
+import { makeRelease } from "../src/site/release.ts";
+import { versionsFile } from "../src/site/versions.ts";
+import { Engine } from "../src/engine/index.ts";
 import { bundleFile, clientEngines, modesEngine } from "./lua-bundle.mjs";
-import { NOT_OPEN } from "../src/modes/index.js";
+import { NOT_OPEN } from "../src/modes/index.ts";
 import { ASSET_LOADERS, JSX } from "./jsx.mjs";
 import { liveEngines } from "./vendor.mjs";
 import { NAMES_WORDS_PATH, engineWords, wordsText } from "./names-words.mjs";
@@ -55,11 +55,11 @@ import {
   manifest,
   precacheFiles,
   swSource,
-} from "../src/site/pwa.mjs";
+} from "../src/site/pwa.ts";
 import { associationKey } from "./delivery-plan.mjs";
-import { robotsTxt, playRobotsTxt, PLAY_ROBOTS } from "../src/site/robots.mjs";
-import { SECURITY_TXT_PATH, securityTxt } from "../src/site/security-txt.mjs";
-import { llmsTxt } from "../src/site/llms.mjs";
+import { robotsTxt, playRobotsTxt, PLAY_ROBOTS } from "../src/site/robots.ts";
+import { SECURITY_TXT_PATH, securityTxt } from "../src/site/security-txt.ts";
+import { llmsTxt } from "../src/site/llms.ts";
 import {
   API_URL,
   LOCAL_PITCH_URL,
@@ -69,10 +69,10 @@ import {
   PLAY_HOST,
   TURNSTILE_SCRIPT,
   turnstileKey,
-} from "../src/site/site.mjs";
+} from "../src/site/site.ts";
 import { wordFiles } from "./words.mjs";
 import { slimBundle } from "./lua-slim.mjs";
-import { COLLECTOR as COUNTS_COLLECTOR } from "../src/net/counts.js";
+import { COLLECTOR as COUNTS_COLLECTOR } from "../src/net/counts.ts";
 
 const git = (...args) => {
   try {
@@ -115,7 +115,7 @@ async function hashedAsset(from, name) {
   return `/${file}`;
 }
 
-// The release this build is (src/site/release.js): the label "0.8.0 (0.9.0)" is the
+// The release this build is (src/site/release.ts): the label "0.8.0 (0.9.0)" is the
 // app's version and the newest carried engine's; the older ones are only in its detail
 // ("Also plays 0.7.4").
 export function releaseOf(version, web, carried) {
@@ -127,7 +127,7 @@ export function releaseOf(version, web, carried) {
   });
 }
 
-// The page config's engines map (src/site/config.js): every carried engine's bundle
+// The page config's engines map (src/site/config.ts): every carried engine's bundle
 // (build/lua-sources-<mm>.json) as a hashed asset, by major.minor, newest first. The
 // newest keeps the asset name it always had; an older one's name carries its minor.
 // An older engine pinned live (vendor/engine.json, docs/ENGINES.md) is marked
@@ -204,7 +204,7 @@ export async function modeEngineConfig(
   return {
     version: vendored.version,
     luaUrl: await asset(file, "lua-sources-modes"),
-    // a deploy build opens only the modes that are ready (src/modes/index.js)
+    // a deploy build opens only the modes that are ready (src/modes/index.ts)
     ...(await told(
       map,
       modesIn(map).filter((id) => !(production && closed.includes(id))),
@@ -322,7 +322,7 @@ export function staticImports(outputs, entryPoint, { offline = false } = {}) {
       // The browser still loads modes on demand. An installed 4.x game
       // needs each lazy entry and the files its bundle references before
       // the first offline launch. Skip the development fixture loaders.
-      const mode = /^src\/modes\/[^/]+\/index\.js$/.test(
+      const mode = /^src\/modes\/[^/]+\/index\.ts$/.test(
         outputs[i.path]?.entryPoint ?? "",
       );
       if (
@@ -410,15 +410,15 @@ export async function buildSite({
   // file of its own, fetched when the mode is opened. What main needs from the start is
   // `assets.chunks`, which the pages preload and the installed game keeps.
   const paged = {
-    main: "src/main.js",
+    main: "src/main.ts",
     // the modes' development page (docs/MODES.md), never in the deploy build
-    ...(production ? {} : { modesDev: "src/modes/dev.js" }),
+    ...(production ? {} : { modesDev: "src/modes/dev.ts" }),
   };
   const workers = {
-    neighbours: "src/engine/neighbours-worker.js",
-    badges: "src/engine/badges-worker.js",
-    stats: "src/pitchside/view.js",
-    statsWorker: "src/pitchside/report-worker.js",
+    neighbours: "src/engine/neighbours-worker.ts",
+    badges: "src/engine/badges-worker.ts",
+    stats: "src/pitchside/view.ts",
+    statsWorker: "src/pitchside/report-worker.ts",
   };
   const entries = { ...paged, ...workers };
   const bundle = {
@@ -471,9 +471,9 @@ export async function buildSite({
   assets.words = Object.keys(outputs)
     .filter((file) => outputs[file].entryPoint?.startsWith("words:"))
     .map(urlOf);
-  assets.chunks = staticImports(outputs, "src/main.js").map(urlOf);
+  assets.chunks = staticImports(outputs, "src/main.ts").map(urlOf);
   if (stage4)
-    assets.offline = staticImports(outputs, "src/main.js", {
+    assets.offline = staticImports(outputs, "src/main.ts", {
       offline: true,
     }).map(urlOf);
 
@@ -522,7 +522,7 @@ export async function buildSite({
     wasmUrl: await hashedAsset("node_modules/wasmoon/dist/glue.wasm", "glue"),
     luaUrl: engines[newest].luaUrl,
     neighboursUrl: assets.neighbours,
-    // the badge moment's engine, off the page (src/engine/badges-host.js)
+    // the badge moment's engine, off the page (src/engine/badges-host.ts)
     badgesUrl: assets.badges,
     engine,
     engines,
@@ -536,15 +536,15 @@ export async function buildSite({
     // the game's HOME: the launcher at the game's host's root where it is live, else
     // the home page's ways to start
     home: gameBase(production) ? "/" : "/#play",
-    // the game's anonymous counts (src/net/counts.js, docs/ANALYTICS.md): the deploy
+    // the game's anonymous counts (src/net/counts.ts, docs/ANALYTICS.md): the deploy
     // build on the game's own host only, else null (every local build and test)
     counts: gameBase(production)
       ? { collector: COUNTS_COLLECTOR, host: PLAY_HOST }
       : null,
-    // the game's error reports (src/net/errors.js, API.md "report"): the deploy build
+    // the game's error reports (src/net/errors.ts, API.md "report"): the deploy build
     // on the game's own host only, else null (every local build and test)
     errors: gameBase(production) ? { host: PLAY_HOST } : null,
-    // the sign-in sheet's Turnstile check (accounts, src/net/turnstile.js): the real
+    // the sign-in sheet's Turnstile check (accounts, src/net/turnstile.ts): the real
     // site key in the deploy build, Cloudflare's always-pass test key in every other
     turnstile: { sitekey: turnstileKey(production), script: TURNSTILE_SCRIPT },
   };
@@ -573,7 +573,7 @@ export async function buildSite({
     );
   }
 
-  // The installed game (src/site/pwa.mjs): its manifest, then the service worker,
+  // The installed game (src/site/pwa.ts): its manifest, then the service worker,
   // whose version hashes the pages and every file it caches, so it is written last.
   await fs.writeFile(
     `dist${MANIFEST_PATH}`,
@@ -590,7 +590,7 @@ export async function buildSite({
 
   // The game's indexed page (practice) leaves the sitemap once the game has its own
   // host: throwingwood.com/practice/ answers 301, and play.throwingwood.com's robots.txt
-  // keeps every crawler off (robots.mjs PLAY_ROBOTS).
+  // keeps every crawler off (robots.ts PLAY_ROBOTS).
   const indexed = PAGES.filter(
     (page) => !page.noindex && !(page.game && config.gameBase),
   );

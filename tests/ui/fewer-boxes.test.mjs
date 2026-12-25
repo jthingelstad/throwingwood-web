@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import { styleSource } from "../../tools/styles.mjs";
 
 const landing = readFileSync(
-  new URL("../../src/site/landing.mjs", import.meta.url),
+  new URL("../../src/site/landing.ts", import.meta.url),
   "utf8",
 );
 const css = styleSource("game");
@@ -68,9 +68,9 @@ test("groups are rows with hairlines between them", () => {
 test("what you press keeps its outline", () => {
   // NEW PITCH is the one boxed control in Pick a pitch's row (web 3.0.14; Jamie,
   // 2026-12-11); since the tabs (web 3.1.1) your face, Sign in and the gear are the
-  // bars' own (src/ui/look/bars.jsx), drawn as the canvas draws them
+  // bars' own (src/ui/look/bars.tsx), drawn as the canvas draws them
   const bars = readFileSync(
-    new URL("../../src/ui/look/bars.jsx", import.meta.url),
+    new URL("../../src/ui/look/bars.tsx", import.meta.url),
     "utf8",
   );
   assert.match(bars, /data-test="home-settings"/);

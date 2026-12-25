@@ -1,5 +1,5 @@
 // "The king is in the way" in a real browser (engine 1.13.0's aim.kingInLine,
-// src/game/coach.js withKing, Hud.showCoach): a baton at a field kubb past the king,
+// src/game/coach.ts withKing, Hud.showCoach): a baton at a field kubb past the king,
 // from a match played in Node as the page plays it (tests/game/king-line.mjs), adopted
 // here. The words are not there while the offered aim is clear, come when STAND walks the
 // thrower onto the king's line (two fingers, or a sideways scroll, since web 1.26.0), stay
@@ -12,7 +12,7 @@ import fs from "node:fs";
 import { chromium } from "playwright";
 import { serve, open, adoptFixture, nextFrame } from "./browser.mjs";
 import { fieldBaton, stanceThroughKing } from "./king-line.mjs";
-import { KING_LINE } from "../../src/game/coach.js";
+import { KING_LINE } from "../../src/game/coach.ts";
 
 let available = false;
 try {
@@ -126,7 +126,7 @@ const stanceY = (page) =>
 
 // Walk the thrower to ground (x, y) as a player does since web 1.26.0 (STAND has no
 // plate): two fingers dragged on the pitch, or a sideways scroll and W/S with a mouse
-// (src/game/game.js twoFingers, standBy, wheel). A few strokes, each from where the
+// (src/game/game.ts twoFingers, standBy, wheel). A few strokes, each from where the
 // engine put the stance, so its clamps and the screen's scale are its own.
 async function standTo(page, x, y, { touch = false } = {}) {
   for (let i = 0; i < 4; i++) {
@@ -139,7 +139,7 @@ async function standTo(page, x, y, { touch = false } = {}) {
         const lineY = a.lineY ?? 0;
         const fwd = Math.max(lineY, a.forwardY ?? lineY);
         const limit = a.projectile === "kubb" && a.kidY == null ? lineY : fwd;
-        // stand-pad.js standSpan, as game.js standBy reads it
+        // stand-pad.ts standSpan, as game.ts standBy reads it
         const depth = limit + 0.6 - (lineY - (a.backMax ?? 3));
         const r = g.canvas.getBoundingClientRect();
         return {

@@ -1,4 +1,4 @@
-// The whole pitch in the thrower's view (the default since web 1.39.0, src/game/pitch-view.js) in a real
+// The whole pitch in the thrower's view (the default since web 1.39.0, src/game/pitch-view.ts) in a real
 // browser: practice drawn through the page's camera, a click anywhere on the pitch
 // aims there, a throw plays through the same camera, and ?view=off gives the engine's
 // camera back. Skipped with a notice when Chromium is not installed.

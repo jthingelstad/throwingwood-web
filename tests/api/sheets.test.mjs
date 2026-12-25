@@ -1,19 +1,19 @@
-// A game's score sheet (backend/api/sheets.mjs, API.md "A game's score sheet"): only a
+// A game's score sheet (backend/api/sheets.ts, API.md "A game's score sheet"): only a
 // game in the caller's own log; a one-device match from its own recording (its `file`,
 // or played again), a pitch's game from its kept replay through the reel function (a
 // stub here: tests/reel/sheet.test.mjs is the reel side, on the engine); kept on the
 // account after the first read; over the memory table and the DynamoDB one on a fake.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createApi } from "../../backend/api/core.mjs";
-import { memoryStore } from "../../backend/api/memory-store.mjs";
-import { memoryRecords, s3GameEraser } from "../../backend/api/records.mjs";
+import { createApi } from "../../backend/api/core.ts";
+import { memoryStore } from "../../backend/api/memory-store.ts";
+import { memoryRecords, s3GameEraser } from "../../backend/api/records.ts";
 import {
   dynamoAccountsStore,
   memoryAccountsStore,
-} from "../../backend/api/accounts-store.mjs";
-import { fakePlaces } from "../../backend/api/accounts-services.mjs";
-import { sign } from "../../backend/api/push.mjs";
+} from "../../backend/api/accounts-store.ts";
+import { fakePlaces } from "../../backend/api/accounts-services.ts";
+import { sign } from "../../backend/api/push.ts";
 import { NAMES } from "../../backend/pitch-server/names.mjs";
 import { fakeDynamo } from "./fake-dynamo.mjs";
 

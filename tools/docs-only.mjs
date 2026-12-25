@@ -28,7 +28,7 @@ export const isDocsOnly = (files) =>
     (f) =>
       f.endsWith(".md") &&
       !f.startsWith("vendor/") &&
-      // the reading pages' words (src/site/markdown.mjs): pages, never docs
+      // the reading pages' words (src/site/markdown.ts): pages, never docs
       !f.startsWith("content/") &&
       !READ_BY_TESTS.includes(f),
   );

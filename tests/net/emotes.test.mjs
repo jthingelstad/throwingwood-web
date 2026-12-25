@@ -1,4 +1,4 @@
-// Emotes on the web (src/net/emotes.js, src/ui/emotes.js, docs/EMOTES.md): the catalog
+// Emotes on the web (src/net/emotes.ts, src/ui/emotes.ts, docs/EMOTES.md): the catalog
 // as the page reads it (and the last good one kept), the favorites, the collection's
 // and the shop's order, where an emote plays, a replay's timing, the switch and the chips preview,
 // the pitch client's join and frames, and the Holler gone while emotes are on. The
@@ -27,12 +27,12 @@ import {
   replayEmotes,
   toggleFav,
   topUsed,
-} from "../../src/net/emotes.js";
-import { resetSocial, startSocial } from "../../src/net/social.js";
-import { PitchClient, REVISION_CARDS } from "../../src/net/pitch-client.js";
-import { SOCIAL, SOCIAL_NAMES } from "../../src/site/versions.mjs";
-import { Pitch } from "../../src/net/pitch.js";
-import { ReplayPlayer } from "../../src/replay/player.js";
+} from "../../src/net/emotes.ts";
+import { resetSocial, startSocial } from "../../src/net/social.ts";
+import { PitchClient, REVISION_CARDS } from "../../src/net/pitch-client.ts";
+import { SOCIAL, SOCIAL_NAMES } from "../../src/site/versions.ts";
+import { Pitch } from "../../src/net/pitch.ts";
+import { ReplayPlayer } from "../../src/replay/player.ts";
 import "./room-engine.mjs"; // the room engine the pitch asks
 
 // prefs read localStorage: a plain one for these tests

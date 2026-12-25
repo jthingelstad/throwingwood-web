@@ -1,8 +1,8 @@
 // tools/tags-backfill.mjs: what before tags gets its tag, once (API.md "Tags").
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { memoryAccountsStore } from "../../backend/api/accounts-store.mjs";
-import { createTags, pitchTarget } from "../../backend/api/tags.mjs";
+import { memoryAccountsStore } from "../../backend/api/accounts-store.ts";
+import { createTags, pitchTarget } from "../../backend/api/tags.ts";
 import { backfillTags, targetsOf } from "../../tools/tags-backfill.mjs";
 
 const NOW = 1_800_000_000_000;

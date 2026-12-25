@@ -1,4 +1,4 @@
-// The chip's picture (src/ui/chip-art.js): the files are the built ones, at the sizes
+// The chip's picture (src/ui/chip-art.ts): the files are the built ones, at the sizes
 // their names and index say, and no place asks for one smaller than it draws.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -10,7 +10,7 @@ import {
   chipArt,
   chipFiles,
   chipIcon,
-} from "../../src/ui/chip-art.js";
+} from "../../src/ui/chip-art.ts";
 
 const read = (path) =>
   readFileSync(new URL(`../../public${path}`, import.meta.url));

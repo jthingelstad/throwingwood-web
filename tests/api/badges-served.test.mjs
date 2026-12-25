@@ -1,4 +1,4 @@
-// The served badges the api counts (backend/api/badges.mjs, API.md "Badges"; the list is
+// The served badges the api counts (backend/api/badges.ts, API.md "Badges"; the list is
 // src/badges/badges-over.json): a count of pitches made and pitches played on; an event
 // on its days in US Central time (a late evening on the last day is the next day in UTC
 // and still counts); a first-N line taken once, atomically, never past N however many
@@ -9,13 +9,13 @@ import { test } from "node:test";
 import {
   dynamoAccountsStore,
   memoryAccountsStore,
-} from "../../backend/api/accounts-store.mjs";
+} from "../../backend/api/accounts-store.ts";
 import {
   SERVED,
   centralDay,
   createBadges,
   servedCount,
-} from "../../backend/api/badges.mjs";
+} from "../../backend/api/badges.ts";
 import { fakeDynamo } from "./fake-dynamo.mjs";
 
 const T0 = Date.UTC(2026, 11, 10, 18, 0, 0);

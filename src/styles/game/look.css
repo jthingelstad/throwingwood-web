@@ -1,4 +1,4 @@
-/* ---------- push navigation (src/ui/push.js; Jamie, 2026-12-11) ---------- */
+/* ---------- push navigation (src/ui/push.ts; Jamie, 2026-12-11) ---------- */
 /* A page off Pick a pitch slides in from the right while what was there moves left,
    and back out to the right: the View Transitions API, about 250 ms, ease-out. Where
    the browser has none, or reduced motion is asked for, the page just swaps. */
@@ -51,7 +51,7 @@
   }
 }
 
-/* Settings as a page off Pick a pitch (src/ui/settings.js openSettingsOver): the
+/* Settings as a page off Pick a pitch (src/ui/settings.ts openSettingsOver): the
    page's own head and paper, so the card's box goes */
 .card.settings.settings-in-page {
   width: auto;
@@ -131,7 +131,7 @@ dialog.opening {
 .opening.leaving {
   animation: opening-fade 0.3s ease-in-out forwards;
 }
-/* the game's preload (src/net/preload.js), a thin line under the words */
+/* the game's preload (src/net/preload.ts), a thin line under the words */
 .opening i {
   position: absolute;
   top: calc(52.6% + clamp(28px, 4.6dvh, 48px));
@@ -169,10 +169,10 @@ dialog.opening {
 }
 
 /* ---------- the tabs and the new look's parts (web 3.1.1; src/ui/look/) ----------
-   The game's home is five tabs (src/ui/look/shell.jsx): on a phone the top bar and the
-   game bar stay put and only the middle (.lk-host) scrolls; wide (src/ui/wide.js) one
+   The game's home is five tabs (src/ui/look/shell.tsx): on a phone the top bar and the
+   game bar stay put and only the middle (.lk-host) scrolls; wide (src/ui/wide.ts) one
    bar at the top carries the tabs in an ink pill. PLAY shows the Park at rest behind
-   the Backyard card. The parts (src/ui/look/parts.jsx) are the canvas's: 3 px ink
+   the Backyard card. The parts (src/ui/look/parts.tsx) are the canvas's: 3 px ink
    lines, hard ink shadows, Londrina Solid in the outlined "pop" for titles. */
 
 .lk-shell {
@@ -392,7 +392,7 @@ dialog.opening {
   color: var(--muted);
 }
 
-/* the gift card (web 3.2; src/ui/look/gift.jsx, the gift screen canvas): a paper card
+/* the gift card (web 3.2; src/ui/look/gift.tsx, the gift screen canvas): a paper card
    over the page dimmed with ink, a wood band in label type, the gift, LATER (quiet) and
    the one go button */
 .lk-gift-scrim {
@@ -1191,7 +1191,7 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
     4px 5px 0 var(--ink);
 }
 
-/* ---------- the tabs' pages (web 3.1.2; src/ui/look/page.jsx and the tabs) ----------
+/* ---------- the tabs' pages (web 3.1.2; src/ui/look/page.tsx and the tabs) ----------
    The canvas's GLocker, GBadges, GYou and GSettings boards and their wide WLocker,
    WBadges and WYou. A phone: the title on the sky, the paper under it with its top
    corners rounded over the sky, and only the paper scrolls. Wide: one paper panel that
@@ -1946,7 +1946,7 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
   background: var(--marigold);
   color: var(--ink);
 }
-/* the Shop (web 3.1.6, src/ui/look/shop.jsx): the emote is the picture, large on its
+/* the Shop (web 3.1.6, src/ui/look/shop.tsx): the emote is the picture, large on its
    bubble on the grass, its name and price short beneath; three a row on a phone,
    wider tiles filling the row on a wide screen. A tap opens its card. */
 .lk-locker-host {

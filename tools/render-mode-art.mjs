@@ -13,13 +13,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createCanvas } from "@napi-rs/canvas";
 import { format } from "prettier";
-import { makeBallpark } from "../src/modes/baseball/ballpark.js";
-import { PARK } from "../src/modes/baseball/paint.js";
-import { makeForge } from "../src/modes/power/forge.js";
-import { PowerFx } from "../src/modes/power/fx.js";
-import { makeSpeedway } from "../src/modes/speed/speedway.js";
-import { Stage } from "../src/render/scenes.js";
-import { setSpriteMaker } from "../src/render/glow.js";
+import { makeBallpark } from "../src/modes/baseball/ballpark.ts";
+import { PARK } from "../src/modes/baseball/paint.ts";
+import { makeForge } from "../src/modes/power/forge.ts";
+import { PowerFx } from "../src/modes/power/fx.ts";
+import { makeSpeedway } from "../src/modes/speed/speedway.ts";
+import { Stage } from "../src/render/scenes.ts";
+import { setSpriteMaker } from "../src/render/glow.ts";
 import { pictureOf, readPictures } from "./art-pictures.mjs";
 import {
   ART_DIR,

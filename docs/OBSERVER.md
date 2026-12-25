@@ -24,7 +24,7 @@ change; on the pitch server an observer is a member with `role: "observer"`
   the same way.
 - **A room's display** (an Apple TV, an iPad or Mac showing the pitch) joins with
   `me.screen: true`: it is on the pitch, and in no list of who watches (`watchersOf`,
-  `src/ui/lobby-words.js`).
+  `src/ui/lobby-words.ts`).
 
 Every watcher gets the watcher's view: the wide view by default, the free camera in it,
 THROWER'S VIEW / WIDE VIEW, MENU's View and the V key. Players keep the view they had:
@@ -35,7 +35,7 @@ players were on turn 14"). Players skip a throw's playback, the rest after it an
 raises, so a watcher who plays everything through falls turns behind. A watcher with
 others' actions waiting behind the one in flight (`Game.catchingUp`) plays that one
 skipped, takes no rest after it, skips any raise it would watch (`liftFrame`) and takes
-the next action without waiting for its aim to play out (`src/net/pitch.js` `drain`),
+the next action without waiting for its aim to play out (`src/net/pitch.ts` `drain`),
 until nothing waits; the throw in flight then plays at full length. Players are never
 hurried. `tests/game/watch-catch-up.test.mjs` holds a watcher back eight actions and
 times it back to live. Every client's watcher does the same (the Apple apps' watcher
@@ -70,7 +70,7 @@ An observer:
   button) with the team's name, never "Your turn": "North’s turn", the line of what
   they face, and WATCH, closing by itself. The same for every browser with no side (a
   member who watches instead, watching the computer); a player's own turn is "Your
-  turn" (`src/ui/handoff-words.js`);
+  turn" (`src/ui/handoff-words.ts`);
 - between matches sees its own card instead of the lobby: who is on each team, who is
   watching, WATCH THE LAST MATCH when there is one, JOIN THIS PITCH (the same link
   without `?observe=1`, the lobby; the observer member leaves the pitch first) and HOME. No name box, no team buttons, no options, no
@@ -101,7 +101,7 @@ On while a watcher sees the wide view and no card is over the pitch.
   the first move or 8 s.
 - **How it is made.** An orbit round a point on the pitch: where the eye stands round it
   (yaw), how high it looks down (pitch), how far (distance), and the point itself
-  (`src/render/freecam.js`). The camera is the core camera's kind, made with the same
+  (`src/render/freecam.ts`). The camera is the core camera's kind, made with the same
   `lookAt` arithmetic as `core/camera.lua` (a test holds them equal), so the renderer,
   the scenes and the bursts draw through it as through any camera. The lens (focal
   length and centre) stays the wide camera's: closer is the eye moving, not a longer
@@ -124,7 +124,7 @@ On while a watcher sees the wide view and no card is over the pitch.
     that page.
   - Not stored: each watch starts at the first view.
 - **Scenes.** Every scene (docs/SCENES.md) draws from any view: the scenes take whatever camera
-  the pitch is drawn through (`src/render/scenes.js`).
+  the pitch is drawn through (`src/render/scenes.ts`).
 - **A phone held upright.** A watcher gets the wide view down to a smallest base kubb of
   2 CSS px (`tune.observeMinPx`; it was 6, and still is for `tune.wideMinPx`), so an
   upright phone sees the whole pitch from behind Team A's baseline and can move in with

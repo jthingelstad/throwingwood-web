@@ -3,10 +3,10 @@
 // view's plan and the dial's powerLo..powerHi, releaseLo..releaseHi) go by the throw's
 // distance, change as the circle moves, are the same whatever computer level is named,
 // and are as wide as the person's throw level (Easy, Standard, Hard). The page draws
-// them from every frame's dial (src/game/game.js aimFrame), never once a throw.
+// them from every frame's dial (src/game/game.ts aimFrame), never once a throw.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Engine } from "../../src/engine/index.js";
+import { Engine } from "../../src/engine/index.ts";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
 
 const engine = await Engine.create({ sources: bundleLua() });

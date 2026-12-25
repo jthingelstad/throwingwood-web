@@ -1,8 +1,8 @@
 // A mode's "your turn" notices, as its Games turn them on and off
-// (src/modes/turn-notices.js).
+// (src/modes/turn-notices.ts).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { noticesNow, setNotices } from "../../src/modes/turn-notices.js";
+import { noticesNow, setNotices } from "../../src/modes/turn-notices.ts";
 
 const browser = (state, enable = "on") => ({
   state: () => state,

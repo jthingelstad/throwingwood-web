@@ -1,4 +1,4 @@
-// Emotes in the api (backend/api/emotes.mjs, API.md "Emotes", docs/EMOTES.md): the
+// Emotes in the api (backend/api/emotes.ts, API.md "Emotes", docs/EMOTES.md): the
 // catalog copy, buying with chips in one write, the favorites, the card's `e`, counting a
 // pitch's emotes once a push key, the replay's `emotes` without who sent them, the three
 // most used, the export and leaving. On the accounts table in memory and over DynamoDB on
@@ -6,15 +6,15 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { createApi } from "../../backend/api/core.mjs";
-import { memoryStore } from "../../backend/api/memory-store.mjs";
+import { createApi } from "../../backend/api/core.ts";
+import { memoryStore } from "../../backend/api/memory-store.ts";
 import {
   dynamoAccountsStore,
   memoryAccountsStore,
-} from "../../backend/api/accounts-store.mjs";
-import { fakePlaces } from "../../backend/api/accounts-services.mjs";
-import { sign, readPush } from "../../backend/api/push.mjs";
-import { CHIPS_RULES } from "../../backend/api/chips.mjs";
+} from "../../backend/api/accounts-store.ts";
+import { fakePlaces } from "../../backend/api/accounts-services.ts";
+import { sign, readPush } from "../../backend/api/push.ts";
+import { CHIPS_RULES } from "../../backend/api/chips.ts";
 import {
   EMOTE_CATALOG,
   FREE_EMOTES,
@@ -25,7 +25,7 @@ import {
   priceOf,
   tallyOf,
   topUsed,
-} from "../../backend/api/emotes.mjs";
+} from "../../backend/api/emotes.ts";
 import { NAMES } from "../../backend/pitch-server/names.mjs";
 import * as pitchCard from "../../backend/pitch-server/card.mjs";
 import { API_EMOTES_FILE, wanted } from "../../tools/emotes-catalog.mjs";
@@ -969,7 +969,7 @@ test("badges off: the emote calls answer badges-off", async () => {
 });
 
 // A purchase is one transaction (chips, emotes, ledger): over a few TransactionConflicts
-// (accounts-store.mjs `atomic` tries again) it charges once; when every try conflicts it
+// (accounts-store.ts `atomic` tries again) it charges once; when every try conflicts it
 // charges nothing, owns nothing and the player may buy again.
 test("dynamo: buying survives transaction conflicts, and never charges without the emote", async () => {
   const s = setup({ kind: "dynamo" });

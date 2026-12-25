@@ -1,15 +1,15 @@
-// The free camera's controls (src/game/free-camera.js, docs/OBSERVER.md): the default
+// The free camera's controls (src/game/free-camera.ts, docs/OBSERVER.md): the default
 // view is the engine's camera untouched, the mouse, fingers, wheel and keys move it,
 // RESET VIEW eases back (at once with Reduce Motion), and a new lens keeps the view.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FreeCamera } from "../../src/game/free-camera.js";
+import { FreeCamera } from "../../src/game/free-camera.ts";
 import {
   lookAt,
   orbitOf,
   sameOrbit,
   freeTune,
-} from "../../src/render/freecam.js";
+} from "../../src/render/freecam.ts";
 
 const lens = (f = 610) =>
   Object.assign(lookAt({}, 6.5, 4, 7, 0, 4, 0.2), { f, cx: 203, cy: 131 });

@@ -1,4 +1,4 @@
-// /versions.json (src/site/versions.mjs, docs/VERSIONS.md): its shape is a contract with
+// /versions.json (src/site/versions.ts, docs/VERSIONS.md): its shape is a contract with
 // the iPhone app, the App Store's version is the one set by hand and never the
 // repository's, and it says nothing but versions.
 import assert from "node:assert/strict";
@@ -28,12 +28,12 @@ import {
   compareVersion,
   onlineNote,
   versionsFile,
-} from "../../src/site/versions.mjs";
+} from "../../src/site/versions.ts";
 import {
   APPLE_TV_IN_STORE,
   PITCH_URL,
   VISION_IN_STORE,
-} from "../../src/site/site.mjs";
+} from "../../src/site/site.ts";
 import { releaseOf } from "../../tools/build.mjs";
 import { carriedEngines } from "../../tools/lua-bundle.mjs";
 import { cacheControl } from "../../tools/delivery-plan.mjs";

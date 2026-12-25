@@ -1,4 +1,4 @@
-// Finding a game (2.1, src/net/finding.js, behind socialOn("pitches")): GET /open's
+// Finding a game (2.1, src/net/finding.ts, behind socialOn("pitches")): GET /open's
 // answer read row by row, the maker's proof as the api checks it, the card token kept in
 // memory, and the pitch client's revision 3 against the pitch core served here by
 // tools/pitch-dev.mjs: a card shown to a revision 3 member and never to a revision 2 one,
@@ -10,7 +10,7 @@ import {
   connect,
   REVISION,
   REVISION_CARDS,
-} from "../../src/net/pitch-client.js";
+} from "../../src/net/pitch-client.ts";
 import {
   cardKeeper,
   cardOf,
@@ -22,13 +22,13 @@ import {
   makerProof,
   openUrlOf,
   readOpen,
-} from "../../src/net/finding.js";
-import { ApiError } from "../../src/net/api.js";
+} from "../../src/net/finding.ts";
+import { ApiError } from "../../src/net/api.ts";
 import { signCard } from "../../backend/pitch-server/card.mjs";
 import {
   makerProof as apiProof,
   makerCommitment,
-} from "../../backend/api/social.mjs";
+} from "../../backend/api/social.ts";
 
 const HOUSE = "kubbtest2beg";
 let server;

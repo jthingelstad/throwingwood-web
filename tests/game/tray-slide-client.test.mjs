@@ -1,4 +1,4 @@
-// A slide on the tray's ARC and TILT (SPIN) plates (src/game/tray.js bindSlide;
+// A slide on the tray's ARC and TILT (SPIN) plates (src/game/tray.ts bindSlide;
 // the owner, 2026-12-14: "I'd like to be able to change spin, angle, arc without
 // multiple taps. Just slide on it"): the plate opens under the stroke, the value
 // moves as far as the finger does from where it was, letting go closes it again,

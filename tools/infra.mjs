@@ -45,7 +45,7 @@
 // with it refuses to run while the site does not send the key. (The old WebSocket rooms
 // stack was deleted on 2026-11-21: docs/PITCH-SERVER.md section 12.)
 //
-// The site api's Web Function (throwing-wood-web-api, backend/api/main.mjs; API.md "The
+// The site api's Web Function (throwing-wood-web-api, backend/api/main.ts; API.md "The
 // site api on Lambda Web Functions") moves /api/* off the Lambda function
 // throwing-wood-site-api in steps, so that no apply is an outage: the site stack first
 // lets Lambda read the function's packages from the code bucket (its ApiOrigin output

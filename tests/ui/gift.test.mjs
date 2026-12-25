@@ -1,4 +1,4 @@
-// The gift card (src/ui/look/gift.jsx, src/net/news.js; API.md "Gifts"): the gifts of
+// The gift card (src/ui/look/gift.tsx, src/net/news.ts; API.md "Gifts"): the gifts of
 // chips and emotes a signed-in player has not seen, shown once over the home. One gift
 // of chips, one emote, or several in a list; LATER and the one go button (OPEN THE
 // SHOP, or SEE IT IN THE LOCKER for an emote) each close it once and say which; Escape
@@ -7,14 +7,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fakeDom, byTest, allByTest } from "./fake-dom.mjs";
-import { readCatalog } from "../../src/net/emotes.js";
-import { newsApi, giftsOf } from "../../src/net/news.js";
+import { readCatalog } from "../../src/net/emotes.ts";
+import { newsApi, giftsOf } from "../../src/net/news.ts";
 import {
   GIFT_TEXT,
   giftView,
   openGiftCard,
   whenQuiet,
-} from "../../src/ui/look/gift.jsx";
+} from "../../src/ui/look/gift.tsx";
 
 const { doc } = fakeDom();
 // the card listens for its keys on the document
@@ -306,7 +306,7 @@ test("the card waits for the opening and any other dialog, and gives up on stop"
   wanted = true;
   await wait();
   assert.equal(done, true);
-  // a mode's rules over the home (src/modes/how.js), which are not all aria-modal
+  // a mode's rules over the home (src/modes/how.ts), which are not all aria-modal
   let rules = true;
   let read = null;
   page.querySelectorAll = (sel) =>

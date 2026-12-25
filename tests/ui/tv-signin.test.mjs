@@ -1,4 +1,4 @@
-// /tv/ (src/ui/tv-signin.js): a phone signs in an Apple TV by the code the TV shows
+// /tv/ (src/ui/tv-signin.ts): a phone signs in an Apple TV by the code the TV shows
 // (backend/api/API.md "Signing in a TV"), drawn into the stand-in DOM over a fake api.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -9,7 +9,7 @@ const {
   tvCode,
   tvCodeShown,
   TV_TEXT: T,
-} = await import("../../src/ui/tv-signin.js");
+} = await import("../../src/ui/tv-signin.ts");
 const { body } = fakeDom();
 const text = (el) => el?.textContent ?? null;
 const tick = () => new Promise((r) => setTimeout(r, 0));

@@ -1,4 +1,4 @@
-// Push navigation off Pick a pitch (src/ui/push.js; Jamie, 2026-12-11: "you should tap a
+// Push navigation off Pick a pitch (src/ui/push.ts; Jamie, 2026-12-11: "you should tap a
 // pitch and it would slide left revealing the thing you tapped"): a pitch's card, the
 // gear's Settings and Your games open as pages, never a sheet from the bottom; back (the
 // page's own or the browser's) returns to the list where it was; the slide runs through

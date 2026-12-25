@@ -1,4 +1,4 @@
-// The Throw to go row on the solo card and the lobby (src/ui/cards.js togoUsed): shown
+// The Throw to go row on the solo card and the lobby (src/ui/cards.ts togoUsed): shown
 // only where the engine would throw for who goes first. QA play-through 2026-12-02:
 // in a Kid match the row was shown, left On, and did nothing, because the engine skips
 // the throw to go in a Kid match (its session.matchOptions). The engine's option rows
@@ -8,9 +8,9 @@
 // 1.13 went with web 3.2.0 (3.2 alone, docs/ENGINES.md).
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
-import { Engine } from "../../src/engine/index.js";
+import { Engine } from "../../src/engine/index.ts";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
-import { togoUsed } from "../../src/ui/cards.js";
+import { togoUsed } from "../../src/ui/cards.ts";
 
 let sources;
 before(() => {

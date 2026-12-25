@@ -1,10 +1,10 @@
-// A small stand-in for the browser's DOM, enough for src/ui/dom.js's h() and the cards
+// A small stand-in for the browser's DOM, enough for src/ui/dom.ts's h() and the cards
 // built with it to be drawn and read in node: elements with attributes, classes,
 // dataset, style, children and listeners; text; and a lookup by data-test. Not a
 // browser: layout, focus and events beyond click and submit are not here. Enough of
 // the node API (nodeType, localName, nextSibling, insertBefore, a text node's data,
 // createTextNode, createElementNS) for Preact to render and patch in it too
-// (src/ui/preact/bridge.js), and a listener is called on its element, as a browser does.
+// (src/ui/preact/bridge.ts), and a listener is called on its element, as a browser does.
 class FakeNode {
   constructor() {
     this.parentNode = null;

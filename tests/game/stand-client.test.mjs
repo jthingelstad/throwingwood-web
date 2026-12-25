@@ -3,7 +3,7 @@
 // web 1.26.0 STAND has no plate either (the owner, 2026-12-04: "I think stand, we're
 // going to make a 2-finger scroll, and ... left and right scroll on the web"): two
 // fingers dragged on the pitch walk the stance (sideways along the line, up forward,
-// down back; src/game/game.js twoFingers, standBy), a sideways scroll walks it along the
+// down back; src/game/game.ts twoFingers, standBy), a sideways scroll walks it along the
 // line, A/D/W/S still step, and the pitch's own presses (a tap aims, a drag moves the
 // circle, a pull throws) are as before.
 import { test, before, after } from "node:test";

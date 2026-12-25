@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { baseballHand } from "../../tools/baseball-hand.mjs";
-import { verifyMatch } from "../../backend/reels/verify.mjs";
+import { verifyMatch } from "../../backend/reels/verify.ts";
 import { devCarried, devReelEngines } from "../../tools/reels-dev.mjs";
 import { bundleText } from "../../tools/lua-bundle.mjs";
-import { message } from "../../src/game/messages.js";
+import { message } from "../../src/game/messages.ts";
 
 const original = readFileSync("tests/fixtures/baseball-hand.json", "utf8");
 const reference = JSON.parse(original);

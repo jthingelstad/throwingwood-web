@@ -1,8 +1,8 @@
-// The throw's nudge (src/game/nudge.js): when the ghost of the one throw starts and
-// stops (the ghost itself: render/throw-hud.js, tests/game/nudge-client.test.mjs).
+// The throw's nudge (src/game/nudge.ts): when the ghost of the one throw starts and
+// stops (the ghost itself: render/throw-hud.ts, tests/game/nudge-client.test.mjs).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { NudgeTrigger, tune } from "../../src/game/nudge.js";
+import { NudgeTrigger, tune } from "../../src/game/nudge.ts";
 
 // Run the trigger for s seconds in 1/60 s steps; true if it showed at the end.
 function run(n, s, eligible = true) {

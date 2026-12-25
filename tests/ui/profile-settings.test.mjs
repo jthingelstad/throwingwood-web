@@ -1,20 +1,20 @@
 // Settings inside the profile (Jamie, 2026-12-10: "settings probably should just be a
 // section inside of your profile ... once a player actually has an account and a name,
 // they should not see the shuffle name selector or any of that stuff. That's only for
-// anonymous players that do not have an account."): src/game/profile.js and the cards
-// that read it (src/ui/settings.js youRow, deviceRows, settingsCard), drawn into the
+// anonymous players that do not have an account."): src/game/profile.ts and the cards
+// that read it (src/ui/settings.ts youRow, deviceRows, settingsCard), drawn into the
 // small stand-in DOM on the vendored engine's names.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fakeDom, byTest } from "./fake-dom.mjs";
 
 // wasmoon reads `document` as it loads: bring the modules in first, then the stand-in.
-const { Engine } = await import("../../src/engine/index.js");
+const { Engine } = await import("../../src/engine/index.ts");
 const { bundleLua } = await import("../../tools/lua-bundle.mjs");
-const { namesOf } = await import("../../src/game/names.js");
-const profile = await import("../../src/game/profile.js");
+const { namesOf } = await import("../../src/game/names.ts");
+const profile = await import("../../src/game/profile.ts");
 const { youRow, deviceRows, settingsCard } =
-  await import("../../src/ui/settings.js");
+  await import("../../src/ui/settings.ts");
 const engine = await Engine.create({ sources: bundleLua() });
 const names = namesOf(engine);
 fakeDom();

@@ -1,4 +1,4 @@
-// The depth order of pieces (src/render/world.js frontOf and depthOrder):
+// The depth order of pieces (src/render/world.ts frontOf and depthOrder):
 // pieces in a line, a kubb lying against a standing one, a baton across a
 // kubb, and every overlapping pair of a real crowded field turn.
 import { test } from "node:test";
@@ -10,9 +10,9 @@ import {
   frontOf,
   depthOrder,
   drawLensWood,
-} from "../../src/render/world.js";
-import { lensCamera } from "../../src/render/aim-lens.js";
-import { project } from "../../src/render/camera.js";
+} from "../../src/render/world.ts";
+import { lensCamera } from "../../src/render/aim-lens.ts";
+import { project } from "../../src/render/camera.ts";
 
 // A camera in the core's table shape looking from (px, py, pz) at (tx, ty, tz).
 function lookAt(px, py, pz, tx, ty, tz, f = 400) {

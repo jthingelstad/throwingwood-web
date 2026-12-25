@@ -2,16 +2,16 @@
 // holders use their username"): the lobby, the player sheet, the welcome and the crowd
 // show a member with a card by its name (Pitch.cardNameOf), never a classic stand-in
 // their me.name carries; the lineup START takes is named by the cards
-// (pitch-names.js withCardNames); and this page's own card name follows Settings (a
+// (pitch-names.ts withCardNames); and this page's own card name follows Settings (a
 // profile made, saved or signed out of: Pitch.profileChanged, Codex on #395) and a card
 // that came after the join's wait (Pitch.cardCame).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { engine } from "./room-engine.mjs";
-import { Pitch } from "../../src/net/pitch.js";
-import { Names } from "../../src/game/names.js";
-import { checkedLineup, withCardNames } from "../../src/net/pitch-names.js";
-import { setProfile } from "../../src/game/profile.js";
+import { Pitch } from "../../src/net/pitch.ts";
+import { Names } from "../../src/game/names.ts";
+import { checkedLineup, withCardNames } from "../../src/net/pitch-names.ts";
+import { setProfile } from "../../src/game/profile.ts";
 
 const names = new Names(engine);
 const token = (name) =>

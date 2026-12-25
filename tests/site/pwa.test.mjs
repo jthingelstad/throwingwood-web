@@ -1,4 +1,4 @@
-// The installed game (src/site/pwa.mjs): its manifest, which pages name it, how its
+// The installed game (src/site/pwa.ts): its manifest, which pages name it, how its
 // files are served, and the service worker's build. The worker's behaviour in a
 // browser is tests/game/offline-client.test.mjs.
 import assert from "node:assert/strict";
@@ -9,7 +9,7 @@ import vm from "node:vm";
 import { cloudfrontRequest } from "../../tools/preview.mjs";
 import { cacheControl, contentType } from "../../tools/delivery-plan.mjs";
 import { withPlayHost } from "../../tools/site-template.mjs";
-import { PAGES } from "../../src/site/pages.mjs";
+import { PAGES } from "../../src/site/pages.ts";
 import {
   ICONS,
   MANIFEST_PATH,
@@ -18,8 +18,8 @@ import {
   launcherPath,
   manifest,
   precachePages,
-} from "../../src/site/pwa.mjs";
-import { PLAY_ORIGIN, PLAY_HOST } from "../../src/site/site.mjs";
+} from "../../src/site/pwa.ts";
+import { PLAY_ORIGIN, PLAY_HOST } from "../../src/site/site.ts";
 
 test("the manifest: the game's host is the app, from the launcher", () => {
   const live = manifest({ gameBase: PLAY_ORIGIN });
@@ -75,7 +75,7 @@ test("only the launcher and the game's pages are the app; never the embed or a r
   }
   // the game's home: its way to install starts hidden, one install box holding the
   // button and the iPhone's words; with no network the list says "No signal." itself
-  // (src/ui/pick-pitch.js) and the Backyard row needs none
+  // (src/ui/pick-pitch.ts) and the Backyard row needs none
   const launcher = PAGES.find((p) => p.path === "/play/").render({
     config,
     assets,
@@ -262,25 +262,25 @@ test("4.x installs the lazy games and their art without preloading them on every
   const { staticImports } = await import("../../tools/build.mjs");
   const outputs = {
     "main.js": {
-      entryPoint: "src/main.js",
+      entryPoint: "src/main.ts",
       imports: [
         { path: "normal.js", kind: "import-statement" },
         { path: "power.js", kind: "dynamic-import" },
       ],
     },
     "power.js": {
-      entryPoint: "src/modes/power/index.js",
+      entryPoint: "src/modes/power/index.ts",
       imports: [
         { path: "art.svg", kind: "file-loader" },
         { path: "mode.js", kind: "import-statement" },
-        { path: "fixtures.js", kind: "dynamic-import" },
+        { path: "fixtures.ts", kind: "dynamic-import" },
       ],
     },
     "mode.js": { imports: [{ path: "normal.js", kind: "import-statement" }] },
-    "fixtures.js": { entryPoint: "src/modes/power/fixtures.js" },
+    "fixtures.ts": { entryPoint: "src/modes/power/fixtures.ts" },
   };
-  assert.deepEqual(staticImports(outputs, "src/main.js"), ["normal.js"]);
-  assert.deepEqual(staticImports(outputs, "src/main.js", { offline: true }), [
+  assert.deepEqual(staticImports(outputs, "src/main.ts"), ["normal.js"]);
+  assert.deepEqual(staticImports(outputs, "src/main.ts", { offline: true }), [
     "normal.js",
     "power.js",
     "art.svg",

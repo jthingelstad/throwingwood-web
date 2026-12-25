@@ -10,10 +10,10 @@ import {
   keysFor,
   keyIs,
   keyNamed,
-} from "../../src/game/inputs.js";
-import { latencyCheck, latencyResult } from "../../src/game/latency.js";
-import { beginDescent, powerTap, timedRelease } from "../../src/game/timed.js";
-import { stepTarget } from "../../src/game/target-step.js";
+} from "../../src/game/inputs.ts";
+import { latencyCheck, latencyResult } from "../../src/game/latency.ts";
+import { beginDescent, powerTap, timedRelease } from "../../src/game/timed.ts";
+import { stepTarget } from "../../src/game/target-step.ts";
 
 function device() {
   let now = 1000,
@@ -316,7 +316,7 @@ test("no source file names a key the table should hold", async () => {
     for (const f of readdirSync(d)) {
       const p = `${d}/${f}`;
       if (statSync(p).isDirectory()) walk(p);
-      else if (/\.(js|jsx|mjs)$/.test(f)) files.push(p);
+      else if (/\.(ts|tsx|mjs|js)$/.test(f)) files.push(p);
     }
   };
   walk("src");
@@ -331,9 +331,9 @@ test("no source file names a key the table should hold", async () => {
       .filter(([, , line]) => named.test(line)),
   );
   // Space on a link: the browser opens a link on Enter but not on Space, so the menu
-  // lets Space through to it (src/game/game-input.js)
+  // lets Space through to it (src/game/game-input.ts)
   const allowed = (p, line) =>
-    p === "src/game/game-input.js" &&
+    p === "src/game/game-input.ts" &&
     line.includes('e.code === "Space" && e.target.matches("a")');
   assert.deepEqual(
     found

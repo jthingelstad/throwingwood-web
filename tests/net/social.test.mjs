@@ -1,4 +1,4 @@
-// The social release's switches as the page reads them (src/net/social.js): on only
+// The social release's switches as the page reads them (src/net/social.ts): on only
 // when the site's /versions.json says exactly true, off on any failure, and the local
 // ?social= override on 127.0.0.1 and localhost alone.
 import { test, beforeEach } from "node:test";
@@ -11,8 +11,8 @@ import {
   socialOn,
   socialReady,
   resetSocial,
-} from "../../src/net/social.js";
-import { versionsFile } from "../../src/site/versions.mjs";
+} from "../../src/net/social.ts";
+import { versionsFile } from "../../src/site/versions.ts";
 
 beforeEach(() => resetSocial());
 
@@ -230,8 +230,8 @@ test("Apple can be disconnected in a browser wherever it can be linked or used",
 
 test("the partial rollout cases keep account access while individual entry points close", async (t) => {
   const { readFileSync } = await import("node:fs");
-  const { setProfile, profileId } = await import("../../src/game/profile.js");
-  const { chipsShown } = await import("../../src/net/chips.js");
+  const { setProfile, profileId } = await import("../../src/game/profile.ts");
+  const { chipsShown } = await import("../../src/net/chips.ts");
   const { switches } = JSON.parse(
     readFileSync(new URL("../../contract/platforms.json", import.meta.url)),
   );

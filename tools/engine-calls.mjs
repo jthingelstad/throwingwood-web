@@ -12,34 +12,34 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 // How a call is written in the web's sources, and the engine's name for it.
 const FORMS = [
-  // the room's rules (src/net/room-engine.js roomCall): pitch.<name>
+  // the room's rules (src/net/room-engine.ts roomCall): pitch.<name>
   { re: /\broomCall\(\s*"([A-Za-z.]+)"/g, name: (n) => `pitch.${n}` },
-  // the names door (src/game/names.js Names.call): names.<name>
+  // the names door (src/game/names.ts Names.call): names.<name>
   {
     re: /\bthis\.call\(\s*"([A-Za-z.]+)"/g,
-    file: "src/game/names.js",
+    file: "src/game/names.ts",
     name: (n) => `names.${n}`,
   },
-  // the lobby's reducers (src/net/lobby.js write, which forwards to roomCall): pitch.<name>
+  // the lobby's reducers (src/net/lobby.ts write, which forwards to roomCall): pitch.<name>
   {
     re: /\bwrite\(\s*"([A-Za-z.]+)"/g,
-    file: "src/net/lobby.js",
+    file: "src/net/lobby.ts",
     name: (n) => `pitch.${n}`,
   },
-  // the badges' caller (src/net/badges.js, a call from badgesCaller): the name as it is
+  // the badges' caller (src/net/badges.ts, a call from badgesCaller): the name as it is
   {
     re: /(?<![\w$.])call\(\s*"([A-Za-z.]+)"/g,
-    file: "src/net/badges.js",
+    file: "src/net/badges.ts",
     name: (n) => n,
   },
-  // the names door from a card (src/ui/name-row.js): names.call("<name>")
+  // the names door from a card (src/ui/name-row.ts): names.call("<name>")
   { re: /\bnames\.call\(\s*"([A-Za-z.]+)"/g, name: (n) => `names.${n}` },
-  // a call the engine may answer in slices (src/engine/index.js sliced)
+  // a call the engine may answer in slices (src/engine/index.ts sliced)
   { re: /\.sliced\(\s*"([A-Za-z.]+)"/g, name: (n) => n },
   // every other call: engine.call("<name>") or callText, the wrapper's this.call, a caller's
   {
     re: /(?<!\bnames)\.call(?:Text)?\(\s*"([A-Za-z.]+)"/g,
-    skip: "src/game/names.js",
+    skip: "src/game/names.ts",
     name: (n) => n,
   },
 ];
@@ -53,7 +53,7 @@ function sources(dir = "src") {
   })) {
     const rel = path.join(dir, entry.name);
     if (entry.isDirectory()) out.push(...sources(rel));
-    else if (/\.(m?js|jsx)$/.test(entry.name)) out.push(rel);
+    else if (/\.(tsx?|m?js)$/.test(entry.name)) out.push(rel);
   }
   return out;
 }

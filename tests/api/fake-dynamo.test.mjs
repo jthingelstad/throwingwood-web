@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { PutCommand, TransactWriteCommand } from "@aws-sdk/lib-dynamodb";
-import { dynamoAccountsStore } from "../../backend/api/accounts-store.mjs";
+import { dynamoAccountsStore } from "../../backend/api/accounts-store.ts";
 import {
   TRANSACTION_BYTES,
   TRANSACTION_ITEMS,

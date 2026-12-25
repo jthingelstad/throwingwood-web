@@ -1,18 +1,18 @@
-// The site api's Web Function entry (backend/api/web.mjs): a Node HTTP server, on
+// The site api's Web Function entry (backend/api/web.ts): a Node HTTP server, on
 // 127.0.0.1 only, around the same core.mjs api, and the logs it leaves.
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { test } from "node:test";
-import { createApi } from "../../backend/api/core.mjs";
-import { memoryStore } from "../../backend/api/memory-store.mjs";
+import { createApi } from "../../backend/api/core.ts";
+import { memoryStore } from "../../backend/api/memory-store.ts";
 import {
   BODY_LIMIT,
   endpointOf,
   toRequest,
   webHandler,
-} from "../../backend/api/web.mjs";
-import { LIMITS, ORIGIN_HEADER } from "../../backend/api/checks.mjs";
-import { logLine } from "../../backend/log.mjs";
+} from "../../backend/api/web.ts";
+import { LIMITS, ORIGIN_HEADER } from "../../backend/api/checks.ts";
+import { logLine } from "../../backend/log.ts";
 
 const EDGE = "an-edge-key-for-the-web-tests";
 const ORIGIN = "https://throwingwood.com";

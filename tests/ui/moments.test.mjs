@@ -1,4 +1,4 @@
-// The game's small moments (web 3.1.25, src/ui/motion.js): a number counts to its new
+// The game's small moments (web 3.1.25, src/ui/motion.ts): a number counts to its new
 // value frame by frame and lands on it, Reduce Motion shows the new number at once, the
 // end card has HOME, and its badge levels carry their order for the stagger.
 import { test } from "node:test";
@@ -6,8 +6,8 @@ import assert from "node:assert/strict";
 import { fakeDom, byTest } from "./fake-dom.mjs";
 
 fakeDom();
-const { countTo, countMs, setFrames } = await import("../../src/ui/motion.js");
-const { endCard, END_TEXT } = await import("../../src/ui/end-card.js");
+const { countTo, countMs, setFrames } = await import("../../src/ui/motion.ts");
+const { endCard, END_TEXT } = await import("../../src/ui/end-card.ts");
 
 // frames by hand: each step() runs the next one queued, at `now`
 function handFrames() {

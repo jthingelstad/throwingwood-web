@@ -4,7 +4,7 @@
 // so (newerRows). Skipped when the checkout carries no older engine.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Engine } from "../../src/engine/index.js";
+import { Engine } from "../../src/engine/index.ts";
 import { bundleLua, carriedEngines } from "../../tools/lua-bundle.mjs";
 import {
   optionRows,
@@ -12,8 +12,8 @@ import {
   setOptions,
   useOlderEngine,
   useRoomEngine,
-} from "../../src/net/lobby.js";
-import { newerRows } from "../../src/ui/lobby.js";
+} from "../../src/net/lobby.ts";
+import { newerRows } from "../../src/ui/lobby.ts";
 
 const [current, kept] = carriedEngines();
 const skip = !kept && "no older engine carried";

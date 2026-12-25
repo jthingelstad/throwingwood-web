@@ -1,4 +1,4 @@
-// Kid mode is gone (Jamie, 2026-12-09; src/game/kid-mode.js): no KID MODE on the home
+// Kid mode is gone (Jamie, 2026-12-09; src/game/kid-mode.ts): no KID MODE on the home
 // menu, KID MODE's old link (?kid=1) is the solo card, a match KID MODE kept on the
 // device is let go rather than offered, and a host's kept Kid comes into a new pitch as
 // Beginner with no Kid on the lobby's row.
@@ -9,7 +9,7 @@ import fs from "node:fs";
 import { chromium } from "playwright";
 import { serve, open, VIEWPORTS, sit, lobbyOptions } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
-import { makePitchCode } from "../../src/net/pitch-client.js";
+import { makePitchCode } from "../../src/net/pitch-client.ts";
 
 let available = false;
 try {

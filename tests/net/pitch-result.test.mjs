@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { setProfile } from "../../src/game/profile.js";
-import { PitchResult } from "../../src/net/pitch-result.js";
-import { pitchChipsTune } from "../../src/net/pitch-chips.js";
+import { setProfile } from "../../src/game/profile.ts";
+import { PitchResult } from "../../src/net/pitch-result.ts";
+import { pitchChipsTune } from "../../src/net/pitch-chips.ts";
 
 test("late payments belong to a single room, match and account across replay", async (t) => {
   const waits = pitchChipsTune.waits;

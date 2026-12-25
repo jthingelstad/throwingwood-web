@@ -1,4 +1,4 @@
-// src/game/solo-save.js, the pure part: what is kept of a match against the computer,
+// src/game/solo-save.ts, the pure part: what is kept of a match against the computer,
 // whose it is, what is offered back, and the records waiting to be sent. The browser
 // half (reloads, RESUME, NEW MATCH, PLAY NOW, REMATCH mid-send, two tabs, blocked
 // storage) is in client.test.mjs.
@@ -18,8 +18,8 @@ import {
   RESUME_WORDS,
   OLD_SAVE_WORDS,
   SAVE_VERSION,
-} from "../../src/game/solo-save.js";
-import { OLD_REPLAY } from "../../src/replay/player.js";
+} from "../../src/game/solo-save.ts";
+import { OLD_REPLAY } from "../../src/replay/player.ts";
 
 const memory = () => {
   const m = new Map();
@@ -198,7 +198,7 @@ test("a match set aside goes when it ends in the tab still playing it", () => {
   assert.equal(readSave("3.3", store).id, other.id);
 });
 
-// prefs.js drops a write that does not fit without a word (Codex on web #832).
+// prefs.ts drops a write that does not fit without a word (Codex on web #832).
 test("with no room for a second copy, a newer save is neither lost nor written over", () => {
   const m = new Map();
   let room = Infinity;
@@ -315,7 +315,7 @@ test("the resume card's words", () => {
 });
 
 test("the same match cannot be reclaimed through an earlier resume dialog after it advances", async () => {
-  const { takeSlot } = await import("../../src/game/match-lock.js");
+  const { takeSlot } = await import("../../src/game/match-lock.ts");
   const offered = { id: "same", snap: "start", actions: [], hashes: [] };
   const moved = {
     ...offered,

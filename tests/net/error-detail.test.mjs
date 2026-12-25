@@ -1,7 +1,7 @@
 // Error reports, version 2 (API.md "An error report"; Jamie, 2026-12-18: "make sure the
 // error reports have enough information for Claude to be able to investigate and work on
 // it"): the moment, the breadcrumbs and the game with every name a placeholder
-// (src/net/error-detail.js, src/net/crumbs.js, src/game/error-game.js), the api's checks
+// (src/net/error-detail.ts, src/net/crumbs.ts, src/game/error-game.ts), the api's checks
 // that keep or drop each part, and the tools that read them (tools/errors.mjs show and
 // replay, tools/sourcemap.mjs). The last test is the demonstration: an error seeded on
 // the local stand-in's api, read back as `errors:show` prints it and played again.
@@ -11,19 +11,19 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { gzipSync } from "node:zlib";
-import { createApi } from "../../backend/api/core.mjs";
-import { checkErrorReport, LIMITS } from "../../backend/api/checks.mjs";
-import { memoryStore } from "../../backend/api/memory-store.mjs";
-import { memoryRecords } from "../../backend/api/records.mjs";
-import { Engine } from "../../src/engine/index.js";
-import { errorDetailOf } from "../../src/game/error-game.js";
+import { createApi } from "../../backend/api/core.ts";
+import { checkErrorReport, LIMITS } from "../../backend/api/checks.ts";
+import { memoryStore } from "../../backend/api/memory-store.ts";
+import { memoryRecords } from "../../backend/api/records.ts";
+import { Engine } from "../../src/engine/index.ts";
+import { errorDetailOf } from "../../src/game/error-game.ts";
 import {
   Crumbs,
   crumb,
   detail,
   resetCrumbs,
   setDetail,
-} from "../../src/net/crumbs.js";
+} from "../../src/net/crumbs.ts";
 import {
   DETAIL_LIMITS,
   contextProblem,
@@ -34,8 +34,8 @@ import {
   placeholderGame,
   placeholderSwaps,
   swapTokens,
-} from "../../src/net/error-detail.js";
-import { ERROR_LIMITS, ErrorReporter } from "../../src/net/errors.js";
+} from "../../src/net/error-detail.ts";
+import { ERROR_LIMITS, ErrorReporter } from "../../src/net/errors.ts";
 import { checkoutEngines } from "../../tools/engines.mjs";
 import {
   describeGroup,
@@ -61,7 +61,7 @@ const NAMES = [
 ];
 
 // A match against the computer with typed-looking names and a member id, played
-// `steps` actions in, its trail as src/game/game.js keeps it.
+// `steps` actions in, its trail as src/game/game.ts keeps it.
 const TEAMS = {
   A: {
     name: "Mighty Moose",

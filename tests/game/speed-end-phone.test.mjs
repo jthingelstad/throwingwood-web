@@ -57,14 +57,14 @@ async function ended(width, height) {
     { timeout: 60000 },
   );
   const { default: fixtures } =
-    await import("../../src/modes/speed/fixtures.js");
+    await import("../../src/modes/speed/fixtures.ts");
   const { view, need } = fixtures.steps.find(
     (s) => s.label === "Second game: the end",
   );
   await page.evaluate(
     ([v, n]) => {
       const { game } = window.__kubb;
-      // what the api pays, as src/modes/paid.js draws it
+      // what the api pays, as src/modes/paid.ts draws it
       const el = (tag, cls, ...kids) => {
         const e = document.createElement(tag);
         e.className = cls;

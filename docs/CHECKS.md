@@ -33,7 +33,7 @@ else sent to it is refused ("not a job this function does").
   400): nothing is read, started or counted (`backend/api/API.md` "reel"). The iPhone,
   Apple TV and Vision Pro apps read that as "Reels cannot be made right now." and still
   show the match's link with COPY LINK.
-- `/versions.json`'s `features.reels` stays `true` (`src/site/versions.mjs`): in those
+- `/versions.json`'s `features.reels` stays `true` (`src/site/versions.ts`): in those
   apps the switch hides every SHARE, the link along with the reel.
 - Old DynamoDB items (`reel`, `reel#<n>` on a pitch, `reels#<day>` counters) are read by
   nothing and expire with their pitch, or after three days.
@@ -43,7 +43,7 @@ else sent to it is refused ("not a job this function does").
 ## Sharing a match against the computer
 
 A match against the computer is played on one device and has no pitch. The web sends it
-once, privately, when it ends (`src/net/record.js`); that record is never published. To
+once, privately, when it ends (`src/net/record.ts`); that record is never published. To
 give it a link, the player **shares** it: the device sends its replay once, when the
 player asks, and the api keeps it under a fresh code as a **sealed** pitch, exactly as a
 pitch keeps a finished match. From then on `/p/<code>` (or the game's tag page,
@@ -70,7 +70,7 @@ one the reel function carries (`REEL_ENGINES`, else `engine`); a match shared be
 (`share#<sha256 of start and log>` names its code, answered again, free); and the day's
 cap of 200 shares (`shares#<yyyy-mm-dd>`, then `busy`).
 
-**What the reel function checks** (`backend/reels/check.mjs`), on the engine release of
+**What the reel function checks** (`backend/reels/check.ts`), on the engine release of
 the match's major.minor, invoked with `RequestResponse` and waited for up to 20 s:
 
 1. the start is a new match of a person (side A) against the computer (side B, named
@@ -106,9 +106,9 @@ checked in sections. A synchronous invoke is not queued: while all are taken, th
 
 ### The share card
 
-`SHARE_WORDS` in `src/net/share.js`; the browser's card is `src/ui/share.js`
+`SHARE_WORDS` in `src/net/share.ts`; the browser's card is `src/ui/share.ts`
 (docs/CLIENT.md "Sharing a match"). Once shared, the link card (`openShareCard` in
-`src/ui/cards.js`) takes over, with the link and COPY LINK, and SHARE on the winner card
+`src/ui/cards.ts`) takes over, with the link and COPY LINK, and SHARE on the winner card
 opens it again.
 
 | Where                       | Words                                                                                                                                                          |
@@ -136,12 +136,12 @@ the reel" until they follow; their share is the same call and gives the same lin
 
 ## Links and share tags
 
-The pitch pages function (`backend/pages/pitch.mjs`) reads the pitch's record and its
+The pitch pages function (`backend/pages/pitch.ts`) reads the pitch's record and its
 kept replay, never a reel. A shared match's title is "Riverside vs Club Bot · Kubb:
 Throwing Wood" and its description "Final: Riverside won, against Club Bot, in 9 turns.
 Watch the replay." (or "Pro Bot won, against Riverside, ..."). The computer's side, which
 the engine names "Computer", is shown as "<Level> Bot" on the page, the share card and
-the embed (`backend/bot-name.mjs`): the player's level, else the match's `computer`
+the embed (`backend/bot-name.ts`): the player's level, else the match's `computer`
 setting, else the engine's Club; "Bot" for a level the engine does not make. A computer
 side under a name of its own keeps it, with the bot beside it: "Lucky Larch (Club Bot)
 won, against Riverside, ...". The api's `matchInfo` resolves the level the same way.
@@ -216,6 +216,6 @@ and `throwing-wood-api` shows the same `REEL_ENGINES` on both.
 
 ## Logs
 
-One JSON line per job through `logLine` (`backend/log.mjs`), in `/aws/lambda/kubb-xyz-site-reels`:
+One JSON line per job through `logLine` (`backend/log.ts`), in `/aws/lambda/kubb-xyz-site-reels`:
 `check`, `verify`, `badges`, `sheet` and `section`, each with its outcome, the step that failed and
 the engine, never a name. The render's `reel` lines went with the reels (API.md "Logs").

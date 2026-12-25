@@ -4,10 +4,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { ACCOUNT_TEXT } from "../../src/ui/account.js";
-import { HOME_ACCOUNT_TEXT } from "../../src/ui/home-account.js";
-import { FIND_WORDS } from "../../src/net/finding.js";
-import { listState } from "../../src/ui/playing-now.js";
+import { ACCOUNT_TEXT } from "../../src/ui/account.ts";
+import { HOME_ACCOUNT_TEXT } from "../../src/ui/home-account.ts";
+import { FIND_WORDS } from "../../src/net/finding.ts";
+import { listState } from "../../src/ui/playing-now.ts";
 
 const words = (o) =>
   Object.values(o)
@@ -73,15 +73,15 @@ test("Playing now's states: loading, list, empty, offline, failed, stale", () =>
 });
 
 test("a pitch's refusals say the States board's lines", () => {
-  // pitch.js and the parts it mixes in (import { Pitch<Part> } from "./pitch-<part>.js")
+  // pitch.ts and the parts it mixes in (import { Pitch<Part> } from "./pitch-<part>.ts")
   const read = (f) =>
     readFileSync(new URL(`../../src/net/${f}`, import.meta.url), "utf8");
-  const top = read("pitch.js");
+  const top = read("pitch.ts");
   const src = [
     top,
     ...[
       ...top.matchAll(
-        /^import \{ Pitch\w+ \} from "\.\/(pitch-[a-z-]+\.js)";$/gm,
+        /^import \{ Pitch\w+ \} from "\.\/(pitch-[a-z-]+\.ts)";$/gm,
       ),
     ].map((m) => read(m[1])),
   ].join("\n");
@@ -98,18 +98,18 @@ test("a pitch's refusals say the States board's lines", () => {
 test("the rest of the Words board: SIT OUT, REPLAY, PLAY AGAIN, STOP THE BOTS, JOIN", () => {
   const src = (f) =>
     readFileSync(new URL(`../../src/${f}`, import.meta.url), "utf8");
-  const lobby = src("ui/lobby.js") + src("ui/lobby-words.js");
-  assert.ok(src("ui/lobby-words.js").includes('sitOut: "SIT OUT"'));
+  const lobby = src("ui/lobby.ts") + src("ui/lobby-words.ts");
+  assert.ok(src("ui/lobby-words.ts").includes('sitOut: "SIT OUT"'));
   assert.ok(!lobby.includes('"WATCH INSTEAD"'));
   assert.ok(!lobby.includes('"WATCH THE LAST MATCH"'));
-  assert.ok(!src("ui/watching.js").includes('"WATCH THE LAST MATCH"'));
-  const cards = src("ui/cards.js");
+  assert.ok(!src("ui/watching.ts").includes('"WATCH THE LAST MATCH"'));
+  const cards = src("ui/cards.ts");
   assert.ok(cards.includes('again = phrase("PLAY AGAIN")'));
   assert.ok(cards.includes('replayLabel = phrase("REPLAY")'));
   assert.ok(cards.includes('"STOP THE BOTS"'));
   assert.equal(FIND_WORDS.joinTitle, "Join a pitch");
   assert.equal(FIND_WORDS.watchTitle, "Watch a pitch");
   assert.ok(
-    src("ui/playing-now.js").includes("link(W.join, href(x.pitch), `house-"),
+    src("ui/playing-now.ts").includes("link(W.join, href(x.pitch), `house-"),
   );
 });

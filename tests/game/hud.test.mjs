@@ -1,10 +1,10 @@
-// src/game/hud.js verdictChips: which verdict chips show, which are off
+// src/game/hud.ts verdictChips: which verdict chips show, which are off
 // target and in what order (Tyler's report, 2026-11-16: three throws he took
 // for perfect had been judged long). The browser check that the chips draw
 // is in client.test.mjs.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { captionOf } from "../../src/game/plan-sliders.js";
+import { captionOf } from "../../src/game/plan-sliders.ts";
 import {
   Hud,
   verdictChips,
@@ -17,7 +17,7 @@ import {
   pipsFor,
   STEPS,
   restWords,
-} from "../../src/game/hud.js";
+} from "../../src/game/hud.ts";
 
 test("TILT hides the leaning baton only while the throw stays level", () => {
   const hud = {

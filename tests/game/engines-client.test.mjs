@@ -10,12 +10,12 @@ import fs from "node:fs";
 import { chromium } from "playwright";
 import { serve, played, lobbyMenu } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
-import { injectPreview, pitchState } from "../../backend/pages/pitch.mjs";
+import { injectPreview, pitchState } from "../../backend/pages/pitch.ts";
 import {
   EXPIRED_LAST,
   EXPIRED_REPLAY,
   OLD_REPLAY,
-} from "../../src/replay/player.js";
+} from "../../src/replay/player.ts";
 
 let available = false;
 try {
@@ -40,7 +40,7 @@ const CODES = {
   expired: "eeeeqqqq", // a shared match that ended 29 days ago: past its replay window
   lapsed: "ddddqqqq", // a finished pitch whose match ended 29 days ago
 };
-// 29 days ago: past the replay window (src/replay/window.js)
+// 29 days ago: past the replay window (src/replay/window.ts)
 const LAPSED = Date.now() - 29 * 24 * 3600 * 1000;
 
 let env, rooms;
@@ -49,7 +49,7 @@ before(async () => {
   rooms = await startPitchServer();
   const store = rooms.api.store;
   const exp = Math.floor(Date.now() / 1000) + 3600;
-  // the matches ended a minute ago, inside the replay window (src/replay/window.js)
+  // the matches ended a minute ago, inside the replay window (src/replay/window.ts)
   const ENDED = Date.now() - 60_000;
   const { snap, hash, n } = REPLAY;
   const half = (engine) => {

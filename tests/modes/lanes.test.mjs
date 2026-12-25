@@ -1,16 +1,16 @@
-// A race on a pitch in its lanes' own order (src/modes/lanes.js, the socket's half in
-// src/net/pitch-client.js; PROTOCOL.md section 5b): two pages on the real engine, each
+// A race on a pitch in its lanes' own order (src/modes/lanes.ts, the socket's half in
+// src/net/pitch-client.ts; PROTOCOL.md section 5b): two pages on the real engine, each
 // with its own racer's throws of one recorded race, and a stand-in pitch that keeps the
 // rule of the lanes alone. What either line carries waits until the test lets it through.
 import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import "../net/room-engine.mjs";
-import { Engine } from "../../src/engine/index.js";
+import { Engine } from "../../src/engine/index.ts";
 import { bundleLua, modesEngine } from "../../tools/lua-bundle.mjs";
-import { PitchClient } from "../../src/net/pitch-client.js";
-import { ModePitch } from "../../src/modes/pitch.js";
-import { placed, sameAction } from "../../src/modes/lanes.js";
+import { PitchClient } from "../../src/net/pitch-client.ts";
+import { ModePitch } from "../../src/modes/pitch.ts";
+import { placed, sameAction } from "../../src/modes/lanes.ts";
 
 const RACE = JSON.parse(
   fs.readFileSync("tests/fixtures/race-two-throwers.json", "utf8"),

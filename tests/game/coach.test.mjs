@@ -1,8 +1,8 @@
-// The throw's coach chip (src/game/coach.js): the king in the line, and the stroke's
+// The throw's coach chip (src/game/coach.ts): the king in the line, and the stroke's
 // stage it marks.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { stageOf, withKing, KING_LINE } from "../../src/game/coach.js";
+import { stageOf, withKing, KING_LINE } from "../../src/game/coach.ts";
 
 const BAND = { powerLo: 112, powerHi: 128 };
 
