@@ -2,17 +2,17 @@
 // practice page's canonical on the game's host.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { llmsTxt } from "../../src/site/llms.mjs";
-import { homeData, iosData } from "../../src/site/structured.mjs";
-import { jsonLd } from "../../src/site/layout.mjs";
-import { PAGES, RULES } from "../../src/site/pages.mjs";
-import { MARKDOWN_PAGES } from "../../src/site/markdown.mjs";
+import { llmsTxt } from "../../src/site/llms.ts";
+import { homeData, iosData } from "../../src/site/structured.ts";
+import { jsonLd } from "../../src/site/layout.ts";
+import { PAGES, RULES } from "../../src/site/pages.ts";
+import { MARKDOWN_PAGES } from "../../src/site/markdown.ts";
 import {
   APP_STORE_URL,
   MAC_IN_STORE,
   ORIGIN,
   PLAY_ORIGIN,
-} from "../../src/site/site.mjs";
+} from "../../src/site/site.ts";
 
 const render = (path, config = {}) =>
   PAGES.find((p) => p.path === path).render({ config, assets: {} });

@@ -1,4 +1,4 @@
-// Chips on the web (src/net/chips.js, src/ui/chips.js): shown only while the switch is
+// Chips on the web (src/net/chips.ts, src/ui/chips.ts): shown only while the switch is
 // on or to a preview account, the five baseline kubbs fall one a paid match, the
 // payments say what each was for, and the player's time zone goes with the calls.
 import { test } from "node:test";
@@ -10,7 +10,7 @@ import {
   localZone,
   zoneHeaders,
   ZONE_HEADER,
-} from "../../src/net/chips.js";
+} from "../../src/net/chips.ts";
 import {
   CHIPS_TEXT,
   KUBBS_FALL,
@@ -19,8 +19,8 @@ import {
   kubbsSeen,
   kubbsToFall,
   seeKubbs,
-} from "../../src/ui/chips.js";
-import { chipsToday } from "../../src/ui/look/locker.jsx";
+} from "../../src/ui/chips.ts";
+import { chipsToday } from "../../src/ui/look/locker.tsx";
 
 fakeDom();
 

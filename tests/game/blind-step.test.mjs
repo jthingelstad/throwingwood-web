@@ -4,7 +4,7 @@
 // match, and the engine's "a replay is read only" was an uncaught error on the page.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Game } from "../../src/game/game.js";
+import { Game } from "../../src/game/game.ts";
 
 function gameAt({ driver = null } = {}) {
   const game = Object.create(Game.prototype);

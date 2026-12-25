@@ -1,4 +1,4 @@
-// Baseball's kubb left standing, placed by hand in the real page (src/game/placement.js),
+// Baseball's kubb left standing, placed by hand in the real page (src/game/placement.ts),
 // and the red kubb that must fall first. The positions are the engine's own, from scripted
 // games: side A with three kubbs to place, and side A at bat with a field kubb on the line.
 import { test, before, after } from "node:test";

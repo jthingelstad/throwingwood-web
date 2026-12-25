@@ -1,4 +1,4 @@
-// src/game/stand-pad.js, the pure part: STAND's picture of the line maps
+// src/game/stand-pad.ts, the pure part: STAND's picture of the line maps
 // to the ground the engine's setStance takes and back, and its words. The
 // browser checks are in stand-client.test.mjs.
 import { test } from "node:test";
@@ -10,7 +10,7 @@ import {
   standText,
   standCaption,
   tune,
-} from "../../src/game/stand-pad.js";
+} from "../../src/game/stand-pad.ts";
 
 const baton = {
   projectile: "baton",

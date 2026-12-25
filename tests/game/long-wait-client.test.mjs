@@ -1,6 +1,6 @@
 // A game of a mode whose other player has not thrown for a week (here a few seconds): the
 // one who waits ends it as a win, in two real browsers against the pitch server and api run
-// on this machine (src/modes/pitch.js watchLong; PROTOCOL.md section 4e).
+// on this machine (src/modes/pitch.ts watchLong; PROTOCOL.md section 4e).
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";

@@ -1,4 +1,4 @@
-// This player's unanswered actions, kept on the device (src/net/unsent.js) and taken up by
+// This player's unanswered actions, kept on the device (src/net/unsent.ts) and taken up by
 // the next page (PitchClient.takeUnsent), against the pitch core over real sockets.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
@@ -7,8 +7,8 @@ import {
   connect,
   makePitchCode,
   pitchIdentity,
-} from "../../src/net/pitch-client.js";
-import { unsentStore } from "../../src/net/unsent.js";
+} from "../../src/net/pitch-client.ts";
+import { unsentStore } from "../../src/net/unsent.ts";
 
 let server;
 before(async () => {

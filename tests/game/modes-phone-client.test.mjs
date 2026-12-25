@@ -185,7 +185,7 @@ browserTest(
     await page.waitForFunction(() => window.__kubb?.cards, null, {
       timeout: 30000,
     });
-    // the card alone, as the pitch asks for it (src/net/pitch-end.js)
+    // the card alone, as the pitch asks for it (src/net/pitch-end.ts)
     const over = (replay, lead) =>
       page.evaluate(
         ([replay, lead]) => {

@@ -4,16 +4,16 @@ import {
   createLanguage,
   language,
   preferredLanguage,
-} from "../../src/game/language.js";
+} from "../../src/game/language.ts";
 import {
   afterWrite,
   createReadCache,
   SCOPE_KEY,
-} from "../../src/net/read-cache.js";
-import { message } from "../../src/game/messages.js";
-import { say } from "../../src/game/hand.js";
-import { SHARE_TEXT, linkWithPin } from "../../src/ui/share-pitch.js";
-import { brief, flash } from "../../src/modes/baseball/words.js";
+} from "../../src/net/read-cache.ts";
+import { message } from "../../src/game/messages.ts";
+import { say } from "../../src/game/hand.ts";
+import { SHARE_TEXT, linkWithPin } from "../../src/ui/share-pitch.ts";
+import { brief, flash } from "../../src/modes/baseball/words.ts";
 
 const tick = () => new Promise((r) => setImmediate(r));
 function start({

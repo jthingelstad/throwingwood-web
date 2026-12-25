@@ -1,4 +1,4 @@
-// The api function's code: backend/api/handler.mjs bundled by esbuild to one ESM file,
+// The api function's code: backend/api/handler.ts bundled by esbuild to one ESM file,
 // index.mjs (the AWS SDK left out: the Node.js runtime has it, Secrets Manager's client
 // included), zipped byte for byte the same every time and on every machine (zipOne
 // below), so its hash names the bundle. The file is stored, not deflated: Node's zlib
@@ -15,7 +15,7 @@
 // tools/deploy.mjs updates throwing-wood-api's code when Lambda's CodeSha256 differs.
 //
 // The site api's Web Function (throwing-wood-web-api) takes its own package,
-// bundleWebApi: backend/api/main.mjs (a Node HTTP server around the same api) as
+// bundleWebApi: backend/api/main.ts (a Node HTTP server around the same api) as
 // index.js with the AWS SDK inside it (the Web Functions runtime carries none) and
 // package.json (type: module) beside it, named by a hash of its contents like the
 // pages function's (contentHash): api-web/<sha256>.zip.
@@ -29,8 +29,8 @@ import { fileURLToPath } from "node:url";
 import zlib from "node:zlib";
 import { contentHash, zipFiles } from "./pages-bundle.mjs";
 
-export const API_ENTRY = "backend/api/handler.mjs";
-export const WEB_API_ENTRY = "backend/api/main.mjs";
+export const API_ENTRY = "backend/api/handler.ts";
+export const WEB_API_ENTRY = "backend/api/main.ts";
 
 // A zip of one stored file with every field fixed: DOS date 1980-01-01, no
 // extra fields, Unix mode 0644.
@@ -88,7 +88,7 @@ export function zipOne(name, data) {
 // what node_modules gave the bundle), "+dirty" when one of them differs from it, or
 // null where git cannot say: outside a repository or in a shallow clone, whose oldest
 // commit would claim every file. The api answers it on GET /api/health
-// (backend/api/build.mjs). Two builds of the same code on main agree, so a merge that
+// (backend/api/build.ts). Two builds of the same code on main agree, so a merge that
 // leaves the api alone leaves its bundle alone.
 export function sourceCommit(files, git = gitCommand) {
   const paths = [

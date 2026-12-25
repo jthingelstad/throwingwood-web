@@ -1,4 +1,4 @@
-// What a mode's end screen says a game paid (src/modes/paid.js).
+// What a mode's end screen says a game paid (src/modes/paid.ts).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -8,7 +8,7 @@ import {
   paidFor,
   paidLine,
   sentLine,
-} from "../../src/modes/paid.js";
+} from "../../src/modes/paid.ts";
 import { byTest, fakeDom } from "../ui/fake-dom.mjs";
 
 const game = { variant: "two", code: "k7m2qx4p", n: 2 };

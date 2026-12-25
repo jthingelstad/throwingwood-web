@@ -2,7 +2,7 @@
 // plays, START asks it of every player, and the match's setup names it, as matchOptions gave it.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Engine } from "../../src/engine/index.js";
+import { Engine } from "../../src/engine/index.ts";
 import { bundleLua, modesEngine } from "../../tools/lua-bundle.mjs";
 import {
   announce,
@@ -15,7 +15,7 @@ import {
   startCheck,
   startMatch,
   useRoomEngine,
-} from "../../src/net/lobby.js";
+} from "../../src/net/lobby.ts";
 import { LIMITS } from "../../backend/pitch-server/core.mjs";
 
 const engine = await Engine.create({

@@ -1,7 +1,7 @@
-// Preact beside the h()-built DOM (src/ui/preact/bridge.js, docs/CLIENT.md "Preact"),
+// Preact beside the h()-built DOM (src/ui/preact/bridge.ts, docs/CLIENT.md "Preact"),
 // drawn into the small stand-in DOM (tests/ui/fake-dom.mjs): mount and unmount, an
 // element built now that stays where its caller put it, an h()-built node inside a
-// component, a signal shared by both sides, and the tag line (src/ui/tag-line.jsx)
+// component, a signal shared by both sides, and the tag line (src/ui/tag-line.tsx)
 // drawn as the h() version drew it.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -11,10 +11,10 @@ const { createElement: c } = await import("preact");
 const { signal } = await import("@preact/signals");
 const { useState } = await import("preact/hooks");
 const { mount, element, DomNode } =
-  await import("../../src/ui/preact/bridge.js");
-const { h } = await import("../../src/ui/dom.js");
+  await import("../../src/ui/preact/bridge.ts");
+const { h } = await import("../../src/ui/dom.ts");
 const { tagLine, TagLine, TAG_LINE_TEXT, COPIED_MS } =
-  await import("../../src/ui/tag-line.js");
+  await import("../../src/ui/tag-line.ts");
 const { body, copied } = fakeDom();
 
 // signals and hooks settle on the next microtasks
@@ -112,7 +112,7 @@ test("a signal is shared: h()-built code sets it, the component's text follows",
 
 test("the tag line is the element, classes and words the h() version drew", async () => {
   const tag = "#K7QM3RXT";
-  // the tag line as src/ui/tag-line.js built it with h() before Preact
+  // the tag line as src/ui/tag-line.ts built it with h() before Preact
   const before = h(
     "span.tag-line",
     { "data-test": "x" },

@@ -1,6 +1,6 @@
 // Reports (MENU, SEND FEEDBACK: a throw or anything else): the api function's `report`
-// call (backend/api/core.mjs, its checks backend/api/checks.mjs), the object it keeps
-// (backend/api/records.mjs), the browser's payload and its POST (src/net/report.js), and
+// call (backend/api/core.ts, its checks backend/api/checks.ts), the object it keeps
+// (backend/api/records.ts), the browser's payload and its POST (src/net/report.ts), and
 // the replay of the reported moment (tools/reports.mjs).
 //
 // The old rooms server's report socket is gone: no frames to join and no 3 reports a
@@ -8,20 +8,20 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { gunzipSync, gzipSync } from "node:zlib";
-import { createApi } from "../../backend/api/core.mjs";
+import { createApi } from "../../backend/api/core.ts";
 import {
   LIMITS,
   REPORT_KINDS,
   REPORT_MODES,
   asciiJson,
-} from "../../backend/api/checks.mjs";
-import { memoryStore } from "../../backend/api/memory-store.mjs";
+} from "../../backend/api/checks.ts";
+import { memoryStore } from "../../backend/api/memory-store.ts";
 import {
   memoryRecords,
   reportKey,
   reportText,
   s3Reports,
-} from "../../backend/api/records.mjs";
+} from "../../backend/api/records.ts";
 import {
   REPORT_LIMITS,
   REPORT_KINDS as CLIENT_KINDS,
@@ -32,8 +32,8 @@ import {
   reportMessage,
   reportReady,
   sendReport,
-} from "../../src/net/report.js";
-import { Engine } from "../../src/engine/index.js";
+} from "../../src/net/report.ts";
+import { Engine } from "../../src/engine/index.ts";
 import { bundleLua, stagedEngine } from "../../tools/lua-bundle.mjs";
 import { parseRecord } from "../../tools/games.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
@@ -464,7 +464,7 @@ test("sendReport posts { r } to the api and resolves on its ack; refusals reject
 // ---------- the browser's payload, against a real engine ----------
 
 // A Game-shaped object over a real engine that tracks actions the way
-// src/game/game.js does (startTrail / track).
+// src/game/game.ts does (startTrail / track).
 async function soloGame(n = 3, keys = {}) {
   const engine = await Engine.create({ sources });
   engine.newMatch({

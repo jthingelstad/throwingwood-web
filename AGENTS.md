@@ -21,7 +21,7 @@ citing `AGENTS.md` "<section>" for a section not here means the same heading the
   or secrets in files or commits. The AWS account id stays only where the deploy needs it,
   the generated `infra/deployment.json` (its ARNs and bucket names; the owner, 2026-12-04:
   AWS does not treat it as secret); in prose write `<account>`. The one
-  address is the game's support address, `SUPPORT_EMAIL` in `src/site/site.mjs`, shown only
+  address is the game's support address, `SUPPORT_EMAIL` in `src/site/site.ts`, shown only
   on `/support/` and `/pitchside/support/` (`validate:site` holds this).
 - **Pull requests only.** `main` takes a pull request with a passing `check` on an
   up-to-date branch; rebase merges. Codex reviews each one: fix or answer every finding.
@@ -37,10 +37,10 @@ citing `AGENTS.md` "<section>" for a section not here means the same heading the
   docs/VERSIONS.md.
 - **Game logic is Lua, in kubb-engine.** This repository has no Lua. JavaScript draws,
   listens and talks to the network, and exchanges JSON strings with the engine in a few
-  coarse calls a frame. Pitch rules are the engine's too: `src/net/lobby.js`, `seats.js`
-  and `sync.js` wrap `pitch.*` (`src/net/room-engine.js`; initialise with
-  `useRoomEngine`). The aim's pacing (`src/net/aim.js`) and the socket
-  (`src/net/pitch-client.js`) stay in JavaScript. Shared matches are checked move by move
+  coarse calls a frame. Pitch rules are the engine's too: `src/net/lobby.ts`, `seats.ts`
+  and `sync.ts` wrap `pitch.*` (`src/net/room-engine.ts`; initialise with
+  `useRoomEngine`). The aim's pacing (`src/net/aim.ts`) and the socket
+  (`src/net/pitch-client.ts`) stay in JavaScript. Shared matches are checked move by move
   (`applyFrom`, `rebuild`, the blind throw to go: `docs/MULTIPLAYER.md`).
 - **The thrower's view frame everywhere.** JavaScript never flips the pitch; the wide view
   is un-turned in Lua (`session/wide.lua`).
@@ -74,7 +74,7 @@ images and the test hooks: docs/AGENT-REFERENCE.md "Build and check: the detail"
 we should sync the web with the AppStore versions… 3.0.x") its major.minor follows the
 App Store release and the web bumps its own
 patch. The label everywhere is that version with the newest carried engine's,
-`3.0.4 (3.0.3)`, or one number when the two are equal (`src/site/release.js`); the deployed commit is
+`3.0.4 (3.0.3)`, or one number when the two are equal (`src/site/release.ts`); the deployed commit is
 the identity for freshness and reports and never goes in the label. The app's version never
 goes on the pitch wire, a rider, a kept match, replay, embed or share: those name only
 the match's engine.

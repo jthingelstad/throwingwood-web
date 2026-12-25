@@ -1,4 +1,4 @@
-// What is left of Kid on the web (src/game/kid-mode.js): Kid is gone (Jamie,
+// What is left of Kid on the web (src/game/kid-mode.ts): Kid is gone (Jamie,
 // 2026-12-09), so the Computer row never offers it, a kept Kid shows as Beginner, and a
 // Kid start is still known by its first snapshot (a kept KID MODE match is let go).
 // A Kid match is recorded and shareable like any other now: the web starts none.
@@ -9,8 +9,8 @@ import {
   kidStart,
   levelShown,
   withoutKid,
-} from "../../src/game/kid-mode.js";
-import { SOCIAL_NAMES } from "../../src/site/versions.mjs";
+} from "../../src/game/kid-mode.ts";
+import { SOCIAL_NAMES } from "../../src/site/versions.ts";
 
 const ROWS = [
   ["scene", "Scene", [["day", "Park"]]],

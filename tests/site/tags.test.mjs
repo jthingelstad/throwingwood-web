@@ -8,9 +8,9 @@ import fs from "node:fs/promises";
 import vm from "node:vm";
 import { loadViewerRequest, cloudfrontRequest } from "../../tools/preview.mjs";
 import { withPlayHost } from "../../tools/site-template.mjs";
-import { PAGES } from "../../src/site/pages.mjs";
-import { CRAWL_BLOCKED, PREVIEW_AGENTS } from "../../src/site/robots.mjs";
-import { TAG_RULES } from "../../src/net/tags.js";
+import { PAGES } from "../../src/site/pages.ts";
+import { CRAWL_BLOCKED, PREVIEW_AGENTS } from "../../src/site/robots.ts";
+import { TAG_RULES } from "../../src/net/tags.ts";
 
 const viewer = await loadViewerRequest();
 const request = (address) =>

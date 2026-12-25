@@ -45,9 +45,9 @@ test("a call only the game modes make is their engine's to answer, not Kubb's", 
   });
   const names = (files, at) =>
     checkCalls(FIXTURE, made(files), at).missing.map((c) => c.name);
-  assert.deepEqual(names(["src/modes/solo.js"]), []);
-  assert.deepEqual(names(["src/modes/solo.js"], { modes: true }), ["modes"]);
-  assert.deepEqual(names(["src/game/game.js", "src/modes/solo.js"]), ["modes"]);
+  assert.deepEqual(names(["src/modes/solo.ts"]), []);
+  assert.deepEqual(names(["src/modes/solo.ts"], { modes: true }), ["modes"]);
+  assert.deepEqual(names(["src/game/game.ts", "src/modes/solo.ts"]), ["modes"]);
 });
 
 test("the scan finds each way the web calls the engine", () => {

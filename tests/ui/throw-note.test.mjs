@@ -1,8 +1,8 @@
-// The note under Throw in MENU and Settings (src/game/throw-level.js throwNote): what the
+// The note under Throw in MENU and Settings (src/game/throw-level.ts throwNote): what the
 // levels do, when a pick takes hold, or why there is none to make.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { throwNext, throwNote } from "../../src/game/throw-level.js";
+import { throwNext, throwNote } from "../../src/game/throw-level.ts";
 
 const WHAT = "Easy swings slower. Hard has smaller targets.";
 

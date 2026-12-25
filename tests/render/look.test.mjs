@@ -1,10 +1,10 @@
-// The served look on the web (src/render/look.js, docs/VERSIONS.md "/look.json"): the
+// The served look on the web (src/render/look.ts, docs/VERSIONS.md "/look.json"): the
 // renderer's painted sets and scene colours are the engine's look with the web's
 // recolouring, a look the engine takes recolours them in place, and anything else (no
 // file, offline, not JSON, refused by the engine, an engine without the call) keeps them.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Engine } from "../../src/engine/index.js";
+import { Engine } from "../../src/engine/index.ts";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
 import { madeLook, lookText, engineLook } from "../../tools/look.mjs";
 import {
@@ -13,7 +13,7 @@ import {
   takeServedLook,
   useLook,
   lookRevision,
-} from "../../src/render/look.js";
+} from "../../src/render/look.ts";
 import SETS from "../../src/render/painted-sets.json" with { type: "json" };
 import PAINTS from "../../src/render/scene-paints.json" with { type: "json" };
 import {
@@ -21,7 +21,7 @@ import {
   MINNESOTA,
   TOURNAMENT,
   setOf,
-} from "../../src/render/palette.js";
+} from "../../src/render/palette.ts";
 
 const engine = await Engine.create({ sources: bundleLua() });
 test.after(() => engine.lua.global.close());

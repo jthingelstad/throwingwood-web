@@ -1,17 +1,17 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import f from "../fixtures/social-contract.json" with { type: "json" };
-import { Engine } from "../../src/engine/index.js";
+import { Engine } from "../../src/engine/index.ts";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
-import { scrubMessage } from "../../src/net/errors.js";
-import { keepGuestGame, sendGuestGames } from "../../src/net/guest-games.js";
+import { scrubMessage } from "../../src/net/errors.ts";
+import { keepGuestGame, sendGuestGames } from "../../src/net/guest-games.ts";
 import {
   readList,
   appendRows,
   rowAction,
   rowLine,
-} from "../../src/net/pitch-list.js";
-import { checkErrorReport } from "../../backend/api/checks.mjs";
+} from "../../src/net/pitch-list.ts";
+import { checkErrorReport } from "../../backend/api/checks.ts";
 
 test("social contract shared with Apple", async (t) => {
   const e = await Engine.create({ sources: bundleLua() });

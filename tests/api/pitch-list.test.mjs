@@ -1,17 +1,17 @@
-// The list of pitches (the 3.0 polish; backend/api/pitch-list.mjs and social.mjs, API.md
+// The list of pitches (the 3.0 polish; backend/api/pitch-list.ts and social.ts, API.md
 // "The list of pitches"): the pure parts (folding, the live signature and read, the
 // ranking), then `GET pitches/list` over the memory table and over the DynamoDB table on
 // a fake, with a stand-in for the pitch server's live read. Nothing here calls out.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createApi } from "../../backend/api/core.mjs";
-import { memoryStore } from "../../backend/api/memory-store.mjs";
+import { createApi } from "../../backend/api/core.ts";
+import { memoryStore } from "../../backend/api/memory-store.ts";
 import {
   dynamoAccountsStore,
   memoryAccountsStore,
-} from "../../backend/api/accounts-store.mjs";
-import { fakePlaces } from "../../backend/api/accounts-services.mjs";
-import { SOCIAL_LIMITS, fadedAt } from "../../backend/api/social.mjs";
+} from "../../backend/api/accounts-store.ts";
+import { fakePlaces } from "../../backend/api/accounts-services.ts";
+import { SOCIAL_LIMITS, fadedAt } from "../../backend/api/social.ts";
 import {
   LIST_LIMITS,
   foldName,
@@ -20,8 +20,8 @@ import {
   liveSignature,
   rankRows,
   rankedPage,
-} from "../../backend/api/pitch-list.mjs";
-import { sign } from "../../backend/api/push.mjs";
+} from "../../backend/api/pitch-list.ts";
+import { sign } from "../../backend/api/push.ts";
 import { sign as workerSign } from "../../backend/pitch-server/src/push.mjs";
 import { HOUSE_CODES } from "../../backend/pitch-server/src/house.mjs";
 import { NAMES } from "../../backend/pitch-server/names.mjs";

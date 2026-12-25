@@ -1,4 +1,4 @@
-// The avatars and badge icons on the web (src/ui/art.js): a card's `king` (a scene's id
+// The avatars and badge icons on the web (src/ui/art.ts): a card's `king` (a scene's id
 // from before the 28, or an avatar's id) shows an avatar that exists, the picker offers
 // the nine kings or all 28, the names are the engine's scenes', and every file the web
 // names is one public/art/ has.
@@ -10,8 +10,8 @@ import {
   avatarChoices,
   avatarId,
   avatarName,
-} from "../../src/ui/art.js";
-import { stepsOf } from "../../src/badges/served.js";
+} from "../../src/ui/art.ts";
+import { stepsOf } from "../../src/badges/served.ts";
 import { badgesOver } from "../../tools/badges-list.mjs";
 
 const manifest = JSON.parse(

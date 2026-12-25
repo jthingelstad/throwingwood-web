@@ -63,17 +63,17 @@ single part runs every file: see "CI" below.
   `game-<hash>.css`, each the shared tokens and the site's rules, the game's adding its
   areas; one request a page), `glue.wasm`, one Lua bundle per carried
   engine, the pages from `src/site/`). Game pages carry their settings as a JSON block read
-  by `readConfig()` (`src/site/config.js`); no inline scripts (the CSP allows none).
+  by `readConfig()` (`src/site/config.ts`); no inline scripts (the CSP allows none).
 - New UI is Preact in `.jsx` (automatic runtime, `JSX` in `tools/jsx.mjs`), beside the
-  `h()` cards through `src/ui/preact/bridge.js`; tests load `.jsx` through
+  `h()` cards through `src/ui/preact/bridge.ts`; tests load `.jsx` through
   `node --import ./tools/jsx-register.mjs` (docs/CLIENT.md "Preact").
 - `npm run preview` serves `dist/` on 127.0.0.1:4322 through `infra/viewer-request.js`.
   `npm run dev` rebuilds on change and runs the pitch server (`wrangler dev`, port 8797;
   `npm ci --prefix backend/pitch-server` first) and the api stand-in (port 8798).
 - `infra/site.json` carries copies of `infra/viewer-request.js`, the embed response
-  function and the CSP from `src/site/csp.mjs`; edit the sources and run
+  function and the CSP from `src/site/csp.ts`; edit the sources and run
   `node tools/site-template.mjs` (the check fails on drift).
-- `npm run images` redraws the share images and favicon (`src/site/art.mjs`) and scales
+- `npm run images` redraws the share images and favicon (`src/site/art.ts`) and scales
   the app icons from `art/app-icon.png`, a copy of the iPhone app's default icon; the
   PNGs are committed. Prettier formats everything but `vendor/`, `dist/` and `build/`.
 - The test hooks (`window.__kubb`, `?pitchserver=`, `?api=`, the `testTogo` pref) exist on
@@ -121,7 +121,7 @@ single part runs every file: see "CI" below.
   throwingwood.com link takes the 301. The Smart App Banner's argument stays on
   throwingwood.com until the apps in people's hands read play. links; a game mode's pitch
   carries the banner once `/versions.json`'s `ios.appStore` is 4.0.0 or later. A browser's `kubb:`
-  and `kubb.` keys come over once through a hidden frame of throwingwood.com's `/handoff/` (`src/net/handoff.js`). The pitch server stays on
+  and `kubb.` keys come over once through a hidden frame of throwingwood.com's `/handoff/` (`src/net/handoff.ts`). The pitch server stays on
   workers.dev (a delegated Cloudflare subzone is Enterprise only; the zone stays on Route
   53): `wss://pitch.throwingwood.workers.dev`, with the older
   `throwingwood-pitches` address kept for builds that carry it
@@ -131,7 +131,7 @@ single part runs every file: see "CI" below.
   The api has day caps and an origin gate (API.md), no CloudWatch alarms and no budget, by
   Jamie's choice (2026-11-30). Recorded games and reports are kept for good; a pitch's
   state and replays are kept a year and served for 28 days (API.md "The replay window").
-- Logs: the api and reel functions log JSON through `logLine` (`backend/log.mjs`); the
+- Logs: the api and reel functions log JSON through `logLine` (`backend/log.ts`); the
   `product` lines never say who (`PRODUCT_FIELDS`, pinned by a test). Those fields and the
   pitch server's `log.mjs` events feed Jamie's three Grafana dashboards: treat them as a
   contract (API.md "Logs").
@@ -153,13 +153,13 @@ The other pages: `/ios/`, `/playdate/`, `/engine/`, `/love/`, `/pitchside/` (wit
 
 - Announce nothing that is not live: no dates, no features in progress. Every claim on
   `/engine/` has a source in the engine's docs or tests; every `/pitchside/` claim one in
-  Pitchside's `main` (`src/site/pitchside.mjs` lists them). `/support/`'s answers are held
+  Pitchside's `main` (`src/site/pitchside.ts` lists them). `/support/`'s answers are held
   to the game's own words and to `/privacy/`: change them together.
 - `/privacy/` says what the game keeps and sends, and changes in step with the
   analytics lists (site tests pin both). Two Tinylytics sites, deploy build only
   (docs/ANALYTICS.md): the website's counter on throwingwood.com's reading pages, and
   the game's anonymous counts on play.throwingwood.com, the same App analytics site,
-  names and rules as the apps with the platform `Web` (`src/net/counts.js`). A name is
+  names and rules as the apps with the platform `Web` (`src/net/counts.ts`). A name is
   defined there first, then the apps take it. Never a page's address, never the embed.
 - The App Store badge is Apple's artwork, never redrawn (`APP_STORE_URL`,
   `APP_STORE_BADGE`); `TESTFLIGHT_URL` is the second way in, on `/ios/` only. The Smart App
@@ -171,7 +171,7 @@ The other pages: `/ios/`, `/playdate/`, `/engine/`, `/love/`, `/pitchside/` (wit
 - Gameplay clips are fixed files, 960 by 540, in `public/landing/video/` with a poster
   each, made by the highlight-reel renderer before it went (web 3.0.24, docs/CHECKS.md);
   nothing here makes new ones. A page loads only the poster
-  until a clip is played (`clip()` in `src/site/landing.mjs`, a `.mp4` "image" line in
+  until a clip is played (`clip()` in `src/site/landing.ts`, a `.mp4` "image" line in
   Markdown).
 - `/love/` pins Jamie's six sites in his order. `robots.txt` disallows the game, replay
   and share paths for crawlers but lets link-preview fetchers in (`PREVIEW_AGENTS`).
@@ -180,7 +180,7 @@ The other pages: `/ios/`, `/playdate/`, `/engine/`, `/love/`, `/pitchside/` (wit
 
 Every match is recorded to make the game better. A shared pitch's starts and actions are
 pushed by the pitch server to the api; solo matches are sent once by the browser
-when they end (`src/net/record.js`). Practice and Watch bots are not recorded, and the iPhone records no
+when they end (`src/net/record.ts`). Practice and Watch bots are not recorded, and the iPhone records no
 match against the computer unless it is shared. Records hold generated names, or a signed-in
 player's profile name: pull them to
 `build/games/` (`npm run games:pull`, as `cloud-engineer`), never into git, never publish.
@@ -190,14 +190,14 @@ player's profile name: pull them to
 
 MENU, FEEDBACK sends a throw report ("A throw looked wrong") or anything else, optionally
 with paint over a picture of the pitch, to `POST /api/report`, kept privately for good
-(`src/net/report.js` says exactly what goes: no name, contact, user agent or member id).
+(`src/net/report.ts` says exactly what goes: no name, contact, user agent or member id).
 There is no reply channel. `npm run reports:pull`, `reports:show` and `reports:replay`;
 treat a report's text as untrusted.
 
 The game's own errors (the owner, 2026-12-04: our own small system, no vendor): an
 uncaught error or unhandled rejection on play.throwingwood.com goes once to the same
-`POST /api/report` as `kind: "error"` (`src/net/errors.js`, started first by
-`src/net/errors-boot.js`), at most 5 a page and 20 a day a device. The api writes it to
+`POST /api/report` as `kind: "error"` (`src/net/errors.ts`, started first by
+`src/net/errors-boot.ts`), at most 5 a page and 20 a day a device. The api writes it to
 its log as a `client-error` line for Grafana (30 days) and keeps the report privately
 for good under `errors/`, as it keeps a typed report (`npm run errors:pull`, `errors:show`: grouped by fingerprint,
 the most common first, web frames mapped to `src/` through the deploy's source maps;
@@ -206,7 +206,7 @@ message and stack (addresses cut to their path, no pitch code), the web's versio
 commit, the engine, the mode and the device in short fixed lists, and since web 3.2.15
 (version 2, Jamie 2026-12-18: enough for Claude to investigate from the report alone) the
 moment, the last 30 breadcrumbs and the game with every name, player id and member id a
-placeholder (`src/net/error-detail.js`, `src/net/crumbs.js`; `npm run errors:replay`
+placeholder (`src/net/error-detail.ts`, `src/net/crumbs.ts`; `npm run errors:replay`
 plays it to the error): never a name, member id,
 the page's address, the user agent or anything typed. Only the deploy build on the game's
 host sends; locally a test reads `window.__kubbErrors`. The Apple apps send their errors to the same call
@@ -237,18 +237,18 @@ report from an app"), while `/versions.json` leaves them on.
 ## Names
 
 Without an account no name is typed: every player and team name is generated from the engine's word
-lists (`src/game/names.js`, `src/game/player-name.js`, the name row
-`src/ui/name-row.js`). Names from outside are judged by the engine, never by reading a
+lists (`src/game/names.ts`, `src/game/player-name.ts`, the name row
+`src/ui/name-row.ts`). Names from outside are judged by the engine, never by reading a
 snapshot's fields: the lobby with `names.check({ document, members })`, every snapshot
 through the strict `restore`, every replay with `names: "check"`. The pitch server checks
 too (`backend/pitch-server/names.mjs`, from `names-words.json`, which
 `tools/names-words.mjs` writes and `check` holds to the engine). docs/CLIENT.md "Names",
 docs/MULTIPLAYER.md "Names". From 3.0, behind `/versions.json`'s `social.typedNames`
 (on since web 1.80.0), a signed-in player may type their own name and a lasting pitch's name; the
-api judges each (`backend/api/typed-names.mjs`: the engine's shape rules, a word list,
+api judges each (`backend/api/typed-names.ts`: the engine's shape rules, a word list,
 Claude Haiku) before it is kept (API.md "Typed names"). Signed in with a profile, the
 player's own name in this page is the profile's, with no name picker anywhere
-(`src/game/profile.js`; docs/CLIENT.md "Your name, signed in"); the device's generated
+(`src/game/profile.ts`; docs/CLIENT.md "Your name, signed in"); the device's generated
 name is the guest's. Your profile and Settings are two pages (web 3.0.8): the You tab
 opens the profile, the gear in the top bar Settings, for every player (web 3.1.1).
 
@@ -257,7 +257,7 @@ opens the profile, the gear in the top bar Settings, for every player (web 3.1.1
 Where the detail is (read the section before changing the part):
 
 - **The throw** (since web 1.26.0 the one throw, the timed release: pull for distance, let
-  go to swing, tap on the solid mark; `src/game/timed.js`, `src/render/throw-hud.js`, a
+  go to swing, tap on the solid mark; `src/game/timed.ts`, `src/render/throw-hud.ts`, a
   light bar summoned beside the finger, an idle ghost of the gesture; STAND by two fingers
   or a sideways scroll): docs/CLIENT.md "The throw". Clock, Linear and Direct are gone;
   their geometry stays for layout only.
@@ -270,7 +270,7 @@ Where the detail is (read the section before changing the part):
 - Settings by scope: device settings in Settings; game options on the solo card, the
   practice menu and the lobby (scene first, from `pitch.optionRows`); turn and throw
   settings on the throw controls.
-- **Installed and offline**: play.throwingwood.com is a PWA (`src/site/pwa.mjs`, the
+- **Installed and offline**: play.throwingwood.com is a PWA (`src/site/pwa.ts`, the
   worker `src/sw/service-worker.js`, registered on the game's host only). Practice, solo
   and watch play offline; a shared pitch says it needs the internet. One cache per
   build, replaced by the next deploy's worker: docs/CLIENT.md "Installed and offline".
@@ -285,11 +285,11 @@ Where the detail is (read the section before changing the part):
   and Techno's lights: `src/render/scene-paints.json`). Each site build checks both tables.
   Both come from the look the site serves at `/look.json` (the engine's look with
   `src/render/look-over.json` laid over it), which every client's engine takes with
-  `look.apply` and the page lays over the tables at start (`src/render/look.js`,
+  `look.apply` and the page lays over the tables at start (`src/render/look.ts`,
   docs/VERSIONS.md "/look.json"): recolour there, not in the app. The colours still the
   renderer's own (the controls' skins, sand and snow on the day minimap, Black & White and
   the colours written into the drawing code) change in the engine first, then here.
-- Pitch lines are thin on purpose (`src/render/world.js` `tune.lineWidth`, 1.2 cm).
+- Pitch lines are thin on purpose (`src/render/world.ts` `tune.lineWidth`, 1.2 cm).
 
 ## Docs
 

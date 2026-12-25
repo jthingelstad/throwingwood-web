@@ -8,7 +8,7 @@ the engine's.
 
 ## Routes
 
-`src/main.js` shows the title while wasmoon and the Lua load (`data-test=loading`), then:
+`src/main.ts` shows the title while wasmoon and the Lua load (`data-test=loading`), then:
 
 | Page                | What it is                                                                                                                                                                                                                                                                                                                             |
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -33,11 +33,11 @@ replay and its embed are play.'s too, `https://play.throwingwood.com/p/<code>` (
 robots.txt keeps every crawler off the whole host; a link on throwingwood.com
 takes the 301. The first time a browser opens a game page
 on play., before anything reads its prefs, it takes the settings it kept on throwingwood.com
-(`src/net/handoff.js`: a hidden frame of throwingwood.com's `/handoff/`, at most 1.5 s, once).
+(`src/net/handoff.ts`: a hidden frame of throwingwood.com's `/handoff/`, at most 1.5 s, once).
 
 **The tabs** (the redesign boards GHome, GPitches, GYou and WHome; Jamie,
 2026-12-14: "Just build it for everyone."). The home is a tab shell (`mountShell`,
-`src/ui/look/shell.jsx`, mounted by `bootHome`): the opening's Park stays behind as a still
+`src/ui/look/shell.tsx`, mounted by `bootHome`): the opening's Park stays behind as a still
 (`openingPark(canvas, {still: true})`), a TopBar (logo, chips, Sign in, the gear to
 Settings) and on a phone a GameBar at the foot (Pitches, Locker, PLAY, Badges, You); only
 the middle scrolls. Where `WIDE_QUERY` matches one WideBar at the top carries both. Signed
@@ -55,37 +55,37 @@ over Pitches. A tab not there (signed out) is PLAY; one asked for before the acc
 is heard waits for it. Signing out inside Settings keeps Settings open over PLAY.
 
 The tabs' pages (the boards GPitches, GLocker, GBadges, GYou and GSettings and
-their wide W boards) share `TabPage` (`src/ui/look/page.jsx`): on a phone the title on
+their wide W boards) share `TabPage` (`src/ui/look/page.tsx`): on a phone the title on
 the sky with the paper under it, its top corners round, only the paper scrolling; wide,
 one paper panel under the bar with the title inside it. `useModel` redraws a page when
 its model says something changed; `mountScreen` mounts a tab in the host.
 
-- **You** (`src/ui/look/you.jsx`, over `accountModel` in `src/ui/account.js`): your
+- **You** (`src/ui/look/you.tsx`, over `accountModel` in `src/ui/account.ts`): your
   face, name, tag and city on the sky; three numbers (games, won, pitches; from the
   Played and Winner badges' counts and `GET account/pitches`); the badges' strip, which
   opens Badges; the rows Your games (`#games`), Your pitches (Your pitches over the
   tab) and Settings; EDIT and SHARE. With no profile yet, MAKE YOUR PROFILE. A first
   sign-in opens the profile editor over it.
-- **Badges** (`src/ui/look/badges.jsx`): "<n> of <all>" beside the title, the Next up
+- **Badges** (`src/ui/look/badges.tsx`): "<n> of <all>" beside the title, the Next up
   card, then every badge as a grid (three a row, six wide), earned first; a tap opens
-  the badge's card (`badgeDetail` from `src/ui/badges-board.js`). The old board
+  the badge's card (`badgeDetail` from `src/ui/badges-board.ts`). The old board
   (`openBadges`) stays for other players' badges and ALL BADGES at a match's end.
-- **Locker** (`src/ui/look/locker.jsx`, over `lockerModel` in `src/ui/emotes.js`): the
+- **Locker** (`src/ui/look/locker.tsx`, over `lockerModel` in `src/ui/emotes.ts`): the
   chips card (the balance and today's chip games), the day's chips (`chipsSection`),
   Your emotes (every one owned, the favorites starred: a tap stars or unstars, eight at
   most, the last one stays), New in the shop (the three newest not owned) and Most used; SHOP (one button)
   opens the whole shop in the tab, its back button returns. The shop
-  (`src/ui/look/shop.jsx`) is a grid of tiles by tier, the emote large over
+  (`src/ui/look/shop.tsx`) is a grid of tiles by tier, the emote large over
   its price (no name: the card names it); a tap on one (there or in New in the shop) opens its centered card
   (`Card`, never a sheet; the page under it inert, the focus on its close and back on the
   tile), which plays the emote with its sound (`emotePreview`), REPLAY, its price and the
   one BUY (Owned, or `Need 750 more`). Wide, the chips stand in a card at the left.
-- **Settings** (`src/ui/look/settings.jsx`, from the gear): Your name (a guest's, with
+- **Settings** (`src/ui/look/settings.tsx`, from the gear): Your name (a guest's, with
   shuffle), Game (Sound, Throw side, Throw control, Throw), and signed in the Account
   rows (email, Newsletter, DOWNLOAD MY DATA, SIGN OUT, SIGN OUT EVERYWHERE, Delete
-  account) and the version. A row with choices opens a small card of them. The parts are `src/ui/look/parts.jsx` (PopTitle, BigButton,
-  RoundButton, Card, icons) and `src/ui/look/bars.jsx` (TopBar, GameBar, WideBar,
-  `tabsFor`); `src/ui/home-account.js` is headless (who is signed in, sign-in, the
+  account) and the version. A row with choices opens a small card of them. The parts are `src/ui/look/parts.tsx` (PopTitle, BigButton,
+  RoundButton, Card, icons) and `src/ui/look/bars.tsx` (TopBar, GameBar, WideBar,
+  `tabsFor`); `src/ui/home-account.ts` is headless (who is signed in, sign-in, the
   first profile).
   The bars: on a phone the game bar lies 18 px over the page and, off PLAY, has the paper under its rounded top corners, so no sky shows
   there; a card open in a tab (its dim stays inside the middle) dims the top bar and
@@ -102,9 +102,9 @@ skips it. Reduced motion, arriving by a link into the game, and returning home s
 The installed game caches the same animation. The entry script owns dismissal even
 if the main bundle is late, and a missing image immediately gives way to the list.
 
-Its frame is the page's own HTML (`homeScreen` in `src/site/landing.mjs`), so it is up at
+Its frame is the page's own HTML (`homeScreen` in `src/site/landing.ts`), so it is up at
 the first paint and the Backyard works before anything loads; `mountPickPitch`
-(`src/ui/pick-pitch.js`, mounted by `bootHome` in `src/main.js`) fills it. Top to foot:
+(`src/ui/pick-pitch.ts`, mounted by `bootHome` in `src/main.ts`) fills it. Top to foot:
 
 - **The head**: "Pitches" and NEW PITCH in the sky band (`/p/?make=1`:
   signed in it makes a pitch, signed out a Quick Pitch), then the field. Your face,
@@ -114,12 +114,12 @@ the first paint and the Backyard works before anything loads; `mountPickPitch`
   should tap a pitch and it would slide left revealing the thing you tapped"): a pitch's
   card, a player and Your games (`#games`, the `games-open` class) slide in from the right while the
   list moves a third of the way left; BACK or the browser's back slides them out
-  (`slide` in `src/ui/push.js`: the View Transitions API, 250 ms ease-out, the
+  (`slide` in `src/ui/push.ts`: the View Transitions API, 250 ms ease-out, the
   direction in `<html data-nav>`; a plain swap where the API is missing, with reduced
   motion, and in automated browsers unless a local test asks for it). The list keeps
   its scroll. Sheets stay for short pickers and confirms only. JOIN on a house pitch and
   PLAY on the Backyard go straight into the game. No edge swipe.
-- **The one field** ("Name, #tag or code", `fieldIntent` in `src/net/pitch-list.js`): a
+- **The one field** ("Name, #tag or code", `fieldIntent` in `src/net/pitch-list.ts`): a
   `#tag` goes to `/t/<TAG>`, a code or a pitch link joins `/p/<code>`, anything else
   searches the list by name (300 ms after typing stops). A word that could be a code is a
   name while the search finds pitches by it. There is no player-name search.
@@ -151,7 +151,7 @@ the first paint and the Backyard works before anything loads; `mountPickPitch`
 - **The foot**: YOUR GAMES (today's `#games`, `showOnlineGames`), the install button (or the
   iPhone's Share line) and the version.
 
-**The Backyard** (`src/ui/backyard.js`, the lineup in `src/game/backyard.js`): you and bots
+**The Backyard** (`src/ui/backyard.ts`, the lineup in `src/game/backyard.ts`): you and bots
 on this device, no signal needed, the engine's solo session. Its row says the scene and
 the lineup ("Park · you vs Club Bot", "2 v 2 with bots"); PLAY on the row starts at once
 with the last lineup (`/p/?solo=1&play=1`), the rest of the row opens the Backyard lobby
@@ -166,7 +166,7 @@ solo card always made (Team B "Computer", `cpu: "B"`); more a side passes every 
 `{ cpu: true, level, name }` player. Such a side has no team name of its own, so the
 engine calls it "Team A" (a team name must be a generated one, and a kept match is checked
 again on RESUME); the page shows its players joined instead, "Marta & Club Bot",
-"Marta, Pro Bot & Club Bot" (`sideNamesOf` in `src/ui/bot-words.js`, read from the
+"Marta, Pro Bot & Club Bot" (`sideNamesOf` in `src/ui/bot-words.ts`, read from the
 match's start): the header, the map's summary and the winner card ("Marta & Club Bot
 win"). A side of four or more stays "Team A" there too: six names filled the card. The
 match, its save and its score sheet keep the engine's name. The lineup is kept with the solo options (prefs
@@ -182,7 +182,7 @@ options are kept; otherwise on the kept options and lineup. `?solo=1` opens the 
 lobby. The HOW TO THROW overlay
 (four steps: pull back, let go, tap on the solid mark, aim if you like) shows on the first
 visit, from MENU and from a pitch's welcome card; `?nohowto` skips it. Its picture is the
-game's own throw display, drawn by `drawThrowGhost` (`src/render/throw-hud.js`, the idle
+game's own throw display, drawn by `drawThrowGhost` (`src/render/throw-hud.ts`, the idle
 ghost's call) on a patch of the pitch's green, with the player's bands
 (`Game.throwBands`), Throw side and Throw setting, a finger beside the bar on touch and on
 it with a mouse; each step plays its part of the ghost's timeline (`ghostWindow`) and the
@@ -195,64 +195,64 @@ picture to `drawThrowGhost` call for call.
 
 | File                                                                                         | What it does                                                                                                                                                                                                                                                 |
 | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/main.js`                                                                                | Boot, the routes above, the practice tray, the solo flow; hands `/p/<code>` to `src/net/pitch.js`.                                                                                                                                                           |
-| `src/game/game.js`                                                                           | `Game`: the loop, input, playback, the raise and punishment scenes, framing. The seam.                                                                                                                                                                       |
-| `src/game/hud.js`                                                                            | `Hud`: the rail (who throws, what, the counts), the verdict flag and chips, the rest distance, SLOW MOTION and WATCH, the advantage, the tray's place, the stand-ins.                                                                                        |
-| `src/game/look-parts.jsx`                                                                    | The score strip's plate (faces, names, pips, the counts for a screen reader), the throw's steps (THROW, POWER, RELEASE) and the hint, Preact components `hud.js` places and renders.                                                                         |
-| `src/ui/end-chips.jsx`                                                                       | The end card's chips row (what the match paid and the balance), a Preact component `end-card.js` puts in through the bridge.                                                                                                                                 |
-| `src/ui/motion.js`, `src/ui/look/count-up.jsx`                                               | The moments: a number counting to its new value (`countTo`, `CountUp`), a picture flying from one place to another (`flyTo`), a one-shot bump; none under Reduce Motion.                                                                                     |
-| `src/game/tray.js`                                                                           | The tray (the 1.0 design): ARC, TILT/SPIN and STAND as plates of one size, opened one at a time, ARC and TILT/SPIN also set by a slide on the plate; their words, pictures and the slide's scale (pure, `tests/game/tray.test.mjs`).                         |
-| `src/game/plan-sliders.js`                                                                   | The plan's ARC and TILT/SPIN sliders (`PlanSlider`, DOM) and their scales and words (pure, `tests/game/plan-sliders.test.mjs`).                                                                                                                              |
-| `src/game/layout.js`                                                                         | Pure: where the dial (or the linear meter), the tray, the header and the minimap go, the tall-canvas framing (`worldFit`, `stillFit`, `panFor`), and the wide view's box (`wideBox`).                                                                        |
-| `src/game/scenes.js`                                                                         | The client's own cameras for raising and punishment, and the pieces in them.                                                                                                                                                                                 |
-| `src/game/auto-raise.js`                                                                     | Pure: automatic raising for the turn (AUTO ALL) or the match (REST OF GAME on the raise panel).                                                                                                                                                              |
-| `src/game/player-name.js`                                                                    | Pure: the device's name (the `name` pref), a generated one: rolled on the first run, a typed name from before replaced on load ("Names").                                                                                                                    |
-| `src/game/names.js`                                                                          | The engine's `names.*` door: roll, step, choices, the single-name check (`passes`, `shown`), the lobby's "II" (`apartNames`) ("Names").                                                                                                                      |
-| `src/ui/name-row.js`                                                                         | The name picker: a button per word, its sheet of words by theme, four names to take and SHUFFLE THESE; the name row (the name and CHANGE); `NAME_FIT` ("Names").                                                                                             |
-| `src/ui/seg.js`                                                                              | The segmented bar: every two to four way choice, one Tab stop with the arrow keys inside ("The 1.0 system", below).                                                                                                                                          |
-| `src/ui/welcome.js`                                                                          | The pitch link's welcome for a device new to the game (docs/MULTIPLAYER.md "The welcome").                                                                                                                                                                   |
-| `src/game/raise-touch.js`                                                                    | Pure: raising by touch, where the drawn kubb is, which end a tap or drag means, its tilt.                                                                                                                                                                    |
-| `src/game/sound.js`                                                                          | `Sound`: the knocks and the king's chord through Web Audio; unlock on the first pointer down; mute remembered.                                                                                                                                               |
-| `src/game/nudge.js`                                                                          | The throw's nudge: when the ghost of the one throw shows (pure; the ghost is `render/throw-hud.js`, "The nudge", below).                                                                                                                                     |
-| `src/game/prefs.js`                                                                          | `prefs`: localStorage, wrapped so a blocked store only forgets.                                                                                                                                                                                              |
-| `src/game/draw.js`                                                                           | The renderer's functions the game uses, in one place.                                                                                                                                                                                                        |
-| `src/ui/cards.js`                                                                            | `Cards`: the engine's hand-off, pass and settle as status cues that ask for no tap (naming who acts on a shared pitch), the winner, the Backyard lobby (`options`, through `src/ui/backyard.js`), a plain notice, and the raise and punishment panels.       |
-| `src/ui/pick-pitch.js`                                                                       | Pick a pitch, the game's home: the field, the filters, the Backyard row and the api's list with its states ("The game's home").                                                                                                                              |
-| `src/ui/look/parts.jsx`                                                                      | The new look's shared parts: PopTitle, BigButton, RoundButton, Card, the icons.                                                                                                                                                                              |
-| `src/ui/look/bars.jsx`                                                                       | TopBar, GameBar, WideBar and `tabsFor`: the tabs' bars.                                                                                                                                                                                                      |
-| `src/ui/look/shell.jsx`                                                                      | `mountShell`, the home's tab shell, and the PLAY tab (`PlayScreen`).                                                                                                                                                                                         |
-| `src/ui/look/page.jsx`                                                                       | TabPage and the pieces the tabs share (rows, heads, `useModel`, `mountScreen`).                                                                                                                                                                              |
-| `src/ui/look/you.jsx`                                                                        | The You tab (`openYouTab`).                                                                                                                                                                                                                                  |
-| `src/ui/look/badges.jsx`                                                                     | The Badges tab (`openBadgesTab`).                                                                                                                                                                                                                            |
-| `src/ui/look/locker.jsx`                                                                     | The Locker tab and its shop (`openLockerTab`).                                                                                                                                                                                                               |
-| `src/ui/look/settings.jsx`                                                                   | Settings from the gear (`openSettingsTab`).                                                                                                                                                                                                                  |
-| `src/net/pitch-list.js`                                                                      | Pick a pitch's pure half: the list query, reading the answer, a row's title, line and action, the one field, the empty and count words.                                                                                                                      |
-| `src/ui/backyard.js`, `src/game/backyard.js`                                                 | The Backyard lobby and its sheets; the lineup of you and bots, kept with the solo options and turned into the match's teams.                                                                                                                                 |
-| `src/ui/lobby.js`                                                                            | `Lobby`: the shared pitch's lobby: reads the pitch into one view, runs its cards' actions.                                                                                                                                                                   |
-| `src/ui/lobby.jsx`, `lobby-words.js`                                                         | The lobby's screen (seats under Us and Them, PLAY or READY, the seat, menu and options cards); its words and seat rules.                                                                                                                                     |
-| `src/ui/watching.js`                                                                         | `WatchCard`: an observer's card between matches, in place of the lobby (docs/OBSERVER.md).                                                                                                                                                                   |
-| `src/ui/watch-view.js`                                                                       | `WatchView` (WIDE VIEW or THROWER'S VIEW, MENU's View, V) and `CamBar` (the hint, RESET VIEW) for anyone watching.                                                                                                                                           |
-| `src/render/freecam.js`                                                                      | The free camera's orbit and its limits (pure, docs/OBSERVER.md).                                                                                                                                                                                             |
-| `src/render/scenes.js` and its looks                                                         | The `Stage` and the scene styles (`beach.js`, `night.js`, `neon.js`, `minnesota.js`, `tournament.js`, `mono.js`; the day is world.js), the things round a pitch (`scenery.js`), the rings and puffs (`impacts.js`), the spin (`spinAmount`). docs/SCENES.md. |
-| `src/game/neighbours.js`, `src/engine/neighbours-worker.js`, `src/engine/neighbours-host.js` | The Tournament's live neighbours: the page's half (when, the clock, the model, `playRecording`, the people, the turn) and the worker running a second engine (docs/SCENES.md "The Tournament's live neighbours").                                            |
-| `src/game/rulings.js`                                                                        | The flag after a throw, with a Kid match's rulings in their own words.                                                                                                                                                                                       |
-| `src/game/free-camera.js`                                                                    | `FreeCamera`: the mouse, fingers, wheel and keys that move the free camera (docs/OBSERVER.md).                                                                                                                                                               |
-| `src/net/pitch.js`                                                                           | `Pitch`: the shared pitch's controller: joins the pitch, runs the lobby, drives the Game through the seam, aim casts. Its other parts are methods of `Pitch` in `src/net/pitch-*.js` (the table at the top of docs/MULTIPLAYER.md).                          |
-| `src/net/lobby.js`, `seats.js`, `sync.js`                                                    | Thin wrappers over kubb-engine's `pitch.*` rules; cached seat/actor reads keep these calls out of the render loop (docs/MULTIPLAYER.md).                                                                                                                     |
-| `src/net/pitch-client.js`, `src/net/aim.js`                                                  | The pitch server's client (`backend/pitch-server/PROTOCOL.md`) and the aim on the wire (docs/MULTIPLAYER.md).                                                                                                                                                |
-| `src/net/api.js`                                                                             | `apiCall`: the HTTPS api (`backend/api/API.md`) that replays, shares, reports and records go through.                                                                                                                                                        |
-| `src/game/stand-pad.js`                                                                      | STAND: where the thrower stands, the plate's map to the ground and back and its words (pure), and `StandPad`, its DOM and pointer ("Standing", below).                                                                                                       |
-| `src/ui/settings.js`                                                                         | The device's settings rows (Your name, Throw, Sound, Throw control, Throw side), shared by MENU and the `/settings/` page ("Settings", below).                                                                                                               |
-| `src/ui/menu.js`                                                                             | `Menu`: the grid (SETTINGS, which opens the device's rows from `src/ui/settings.js`, SCORE SHEET, HOW TO THROW, FEEDBACK), Raising, View when watching, Scene in practice, then back, resign, home ("Match flow").                                           |
-| `src/ui/scene-tiles.js`                                                                      | The Scene as picture tiles (in three labelled rows, or three by three), the scene picker over the screen, and the scene plate (the solo card, the lobby, practice's MENU, Playing now).                                                                      |
-| `src/ui/report.js`, `src/net/report.js`                                                      | The report card, and what a report carries and how it is sent (below, and `backend/api/API.md`).                                                                                                                                                             |
-| `src/ui/sheet.js`                                                                            | The score sheet card (below).                                                                                                                                                                                                                                |
-| `src/net/record.js`                                                                          | What a solo match's record carries and how it is sent (`POST /api/game`).                                                                                                                                                                                    |
-| `src/replay/player.js`, `src/replay/fetch.js`                                                | The replay player (`ReplayPlayer`, `startReplay`) and `fetchReplay`, a pitch's kept replay by its code (below).                                                                                                                                              |
-| `src/ui/howto.js`                                                                            | The HOW TO THROW overlay over the game's own throw display.                                                                                                                                                                                                  |
-| `src/ui/dom.js`                                                                              | `h()` and `button()`.                                                                                                                                                                                                                                        |
-| `src/ui/preact/bridge.js`                                                                    | Preact beside the `h()` cards: `mount`, `element`, `DomNode` ("Preact", below).                                                                                                                                                                              |
-| `src/ui/tag-line.jsx`, `src/ui/tag-line.js`                                                  | The tag line with COPY, a Preact component, and `tagLine()`, its door for the `h()` cards.                                                                                                                                                                   |
+| `src/main.ts`                                                                                | Boot, the routes above, the practice tray, the solo flow; hands `/p/<code>` to `src/net/pitch.ts`.                                                                                                                                                           |
+| `src/game/game.ts`                                                                           | `Game`: the loop, input, playback, the raise and punishment scenes, framing. The seam.                                                                                                                                                                       |
+| `src/game/hud.ts`                                                                            | `Hud`: the rail (who throws, what, the counts), the verdict flag and chips, the rest distance, SLOW MOTION and WATCH, the advantage, the tray's place, the stand-ins.                                                                                        |
+| `src/game/look-parts.tsx`                                                                    | The score strip's plate (faces, names, pips, the counts for a screen reader), the throw's steps (THROW, POWER, RELEASE) and the hint, Preact components `hud.ts` places and renders.                                                                         |
+| `src/ui/end-chips.tsx`                                                                       | The end card's chips row (what the match paid and the balance), a Preact component `end-card.ts` puts in through the bridge.                                                                                                                                 |
+| `src/ui/motion.ts`, `src/ui/look/count-up.tsx`                                               | The moments: a number counting to its new value (`countTo`, `CountUp`), a picture flying from one place to another (`flyTo`), a one-shot bump; none under Reduce Motion.                                                                                     |
+| `src/game/tray.ts`                                                                           | The tray (the 1.0 design): ARC, TILT/SPIN and STAND as plates of one size, opened one at a time, ARC and TILT/SPIN also set by a slide on the plate; their words, pictures and the slide's scale (pure, `tests/game/tray.test.mjs`).                         |
+| `src/game/plan-sliders.ts`                                                                   | The plan's ARC and TILT/SPIN sliders (`PlanSlider`, DOM) and their scales and words (pure, `tests/game/plan-sliders.test.mjs`).                                                                                                                              |
+| `src/game/layout.ts`                                                                         | Pure: where the dial (or the linear meter), the tray, the header and the minimap go, the tall-canvas framing (`worldFit`, `stillFit`, `panFor`), and the wide view's box (`wideBox`).                                                                        |
+| `src/game/scenes.ts`                                                                         | The client's own cameras for raising and punishment, and the pieces in them.                                                                                                                                                                                 |
+| `src/game/auto-raise.ts`                                                                     | Pure: automatic raising for the turn (AUTO ALL) or the match (REST OF GAME on the raise panel).                                                                                                                                                              |
+| `src/game/player-name.ts`                                                                    | Pure: the device's name (the `name` pref), a generated one: rolled on the first run, a typed name from before replaced on load ("Names").                                                                                                                    |
+| `src/game/names.ts`                                                                          | The engine's `names.*` door: roll, step, choices, the single-name check (`passes`, `shown`), the lobby's "II" (`apartNames`) ("Names").                                                                                                                      |
+| `src/ui/name-row.ts`                                                                         | The name picker: a button per word, its sheet of words by theme, four names to take and SHUFFLE THESE; the name row (the name and CHANGE); `NAME_FIT` ("Names").                                                                                             |
+| `src/ui/seg.ts`                                                                              | The segmented bar: every two to four way choice, one Tab stop with the arrow keys inside ("The 1.0 system", below).                                                                                                                                          |
+| `src/ui/welcome.ts`                                                                          | The pitch link's welcome for a device new to the game (docs/MULTIPLAYER.md "The welcome").                                                                                                                                                                   |
+| `src/game/raise-touch.ts`                                                                    | Pure: raising by touch, where the drawn kubb is, which end a tap or drag means, its tilt.                                                                                                                                                                    |
+| `src/game/sound.ts`                                                                          | `Sound`: the knocks and the king's chord through Web Audio; unlock on the first pointer down; mute remembered.                                                                                                                                               |
+| `src/game/nudge.ts`                                                                          | The throw's nudge: when the ghost of the one throw shows (pure; the ghost is `render/throw-hud.ts`, "The nudge", below).                                                                                                                                     |
+| `src/game/prefs.ts`                                                                          | `prefs`: localStorage, wrapped so a blocked store only forgets.                                                                                                                                                                                              |
+| `src/game/draw.ts`                                                                           | The renderer's functions the game uses, in one place.                                                                                                                                                                                                        |
+| `src/ui/cards.ts`                                                                            | `Cards`: the engine's hand-off, pass and settle as status cues that ask for no tap (naming who acts on a shared pitch), the winner, the Backyard lobby (`options`, through `src/ui/backyard.ts`), a plain notice, and the raise and punishment panels.       |
+| `src/ui/pick-pitch.ts`                                                                       | Pick a pitch, the game's home: the field, the filters, the Backyard row and the api's list with its states ("The game's home").                                                                                                                              |
+| `src/ui/look/parts.tsx`                                                                      | The new look's shared parts: PopTitle, BigButton, RoundButton, Card, the icons.                                                                                                                                                                              |
+| `src/ui/look/bars.tsx`                                                                       | TopBar, GameBar, WideBar and `tabsFor`: the tabs' bars.                                                                                                                                                                                                      |
+| `src/ui/look/shell.tsx`                                                                      | `mountShell`, the home's tab shell, and the PLAY tab (`PlayScreen`).                                                                                                                                                                                         |
+| `src/ui/look/page.tsx`                                                                       | TabPage and the pieces the tabs share (rows, heads, `useModel`, `mountScreen`).                                                                                                                                                                              |
+| `src/ui/look/you.tsx`                                                                        | The You tab (`openYouTab`).                                                                                                                                                                                                                                  |
+| `src/ui/look/badges.tsx`                                                                     | The Badges tab (`openBadgesTab`).                                                                                                                                                                                                                            |
+| `src/ui/look/locker.tsx`                                                                     | The Locker tab and its shop (`openLockerTab`).                                                                                                                                                                                                               |
+| `src/ui/look/settings.tsx`                                                                   | Settings from the gear (`openSettingsTab`).                                                                                                                                                                                                                  |
+| `src/net/pitch-list.ts`                                                                      | Pick a pitch's pure half: the list query, reading the answer, a row's title, line and action, the one field, the empty and count words.                                                                                                                      |
+| `src/ui/backyard.ts`, `src/game/backyard.ts`                                                 | The Backyard lobby and its sheets; the lineup of you and bots, kept with the solo options and turned into the match's teams.                                                                                                                                 |
+| `src/ui/lobby.ts`                                                                            | `Lobby`: the shared pitch's lobby: reads the pitch into one view, runs its cards' actions.                                                                                                                                                                   |
+| `src/ui/lobby.tsx`, `lobby-words.ts`                                                         | The lobby's screen (seats under Us and Them, PLAY or READY, the seat, menu and options cards); its words and seat rules.                                                                                                                                     |
+| `src/ui/watching.ts`                                                                         | `WatchCard`: an observer's card between matches, in place of the lobby (docs/OBSERVER.md).                                                                                                                                                                   |
+| `src/ui/watch-view.ts`                                                                       | `WatchView` (WIDE VIEW or THROWER'S VIEW, MENU's View, V) and `CamBar` (the hint, RESET VIEW) for anyone watching.                                                                                                                                           |
+| `src/render/freecam.ts`                                                                      | The free camera's orbit and its limits (pure, docs/OBSERVER.md).                                                                                                                                                                                             |
+| `src/render/scenes.ts` and its looks                                                         | The `Stage` and the scene styles (`beach.ts`, `night.ts`, `neon.ts`, `minnesota.ts`, `tournament.ts`, `mono.ts`; the day is world.ts), the things round a pitch (`scenery.ts`), the rings and puffs (`impacts.ts`), the spin (`spinAmount`). docs/SCENES.md. |
+| `src/game/neighbours.ts`, `src/engine/neighbours-worker.ts`, `src/engine/neighbours-host.ts` | The Tournament's live neighbours: the page's half (when, the clock, the model, `playRecording`, the people, the turn) and the worker running a second engine (docs/SCENES.md "The Tournament's live neighbours").                                            |
+| `src/game/rulings.ts`                                                                        | The flag after a throw, with a Kid match's rulings in their own words.                                                                                                                                                                                       |
+| `src/game/free-camera.ts`                                                                    | `FreeCamera`: the mouse, fingers, wheel and keys that move the free camera (docs/OBSERVER.md).                                                                                                                                                               |
+| `src/net/pitch.ts`                                                                           | `Pitch`: the shared pitch's controller: joins the pitch, runs the lobby, drives the Game through the seam, aim casts. Its other parts are methods of `Pitch` in `src/net/pitch-*.js` (the table at the top of docs/MULTIPLAYER.md).                          |
+| `src/net/lobby.ts`, `seats.ts`, `sync.ts`                                                    | Thin wrappers over kubb-engine's `pitch.*` rules; cached seat/actor reads keep these calls out of the render loop (docs/MULTIPLAYER.md).                                                                                                                     |
+| `src/net/pitch-client.ts`, `src/net/aim.ts`                                                  | The pitch server's client (`backend/pitch-server/PROTOCOL.md`) and the aim on the wire (docs/MULTIPLAYER.md).                                                                                                                                                |
+| `src/net/api.ts`                                                                             | `apiCall`: the HTTPS api (`backend/api/API.md`) that replays, shares, reports and records go through.                                                                                                                                                        |
+| `src/game/stand-pad.ts`                                                                      | STAND: where the thrower stands, the plate's map to the ground and back and its words (pure), and `StandPad`, its DOM and pointer ("Standing", below).                                                                                                       |
+| `src/ui/settings.ts`                                                                         | The device's settings rows (Your name, Throw, Sound, Throw control, Throw side), shared by MENU and the `/settings/` page ("Settings", below).                                                                                                               |
+| `src/ui/menu.ts`                                                                             | `Menu`: the grid (SETTINGS, which opens the device's rows from `src/ui/settings.ts`, SCORE SHEET, HOW TO THROW, FEEDBACK), Raising, View when watching, Scene in practice, then back, resign, home ("Match flow").                                           |
+| `src/ui/scene-tiles.ts`                                                                      | The Scene as picture tiles (in three labelled rows, or three by three), the scene picker over the screen, and the scene plate (the solo card, the lobby, practice's MENU, Playing now).                                                                      |
+| `src/ui/report.ts`, `src/net/report.ts`                                                      | The report card, and what a report carries and how it is sent (below, and `backend/api/API.md`).                                                                                                                                                             |
+| `src/ui/sheet.ts`                                                                            | The score sheet card (below).                                                                                                                                                                                                                                |
+| `src/net/record.ts`                                                                          | What a solo match's record carries and how it is sent (`POST /api/game`).                                                                                                                                                                                    |
+| `src/replay/player.ts`, `src/replay/fetch.ts`                                                | The replay player (`ReplayPlayer`, `startReplay`) and `fetchReplay`, a pitch's kept replay by its code (below).                                                                                                                                              |
+| `src/ui/howto.ts`                                                                            | The HOW TO THROW overlay over the game's own throw display.                                                                                                                                                                                                  |
+| `src/ui/dom.ts`                                                                              | `h()` and `button()`.                                                                                                                                                                                                                                        |
+| `src/ui/preact/bridge.ts`                                                                    | Preact beside the `h()` cards: `mount`, `element`, `DomNode` ("Preact", below).                                                                                                                                                                              |
+| `src/ui/tag-line.tsx`, `src/ui/tag-line.ts`                                                  | The tag line with COPY, a Preact component, and `tagLine()`, its door for the `h()` cards.                                                                                                                                                                   |
 | `src/styles/game.css`, `src/styles/game/`                                                    | The game pages' styles, one file per area in the order `src/styles/game.css` lists; built into `/assets/game-<hash>.css` with the site's.                                                                                                                    |
 | `tests/game/`                                                                                | Among them `layout.test.mjs` (pure), `client.test.mjs` and `multiplayer.test.mjs` (Playwright); `browser.mjs` is their helper.                                                                                                                               |
 
@@ -261,9 +261,9 @@ picture to `drawThrowGhost` call for call.
 New UI is written in Preact (Jamie, 2026-12-14: "now with tabs and more complex UI I
 think it is time to adopt Preact for the web interface"), as components in `.jsx` files
 with the automatic runtime: no `import { h }`, `class` not `className`, `onClick` for a
-listener. The cards, sheets and rows already built with `h()` (`src/ui/dom.js`) stay as
+listener. The cards, sheets and rows already built with `h()` (`src/ui/dom.ts`) stay as
 they are until a piece is rewritten; the two live side by side through
-`src/ui/preact/bridge.js`:
+`src/ui/preact/bridge.ts`:
 
 - `mount(Component, props, parent)` renders a component into an element of its own and
   returns `unmount`. Preact owns that parent's children: give it an empty one.
@@ -277,8 +277,8 @@ Shared state is a signal (`@preact/signals`): the module that owns it exports `s
 components read `.value`, and `h()` code sets `.value` and follows a change with
 `effect()`. Given as a child or a prop (`{words}`, not `{words.value}`), a signal changes
 that text or attribute alone, a microtask or two later, without drawing the component
-again. The tag line is one such component (`src/ui/tag-line.jsx`; its `h()` door is
-`tagLine()` in `src/ui/tag-line.js`).
+again. The tag line is one such component (`src/ui/tag-line.tsx`; its `h()` door is
+`tagLine()` in `src/ui/tag-line.ts`).
 
 JSX has one setting, `JSX` in `tools/jsx.mjs`: `tools/build.mjs` bundles with it, and the
 tests run under `node --import ./tools/jsx-register.mjs`, which turns a `.jsx` module into
@@ -344,13 +344,13 @@ person. The hand-off cue adds "Bold Birch throws first · computer · Pro" when 
 opens with one (`handoffCpu`, from `card.handoff.throwerCpu`).
 
 Solo is only this seam with no network: `seat = { sides: ["A"], cpu: true }`, the local
-player owns team A and this browser runs the computer as B (`src/main.js` `startSolo`).
-A shared pitch is the same seam with the pitch server behind it: `src/net/pitch.js` joins
+player owns team A and this browser runs the computer as B (`src/main.ts` `startSolo`).
+A shared pitch is the same seam with the pitch server behind it: `src/net/pitch.ts` joins
 the pitch, builds the seat from the match's teams, sends what `onAction` gives it and
 calls the three methods as actions, states and casts arrive. Every action another
 member sent goes through `applyFrom` with its sender and the host, a head is
 verified against the match rebuilt from the log, and a refusal is "out of step": one
-calm card, the last good state, nothing more sent (`src/ui/out-of-step.js`, its words
+calm card, the last good state, nothing more sent (`src/ui/out-of-step.ts`, its words
 the iPhone app's too). docs/MULTIPLAYER.md has the rules ("Checked move by move").
 
 ## The loop
@@ -378,7 +378,7 @@ never waited on, and plays the other pitches' sounds that are due
 ## Controllers and keys
 
 The action list and bindings live in the workstream's `INPUTS.md`. The web's tables are
-in `src/game/inputs.js`: `controls` for a controller and `keyRows` for the keyboard, one
+in `src/game/inputs.ts`: `controls` for a controller and `keyRows` for the keyboard, one
 row an action with its `KeyboardEvent.code`s and `only`: `["web"]` for a part only the web
 has (INPUTS.md "Web keys"), else `null`. Every key handler asks the table
 (`keyIs` by the key's place, `keyNamed` by its name for a handler that reads `e.key`),
@@ -387,22 +387,22 @@ Kotlin keyboard maps. `tests/game/inputs.test.mjs` holds each action to the keys
 gives it and fails on a handler that names a key itself.
 
 The controller table It reads standard Gamepad positions, keeps edges and directional
-repeat per pad and names the glyphs by device family. `game-input.js` polls once at the
+repeat per pad and names the glyphs by device family. `game-input.ts` polls once at the
 start of a visible game frame, before the meter can expire. Pages without a running game
 use their own animation frame. A card takes focus over the screen under it
-(`src/ui/game-focus.js`). A pointer clears the extra legends. Only the last input family
+(`src/ui/game-focus.ts`). A pointer clears the extra legends. Only the last input family
 crosses a page change in this tab.
 
 The sticks enter the same movement and walk inputs as keys. Stepping across the visible
 targets calls `setTarget`, and plan changes go through `planStep`. A throw uses
-`Game.throwButton` and the same `timed.js` stroke as the keyboard and the pitch.
+`Game.throwButton` and the same `timed.ts` stroke as the keyboard and the pitch.
 An advancing `Gamepad.timestamp` on the page's clock dates the press. With a missing,
 unchanged, future or stale timestamp the best available time is when the pad was read.
 A press and release entirely between polls cannot be recovered. Even a valid timestamp
 can belong to a more recent change on the same pad.
 
 **Check the controller** in Settings runs the TV's eight sweeps (`CouchThrow.swift`,
-`LatencyCheck`), also offered before the first controller throw. `src/game/latency.js`
+`LatencyCheck`), also offered before the first controller throw. `src/game/latency.ts`
 keeps one tap within 400 ms of each mark and takes the median of the last six accepted
 offsets, clamped to 0–250 ms. Fewer than six leave the old value alone. The offer and
 correction stay in this browser's local preferences. Only controller POWER and RELEASE
@@ -413,7 +413,7 @@ subtract that delay. The check never changes the touch, mouse or keyboard clock.
 **The timed backswing** (Jamie, 2026-12-14: the ring swings down on its
 own, a tap in the stripes is the power, a tap on the solid mark the release, one motion on
 one bar; "Just build it for everyone"). THROW starts it: a press on the bar (a mouse), a
-tap on the THROW button (the hint in the throw tray or the rail, below) or Space. The ring then drops on its own (`timed.js beginDescent`, `descentBack`): at one
+tap on the THROW button (the hint in the throw tray or the rail, below) or Space. The ring then drops on its own (`timed.ts beginDescent`, `descentBack`): at one
 even speed, `descent` 90°/s, from 6 o'clock through the stripes to `maxBack` 175°, about
 1.9 s after THROW (Jamie, 2026-12-14: "It should go one even speed"). At the forward
 sweep's 400°/s a tap's timing error is four times the backswing error and the stripes
@@ -434,9 +434,9 @@ nothing is lost, the throw is still to come.
 
 **The THROW button** (Jamie, 2026-12-14: "It is really annoying that you
 cannot tap throw to throw on mobile. I do not like the swipe down to start a throw at
-all. I think the throw button should do it"). The hint (`look-parts.jsx LookHint`, the
+all. I think the throw button should do it"). The hint (`look-parts.tsx LookHint`, the
 throw tray's pill upright, the rail's over ARC and TILT on a phone on its side and on a
-computer) is a button while this player's own throw waits or runs (`act`, `hud.js
+computer) is a button while this player's own throw waits or runs (`act`, `hud.ts
 updateLook`): a press on it is THROW, then POWER, then RELEASE at the press's own time
 (`Game.throwButton`), its words saying which. On touch the bar, hidden while aiming,
 comes up at its home (`L.dial`: over the tray at the Throw side's edge upright, in the
@@ -452,7 +452,7 @@ button stands over the canvas.
 The words on the bar are one each (Jamie, 2026-12-14: labels of one or two words, no
 instruction sentences): THROW, POWER, RELEASE, and TOO EARLY or TOO LATE; HOW TO THROW and the nudge's
 ghost show the same three taps (`ghostAt`: throw, power, tap). Settings has no One key (a stored `oneKey` pref is not read): every throw is three presses. The pull's functions (`beginTimed`,
-`trackTimed`, `startTimed`) are in `timed.js` for the shared fixture the Apple and
+`trackTimed`, `startTimed`) are in `timed.ts` for the shared fixture the Apple and
 Playdate tests read.
 
 The descent's speed is the power's difficulty: a tap's timing error (the same spread the
@@ -511,17 +511,17 @@ most at 8 m fall outside the stripes), and drops to the low end of PLAY.md's bas
 The close drive is the same either way: at 1 m the bar is wide and a hard tap only adds pace.
 
 **One throw** (the owner, 2026-12-03 and 12-04, after he and Tyler played it: the timed
-release everywhere; Settings has no Clock, Linear or Direct). `src/game/timed.js` turns
+release everywhere; Settings has no Clock, Linear or Direct). `src/game/timed.ts` turns
 THROW, POWER and RELEASE into the engine's ordinary touch samples (`timedSamples`, at the
 throw level's tempo, above), so the engine takes them as any touch throw and the live
 check believes it. The display is a light heads-up bar
-on the linear meter's geometry (`src/render/throw-hud.js`, "Think more like a heads up
+on the linear meter's geometry (`src/render/throw-hud.ts`, "Think more like a heads up
 display, something that's kind of transparent and light that appears when you start
 pulling down"): on touch it is hidden while aiming (`timedHidden`), comes up at its home
 when the throw starts (by the THROW button), and fades 1.2 to 1.6 s after the tap; with a
 mouse or keys it stands at its edge. A tap on the pitch aims. Keys: Space (or Enter) three
 times, THROW, POWER and RELEASE.
-A stuck player (the nudge's trigger, `src/game/nudge.js`: a new device after 8 s, any after
+A stuck player (the nudge's trigger, `src/game/nudge.ts`: a new device after 8 s, any after
 30 s idle or two fumbles) is shown a ghost of the gesture on the display
 (`drawThrowGhost`, `ghostAt`: THROW, POWER in the stripes, RELEASE on the solid mark,
 the THROW button pressing in on touch and a fingertip on the ring with a mouse; a still picture
@@ -546,7 +546,7 @@ is the button. The tray (ARC, TILT and STAND, "The tray" below) is DOM and comes
 a press outside it first closes an open plate. On a
 wide canvas a finger grabs the bar's knob across its channel only, and the rest of its
 body is throw zone (a tap aims, a drag pulls): `linearFirst` and `inLinearZone` in
-`src/game/layout.js`, "What the old meters left" below.
+`src/game/layout.ts`, "What the old meters left" below.
 
 - **The target**. Tap to centre on nearby wood. Drag the circle with a mouse, or
   drag anywhere on the pitch with a finger. A baton drag keeps the final marker
@@ -570,7 +570,7 @@ body is throw zone (a tap aims, a drag pulls): `linearFirst` and `inLinearZone` 
   press closes the plate).
 - Space skips a playback.
 
-**The plan's sliders** (2026-11-19, `src/game/plan-sliders.js`). Jamie: "I'd like to make
+**The plan's sliders** (2026-11-19, `src/game/plan-sliders.ts`). Jamie: "I'd like to make
 arc and tilt less buttons and more a slider with continuous movement. "Plan View" is also
 a super weird label. Need a different word. ... It is all a hangover from us starting on
 play date". ARC and TILT are two sliders, not the Playdate's four step buttons ("hold B and
@@ -629,7 +629,7 @@ step, unit, scope }` for `arc`, `tilt` and `spin`), and the slider takes any val
   ARC "Higher drops steeper. Lower drives harder." (a kubb's "Higher drops steeper.
   Lower skids in.", and a drive's "Low and hard, no flip."), TILT "Tilt leans the baton
   to steer it through a group.", SPIN "Spin keeps a drilled kubb steady in the air."
-  (`plan-sliders.js` `CAPTIONS`, `Hud.showCaption`). It sits above the plan's block (and
+  (`plan-sliders.ts` `CAPTIONS`, `Hud.showCaption`). It sits above the plan's block (and
   above the linear meter's prompt tab), where the finger on the slider is not, below the
   far half where the targets are. While TILT is held a small baton beside the words leans
   by the plan's tilt (`leanOf`, 5 degrees a step, against a dashed upright): the web draws
@@ -640,7 +640,7 @@ step, unit, scope }` for `arc`, `tilt` and `spin`), and the slider takes any val
   the dashed arc and the dial's release band follow the drag; it does not set `planDirty`,
   and needs not.
 - **Online**, the aim is cast on its own clock, 15 a second at most and only when it
-  changed (`src/net/aim.js`): a drag that changes the aim every frame sends no more than
+  changed (`src/net/aim.ts`): a drag that changes the aim every frame sends no more than
   walking or dragging the circle does, under the pitch server's 16 a second.
 - **Where.** In the tray ("The tray", below): each slider is the inside of its plate,
   shown while the plate is open. ARC's lane of marks is toward the screen's centre.
@@ -650,7 +650,7 @@ step, unit, scope }` for `arc`, `tilt` and `spin`), and the slider takes any val
 **A slide on the plate** (the owner, 2026-12-14: "I'd like to be able to change
 spin, angle, arc without multiple taps. Just slide on it to change angle or spin and same
 with arc?"). ARC's and TILT's (SPIN's) plates in the tray take a slide as well as a tap
-(`src/game/tray.js` `bindSlide`): one stroke, no tap to open or close.
+(`src/game/tray.ts` `bindSlide`): one stroke, no tap to open or close.
 
 - A press on the plate that moves `SLIDE_SLOP` (8 px) along the control's own way, up or
   down for ARC, across for TILT and SPIN, is a slide: the plate opens, and from there the
@@ -683,7 +683,7 @@ the pitch a joystick for the thrower: the same press meant something else depend
 button pressed before it. The pitch cannot take a direct drag instead: in the
 thrower's view the camera stands behind the thrower, whose spot projects below the
 screen's bottom edge (about 180 px below a phone's, far more on a desktop). So STAND
-(`src/game/stand-pad.js`) is a plate in the tray, at least 44 px tall open: the throwing line
+(`src/game/stand-pad.ts`) is a plate in the tray, at least 44 px tall open: the throwing line
 seen from above, the ground behind it the rules allow (light), the advantage line dashed
 when there is one, and a ring where the thrower stands.
 
@@ -725,7 +725,7 @@ when there is one, and a ring where the thrower stands.
   release within `tapSlop` (10 px) is a tap and aims. Beside the clock's box a touch counts
   out to 2.1 radii (`touchReach`).
 - **A press on the target's ring always aims** (the owner, 2026-11-27): the ring
-  as drawn, 10 px round its line and never under 44 px across (`src/game/target-ring.js`,
+  as drawn, 10 px round its line and never under 44 px across (`src/game/target-ring.ts`,
   the iPhone's `TargetRing`), before the bar's body and zone; only the knob comes first.
   Upright, while the ring's centre is in the throw zone, the zone narrows to the meter's
   half of the width (`zoneNarrows`), so a drag on the other half moves the aim. On a
@@ -737,10 +737,10 @@ when there is one, and a ring where the thrower stands.
 
 **The match screens** (the new look's boards MReady, MLength, MLine, MHit,
 MEmotes, MMenu, MSetup, MEnd, WPower, WRelease and WEnd, with the shared parts GScore and
-GTray). `layout.js` `layoutFor` has every place, `hud.js` draws the parts, `game.css`
+GTray). `layout.ts` `layoutFor` has every place, `hud.ts` draws the parts, `game.css`
 "the look" styles them; docs/SYSTEM.md "Match screens" has the numbers.
 
-- **The score strip** (GScore; `hud.js` `updateStrip`, `.hud-rail > .strip`) stands at
+- **The score strip** (GScore; `hud.ts` `updateStrip`, `.hud-rail > .strip`) stands at
   the top left: your face, your name and your side's kubbs
   standing as pips, "vs", the other side's the same way round, then MENU as a round
   button beside it. Under it the status label is one ink pill (whose turn, the baton
@@ -761,16 +761,16 @@ GTray). `layout.js` `layoutFor` has every place, `hud.js` draws the parts, `game
   rail for both), the verdict in the strip's row, or at the
   pitch's foot where the rail leaves that row too narrow (a phone on its side). There
   the corner's plates (practice, the watch view) stand under the strip at its left and
-  SKIP under its right end (`layout.js` `cornerRow`, `skipPlace`); SKIP goes under the
+  SKIP under its right end (`layout.ts` `cornerRow`, `skipPlace`); SKIP goes under the
   corner's plates wherever they would meet. The world is framed
-  in the room the rail leaves (`layout.js` `railFit`, the view's `fit` beside the rail;
+  in the room the rail leaves (`layout.ts` `railFit`, the view's `fit` beside the rail;
   the pitch camera fits that width too, `roomW`), so nothing to aim at or pick is ever
   under the rail. The rail has no ground of its own: the sky and grass
   run on to the edge under it, and each control carries its own dark plate.
 - **The hint** (`hintFor`): one or two words for what to do now, THROW, POWER or RELEASE
   from the throw's own state (`Game.throwStep`, the timed backswing's stroke: its descent
   is POWER, its sweep RELEASE), TOO LATE or TOO EARLY after a stroke that missed
-  (`Game.throwWord`, timed.js `timedWords`), NEXT BATON (NEXT KUBB) while the last
+  (`Game.throwWord`, timed.ts `timedWords`), NEXT BATON (NEXT KUBB) while the last
   throw's verdict shows, WATCH on the other side's turn and SEND ONE with the emote picker
   open. Gold for POWER and RELEASE. The bar keeps only the distance beside its knob.
   It is the THROW button while this player's own throw waits or runs
@@ -788,22 +788,22 @@ GTray). `layout.js` `layoutFor` has every place, `hud.js` draws the parts, `game
   from the rail, beside it over the pitch, under the minimap where they meet. ARC open is
   the side view. Its band, Escape, a press outside or another plate closes it; the keys
   are the same. The held slider's caption stands above the open plate, or beside it
-  toward the middle, never on the bar or the minimap (`hud.js` `showCaption`; "the plan
+  toward the middle, never on the bar or the minimap (`hud.ts` `showCaption`; "the plan
   keeps clear" holds it in every layout).
-- **Cards**: the set-up (the Backyard, `backyard.js`), MENU (`menu.js`: BACK TO THE
+- **Cards**: the set-up (the Backyard, `backyard.ts`), MENU (`menu.ts`: BACK TO THE
   PITCH first, then Settings, Score sheet, How to throw and Feedback as plain rows,
-  Raising and View, RESIGN and HOME quiet) and the end card (`end-card.js`: the result as
+  Raising and View, RESIGN and HOME quiet) and the end card (`end-card.ts`: the result as
   a pop title, the winners' faces beside how it ended, the chips this match paid with the
   balance, the badge levels, PLAY AGAIN across, REPLAY and SHARE under it, HOME last) are lk cards over the pitch, 420 to 440 px wide.
-- **Moments** (`src/ui/motion.js`; Jamie, 2026-12-15: "add some animation and
+- **Moments** (`src/ui/motion.ts`; Jamie, 2026-12-15: "add some animation and
   impact to certain game events"): a chips balance counts to its new value
-  (`src/ui/look/count-up.jsx` `CountUp`: the end card from before the match to after, the
+  (`src/ui/look/count-up.tsx` `CountUp`: the end card from before the match to after, the
   top bar and the Locker); the end card's chips row and badge levels pop in, the
   levels one after another; a purchase in the Shop flies chips off the price while the
   top bar's balance counts down (the one balance on the page: the Shop's head has none), says Yours!, then flies the emote to the way back to the Locker,
   where it is marked NEW. Under Reduce Motion the numbers are simply the new ones and
   nothing moves.
-- **Today's five kubbs fall** (`src/ui/chips.js` `kubbsToFall`, `KUBBS_FALL`;
+- **Today's five kubbs fall** (`src/ui/chips.ts` `kubbsToFall`, `KUBBS_FALL`;
   Jamie, 2026-12-15): the device keeps `{ until, paid }`, the day's count it last showed
   (prefs `chipsKubbsSeen`, `today.until` from account/chips). When the Locker shows the
   five, each match paid since then tips its kubb over, once, in the order paid (the n-th
@@ -812,7 +812,7 @@ GTray). `layout.js` `layoutFor` has every place, `hud.js` draws the parts, `game
   and greys), 250 ms between two. The falls wait until the five are on the screen, and
   the count is kept only then (`onSeen`), so one not scrolled to falls next time. The
   end card does not show the five. Reduce Motion: simply down.
-- **The king topples** (`src/game/king-moment.js` `KING_MOMENT`; Jamie,
+- **The king topples** (`src/game/king-moment.ts` `KING_MOMENT`; Jamie,
   2026-12-15): when a playback reaches a king burst not taken back (not the throw to go),
   for everyone who sees the throw, replays too: the canvas shakes 320 ms through six
   small offsets (6 px at most, grown 3% so no edge shows; the controls stay still), KING!
@@ -825,9 +825,9 @@ GTray). `layout.js` `layoutFor` has every place, `hud.js` draws the parts, `game
 **The nudge** (2026-11-19). Jamie: "A couple of users have had a lot of confusion on how
 to throw. It would be awesome if we see the user not making progress on a throw to
 animate a nudge in the screen on what to do. Have the UI show it not a separate how to
-page." `src/game/nudge.js` is the trigger (every number in its `tune`); what it shows is the
+page." `src/game/nudge.ts` is the trigger (every number in its `tune`); what it shows is the
 ghost of the one throw on the display (`drawThrowGhost`, `ghostAt` in
-`src/render/throw-hud.js`: THROW, POWER in the stripes, RELEASE on the solid mark; a still
+`src/render/throw-hud.ts`: THROW, POWER in the stripes, RELEASE on the solid mark; a still
 picture under reduced motion). `Game.nudgeFor` and `drawGhostOn` are
 the hooks.
 
@@ -846,7 +846,7 @@ the hooks.
   holds the ghost at a time and `game.nudgeState()` reads it.
 
 **The coach chip.** The one throw teaches on its own display, so the chip carries only
-the king in the line. `src/game/coach.js` (`withKing`,
+the king in the line. `src/game/coach.ts` (`withKing`,
 `stageOf`; tested in `tests/game/coach.test.mjs`); `Hud.showCoach` places it over the
 bar's tab from its inner edge, never on the king, and it takes no presses.
 
@@ -859,7 +859,7 @@ circle passes within the king's reach on its way to a field kubb (and from the s
 turn whose offered aim could not avoid it, `need.setup.kingInLine`, which the aim already
 carries). While it is true the coach's chip shows **The king is in the way** (the
 chip's capitals: THE KING IS IN THE WAY), and it goes on the
-frame the aim or the stance moves off the line (`withKing` in `src/game/coach.js`). The
+frame the aim or the stance moves off the line (`withKing` in `src/game/coach.ts`). The
 chip keeps off the king and the target's ring together (`Game.coachAvoid`: the
 bar's home on the throw tray puts the words where the ring can be).
 
@@ -905,7 +905,7 @@ a 640 x 300 window, the scene is lifted by just the difference at the same scale
 nothing else moves. The raise needs no lift: its kubb, both numbers and a drag along it
 sit near frame y 91, far above the bar. Taller canvases and tall screens are not lifted.
 
-The raise and punishment cameras are the client's own (`src/game/scenes.js`): across the
+The raise and punishment cameras are the client's own (`src/game/scenes.ts`): across the
 lying kubb from the defender's side, and high over the defender's baseline. The raise
 camera stands 2.3 m back and 2.1 m up, so a wide patch of ground shows round the kubb: its numbers in docs/SYSTEM.md "The raise view".
 
@@ -916,7 +916,7 @@ owner, 2026-12-04: "on a computer, you should probably see the whole pitch"). **
 opens on the engine's aim camera**, as the iPhone app does (the owner's pick of 2026-12-04 after a match played in Safari on an iPhone against the app: on a
 393 x 659 window the whole pitch drew the far kubbs a few px tall and the two players saw
 different games). A phone is a touchscreen whose screen's short side is under 500 CSS px
-(`phoneScreen`, `isPhone` in `pitch-view.js`), read from the screen so a turned phone or
+(`phoneScreen`, `isPhone` in `pitch-view.ts`), read from the screen so a turned phone or
 Safari's bars change nothing; an iPad keeps the whole pitch. `?view=off` keeps the
 engine's aim camera on this device (the `view` pref `"off"`), `?view=pitch` the whole
 pitch, a phone too (`"whole"`; the trial's old `"pitch"` counts as no choice), and
@@ -924,7 +924,7 @@ pitch, a phone too (`"whole"`; the trial's old `"pitch"` counts as no choice), a
 long lens on the target half: the near pitch, the horizon and the Tournament's other
 pitches are off the screen, and a tap cannot aim at what is not shown. Here
 the thrower's own aim and throws are drawn through the page's camera,
-`src/game/pitch-view.js`: level, behind the middle of the thrower's baseline, its eyes,
+`src/game/pitch-view.ts`: level, behind the middle of the thrower's baseline, its eyes,
 lens and principal point fitted to the canvas so the whole pitch, the far kubbs' tops and
 a band of land and sky beyond are in view, the pitch taking at least 60% of the height
 under the header. A wide canvas gets about a person's eyes (about 6 m back and 3 m up on
@@ -943,11 +943,11 @@ canvas shape), `tests/game/pitch-view-client.test.mjs` (a click on a far corner 
 there, a throw plays through the camera).
 
 `?throw=hand` draws the throw as a hand holding the baton or the kubb on this device
-(the `throwShow` pref, `src/render/throw-hand.js`), a trial of 2026-12-22; `?throw=bar`
+(the `throwShow` pref, `src/render/throw-hand.ts`), a trial of 2026-12-22; `?throw=bar`
 goes back to the bar. Only the drawing differs: the bands, the speeds and the taps are the
 bar's, a let-down swing stays where it was missed and says which tap it was, and the three
 steps (THROW, POWER, RELEASE) are left out. In practice it adds two buttons: TARGETS (1, 1.5 or 2
-times the marks' width, `src/game/hand-targets.js`: a tap is brought in by the same
+times the marks' width, `src/game/hand-targets.ts`: a tap is brought in by the same
 measure before the engine hears it, so the drawn mark is the true one) and the throw level.
 
 ## The wide view
@@ -967,7 +967,7 @@ some Kubb being played"), so the camera never moves.
   stands high behind Team A's baseline with the pitch running up the screen.
   The engine's `session/wide.lua` `wide.tune`.
 - **Filling the window.** The client passes `engine.setWide(box)` the whole window as the
-  400 x 240 frame's coordinates see it, less the HUD's margins (`layout.js` `wideBox`:
+  400 x 240 frame's coordinates see it, less the HUD's margins (`layout.ts` `wideBox`:
   70 px at the top for the rail, 132 on a tall window, 16 elsewhere). Lua fits the
   camera's lens and centre to that box so the pitch, a baton at the top of its flight
   (1.95 m) and the throwers' ground fill it. The frame stays only as the coordinate system:
@@ -1019,13 +1019,13 @@ steadiness and side; only for this browser's throws) show, and the rest distance
 practice. An off-target verdict is the plain word (LONG, SHORT, SLOW, LOW, HIGH, SHAKY,
 PULLED LEFT, PULLED RIGHT) in a `.chip.off`: inverted like the flag (ink with paper type),
 larger and heavier, and ahead of the on-target chips (POWER ON, ARC ON, STEADY, STRAIGHT),
-which keep the plain paper pill (`verdictChips` in `src/game/hud.js`). Tyler's report,
+which keep the plain paper pill (`verdictChips` in `src/game/hud.ts`). Tyler's report,
 2026-11-16: a long throw's POWER LONG read just like POWER ON under a MISS, and three
 throws he took for perfect had been judged long. The verdict never stops an aim: it takes no presses, goes at the first aim input (`Game.aimInput`), else 3.5 s
 after the throw rests (`tune.flagFor`), and stands under the header upright or in the
 header's row on a wide screen (at the pitch's foot on a phone on its side,
 where the rail leaves the row no room), clear of the target, the tray, the minimap and the meter
-(`layout.js` `verdictBox`; docs/SYSTEM.md "The verdict").
+(`layout.ts` `verdictBox`; docs/SYSTEM.md "The verdict").
 
 ### Watching the other side throw
 
@@ -1041,7 +1041,7 @@ throw that strikes something cuts once, a moment before the strike, so the slow 
 plays on the second angle. `?cam=near`, `?cam=side` or `?cam=target` holds one angle on
 this device, `?cam=off` keeps the end camera and `?cam=tv` goes back to the default (the
 `cam` pref, null for the default). `Game.applySideView` passes it with the side and box,
-and passes none under reduced motion (the held end camera, held-end.js, stays the calm
+and passes none under reduced motion (the held end camera, held-end.ts, stays the calm
 view; a change of the setting is followed). The camera comes in `showAt` with kind
 `"watch"` and is drawn as any. The angles' numbers come from the web's trial in PR 260.
 
@@ -1055,7 +1055,7 @@ plain pieces' where pieces touch, so a throw computed whole stops the page for u
 about a second on a phone's browser (a hit into a pile). Every engine the site carries
 (3.2 on; docs/ENGINES.md) slices, so the page asks every one for slices.
 
-- **One budget**, `SLICE_MS` (4 ms) in `src/engine/index.js`, on the host's clock
+- **One budget**, `SLICE_MS` (4 ms) in `src/engine/index.ts`, on the host's clock
   (`__kubbClock`, `performance.now`, set before the first call). `engine.sliceMs` is the
   same number; only a test lowers it.
 - **The door** (`Engine.sliced`): `frame`, `apply`, `applyFrom`, `cpuPlay`, `rebuild` and
@@ -1122,7 +1122,7 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
   the throw to go are the same cue. Cards that ask for a tap in a match: HOW TO
   THROW on a first visit, MENU and its RESIGN, the winner card, and the notices for
   something gone wrong (a pitch out of step, an engine it cannot play). The line says what the thrower faces, from the session's need, in plain words
-  (`handoffLine` in `src/ui/handoff-words.js`, the words in one table, `HANDOFF_LINES`):
+  (`handoffLine` in `src/ui/handoff-words.ts`, the words in one table, `HANDOFF_LINES`):
   a turn of batons "Six batons. Two field kubbs to clear first." (the field kubbs standing
   in the other half, from the engine's hand-off card), "Six batons. Aim for the base
   kubbs." with none, "Six batons. Go for the king." when every base kubb of the other
@@ -1141,7 +1141,7 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
   never chosen: a tap or drag toward it lights the allowed end for `tune.hintMs`. END 1
   and END 2 are hidden until focused, for the keyboard and screen readers, and the canvas
   label names the ends while the raise is up. All send the same `raise` choice
-  (`src/game/raise-touch.js`, pure; `Game.raisePick`, `Game.raiseDragTo`). AUTO is the
+  (`src/game/raise-touch.ts`, pure; `Game.raisePick`, `Game.raiseDragTo`). AUTO is the
   engine's choice for this kubb. With more than one kubb still
   to raise the panel also has AUTO ALL: the rest of this turn's are stood on the engine's
   choice, one after another, each watched (below). REST OF GAME, on the panel by hand and beside
@@ -1153,7 +1153,7 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
   team, held while a card or the menu is open, and given back to the player if the
   engine refuses a raise. It is not kept on the device: a match that always raises
   itself is the match's own Raising option (the solo card, the lobby), which never asks.
-  `src/game/auto-raise.js` (pure, its 0.4 s in `tune`), `Game.autoRaiseTick`.
+  `src/game/auto-raise.ts` (pure, its 0.4 s in `tune`), `Game.autoRaiseTick`.
 - **Watching a raise** (the owner, 2026-11-22: "When you hit auto to raise
   kubbs you should watch the computer raise them."): every raise that comes as a `raise`
   action with its need, and was not made by hand here, is shown on the raise view, each
@@ -1169,10 +1169,10 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
   The kubbs the engine raises itself (a match raising automatically, the computer's
   raises, watching) and a punishment kubb it places are watched the same way,
   from the engine's `setup.settled` (engine 0.16.0) on the next throw need, in its order
-  (`lift.js` `settledClips`, `Game.settledLifts`): each kubb's poses are the raiser's
+  (`lift.ts` `settledClips`, `Game.settledLifts`): each kubb's poses are the raiser's
   frame, drawn as given, and each entry's own surroundings (`others`, `king`, engine
   0.17.0) round it, as the raise-by-hand view draws its need;
-  after a restore there is none. `src/game/lift.js` (pure), numbers in
+  after a restore there is none. `src/game/lift.ts` (pure), numbers in
   docs/SYSTEM.md "Watching a raise".
 - **Punishment**: drag or tap the kubb in the defender's half; the stakes and the king carry
   keep-out circles and a refused spot says why (TOO NEAR A STAKE); PLACE IT when allowed.
@@ -1194,9 +1194,9 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
   rule for it): the automatic choices, plain, at the left
   (AUTO, AUTO ALL, REST OF GAME; BY HAND and REST OF GAME while it raises itself), and the
   one confirming action at the right (PLACE IT, go; raising by hand, END 1 and END 2, out
-  of sight until focused). `slots` in `src/ui/cards.js`.
+  of sight until focused). `slots` in `src/ui/cards.ts`.
 - **The end card** (the 3.0 polish's MatchEnd board: "one card in place of
-  three"; `src/ui/end-card.js`, its words in `END_TEXT`, shown by `Cards.end`): one card at
+  three"; `src/ui/end-card.ts`, its words in `END_TEXT`, shown by `Cards.end`): one card at
   the foot of the pitch, which stays undimmed above it, and MENU stays above it. The head is
   the pitch's name (else its tag; a Quick Pitch "Quick Pitch · today only", a match
   against the computer "Backyard") with a quiet FOLLOW for a signed-in player on a pitch
@@ -1210,7 +1210,7 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
   AGAIN the go (on a pitch too, every player's: docs/MULTIPLAYER.md "The edges"; LOBBY
   quiet beside them for a player on a pitch; REPLAY leads for a browser that arrived after
   the end). HOME and SCORE SHEET are on MENU. SHARE on a match against the computer is the
-  share card (src/ui/share.js), which makes the link; on a finished pitch "Share this
+  share card (src/ui/share.ts), which makes the link; on a finished pitch "Share this
   match" (`openShareCard`): the game's link with COPY LINK and EMBED, BACK quiet. REPLAY on a match against the computer plays it here.
   Watching the computer, a replay's end and a shared match use the winner card
   (`Cards.winner`): NEXT MATCH, SCORE SHEET, STOP THE BOTS and HOME.
@@ -1241,9 +1241,9 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
   options are never in it.
 - **Settings** (the owner's settings sheet, 2026-11-20: each setting lives where its
   scope says). Device settings are kept on the device and never asked per match: your
-  name (prefs `name`, `src/game/player-name.js`; a generated name, "Names" below), the throw
+  name (prefs `name`, `src/game/player-name.ts`; a generated name, "Names" below), the throw
   (`throw`), the throw's side (`meterSide`, shown as Throw side) and the sound (`muted`). They are one set of rows,
-  `deviceRows` in `src/ui/settings.js`, shown by MENU's SETTINGS in every mode and as the
+  `deviceRows` in `src/ui/settings.ts`, shown by MENU's SETTINGS in every mode and as the
   `/settings/` page, linked as Settings on the web game's page (`prefsDevice` reads and
   writes the same prefs there). One column at every width (the 3.0 polish's
   Settings and Profile boards). A guest's Settings starts with "Your name for now"
@@ -1254,7 +1254,7 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
   section. A guest's choice stays on the device. A signed-in player's choice follows
   their account. Automatic follows the first supported device language and falls back
   to English. The game uses the shared phrase catalog (`contract/README.md`) plus
-  Web-specific captions and sentences in `src/game/translate.js`. The public embed
+  Web-specific captions and sentences in `src/game/translate.ts`. The public embed
   follows the browser without loading an account. Labels, help, gestures, accessibility
   text and throw feedback follow the same choice. Player names, pitch names, entered
   text and links pass through literally. A new server-supplied label with no entry
@@ -1268,12 +1268,12 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
   practice MENU (scene) and the lobby.
   Turn and throw settings (stand, spin; arc, tilt) live on the throw controls and the
   engine keeps their scope. The solo card and the lobby show your name as one row, You
-  (`youRow` in `src/ui/settings.js`), with SETTINGS where a guest changes it: a pick in
+  (`youRow` in `src/ui/settings.ts`), with SETTINGS where a guest changes it: a pick in
   Settings is the device's name everywhere (`Game.setPlayerName`, heard through `Game.onPlayerName`; the pitch
   sends it to the room), and a pick in MENU shows in the card's row. The solo card saves
   no name in `solo`, and an old `solo.name` is dropped unread.
 - **Your name, signed in** (Jamie, 2026-12-10: the name picker "is only for
-  anonymous players that do not have an account"). `src/game/profile.js` holds the
+  anonymous players that do not have an account"). `src/game/profile.ts` holds the
   signed-in player's profile name (the card's, typed or made): asked of the api once a
   page while accounts are on (`loadProfile`; PLAY waits 1.5 s at most for it, so its match has the profile's name; on `/settings/`
   waited for at most 1.5 s so the page does not turn), and told again by the Account rows
@@ -1290,7 +1290,7 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
   it is the guest's name and is there again on signing out.
 - **Faces beside names** (while `socialOn("pitches")`).
   Wherever a player acts, a small picture stands before their name
-  (`src/ui/art.js` `faceImg`): a signed-in member's card avatar, a bot's level avatar
+  (`src/ui/art.ts` `faceImg`): a signed-in member's card avatar, a bot's level avatar
   (`bot-beginner`, `bot-club`, `bot-pro`: renders of the engine's pieces in the level's
   scene and ring, tools/art/art.json `bots`, drawn by `npm run art` into
   `public/art/bots/`), or a guest's grey mark (the Park king, greyed). The places: the
@@ -1313,9 +1313,9 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
   follow (`setProfile`). A pitch's link preview shows the host's typed name (pitch server
   30 sends it from the host's card) and a side of one's typed name when the match's start
   carries it, each held to the outline and the never-fine words
-  (`backend/typed-shown.mjs`).
+  (`backend/typed-shown.ts`).
 - **One level: the computer's** (the owner, 2026-11-21, with engine 0.13;
-  `src/game/throw-level.js`). A level is the computer's standard only:
+  `src/game/throw-level.ts`). A level is the computer's standard only:
   every person throws on one meter, the bars going by the throw's distance (the engine's
   docs/notes/throw.md "The person's meter"), so nobody is asked for their own level. The
   device's stored level (prefs `level`) is read and passed (practice's `level`, a
@@ -1333,15 +1333,15 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
   the `foam` mat), Snow (`snow`, the Minnesota set), Black & White (`bw`, grass), Techno
   (`neon`, the `grid` floor) and Mars (`mars`).
   Every options card is scene first and builds its rows from `pitch.optionRows({ scene
-})` (`optionRows` in `src/net/lobby.js`): the Scene as picture tiles with the engine's
-  names (`src/ui/scene-tiles.js`), no Surface or Kubbs row (no scene leaves a choice), then Computer level, Opening, Raising, Wind and Throw to go (`ROW_ORDER` in `src/ui/cards.js`:
+})` (`optionRows` in `src/net/lobby.ts`): the Scene as picture tiles with the engine's
+  names (`src/ui/scene-tiles.ts`), no Surface or Kubbs row (no scene leaves a choice), then Computer level, Opening, Raising, Wind and Throw to go (`ROW_ORDER` in `src/ui/cards.ts`:
   the engine's rows, the design's order). Throw to go is left out while the match would be a
   Kid match (`togoUsed`: the engine never throws for who goes first there, and its rows do
   not say so). Picking a scene takes its rows and defaults
   (`throughScene`). The Backyard lobby (prefs `solo`, watching the computer takes it;
   the scene plate with CHANGE SCENE, which opens the scene sheet; "The game's home"),
   the card that makes a pitch
-  (the grouped tiles, its first step; `src/ui/make-pitch.js`), the lobby (a scene plate
+  (the grouped tiles, its first step; `src/ui/make-pitch.ts`), the lobby (a scene plate
   every player sees, read only: the scene is the pitch's) and MENU on the practice pitch (prefs
   `practiceScene`; a change starts the practice again in it) all use it. Every
   `newMatch`, `newPractice` and `setOptions` names the scene, and the page draws what the
@@ -1353,22 +1353,22 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
   has no Kid mode (Jamie, 2026-12-09: "remove kid mode from throwing wood
   entirely"; no engine from 2.1.1 on has it): the web offers Kid nowhere, no KID MODE on the home
   menu and no Kid on any Computer level row, and `?kid=1` is `?solo=1`
-  (`src/game/kid-mode.js`: a kept Kid level shows as Beginner, `levelShown`, on the solo card, watch and a new pitch). A match KID
+  (`src/game/kid-mode.ts`: a kept Kid level shows as Beginner, `levelShown`, on the solo card, watch and a new pitch). A match KID
   MODE kept unfinished on a device is let go without a word, never offered for RESUME
   (`kidStart`, its first snapshot's `opts.rules`).
   The page waits at most 1.5 s for `/versions.json` after the engine has loaded; until it
   answers, and offline, a social switch reads as the device last saw it.
-- **Ground impacts and the spin** (engine 0.14; `src/render/impacts.js`). The game asks
+- **Ground impacts and the spin** (engine 0.14; `src/render/impacts.ts`). The game asks
   the engine for ground impacts once per engine (`Engine.setImpacts`): Techno rings at
   each `timeline.impacts` entry when playback reaches its `t` (still, fading, with reduced
   motion; none nearer the camera than 2.2 m), Beach puffs sand and Minnesota sprays snow.
   A piece turning faster than the frames can show (a kubb's twist past 30 degrees a frame,
   fully past 50; end over end twice that) is drawn with four solid in-between poses under
-  its own, faded (`spinAmount`, `Stage.observe`; world.js `drawSpin`): at full SPIN a
+  its own, faded (`spinAmount`, `Stage.observe`; world.ts `drawSpin`): at full SPIN a
   kubb turns about 56 to 66 degrees a frame and a square section looks the same every
   quarter turn, so it seemed to stand or turn back. Slow motion turns less a frame and is
   drawn plain.
-- **The header** (the 1.0 design; `hud.js`, `headerLine`, `headerName`): one plate at the
+- **The header** (the 1.0 design; `hud.ts`, `headerLine`, `headerName`): one plate at the
   top left. Over the name, in the label's capitals, "Turn 4 · baton 2 of 6" ("kubb 1 of 3"
   throwing kubbs in; a kubb rethrown counted in its own round, "rethrow 1 of 1", from the
   rail's `rethrow`, engine 0.17.0), with what the thrower aims at when it is not
@@ -1381,7 +1381,7 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
   label "Kubbs standing: Mighty Maple 5, Computer 5", and MENU as a word inside the plate
   (`hud.menuSlot`). Under a card that dims the pitch it is not shown (a status cue dims
   nothing). Its width is fixed for the layout
-  (`layout.js` `headerBox`, `--rail-w`): a tall screen's safe width, a wide one's 40%
+  (`layout.ts` `headerBox`, `--rail-w`): a tall screen's safe width, a wide one's 40%
   (260 to 400 px); the minimap hangs under its right end, and the page's measured height
   (`--rail-h`, `railH`) moves both. Nothing of the aim's controls (the tray, SKIP, the
   coach, the caption, the meter) shows round a card that dims the pitch. The counts in words (`railCount`) are the engine's Playdate "BASE 5" made
@@ -1395,18 +1395,18 @@ screens; docs/SYSTEM.md has its numbers and words in one place for the iPhone, w
 matches them.
 
 - **Tokens** (`src/styles/site.css` and `src/styles/game/base.css`; the canvas's `INK` in
-  `src/render/palette.js`): ink `#16130f` (the canvas's too), paper, baton,
+  `src/render/palette.ts`): ink `#16130f` (the canvas's too), paper, baton,
   wood for title bands only, muted for helper text, marigold the one go colour; a 3 px
   ink line, radius 6 on controls and 8 on cards, shadow 3 on controls and 5 on cards;
   chips 2 px with no shadow. A scene's skin keeps its own go colour (`--accent`) at 7:1.
 - **Type**: Londrina Solid Black for titles (sentence case), buttons, prompts and flags
   (capitals), never a body sentence; Inter for the rest; row labels Inter bold 14
   capitals at 0.06em; nothing under 14 px in `#ui`.
-- **Three buttons** (`button(label, fn, kind)` in `src/ui/dom.js`): go (`"go"`,
+- **Three buttons** (`button(label, fn, kind)` in `src/ui/dom.ts`): go (`"go"`,
   marigold, last in its row), plain (`""`, paper) and quiet (`"quiet"`, underlined
   display capitals with the full 44 px target) for leaving: HOME, RESIGN, NOT NOW, JUST
   WATCH, WATCH INSTEAD, CLOSE.
-- **The segmented bar** (`segBar` in `src/ui/seg.js`): every two to four way choice, one
+- **The segmented bar** (`segBar` in `src/ui/seg.ts`): every two to four way choice, one
   joined bar, the chosen part ink with paper type, the others white; a radio group that
   is one Tab stop, the arrow keys (and Home, End) moving the choice inside it; its focus
   ring round the whole bar and the part ringed inside.
@@ -1422,7 +1422,7 @@ matches them.
   hand for SLOW; the on-target words small after it; said once to a screen reader, the
   off word first), SKIP a plain button of normal size, the hand-off and the computer's
   turn ("Match flow"), and the coach as one ink chip. Stand-ins over the canvas
-  (`hud.js` `proxies`) give the keyboard and a screen reader the design's order: the
+  (`hud.ts` `proxies`) give the keyboard and a screen reader the design's order: the
   header, the prompt and distance, the meter, the tray, the minimap as one image with a
   spoken summary.
 
@@ -1434,9 +1434,9 @@ lists through its `names.*` calls (the engine's docs/SESSION.md "Names"). A name
 and sent as its text. The one exception is typed names, below, behind `social.typedNames`
 (on in `/versions.json`).
 
-- **The device's name** (`loadName` in `src/game/player-name.js`, prefs `name`). The
+- **The device's name** (`loadName` in `src/game/player-name.ts`, prefs `name`). The
   first run rolls one: `names.roll` with a seed from the browser's own randomness
-  (`crypto.getRandomValues`, `randomSeed` in `src/game/names.js`), kept at once. On every
+  (`crypto.getRandomValues`, `randomSeed` in `src/game/names.ts`), kept at once. On every
   load the kept text is checked with `names.valid`: one that is not a generated player
   name (`ok`; a default such as "Player 1" is not one) is replaced by a rolled name and
   never shown. A once-generated name that lost a word for safety keeps the word still in
@@ -1444,13 +1444,13 @@ and sent as its text. The one exception is typed names, below, behind `social.ty
   name. The solo card's old `solo.name` is dropped unread.
 - **Typed names** (Jamie, 2026-12-10; only while `socialOn("typedNames")`, on in
   `/versions.json`). A signed-in player may type the name
-  on their card (the profile's card editor, `openCardEditor` in `src/ui/account.js`), and
-  a lasting pitch's maker its name (the making card, `src/ui/make-pitch.js`; a Quick
+  on their card (the profile's card editor, `openCardEditor` in `src/ui/account.ts`), and
+  a lasting pitch's maker its name (the making card, `src/ui/make-pitch.ts`; a Quick
   Pitch's name is always the scene's words). Both use one field, `typedNameField` in
-  `src/ui/typed-name.js`, a plain field with no picker beside it (the
+  `src/ui/typed-name.ts`, a plain field with no picker beside it (the
   SignIn and MakePitch boards; empty on a first profile and a new pitch); as it is typed, the engine's `names.typed` (`Names.typed`, engine
   3.0) says what is wrong with its shape in the api's own words (`TYPED_WORDS.why`,
-  held equal to `backend/api/typed-names.mjs` by `tests/ui/typed-name.test.mjs`). The
+  held equal to `backend/api/typed-names.ts` by `tests/ui/typed-name.test.mjs`). The
   family-friendly check is the api's, on SAVE or MAKE THE PITCH (API.md "Typed names"): a
   `400 bad-name` carries `why`, up to three `suggestions` (shown as chips that fill the
   box) and `picker` (true: the api could not judge it; the field says so in the why's
@@ -1458,12 +1458,12 @@ and sent as its text. The one exception is typed names, below, behind `social.ty
   pitch goes by its tag."). `ApiError.body` keeps those fields; `makeError` passes them on.
   The device's name stays generated: a typed card name is the card's alone, never saved
   as the `name` pref. On a pitch the page sends the typed name only when `typedSafe`
-  (`src/net/pitch-names.js`): the next match is on 3.0 and every other member carries
+  (`src/net/pitch-names.ts`): the next match is on 3.0 and every other member carries
   3.0; otherwise `names.classic` sends `names.fallback`'s classic name (a typed player
   name maps to a fixed classic one), which a 2.1 or 1.13 check takes. The pitch server
   keeps a typed `me.name` only when it is the member's signed card's name, on a 3.0
   pitch (PROTOCOL.md "Typed names").
-- **The name picker** (`namePicker` and `nameRow` in `src/ui/name-row.js`;
+- **The name picker** (`namePicker` and `nameRow` in `src/ui/name-row.ts`;
   the canvas's Names board, option A, Jamie, 2026-12-09: "Names nobody types"). Nobody
   types a name: it is words from the engine's lists, which are the safety policy. The
   picker (Settings' name row, MENU's SETTINGS, `/settings/`, and the profile): the name as
@@ -1502,7 +1502,7 @@ and sent as its text. The one exception is typed names, below, behind `social.ty
   that room on a 390 px phone.
 - **A team of several** plays under a team name the host picks in the lobby. When a side
   first has two players the host rolls one (`Pitch.rollTeamNames`) and writes it into
-  the document's own top-level `teamNames` (`setTeamName` in `src/net/lobby.js`: the
+  the document's own top-level `teamNames` (`setTeamName` in `src/net/lobby.ts`: the
   engine's reducers keep a key they do not know; it has no reducer for it). The host
   sees a name row under the side's heading ("Plays as"); everyone else sees the name.
   START puts it on the side (`opts.teams[side].name`, rolled then if missing). A side of
@@ -1539,7 +1539,7 @@ and sent as its text. The one exception is typed names, below, behind `social.ty
     plain `restore`. Stored documents and replays are never rewritten.
 - Watching the computer keeps its North and South: that match never leaves the device
   but as a private record.
-- **Themed words and the 1.13 engine** (`src/net/pitch-names.js`; the engine's
+- **Themed words and the 1.13 engine** (`src/net/pitch-names.ts`; the engine's
   docs/NAMES.md "Older clients"). A name from the picker can hold a word 2.1 added, which
   the 2.0 iPhone app (engine 1.13.10) cannot read: it refuses a match whose
   snapshot holds one and shows such a member as "Player n". So a pitch gets the name in
@@ -1560,21 +1560,21 @@ and sent as its text. The one exception is typed names, below, behind `social.ty
 Throwing Wood's accounts (the plan's "Accounts"; Jamie, 2026-12-08), on for everyone on
 the web (Jamie, 2026-12-09), with /privacy/ ("If you
 make an account") and /support/ saying what an account keeps. All of it shows only while
-`socialOn("accounts")` (`src/net/social.js`), which is the site's
+`socialOn("accounts")` (`src/net/social.ts`), which is the site's
 `/versions.json` `social.accounts` being exactly `true` (docs/VERSIONS.md). The page asks
 for that file once at start (never in the embed); until it answers, and on any failure,
 every social part is off. On 127.0.0.1 and localhost, `?social=accounts` (or
 `?social=accounts,pitches`) turns parts on for a test. Accounts are optional: every mode
 works without one.
 
-- **The account's actions** (`accountModel` in `src/ui/account.js`, headless; You and
+- **The account's actions** (`accountModel` in `src/ui/account.ts`, headless; You and
   Settings draw it): the profile, badges and pitches on the You tab;
   Settings' Account section has "Signed in as <email>", Sign-in methods (Email and
   any linked methods, visible only to the player), the Newsletter row (On, Off),
   DOWNLOAD MY DATA (the api's export as `throwing-wood-account.json`), SIGN OUT, SIGN OUT
   EVERYWHERE and Delete account. Signed out, the tabs' Sign in opens the sign-in sheet.
   With no profile yet You shows MAKE YOUR PROFILE. DELETE ACCOUNT and SIGN OUT EVERYWHERE ask first (`confirmSheet` in
-  `src/ui/you.js`, the Confirms board): a title, what goes and what stays, CANCEL (quiet,
+  `src/ui/you.ts`, the Confirms board): a title, what goes and what stays, CANCEL (quiet,
   the default) and the act (plain, never marigold). Delete: "Delete your account?",
   "Your name, profile, badges and pitches go for good.", "Games you played stay in the
   other players' logs under your tag, <tag>.", "This can't be undone.", DELETE ACCOUNT.
@@ -1585,10 +1585,10 @@ works without one.
   unticked "Send me the newsletter" box, and Cloudflare Turnstile; NOT NOW and SEND CODE.
   Nothing about age is asked (Jamie, 2026-12-11). SEND CODE stays off until the address
   looks right and the check has passed
-  (`canSend` in `src/net/account.js`). The Turnstile script (`src/net/turnstile.js`) is
+  (`canSend` in `src/net/account.ts`). The Turnstile script (`src/net/turnstile.ts`) is
   loaded only when the sheet opens, with the page's `config.turnstile`: the real site key
   in the deploy build, Cloudflare's always-pass test key in every other (`turnstileKey`
-  in `src/site/site.mjs`). Then "Check your email", "We sent a code to <email>. Type it
+  in `src/site/site.ts`). Then "Check your email", "We sent a code to <email>. Type it
   here, or tap the link in the email.", the six-digit code, "The code works for 15
   minutes." with "Send a new one" beside it, BACK and SIGN IN. A wrong code: "That code
   didn't work. Check the newest email." with "Send a new code" under it.
@@ -1627,11 +1627,11 @@ works without one.
   offering Disconnect. The player confirms on a second screen showing their
   name and tag. The API checks the proof again. With only `appleLink` or `appleSignIn`
   on, a player who has Apple linked still gets Manage Apple (`canDisconnect` in
-  `src/net/social.js`), also in a browser with `appleWeb` off. By default the list is
+  `src/net/social.ts`), also in a browser with `appleWeb` off. By default the list is
   read-only.
 - **Create a player?** The web checks for an existing player first. After
   verification by code or mail link, an unknown address opens the same choice
-  on both screens (`src/ui/new-player.jsx`). BACK returns to email entry or
+  on both screens (`src/ui/new-player.tsx`). BACK returns to email entry or
   home. CREATE PLAYER uses the verified address once, then opens Your profile.
   No new email is needed unless the original sign-in expires or is replaced.
 - **Your profile** (`openCardEditor`, the SignIn board's step 3; "profile", never "card"),
@@ -1640,14 +1640,14 @@ works without one.
   field, empty on a first sign-in: "Your real name or a nickname. We check every name is
   kind.", the api's refusal "Pick another name. That one isn't kind." with its chips;
   with typed names off the name picker, `nameBuilder`, "Names" above), Your king (the
-  28 avatars as round tiles in one row that scrolls sideways, `src/ui/king-picker.js`;
+  28 avatars as round tiles in one row that scrolls sideways, `src/ui/king-picker.ts`;
   "<Avatar>. 28 to pick from, swipe for more."; a card kept as a scene's id shows picked
   as that scene's king) and City (you can skip it) (API.md "city optional":
   the api's search, `/api/places`, with REMOVE); LATER and SAVE (PUT `account/card`),
   plain until an avatar is picked and the name passes. With no city, Pitches near me asks
   for the device's location. A saved card's generated name becomes the device's name
   too; a typed name stays the card's alone.
-- **`/signin/`** (`src/ui/signin.js`): the mail's link is `/signin/#t=<token>`; the token
+- **`/signin/`** (`src/ui/signin.ts`): the mail's link is `/signin/#t=<token>`; the token
   leaves the address bar as soon as it is read, the page shows "Sign in as <email>?"
   (GET `account/link`), and SIGN IN (POST `account/verify`) sets the cookie and goes home,
   through the card editor on a first sign-in. With accounts off it says signing in is not
@@ -1658,20 +1658,20 @@ works without one.
 Every player, lasting pitch and kept game has a tag (3.0, backend/api/API.md "Tags"):
 `#` and 8 characters of `23456789ABCDEFGHJKMNPQRSTVWXYZ` (`#K7QM3RXT`). The api carries it
 with its `#` and a page shows it as it comes; an address carries the 8 characters
-(`src/net/tags.js`, which writes out the engine's `names.tagRules`).
+(`src/net/tags.ts`, which writes out the engine's `names.tagRules`).
 
-- **The tag line** (`src/ui/tag-line.js`): small under a name, with COPY. On your
+- **The tag line** (`src/ui/tag-line.ts`): small under a name, with COPY. On your
   profile in Settings (`account.tag`), the pitch's card (`pitch.tag`; a Quick Pitch has none), each line of THIS PITCH'S GAMES and
   the replay's bar (the replay answer's `tag`; never in an embed). The lobby shows a
   player's tag in their card's line and the pitch's in its head, without COPY.
-- **`/t/<TAG>`** (`src/ui/tag-page.js`, served from `/tag/index.html` by the viewer
+- **`/t/<TAG>`** (`src/ui/tag-page.ts`, served from `/tag/index.html` by the viewer
   request function, a game page on play.): GET `tag/<TAG>`, then the player (name,
   avatar, country, badges, the pitches they play on most), the pitch (its card, JOIN to
   `/p/<code>` only for an Open one; an Invite only pitch shows no code) or the game (who
   won, its players by name and tag, its pitch by name and tag, WATCH while the replay is
   kept, which plays it on the page over a Game made then). Nothing found is "Nothing has
   that tag." with Find by tag; a slow-down or a failure is one sentence.
-- **Find by tag** (`src/ui/find-tag.js`): on the tag page; on the home the one field takes
+- **Find by tag** (`src/ui/find-tag.ts`): on the tag page; on the home the one field takes
   a tag (Pick a pitch, above). It takes the tag with or without `#`, in any case; a
   wrong one says so without asking the api.
 - **Sharing a game** shares `https://play.throwingwood.com/t/<TAG>` when the game has a
@@ -1682,7 +1682,7 @@ The account's calls (`accountApi`) go to the page's own `/api` with
 `credentials: "same-origin"`, the only api calls that carry a cookie
 (`__Host-tw_session`, HttpOnly, set by the api). The contract is backend/api/API.md
 "Accounts". Turnstile's origin is in the site's CSP for scripts and frames, never in the
-embed's or `/handoff/`'s (`src/site/csp.mjs`). `tests/net/social.test.mjs`,
+embed's or `/handoff/`'s (`src/site/csp.ts`). `tests/net/social.test.mjs`,
 `tests/net/account.test.mjs` and `tests/game/accounts-client.test.mjs` (a fake api and a
 fake Turnstile, all on this machine) hold it.
 
@@ -1690,11 +1690,11 @@ fake Turnstile, all on this machine) hold it.
 
 Web 3.0.7 builds the 3.0 polish's Profile, Settings, SignIn, Identity (Player),
 Badges, PitchCard, Confirms, MakePitch and YourPitches boards. The sheets share one
-frame (`youSheet` in `src/ui/you.js`): a small kicker at the left ("Pitch", "Player"),
+frame (`youSheet` in `src/ui/you.ts`): a small kicker at the left ("Pitch", "Player"),
 DONE (or BACK) at the right as a quiet word, the head, a body that scrolls, and a foot
-with the one go button. The words are `YOU_TEXT` (`src/ui/you.js`), `ACCOUNT_TEXT`
-(`src/ui/account.js`), `SETTINGS_TEXT` (`src/ui/settings.js`), `PITCH_CARD_TEXT`
-(`src/ui/pitch-card.js`) and `MAKE_WORDS` (`src/ui/make-pitch.js`); tests pin them.
+with the one go button. The words are `YOU_TEXT` (`src/ui/you.ts`), `ACCOUNT_TEXT`
+(`src/ui/account.ts`), `SETTINGS_TEXT` (`src/ui/settings.ts`), `PITCH_CARD_TEXT`
+(`src/ui/pitch-card.ts`) and `MAKE_WORDS` (`src/ui/make-pitch.ts`); tests pin them.
 
 - **Your profile's top** (`profileTop`): "What players see" and EDIT, the avatar, the
   name, "<Avatar> · <city>" (the avatar's name, "Camping king"; the city's name and
@@ -1703,7 +1703,7 @@ with the one go button. The words are `YOU_TEXT` (`src/ui/you.js`), `ACCOUNT_TEX
 - **Badges** (`badgeShelf`): "Badges", "<n> of <all> · newest first", a row of the
   earned badges (at most 8, newest first), each opening the board on that badge, and ALL;
   none: "No badges yet. Win a game to earn your first one." The board (`openBadges`,
-  `src/ui/badges-board.js`): "<n> of <all> badges · <m> of <all> levels", Next up, the
+  `src/ui/badges-board.ts`): "<n> of <all> badges · <m> of <all> levels", Next up, the
   All / Earned bar, the grid; a badge's sheet shows its levels with "Got it <day>" or
   "<count> of <goal>" and a marigold bar.
 - **Pitches on your profile** (Jamie, 2026-12-11): "Pitches you play on most"
@@ -1736,7 +1736,7 @@ with the one go button. The words are `YOU_TEXT` (`src/ui/you.js`), `ACCOUNT_TEX
   confirm opened from it stands over it: one stacking order, page < sheet < confirm
   (`--layer-page`, `--layer-sheet`, `--layer-confirm` in `src/styles/game/base.css`). From `GET pitch/<code>`
   (maker, you, on and players inside `pitch`) with `GET pitch/<code>/players?sort=games`
-  and, signed in, `GET account/watch`. The head: the scene's picture (`src/ui/scene-picture.js`), the name (else
+  and, signed in, `GET account/watch`. The head: the scene's picture (`src/ui/scene-picture.ts`), the name (else
   the tag: a pitch known by its tag shows it once), "<Scene> · <Invite|Open|Nearby>" and
   a lock before PIN when it has one, the tag with COPY under a name and SHARE (none for a
   Quick Pitch), then "<n> games · last one <day> · <n> on now" ("you played <n>" in the
@@ -1773,9 +1773,9 @@ pitch/<code>/open-again`).
 
 The house pitches, Playing now, pitches near me, a pitch's place and Watch a pitch, and
 protocol revision 3 with the player's card, behind `socialOn("pitches")`: docs/MULTIPLAYER.md
-"Finding a game". The home's part is Pick a pitch (`src/ui/pick-pitch.js`, "The game's
-home" above), whose list is `GET /api/pitches/list`; the lobby's is `src/ui/pitch-place.js` (`Lobby.setFinding`); the calls and words
-are `src/net/finding.js` (`FIND_WORDS`). The card token and the place and watch calls go to
+"Finding a game". The home's part is Pick a pitch (`src/ui/pick-pitch.ts`, "The game's
+home" above), whose list is `GET /api/pitches/list`; the lobby's is `src/ui/pitch-place.ts` (`Lobby.setFinding`); the calls and words
+are `src/net/finding.ts` (`FIND_WORDS`). The card token and the place and watch calls go to
 the page's own `/api` with the sign-in cookie, as the account's do.
 
 ## Badges
@@ -1783,12 +1783,12 @@ the page's own `/api` with the sign-in cookie, as the account's do.
 Throwing Wood's badges (the plan's "Badges"; Jamie, 2026-12-08): shown only
 while both `socialOn("badges")` and `socialOn("accounts")` are on (`?social=accounts,badges`
 on this machine), and only for a match on an engine with badges (2.1 and later,
-`engineHasBadges` in `src/game/badge-flow.js`). Never for a replay or an observer.
+`engineHasBadges` in `src/game/badge-flow.ts`). Never for a replay or an observer.
 
-- **The badge moment** (`src/ui/badge-moment.js`, `runBadgeMoment`; the 3.0
+- **The badge moment** (`src/ui/badge-moment.ts`, `runBadgeMoment`; the 3.0
   polish's MatchEnd board): nothing stands over the end of a match: the end card
   shows at once and the levels this game earned fill its badge row when the facts are in
-  (`badgesOnCard` in `src/game/badge-flow.js`); a tap on one opens it. The game's header and controls hide under it as under a
+  (`badgesOnCard` in `src/game/badge-flow.ts`); a tap on one opens it. The game's header and controls hide under it as under a
   card. A local browser test not about badges plays without it (the `testMoment` pref,
   `tests/game/browser.mjs`). Each card is the Badges board's
   moment: NEW LEVEL (NEW LEVELS for more than one; BADGES on a guest's), the player's
@@ -1801,7 +1801,7 @@ on this machine), and only for a match on an engine with badges (2.1 and later,
   out. A guest's own card is drawn plain with SIGN IN TO KEEP THESE across it, a plain
   button (another guest's card is faded): it opens the sign-in sheet, then keeps the match
   (a pitch's by claiming its seat, a solo match by sending it again with the cookie).
-- **The Badges board** (`src/ui/badges-board.js`, the design's Badges board, 2.1.2): every
+- **The Badges board** (`src/ui/badges-board.ts`, the design's Badges board, 2.1.2): every
   badge from the engine's `badges.list`, with the api's counts and when each level came
   (`account/badges` `earned`). A badge's **coin** is its picture at its level
   (`badgeImg`, 52 px in a list, 62 on the profile, 120 in the moment, 148 alone); one not
@@ -1821,11 +1821,11 @@ on this machine), and only for a match on an engine with badges (2.1 and later,
   matches in a row.", levels at 3, 5 and 10, counted by the api over every match it keeps
   for the account, oldest first (a loss or a resign ends a run). One match cannot tell
   whether a run goes on, so the moment never adds a match to it (`NOT_ADDED` in
-  `src/net/badges.js`); the api's count shows on the profile.
+  `src/net/badges.ts`); the api's count shows on the profile.
 - **What is new is worked out here.** The engine's `badges.facts` over the match's start
-  and log (about four seconds, so in a Web Worker: `src/engine/badges-worker.js`, the
+  and log (about four seconds, so in a Web Worker: `src/engine/badges-worker.ts`, the
   `badgesUrl` bundle, which takes badges calls only), then `badges.diff` between the
-  levels before and after (`badgeMoment` in `src/net/badges.js`). Your own counts come
+  levels before and after (`badgeMoment` in `src/net/badges.ts`). Your own counts come
   from `GET /api/account/badges`; another player's from the badges on their card
   (PROTOCOL.md section 3b). Throws and Matches are counted on top locally; badges only
   the api can count (Together, Rhythm) show when the api has them.
@@ -1839,7 +1839,7 @@ on this machine), and only for a match on an engine with badges (2.1 and later,
 - **No adornment**: the avatar is drawn alone, and the badge moment says nothing of the
   api's `adornment` or a card's `adorn` (Jamie, 2026-12-09: "Approved: drop the king
   adornment (crown, cape, gold crown) from avatars in 2.1.2"). Settings' account rows show the avatar and the BADGES row (the Badges board above).
-- **Avatars and badge icons** (`src/ui/art.js`): renders of the engine's own pieces and
+- **Avatars and badge icons** (`src/ui/art.ts`): renders of the engine's own pieces and
   scenes (Jamie, 2026-12-09), drawn by `npm run art` (`tools/render-art.mjs`, the list
   in `tools/art/art.json`) into `public/art/` at 64, 128, 256 and 512 px, round with
   their ring built in, with `manifest.json` (each id, its files and their sha256, the
@@ -1859,8 +1859,8 @@ on this machine), and only for a match on an engine with badges (2.1 and later,
 
 Chips (3.0; Jamie, 2026-12-13) are what a signed-in player earns by playing: the api
 pays them (backend/api/API.md "Chips") and the web only shows them, in a Chips section
-under the badges' shelf on your profile (`src/ui/chips.js`, the calls
-`src/net/chips.js`). Built dark: shown while `/versions.json`'s `social.chips` is on, or
+under the badges' shelf on your profile (`src/ui/chips.ts`, the calls
+`src/net/chips.ts`). Built dark: shown while `/versions.json`'s `social.chips` is on, or
 to an account the api's answer marks `preview`. The section shows the balance, today's
 five baseline kubbs (each match that earns knocks one down; all five down, nothing more is
 paid until midnight in the player's zone), the run of wins from two, and the five newest
@@ -1869,11 +1869,11 @@ sent with the cookie (`sendGame`), carries the browser's time zone as
 `x-throwing-wood-tz`. `tests/ui/chips.test.mjs` holds it; the api's side is
 `tests/api/chips.test.mjs`.
 
-**The end card's chips row** shows what the match paid and the new balance (`end-chips.jsx`,
+**The end card's chips row** shows what the match paid and the new balance (`end-chips.tsx`,
 shown as the profile's section is). A match on this device has it in `POST game`'s
 `reward`. A pitch's match is paid only when the api verifies its result, seconds to half a
 minute after the end (32 s for a 229-action match), so the pitch asks `GET account/chips`
-a few times after the end (`src/net/pitch-chips.js`, waits `pitchChipsTune.waits`, about
+a few times after the end (`src/net/pitch-chips.ts`, waits `pitchChipsTune.waits`, about
 75 s in all) and takes the `kind: "match"` payment whose `pitch` and `n` name this match
 (never one guessed by when it was paid: the match before, verified late, can be paid
 after this one began). Signed in only; never an observer or a Kid match.
@@ -1883,9 +1883,9 @@ api and reads both rows.
 ## Gifts
 
 The gift card (backend/api/API.md "Gifts" and "The gift screen"): the home
-(`bootHome` in `src/main.js`) asks `account/news` (`src/net/news.js`) once the account
+(`bootHome` in `src/main.ts`) asks `account/news` (`src/net/news.ts`) once the account
 is heard and again when the page comes back into view (at most every five minutes), and shows the gifts not yet seen in one card over the home
-(`src/ui/look/gift.jsx`) once the chips call has answered (so the Locker's tab, and the
+(`src/ui/look/gift.tsx`) once the chips call has answered (so the Locker's tab, and the
 go button, are known) and nothing else is over it (`whenQuiet`: the opening, another
 dialog, Your games). One gift of chips, one emote, or several in a list; LATER and the
 one go button, OPEN THE SHOP (the Locker on its shop, `openLockerTab`'s `shop`) or SEE
@@ -1914,7 +1914,7 @@ then for this one. The row shows only for a match the api kept.
 
 The owner, 2026-12-14: "there is noticable lag from when I open a page before
 the API responses fill in… seems slower than it should be and also seems like no
-caching". The read calls a tab opens on are kept (`src/net/read-cache.js`, one cache a
+caching". The read calls a tab opens on are kept (`src/net/read-cache.ts`, one cache a
 page, `reads()`), so the home, You, Badges and the Locker draw what they last heard at
 once and ask again behind it (stale while revalidate). Kept: the account (`account`),
 chips, badges, the account's pitches, its emotes and the first page of each Pick a pitch
@@ -1930,7 +1930,7 @@ have signed in), shown at most a day old, kept in memory and in `localStorage`
   own emotes). `onFresh` hears an answer that differs from the one shown, and the tab
   redraws with it.
 - Every write the page sends to its `/api` with the cookie (`onWrite` in
-  `src/net/api.js`) forgets the kept answers but the account's (which a write that
+  `src/net/api.ts`) forgets the kept answers but the account's (which a write that
   answers with the account replaces): chips after a purchase or a match sent, a pitch
   after it is followed or made, are asked for afresh. SIGN OUT and Delete account forget
   everything; so does a 401, and an account answer naming someone else (or nobody).
@@ -1945,11 +1945,11 @@ Emotes (3.0; Jamie, 2026-12-14; the design and contract are docs/EMOTES.md) repl
 Holler. Built dark: shown while `/versions.json`'s `social.emotes` is on, or to an account
 whose chips answer (`GET account/chips`) says `preview: true` (remembered on the device
 as the pref `emotesPreview`, cleared on signing out). On a pitch they also need the
-`accounts` and `pitches` switches. `src/net/emotes.js` is the catalog, the calls and the
+`accounts` and `pitches` switches. `src/net/emotes.ts` is the catalog, the calls and the
 rules (`emotesOn`, `quickEight`, `collectionOrder`, `marketOrder`, `toggleFav`, `placeOf`,
-`replayEmoteDelayMs`); `src/ui/emotes.js` draws them (`EmoteBar`, `EmotePlaces`,
+`replayEmoteDelayMs`); `src/ui/emotes.ts` draws them (`EmoteBar`, `EmotePlaces`,
 `lockerModel`, `emotePreview`, `mostUsedSection`, `emoteArt`, `listShell`);
-`src/game/emote-sound.js` plays their sounds (`EmoteSounds`).
+`src/game/emote-sound.ts` plays their sounds (`EmoteSounds`).
 
 - **The tile.** Every emote in a list (the picker, Collection, Shop, Most used) is
   `emoteArt`: the catalog's tail-free collection bubble in the emote's tier's outline
@@ -1998,7 +1998,7 @@ rules (`emotesOn`, `quickEight`, `collectionOrder`, `marketOrder`, `toggleFav`, 
   (`pickerPages`), side by side on a track that slides, the pages not shown inert; under
   them ‹ (`emote-previous`), a dot a page and › (`emote-next`), shown only with more than
   one page. A sideways swipe of 36 px or more (`emoteTune.swipePx`, mostly sideways) turns
-  the page and sends nothing; so do the arrows past a row's end (game-focus.js
+  the page and sends nothing; so do the arrows past a row's end (game-focus.ts
   `data-edge`), Page Up and Page Down, and LB and RB (`data-step`). A keyboard or
   controller on a tile goes on to the new page's. Each tile is a button named for its emote. A tap sends `{ t: "emote", id }`,
   plays it here at once, closes the picker and rests the button. A tap outside it or
@@ -2032,7 +2032,7 @@ rules (`emotesOn`, `quickEight`, `collectionOrder`, `marketOrder`, `toggleFav`, 
   replaced it."): no HOLLER, lobby hollers, moment row, Crowd line, MUTE HOLLERS or
   Hollers row, with emotes on or off, and a `shout` cast that arrives is not shown.
   Emotes heard in the lobby are not shown, and the web sends none there.
-- **Off a pitch** (`LocalEmotes` in `src/game/local-emotes.js`, docs/EMOTES.md
+- **Off a pitch** (`LocalEmotes` in `src/game/local-emotes.ts`, docs/EMOTES.md
   "Off a pitch"): solo, the Backyard's matches against bots, practice and watching the
   computer have the same button and picker for a signed-in player while emotes and
   accounts are on, with the account's favorites (`GET account/emotes`). A send plays here
@@ -2124,7 +2124,7 @@ data, ... })` fetches a replay by its pitch code and plays it. It needs nothing 
 - **The pace.** The match's own, without the zen pauses: 1.2 s after a throw lands before
   the next, 0.8 s after a raise or a punishment kubb, and the computer's swing plays out to
   its release (at most 6 s) before its logged throw goes. 1X, 2X and 4X scale all of it
-  (`replayTune` in `src/replay/player.js`).
+  (`replayTune` in `src/replay/player.ts`).
 - **The bar.** THE REPLAY with "TURN 4 · THROW 2 OF 37", BACK (the start of the previous
   turn), PLAY / PAUSE, NEXT THROW (when paused, plays exactly one throw and holds), 1X 2X
   4X, the view (WIDE VIEW by default, THROWER'S VIEW; V and MENU's View too, remembered as
@@ -2145,15 +2145,15 @@ are per game, never across a pitch). The api keeps each game's replay and lists 
 pitch's finished games on every replay answer (`games`; `GET /api/replay?pitch=<code>&n=<n>`
 for one game, `backend/api/API.md` "replay"). A game's link is the pitch's with its
 number as the fragment, `https://play.throwingwood.com/p/<code>#<n>` (Jamie's
-convention; `src/replay/games.js`). A fragment never reaches a server, so a game's link
+convention; `src/replay/games.ts`). A fragment never reaches a server, so a game's link
 previews as the pitch; the page opens game n's replay once the lobby is up
 (`Pitch.openHashGame`), and the embed takes `/e/<code>#<n>` the same way.
 
 - **The lobby's pitch menu** (its Last game row, GAMES) **and the watch card** list the
   pitch's games once it has two, in place of WATCH THE LAST MATCH: "Game 2 · Lucky Larch won · 18 turns" with WATCH and SHARE (its
-  link) each (`src/ui/games-list.js`). A game's replay carries its own link, embed and
+  link) each (`src/ui/games-list.ts`). A game's replay carries its own link, embed and
   score sheet.
-- **Your games** (the 3.0 polish's Games board; `src/ui/your-games.js`,
+- **Your games** (the 3.0 polish's Games board; `src/ui/your-games.ts`,
   words in `GAMES_TEXT`): who you played and where, at `#games` on the game's home (YOUR
   GAMES at the foot of Pick a pitch, pushed in over the list; BACK goes
   back to the list). Signed in it is the api's log (`GET
@@ -2170,16 +2170,16 @@ account/games`, API.md "Your games"), newest first, 20 a page with SHOW 20 MORE:
   AGAIN (the pitch's lobby). A log that did not load says "Your games did not load. Try
   again in a moment." with TRY AGAIN quiet, not the empty log's line. A faded pitch's picture is faded, with no FOLLOW and no PLAY HERE AGAIN. No
   games: one line and the Backyard row with PLAY. A guest sees this device's games of
-  today (`src/net/guest-games.js`, the `guestGames` pref, at most 8, a game on a pitch
+  today (`src/net/guest-games.ts`, the `guestGames` pref, at most 8, a game on a pitch
   opening its replay) and one wood strip, "Sign in to keep your games." with SIGN IN; on sign-in they
   are sent once for the account (a device game's record again, a pitch seat by its
-  claim) and forgotten. `kubb:onlineGames` (`src/net/history.js`) is kept for the
+  claim) and forgotten. `kubb:onlineGames` (`src/net/history.ts`) is kept for the
   replays and the pitch's games, but not listed.
 
 ## The embed
 
-`/e/<code>` (`src/site/pages.mjs` `embed`, mode `embed`; `bootEmbed` in `src/main.js`,
-`startEmbed` in `src/embed/embed.js`). The pitch pages function writes the pitch's state
+`/e/<code>` (`src/site/pages.ts` `embed`, mode `embed`; `bootEmbed` in `src/main.ts`,
+`startEmbed` in `src/embed/embed.ts`). The pitch pages function writes the pitch's state
 into the page as `<script type="application/json" id="kubb-pitch">`
 (`{ code, state, teams, turn, final }`); without it the embed asks the api for a
 kept replay (`GET /api/replay`) and shows "No match here" when there is none.
@@ -2198,7 +2198,7 @@ kept replay (`GET /api/replay`) and shows "No match here" when there is none.
   `rel=noopener`.
 - The page fills its frame, at least 300×188.
 - **The snippet.** EMBED on the winner card and the replay bar opens it with COPY
-  (`src/ui/embed.js`, `embedSnippet(code)`).
+  (`src/ui/embed.ts`, `embedSnippet(code)`).
 
 ## Highlight reels (gone)
 
@@ -2213,12 +2213,12 @@ embed and its score sheet.
 A match against the computer has no pitch, so its link needs the match shared first:
 sent once, checked by the server playing it again, and kept as a sealed pitch under a
 new code (docs/CHECKS.md "Sharing a match against the computer", `backend/api/API.md`
-`share`). The button and card are `Share` in `src/ui/share.js`; the name rules, the message
-and the card's states are a pure reducer in `src/net/share.js` (`shareStart`,
+`share`). The button and card are `Share` in `src/ui/share.ts`; the name rules, the message
+and the card's states are a pure reducer in `src/net/share.ts` (`shareStart`,
 `shareStep`, `shareView`), tested in `tests/net/share-client.test.mjs`.
 
 - **Where.** SHARE on the winner card of a solo match (`startSolo` in
-  `src/main.js`), when the page has an api address and the match is one of side A
+  `src/main.ts`), when the page has an api address and the match is one of side A
   against the computer on B with its whole trail (`shareable`). Not when watching the
   computer against itself (nobody played), not in
   practice. A rematch starts a new `Share`; the old match's is dropped with its card.
@@ -2236,7 +2236,7 @@ and the card's states are a pure reducer in `src/net/share.js` (`shareStart`,
   starts with the name the match was played under (the
   device's generated name; when that is not a generated name, the device's name now:
   `nameFromMatch`). It offers only generated names, which is what the server's check takes
-  (`nameProblem`, as `nameAllowed` in `backend/reels/check.mjs`: a generated player name or
+  (`nameProblem`, as `nameAllowed` in `backend/reels/check.ts`: a generated player name or
   a default), so SHARE is never faded for the name; should the server refuse one (a page
   that sends its own), the line is "Pick a name for your side."
 - **The message.** One `share` message: `client: "web"` (checked by the server, never
@@ -2275,7 +2275,7 @@ and the card's states are a pure reducer in `src/net/share.js` (`shareStart`,
 The owner, 2026-12-05: closing or reloading the tab while this page's
 person plays a match that is not over (a match against the computer, or a seat on a
 shared pitch) asks first, through `beforeunload`, in the browser's own words
-(`src/game/leave-guard.js`, `inPlay`). Never on home, practice, the lobby, a finished
+(`src/game/leave-guard.ts`, `inPlay`). Never on home, practice, the lobby, a finished
 match, watching the computer, a watcher's seat or a replay. A way out chosen in the game
 (HOME, RELOAD, TRY AGAIN, the other role's link, PLAY THE COMPUTER from a pitch) goes
 through the guard's `goTo` and `reload` and is not asked again. Browsers ask only after
@@ -2285,7 +2285,7 @@ the page has had a tap or a key, which any match has.
 
 QA, 2026-11-22 (the iPhone app keeps its own the same way, its docs/MATCH.md): a
 match against the computer is kept on the device after every action
-(`src/game/solo-save.js`, the `soloMatch` pref): its identity (`id`, the match's seed and
+(`src/game/solo-save.ts`, the `soloMatch` pref): its identity (`id`, the match's seed and
 start), its start, every action and the hash after it, the snapshot after the last, the
 turn, the scene and whether the engine says it is over. Reopening `/p/<code>?solo=1`,
 PLAY NOW, or reloading with one in progress shows "Your match is waiting" ("A match
@@ -2297,7 +2297,7 @@ recorded once, whole, when it ends; a save that is refused, on another engine
 major.minor or not whole is dropped and the card is the options card. A whole save made
 on an engine older than every one the page carries is told once first, the old replay's
 sentence said of a match to continue (`OLD_SAVE_WORDS`, `keptSave` in
-`src/game/solo-save.js`; the owner's rule that old data is refused cleanly, never
+`src/game/solo-save.ts`; the owner's rule that old data is refused cleanly, never
 silently): "Cannot continue this match", "This match was made on an older version of the
 game and can no longer be continued.", and OK opens the normal start (PLAY NOW's first
 match or the options card). The save is dropped as it is read, so a reload does not tell
@@ -2317,7 +2317,7 @@ another tab that finds the slot taken stops being kept and is told once ("Kept i
 another tab": "A newer match against the computer, in another tab, is the one kept on
 this device now. This match plays on, but a reload will not bring it back.", BACK TO THE
 MATCH); if the slot empties again it is kept again. A tab holds a Web Lock on the match
-it plays (`src/game/match-lock.js`, `kubb:solo:<id>`), so another tab never offers a
+it plays (`src/game/match-lock.ts`, `kubb:solo:<id>`), so another tab never offers a
 match live elsewhere for RESUME, nor sends its record; a closed tab lets its locks go.
 
 **The record waits apart.** When a match ends its record message is kept under its id
@@ -2364,7 +2364,7 @@ score sheet as it stands), SHOW POSITIONS / HIDE POSITIONS, COPY, DOWNLOAD and B
 - Modal like the report card; Escape, BACK or a tap outside closes it. The game goes on
   underneath (watching the computer keeps playing).
 - The file's header says `[Location "throwingwood.com"]` (`LOCATION` in
-  `src/net/sync.js`, passed to the engine's `setClient` at the start), as the iPhone
+  `src/net/sync.ts`, passed to the engine's `setClient` at the start), as the iPhone
   app's does; the Playdate game keeps the engine's own "Playdate". It is in no
   snapshot or hash.
 - **The match's length** (QA, 2026-11-22; its clock, Codex on #117). The engine takes a
@@ -2372,7 +2372,7 @@ score sheet as it stands), SHOW POSITIONS / HIDE POSITIONS, COPY, DOWNLOAD and B
 min }`, the start's shape; session.lua `applyThrow` and `resign`) and subtracts the
   fields with no time zone (`notation.minutesBetween`); without one it writes the finish
   as the start, `[Duration "0m"]`. So the start and the stamps are on one basis
-  (`src/game/clock.js`): the start is the host's local wall clock, as the Start line
+  (`src/game/clock.ts`): the start is the host's local wall clock, as the Start line
   shows it, with the host's UTC offset at that moment beside it (`start.utcOffset`,
   minutes east of UTC; the engine keeps the start table whole, `startStamp`, used by
   solo, watch and a pitch's START alike), and a resign's `at` is the sender's UTC clock
@@ -2394,7 +2394,7 @@ min }`, the start's shape; session.lua `applyThrow` and `resign`) and subtracts 
 
 Every solo match is recorded when it ends (a winner or a resignation), the way
 a shared pitch's are (`backend/api/API.md` "Records"): `recordMatch` in
-`src/net/record.js` sends one `game` message with the mode, the build, the options, the
+`src/net/record.ts` sends one `game` message with the mode, the build, the options, the
 match's first snapshot, every action and the engine's hash after each, how it ended and
 the game file. Once a match (`game.trail.recorded`); a failure is a console warning and nothing else. No user agent, address or
 member id. Practice is not recorded, and nor is
@@ -2425,7 +2425,7 @@ chosen kind is sent. SEND and CANCEL (Escape cancels). SEND shows "Sending...", 
 was not sent." for the other kind) with the reason, and what was typed stays to send
 again. There is no contact field and no reply.
 
-**The paint** (`src/ui/paint.js` over `src/net/paint.js`). Whenever the game has a pitch,
+**The paint** (`src/ui/paint.ts` over `src/net/paint.ts`). Whenever the game has a pitch,
 both kinds show it from above, under "If it helps, paint where it happened on the pitch."
 (optional): the lines and stakes, the king and every kubb and baton at its real place and
 size, standing ones solid with a ring and lying ones paler, drawn from the last throw's
@@ -2450,7 +2450,7 @@ the last throw, including collisions with previously thrown wood.
   pitch carries on with everyone else, and watching the computer keeps playing, its next
   match included.
 - **What is sent** is read when the card opens, so a throw that plays on underneath does
-  not replace the one reported. `game.trail` (src/game/game.js) is kept for it: a match's
+  not replace the one reported. `game.trail` (src/game/game.ts) is kept for it: a match's
   snapshot at its start (or at its last adopt) and every action applied in this browser
   since, with the snapshots before and after the last one; practice's options and every
   throw, RESET, BATONS/KUBBS (`drill`) and surface change since the pitch was set out. With them go the
@@ -2499,7 +2499,7 @@ play.throwingwood.com is an installable web app that plays with no network (the
 owner, 2026-12-04: "Now we can setup the PWA including for offline play"). The game's
 host alone is the app; throwingwood.com's reading pages are not.
 
-- **The manifest** (`/manifest.webmanifest`, `manifest()` in `src/site/pwa.mjs`): id and
+- **The manifest** (`/manifest.webmanifest`, `manifest()` in `src/site/pwa.ts`): id and
   scope `/`, the launcher as `start_url` (`/` on the game's host, `/play/` in a local
   build), standalone, any orientation, the pages' green as the theme and the paper as
   the background, icons at 192 and 512 and a maskable 512 (`public/icons/`), the same picture as the
@@ -2538,10 +2538,10 @@ host alone is the app; throwingwood.com's reading pages are not.
     offline" page with a link to the launcher.
   - A cached file: from the cache. A hashed `/assets/` file not cached (a page newer
     than the worker) is fetched and kept.
-  - An avatar or badge icon (`/art/`, `src/ui/art.js`) not cached: fetched and kept,
+  - An avatar or badge icon (`/art/`, `src/ui/art.ts`) not cached: fetched and kept,
     then served from the cache; with no network, the same picture at any size already
     kept. Badge icons are kept the first time each is shown, never at install.
-  - Never from the cache: `/api/`, `version.json` (so `src/net/freshness.js`
+  - Never from the cache: `/api/`, `version.json` (so `src/net/freshness.ts`
     sees a deploy), `versions.json`, `revision.json`, `sw.js` itself, other origins
     (the pitch server), range requests.
 - **Updating.** Every deploy writes a new `sw.js` (`cacheControl` gives it a page's
@@ -2551,9 +2551,9 @@ host alone is the app; throwingwood.com's reading pages are not.
   reload.
 - **Offline play.** Practice, a match against the computer (`?solo=1`) and watching the
   computer (`?watch=1`) play from the cache; a finished match's record waits in
-  `pending` and is sent on a later visit (`src/game/solo-save.js`). A shared pitch or
+  `pending` and is sent on a later visit (`src/game/solo-save.ts`). A shared pitch or
   observing one with `navigator.onLine` false shows "You are offline" with PLAY THE
-  COMPUTER, PRACTICE and TRY AGAIN (`offlinePitch` in `src/main.js`). The settings hand-off (`src/net/handoff.js`) neither
+  COMPUTER, PRACTICE and TRY AGAIN (`offlinePitch` in `src/main.ts`). The settings hand-off (`src/net/handoff.ts`) neither
   asks nor marks itself done while offline.
 - **Installing** (the owner, 2026-12-04: "Quiet install button on launcher"): the
   game's home alone has a way in (`[data-install]`, `public/js/pwa.js`). Where the browser
@@ -2578,7 +2578,7 @@ on the room's engine, and `room.mayPlay` gates team and CPU control of a running
 (`docs/ENGINES.md` "Playing together").
 The version policy (`LENIENT_ENGINES` is false) and version refusal cards are in docs/MULTIPLAYER.md "Engines".
 
-- **The label** (`src/site/release.js`): every app shows its own version with the Kubb
+- **The label** (`src/site/release.ts`): every app shows its own version with the Kubb
   Engine's beside it, `<app version> (<engine version>)` (Jamie, 2026-11-20). On the web
   that is `package.json`'s version and the full version of the newest engine the page
   carries: `1.26.0 (1.13.0)`. Nothing but that engine's version is in the parentheses, and
@@ -2600,10 +2600,10 @@ The version policy (`LENIENT_ENGINES` is false) and version refusal cards are in
   lobby document, `meta`, a kept replay, an embed and a share name only the engine a match
   was played on, never the app's version, so a web player and an iPhone player look the
   same there.
-- **Freshness** (`src/net/freshness.js`): the client fetches `/version.json` with
+- **Freshness** (`src/net/freshness.ts`): the client fetches `/version.json` with
   `cache: "no-store"` when the page becomes visible again (at most once a minute) and
   every 10 minutes while it is visible. When the deployed web commit is not the one the
-  page was built from, `src/ui/update.js` shows a small notice, "A new version is out",
+  page was built from, `src/ui/update.ts` shows a small notice, "A new version is out",
   with RELOAD and LATER (under MENU on a wide screen, just above the dial on a tall
   one, beneath any card). It never reloads on its own. On a shared pitch with a match
   on it offers no RELOAD ("reload after this match") until the match is over. When the
@@ -2628,7 +2628,7 @@ The version policy (`LENIENT_ENGINES` is false) and version refusal cards are in
   arrows step it and Escape gives the focus back, in the design's Tab order; and in every
   layout (a wide screen with the clock right and left, a tall phone with the clock and
   with the linear meter right and left, a phone on its side with the meter right and
-  left, a 390 x 664 window) the column is where and as big as `layout.js` plans, at the
+  left, a 390 x 664 window) the column is where and as big as `layout.ts` plans, at the
   edge away from the meter, and each plate, closed and open, overlaps neither the meter,
   the minimap nor the header, the minimap does not move while one is open, and each
   control's hit area is at least 44 px across its drag.

@@ -2,7 +2,7 @@
 // baseline that turn with the throw, `camera.endFollow`), in a real browser: with motion
 // the camera drawn moves frame by frame, toward the baton; with prefers-reduced-motion it
 // is the recording's first frame's (`showAt { t = 0 }`, fitted to the whole throw) for the
-// whole of it (src/game/held-end.js; the iPhone app's Playback.heldEnd). The pieces still
+// whole of it (src/game/held-end.ts; the iPhone app's Playback.heldEnd). The pieces still
 // move either way.
 // Skipped with a notice when Playwright's Chromium is not installed.
 import { test, before, after } from "node:test";

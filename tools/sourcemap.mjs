@@ -134,7 +134,7 @@ export function mapStore({
 }
 
 // A stack's lines with each web frame on the game's hosts followed by where it is in
-// the source: "    → src/game/game.js:812:9 (applyFrom)".
+// the source: "    → src/game/game.ts:812:9 (applyFrom)".
 export async function mapStack(stack, mapFor) {
   const out = [];
   for (const line of String(stack ?? "").split("\n")) {

@@ -1,4 +1,4 @@
-// Tags on the web (Throwing Wood 3.0, src/net/tags.js): reading a typed or linked tag as
+// Tags on the web (Throwing Wood 3.0, src/net/tags.ts): reading a typed or linked tag as
 // the engine's names.tagRules say, the address it makes, the lookup's outcomes as the
 // api answers them (a fake fetch, nothing leaves this machine), and the tags that
 // travel on a pitch's games, a kept replay and a shared match.
@@ -11,12 +11,12 @@ import {
   tagCode,
   tagInPath,
   tagLink,
-} from "../../src/net/tags.js";
-import { TAG_ALPHABET, TAG_LENGTH } from "../../backend/api/tags.mjs";
-import { gameLines } from "../../src/replay/games.js";
-import { replayFrom } from "../../src/replay/fetch.js";
-import { shareStart, shareStep, shareView } from "../../src/net/share.js";
-import { tagPagePath } from "../../src/ui/find-tag.js";
+} from "../../src/net/tags.ts";
+import { TAG_ALPHABET, TAG_LENGTH } from "../../backend/api/tags.ts";
+import { gameLines } from "../../src/replay/games.ts";
+import { replayFrom } from "../../src/replay/fetch.ts";
+import { shareStart, shareStep, shareView } from "../../src/net/share.ts";
+import { tagPagePath } from "../../src/ui/find-tag.ts";
 
 test("tags: the rules are the api's (one alphabet, 8 characters, a #)", () => {
   assert.equal(TAG_RULES.alphabet, TAG_ALPHABET);

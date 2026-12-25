@@ -1,10 +1,10 @@
-// The count to GO of both of Speed's games (src/modes/speed/countdown.js), and a mode's
-// rules opened from the home told whether motion is wanted (src/modes/how.js).
+// The count to GO of both of Speed's games (src/modes/speed/countdown.ts), and a mode's
+// rules opened from the home told whether motion is wanted (src/modes/how.ts).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fakeDom } from "../ui/fake-dom.mjs";
-import { countdown } from "../../src/modes/speed/countdown.js";
-import { openHow } from "../../src/modes/how.js";
+import { countdown } from "../../src/modes/speed/countdown.ts";
+import { openHow } from "../../src/modes/how.ts";
 
 fakeDom();
 

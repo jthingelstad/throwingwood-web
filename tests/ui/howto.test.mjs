@@ -1,6 +1,6 @@
 // HOW TO THROW's picture is the game's own throw display (Jamie, 2026-12-11: "this
-// dialog shows the OLD 1.x throwing controls"): src/ui/howto.js draws the heads-up bar
-// and the idle ghost with render/throw-hud.js's drawThrowGhost, the same call the game
+// dialog shows the OLD 1.x throwing controls"): src/ui/howto.ts draws the heads-up bar
+// and the idle ghost with render/throw-hud.ts's drawThrowGhost, the same call the game
 // makes over a match (Game.drawGhostOn), and nothing of its own but the patch of pitch
 // behind it. If the throw's display changes, the picture changes with it.
 import { test } from "node:test";
@@ -13,14 +13,14 @@ import {
   ghostTime,
   ghostWindow,
   howtoGeometry,
-} from "../../src/ui/howto.js";
+} from "../../src/ui/howto.ts";
 import {
   GHOST_WORDS,
   drawThrowGhost,
   ghostAt,
   ghostTune,
-} from "../../src/render/throw-hud.js";
-import { descentFor, sweepFor } from "../../src/game/timed.js";
+} from "../../src/render/throw-hud.ts";
+import { descentFor, sweepFor } from "../../src/game/timed.ts";
 
 // a canvas that records every call and every property set, in order
 function recorder() {
@@ -141,10 +141,10 @@ test("each step plays its part of the gesture", () => {
 });
 
 test("the old meter's drawing is gone: nothing draws it, the dialog included", async () => {
-  const src = await fs.readFile("src/ui/howto.js", "utf8");
+  const src = await fs.readFile("src/ui/howto.ts", "utf8");
   assert.doesNotMatch(src, /drawLinear|render\/dial\.js/);
   assert.match(src, /drawThrowGhost/);
-  const linear = await import("../../src/render/linear.js");
+  const linear = await import("../../src/render/linear.ts");
   assert.equal(linear.drawLinear, undefined);
 });
 

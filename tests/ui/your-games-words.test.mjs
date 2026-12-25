@@ -1,4 +1,4 @@
-// Your games' words (src/ui/your-games.js; the 3.0 polish's Games board): a row's
+// Your games' words (src/ui/your-games.ts; the 3.0 polish's Games board): a row's
 // people, the one game's line and result, and the day.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -9,7 +9,7 @@ import {
   dayWords,
   pitchTitle,
   personName,
-} from "../../src/ui/your-games.js";
+} from "../../src/ui/your-games.ts";
 
 const KAI = { name: "Kai", tag: "#KAZ23456" };
 const JO = { name: "Jo", tag: "#JBERG234" };

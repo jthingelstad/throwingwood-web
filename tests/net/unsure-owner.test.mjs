@@ -1,6 +1,6 @@
 // A game finished while the page does not know who is signed in (offline, or a failed account
 // read): kept on the device, never sent as a guest's, and settled by the next answer
-// (src/net/solo-recording.js). The tests run in the order a player's days go: nobody known,
+// (src/net/solo-recording.ts). The tests run in the order a player's days go: nobody known,
 // then signed out, then signed in.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -8,14 +8,14 @@ import {
   finishSolo,
   resendPending,
   settleGuests,
-} from "../../src/net/solo-recording.js";
+} from "../../src/net/solo-recording.ts";
 import {
   dropPending,
   holdPending,
   pendingRecords,
-} from "../../src/game/solo-save.js";
-import { resendGame } from "../../src/net/record.js";
-import { profileSignedIn, setProfile } from "../../src/game/profile.js";
+} from "../../src/game/solo-save.ts";
+import { resendGame } from "../../src/net/record.ts";
+import { profileSignedIn, setProfile } from "../../src/game/profile.ts";
 
 const memory = new Map();
 globalThis.localStorage = {

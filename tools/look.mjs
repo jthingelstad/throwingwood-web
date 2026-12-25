@@ -10,7 +10,7 @@
 // keys it has, colours as integers 0 to 0xffffff, alphas 0 to 1. Shapes, surfaces, which
 // sets a scene offers and everything the physics reads are not in a look.
 import fs from "node:fs";
-import { Engine } from "../src/engine/index.js";
+import { Engine } from "../src/engine/index.ts";
 import { bundleLua } from "./lua-bundle.mjs";
 
 export const LOOK_PATH = "/look.json";

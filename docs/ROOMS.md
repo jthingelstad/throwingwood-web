@@ -24,10 +24,10 @@ protocol, the client library, the limits, the cost, and what is not protected.
 | --------------------------------------- | ----------------------------------------------------------------------- |
 | Room logic (pure, both servers run it)  | `backend/rooms/core.mjs`                                                |
 | AWS Lambda handler, DynamoDB store      | `backend/rooms/handler.mjs`, `backend/rooms/dynamo-store.mjs`           |
-| The recorder (every version, to S3)     | `backend/rooms/recorder.mjs`, `src/net/record.js`, `tools/games.mjs`    |
-| Open games (the list on /web/)          | `backend/rooms/core.mjs`, `public/js/open-games.js`, `src/net/pitch.js` |
-| Reports (to S3)                         | `backend/rooms/reports.mjs`, `src/net/report.js`, `tools/reports.mjs`   |
-| Replays (a finished match, kept a year) | `backend/rooms/core.mjs`, `src/replay/fetch.js`, `src/net/pitch.js`     |
+| The recorder (every version, to S3)     | `backend/rooms/recorder.mjs`, `src/net/record.ts`, `tools/games.mjs`    |
+| Open games (the list on /web/)          | `backend/rooms/core.mjs`, `public/js/open-games.js`, `src/net/pitch.ts` |
+| Reports (to S3)                         | `backend/rooms/reports.mjs`, `src/net/report.ts`, `tools/reports.mjs`   |
+| Replays (a finished match, kept a year) | `backend/rooms/core.mjs`, `src/replay/fetch.ts`, `src/net/pitch.ts`     |
 | In-memory store (dev server, tests)     | `backend/rooms/memory-store.mjs`                                        |
 | Local server                            | `tools/rooms-dev.mjs` (`node tools/rooms-dev.mjs`, ws://127.0.0.1:8788) |
 | Browser client                          | `src/net/room.js`                                                       |
@@ -357,7 +357,7 @@ The server checks `client` and `engine` in `g` and `r` (`CLIENT_TAG`, `ENGINE_TA
 `bad-message` with `re` and the `id`, and nothing is kept; `null` counts as absent. They
 are kept as part of `g` or `r`. The rider is the game's and the server checks none of it
 (only its size): `c` and `e` there are kept with the action as the client sent them. The
-web client sends `client: "web"` and `c: "web"` (`CLIENT` in `src/net/sync.js`), and
+web client sends `client: "web"` and `c: "web"` (`CLIENT` in `src/net/sync.ts`), and
 `engine` and `e` as the vendored kubb-engine's version (`engine.version`). `npm run
 games:replay` and `npm run reports:pull` print the client beside each match and report
 that says one, and the replays say when a record's engine is not this checkout's.
@@ -548,7 +548,7 @@ with }` to `record` (`backend/rooms/recorder.mjs`), which writes one gzipped JSO
   (`?watch=1`) has no room. When it ends (a winner, or a resignation; an abandoned match
   is not sent) the browser sends it once, on a socket of its own like a report:
   `{ "t": "game", "id": 1, "g": { ... } }`, answered `{ "t": "recorded", "id": 1 }`.
-  `g` is `src/net/record.js`'s: `mode` (`solo` or `watch`), `at` (the browser's clock),
+  `g` is `src/net/record.ts`'s: `mode` (`solo` or `watch`), `at` (the browser's clock),
   `build` (version, commit, the Lua bundle's file name, the vendored core's commit),
   `options` (the first snapshot's: seed, teams, names typed, opening, ...), `start` (the
   first snapshot, opaque text), `actions` (every action since), `hashes` (the engine's
@@ -592,7 +592,7 @@ here either: it checks the shape and the size, keeps the report and acknowledges
   - `feedback`: `r.text`, text, 1 to 2000 Unicode code points after trimming
     (`LIMITS.feedbackChars`), and neither `happened` nor `should`.
 
-  Everything else in `r` is the browser's (`src/net/report.js` lists it): a feedback
+  Everything else in `r` is the browser's (`src/net/report.ts` lists it): a feedback
   report carries the same game context as a throw report. The answer is
   `{ "t": "reported", "id": 1 }` or an `error` with `re: "report"` and the `id`
   (`bad-message` for a bad kind or a missing or blank text, `too-big` for text too long).
@@ -669,7 +669,7 @@ belongs to the game (`docs/MULTIPLAYER.md`, `docs/CLIENT.md` "Replays").
 - **Keep.** When the action that ends a match lands, the browser that committed it, and
   every player's browser that sees that version arrive, sends
   `{ "t": "keep", "v": 12, "replay": { ... } }` (`room.keep`, `replayOf` in
-  `src/net/lobby.js`), `v` the document version the match ended at. Members only
+  `src/net/lobby.ts`), `v` the document version the match ended at. Members only
   (`not-joined`); a `replay` that is not an object is `bad-message`, one over 256 KB
   `too-big`, and a `v` that is missing or later than the room's document
   `bad-message`. The server stores it as the item `room#<code> | replay` for that
@@ -688,7 +688,7 @@ belongs to the game (`docs/MULTIPLAYER.md`, `docs/CLIENT.md` "Replays").
   (and `v` 0) for a room never kept, a match in play, a match from before replays, or a
   room long gone. It can be more than one frame; the client's `ask` puts the parts
   together. A read that fails answers `null`. A bad code is `bad-room`.
-  `src/replay/fetch.js` (`fetchReplay({ url, code })`) is the client: a socket of its
+  `src/replay/fetch.ts` (`fetchReplay({ url, code })`) is the client: a socket of its
   own, so the replay can be fetched with no pitch page or room session.
 - **Old rooms.** A match that ended before this has no log in its document and no
   replay item, so its pitch shows the result and the score sheet without WATCH REPLAY.
@@ -703,7 +703,7 @@ belongs to the game (`docs/MULTIPLAYER.md`, `docs/CLIENT.md` "Replays").
   the room's document still shows that very match and no replay is kept. A browser that
   arrives at a finished match with no log asks the room for its replay and offers WATCH
   REPLAY when it is that match, ending on the same snapshot (`lookForKept` in
-  `src/net/pitch.js`). The bucket is only read on the machine that runs the tool; the
+  `src/net/pitch.ts`). The bucket is only read on the machine that runs the tool; the
   replay is served from the table like any other.
 - **No new AWS resources.** The replay is one more item in the rooms table, gzipped (the
   log's actions repeat their shape, so it packs well); the function's role already covers the table.
@@ -715,7 +715,7 @@ The share tags and image of one pitch (Jamie, 2026-11-16: "can we get the share 
 image to reflect the game that it is linked to?") and the embed's state are read from the
 rooms table by a second function, in the site stack (`infra/site.json`), not this one.
 
-- **What it is.** `kubb-xyz-site-pages`, a Lambda Web Function (`backend/pages/main.mjs`,
+- **What it is.** `kubb-xyz-site-pages`, a Lambda Web Function (`backend/pages/main.ts`,
   a Node HTTP server; esbuild bundle with the AWS SDK, resvg's wasm and the Londrina font)
   behind CloudFront with origin access control. CloudFront asks it for
   `/pitch/index.html?pitch=<code>`, `/embed/index.html?pitch=<code>` and
@@ -723,7 +723,7 @@ rooms table by a second function, in the site stack (`infra/site.json`), not thi
 - **What it reads.** `room#<code> | doc` (`v`, `doc`, `exp`), and, for a finished match
   or when the document is gone, `room#<code> | replay` (`z`, `exp`). A finished match
   says "Watch the replay" only when the kept replay is that match (the same `n`, `hash`
-  and `snap`, as `lookForKept` in `src/net/pitch.js` checks): a rematch that could not be
+  and `snap`, as `lookForKept` in `src/net/pitch.ts` checks): a rematch that could not be
   kept leaves the one before it in the room. Its role allows
   `dynamodb:GetItem` on the rooms table and its own logs, nothing more. (Since web 3.0.5
   it also reads the pitch's record, `pitch#<code> | place`, for a named pitch's preview:
@@ -732,7 +732,7 @@ rooms table by a second function, in the site stack (`infra/site.json`), not thi
   IAM has no condition on the sort key, so `pitch#*` is as narrow as it goes.) It never reads
   the private games bucket, never writes, never lists open games. The page's HTML is the
   site's own `/pitch/index.html` or `/embed/index.html`, fetched and kept a minute.
-- **What it says.** `backend/pages/pitch.mjs`: the state (none, waiting, playing, over),
+- **What it says.** `backend/pages/pitch.ts`: the state (none, waiting, playing, over),
   the words and the picture. Team names come from the match (`snap.save.game.teams`);
   member ids and player names never leave the function.
 - **Caching.** The cache key is the path plus `pitch` and `v`. Pages are cached 60 s at
@@ -943,7 +943,7 @@ The rooms function, which knows no Kubb, refuses on cheap signals first:
    waits up to 20 s. A renderer that does not answer in time, or stays throttled, is
    `busy`.
 
-The renderer (`backend/reels/check.mjs`) plays it through the engine release it carries
+The renderer (`backend/reels/check.ts`) plays it through the engine release it carries
 and answers; it writes nothing:
 
 1. `engine`'s major.minor is the carried one: else `engine`;

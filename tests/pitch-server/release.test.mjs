@@ -10,7 +10,7 @@ import { Harness, id, start } from "./harness.mjs";
 import { step } from "../../backend/pitch-server/core.mjs";
 import { CARD, readCard, signCard } from "../../backend/pitch-server/card.mjs";
 import { releaseOk } from "../../backend/pitch-server/src/release.mjs";
-import { pitchReleaser, releaseSignature } from "../../backend/api/release.mjs";
+import { pitchReleaser, releaseSignature } from "../../backend/api/release.ts";
 
 const KEY = "test-card-key-not-a-secret";
 const NOW = 1_000_000;

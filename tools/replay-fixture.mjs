@@ -1,4 +1,4 @@
-// tests/fixtures/replay-north-south.json: a kept replay (src/net/lobby.js replayOf) of a
+// tests/fixtures/replay-north-south.json: a kept replay (src/net/lobby.ts replayOf) of a
 // whole computer-against-computer match, Mighty Maple (Team A) against Lucky Larch (Team
 // B), generated names as every kept match now has (the engine's docs/NAMES.md; the file
 // keeps its old name, from when the sides were North and South). With seed 2 Lucky
@@ -19,8 +19,8 @@
 // --keep, the fixture the old newest played moves to its major.minor's name.
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
-import { Engine } from "../src/engine/index.js";
-import { replayOf, useRoomEngine } from "../src/net/lobby.js";
+import { Engine } from "../src/engine/index.ts";
+import { replayOf, useRoomEngine } from "../src/net/lobby.ts";
 import { bundleLua, carriedEngines } from "./lua-bundle.mjs";
 
 export const FIXTURE = "tests/fixtures/replay-north-south.json";

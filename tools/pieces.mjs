@@ -7,7 +7,7 @@
 // coordinate, which no screen can show.
 //
 //   const data = await piecesData();   // { engine, sets: [{ id, name }], meshes, sizes, paints }
-import { Engine } from "../src/engine/index.js";
+import { Engine } from "../src/engine/index.ts";
 import { bundleLua } from "./lua-bundle.mjs";
 import { checkRenderPaints } from "./render-paints.mjs";
 

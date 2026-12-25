@@ -1,4 +1,4 @@
-// The web game's error reports (src/net/errors.js): what is read from a browser event,
+// The web game's error reports (src/net/errors.ts): what is read from a browser event,
 // what is scrubbed, what is never sent, and how often.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -19,7 +19,7 @@ import {
   readEvent,
   scrubMessage,
   scrubText,
-} from "../../src/net/errors.js";
+} from "../../src/net/errors.ts";
 
 const ORIGIN = "https://play.throwingwood.com";
 const T0 = Date.UTC(2026, 11, 4, 16, 0, 0);

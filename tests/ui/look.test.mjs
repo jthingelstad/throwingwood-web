@@ -8,10 +8,10 @@ import { fakeDom, byTest } from "./fake-dom.mjs";
 import { styleSource } from "../../tools/styles.mjs";
 
 const { createElement: c } = await import("preact");
-const { mount } = await import("../../src/ui/preact/bridge.js");
-const { h } = await import("../../src/ui/dom.js");
+const { mount } = await import("../../src/ui/preact/bridge.ts");
+const { h } = await import("../../src/ui/dom.ts");
 const { PopTitle, BigButton, Card, RoundButton, PitchArt, PARTS_TEXT } =
-  await import("../../src/ui/look/parts.jsx");
+  await import("../../src/ui/look/parts.tsx");
 const {
   TopBar,
   GameBar,
@@ -21,11 +21,11 @@ const {
   BAR_TEXT,
   chipsWords,
   faceSrc,
-} = await import("../../src/ui/look/bars.jsx");
+} = await import("../../src/ui/look/bars.tsx");
 const { PlayScreen, PLAY_TEXT, chipLine, mountShell } =
-  await import("../../src/ui/look/shell.jsx");
+  await import("../../src/ui/look/shell.tsx");
 const { whoFrom, mountHomeAccount } =
-  await import("../../src/ui/home-account.js");
+  await import("../../src/ui/home-account.ts");
 const { body } = fakeDom();
 
 const settle = () => new Promise((r) => setTimeout(r, 0));

@@ -11,7 +11,7 @@
   text-align: center;
 }
 /* over the header and the pitch while a match arrived at is made again
-   (src/net/pitch-checked.js coverRebuild); a card stands over it */
+   (src/net/pitch-checked.ts coverRebuild); a card stands over it */
 .match-loading {
   z-index: 3;
 }
@@ -149,8 +149,8 @@
   word-break: break-word;
 }
 
-/* a status cue (src/ui/cards.js cue): the hand-off, the pass, the settle and the
-   throw to go said on a short plate where the verdict stands (layout.js
+/* a status cue (src/ui/cards.ts cue): the hand-off, the pass, the settle and the
+   throw to go said on a short plate where the verdict stands (layout.ts
    verdictBox: off the header, the minimap, the tray and the meter, above what is
    aimed at), the pitch live and undimmed under it; nothing on it takes a tap, and
    it fades by itself (since web 1.33.0, the owner: no tap-to-continue cards in
@@ -172,7 +172,7 @@
   right: auto;
   width: var(--center-w);
 }
-/* a phone on its side: the verdict and the cue at the pitch's foot (layout.js
+/* a phone on its side: the verdict and the cue at the pitch's foot (layout.ts
    verdictBox), the strip's row having no room beside the rail */
 .center-placed.center-foot .center,
 .center-placed.center-foot .card-layer > .cue {
@@ -231,7 +231,7 @@
 .winner .stats {
   font-weight: 800;
 }
-/* The end of a game (src/ui/end-card.js; the MEnd and WEnd boards, web 3.1.8): one lk
+/* The end of a game (src/ui/end-card.ts; the MEnd and WEnd boards, web 3.1.8): one lk
    card in the middle of the pitch, no dim, MENU live above it. The head's label and
    FOLLOW, the result as a pop title, the winners' faces beside how; the chips row and
    the badge levels (or a guest's wood strip); PLAY AGAIN across, REPLAY and SHARE. */
@@ -290,7 +290,7 @@
 .end-head .end-label {
   margin-right: auto;
 }
-/* the emote button at the end of the head (src/ui/emotes.js home) */
+/* the emote button at the end of the head (src/ui/emotes.ts home) */
 .game-html .end-head > .emote-bar {
   position: static;
   margin: -6px 0 -6px 4px;
@@ -524,7 +524,7 @@
   min-height: 44px;
   justify-content: center;
 }
-/* The moments (web 3.1.25, src/ui/motion.js): the chips row pops in, its chip turns
+/* The moments (web 3.1.25, src/ui/motion.ts): the chips row pops in, its chip turns
    once and the balance counts; the badge levels pop in one after another. */
 @keyframes moment-pop {
   0% {
@@ -649,7 +649,7 @@
   border-top: 2px solid var(--ink);
 }
 
-/* The segmented bar (src/ui/seg.js; the 1.0 design): one joined bar for two to
+/* The segmented bar (src/ui/seg.ts; the 1.0 design): one joined bar for two to
    four options, the chosen part ink with paper type, the others white. One Tab
    stop: the focus ring goes round the whole bar, and the part the keyboard is on
    is ringed inside it. */
@@ -732,8 +732,8 @@
     linear-gradient(#02050a 50%, #0a2a33 50%);
 }
 
-/* The solo card's Scene: picture tiles (src/ui/scene-tiles.js), each
-   the scene's own pitch as the game draws it (src/render/scenes.js), its name
+/* The solo card's Scene: picture tiles (src/ui/scene-tiles.ts), each
+   the scene's own pitch as the game draws it (src/render/scenes.ts), its name
    under it. Chosen: the name ink on paper type and the tile's shadow; not chosen:
    flat. One Tab stop, the arrow keys inside, as the segmented bar. */
 /* The nine options from engine 1.8 form a three-by-three picker. The older
@@ -801,7 +801,7 @@
   aspect-ratio: 96 / 56;
   height: auto;
 }
-/* the profile's avatars (src/ui/king-picker.js, src/ui/art.js): round renders with
+/* the profile's avatars (src/ui/king-picker.ts, src/ui/art.ts): round renders with
    their ring built in, centred on the tile */
 /* three to a row at every width a scene's tiles take three (TOURNAMENT KUBB wraps
    under its picture): one scene's king, kubb and baton a row */
@@ -928,7 +928,7 @@
   margin-top: 8px;
 }
 
-/* the release label at the menu's foot, "0.2.0 (0.8.1)" (src/site/release.js) */
+/* the release label at the menu's foot, "0.2.0 (0.8.1)" (src/site/release.ts) */
 .menu-version {
   margin: 12px 0 0;
   font-size: var(--jt-size-meta);
@@ -939,7 +939,7 @@
   -webkit-user-select: text;
 }
 
-/* a new version is out (src/ui/update.js): small, under MENU on a wide
+/* a new version is out (src/ui/update.ts): small, under MENU on a wide
    screen (the minimap is bottom left, the dial bottom right) */
 .update-note {
   position: absolute;
@@ -967,7 +967,7 @@
   );
 }
 
-/* the feedback card (src/ui/report.js) */
+/* the feedback card (src/ui/report.ts) */
 .report {
   width: min(560px, 100%);
 }
@@ -1011,7 +1011,7 @@
   margin: 0;
   font-size: 14px;
 }
-/* the picture of the pitch to paint on (src/ui/paint.js): it takes its own touches,
+/* the picture of the pitch to paint on (src/ui/paint.ts): it takes its own touches,
    so painting never scrolls the card; the card scrolls from anywhere else */
 .report-paint {
   display: grid;
@@ -1075,7 +1075,7 @@
   font-weight: 700;
 }
 
-/* the score sheet (src/ui/sheet.js) */
+/* the score sheet (src/ui/sheet.ts) */
 .sheet {
   width: min(640px, 100%);
 }
@@ -1120,7 +1120,7 @@
   gap: 14px;
   align-items: center;
 }
-/* the throw's heads-up bar on a patch of pitch (src/ui/howto.js) */
+/* the throw's heads-up bar on a patch of pitch (src/ui/howto.ts) */
 .howto-dial {
   width: 240px;
   height: 260px;
@@ -1142,7 +1142,7 @@
 .panel .row {
   margin-top: 8px;
 }
-/* two fixed slots (src/ui/cards.js slots): the automatic choices at the left,
+/* two fixed slots (src/ui/cards.ts slots): the automatic choices at the left,
    the confirming action at the right */
 .panel-slots {
   justify-content: space-between;
@@ -1161,7 +1161,7 @@
   font-weight: 700;
 }
 /* the raise panel's END 1 and END 2: the kubb itself is the control, so they
-   are out of sight until the keyboard reaches one (src/ui/cards.js raisePanel) */
+   are out of sight until the keyboard reaches one (src/ui/cards.ts raisePanel) */
 .raise-heading {
   display: flex;
   align-items: center;

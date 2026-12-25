@@ -1,18 +1,18 @@
 // The clients' error reports, kept for good (API.md "An error report"): the object the api
-// keeps under errors/ (backend/api/records.mjs) and the tool that groups them by fault
+// keeps under errors/ (backend/api/records.ts) and the tool that groups them by fault
 // (tools/errors.mjs). The call itself is tested in tests/api/api.test.mjs.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { gunzipSync } from "node:zlib";
-import { createApi } from "../../backend/api/core.mjs";
-import { errorFingerprint } from "../../backend/api/checks.mjs";
-import { memoryStore } from "../../backend/api/memory-store.mjs";
+import { createApi } from "../../backend/api/core.ts";
+import { errorFingerprint } from "../../backend/api/checks.ts";
+import { memoryStore } from "../../backend/api/memory-store.ts";
 import {
   errorKey,
   errorText,
   memoryRecords,
   s3Errors,
-} from "../../backend/api/records.mjs";
+} from "../../backend/api/records.ts";
 import {
   describeGroup,
   describeTags,

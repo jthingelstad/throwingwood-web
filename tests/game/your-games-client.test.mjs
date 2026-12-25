@@ -1,4 +1,4 @@
-// Your games in a real browser (src/ui/your-games.js, the 3.0 polish's Games board): the
+// Your games in a real browser (src/ui/your-games.ts, the 3.0 polish's Games board): the
 // log from account/games, one game from its tag and its pitch's record, the empty log,
 // and a guest's games of today with the wood strip. The api is answered in the browser
 // (page routes); nothing leaves this machine.

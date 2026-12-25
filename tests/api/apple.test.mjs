@@ -9,17 +9,17 @@ import {
   SignJWT,
   jwtVerify,
 } from "jose";
-import { createApi } from "../../backend/api/core.mjs";
-import { memoryStore } from "../../backend/api/memory-store.mjs";
+import { createApi } from "../../backend/api/core.ts";
+import { memoryStore } from "../../backend/api/memory-store.ts";
 import {
   dynamoAccountsStore,
   memoryAccountsStore,
-} from "../../backend/api/accounts-store.mjs";
+} from "../../backend/api/accounts-store.ts";
 import {
   appleProvider,
   APPLE_ISSUER,
-} from "../../backend/api/apple-provider.mjs";
-import { ACCOUNT_LIMITS } from "../../backend/api/accounts.mjs";
+} from "../../backend/api/apple-provider.ts";
+import { ACCOUNT_LIMITS } from "../../backend/api/accounts.ts";
 import { fakeDynamo } from "./fake-dynamo.mjs";
 import { NAMES } from "../../backend/pitch-server/names.mjs";
 

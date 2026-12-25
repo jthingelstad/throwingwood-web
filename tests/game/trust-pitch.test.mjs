@@ -21,12 +21,12 @@ import {
   sit,
 } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
-import { makePitchCode } from "../../src/net/pitch-client.js";
+import { makePitchCode } from "../../src/net/pitch-client.ts";
 import { carriedEngines } from "../../tools/lua-bundle.mjs";
 
 // the newest engine, the one two web pages play (docs/ENGINES.md)
 const NEWEST = carriedEngines()[0].mm;
-import { OUT_OF_STEP_WORDS, KICK_WORDS } from "../../src/ui/out-of-step.js";
+import { OUT_OF_STEP_WORDS, KICK_WORDS } from "../../src/ui/out-of-step.ts";
 
 let available = false;
 try {

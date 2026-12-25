@@ -1,4 +1,4 @@
-// The throw's heads-up display keeps its words off the tray (render/throw-hud.js,
+// The throw's heads-up display keeps its words off the tray (render/throw-hud.ts,
 // keepOff; QA 2.0: on a phone held upright "TAP ON THE SOLID MARK! · 8 M" ran under the
 // ARC plate at the left edge).
 import { test } from "node:test";
@@ -7,9 +7,9 @@ import {
   drawThrowHud,
   drawThrowGhost,
   hudTune,
-} from "../../src/render/throw-hud.js";
-import { sceneOf, SCENE_NAMES } from "../../src/render/scenes.js";
-import { linearGeometry } from "../../src/render/linear.js";
+} from "../../src/render/throw-hud.ts";
+import { sceneOf, SCENE_NAMES } from "../../src/render/scenes.ts";
+import { linearGeometry } from "../../src/render/linear.ts";
 
 // a canvas that only records where its words go: each character 8 px wide
 function fakeCtx() {

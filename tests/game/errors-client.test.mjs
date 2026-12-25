@@ -1,4 +1,4 @@
-// The game's error reports in the page (src/net/errors-boot.js, src/net/errors.js): an
+// The game's error reports in the page (src/net/errors-boot.ts, src/net/errors.ts): an
 // uncaught error and an unhandled rejection on a game page are caught from the start; on
 // this machine nothing is posted and the test reads what would have gone in
 // window.__kubbErrors (the default build has no `errors` config).

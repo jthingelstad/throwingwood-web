@@ -8,7 +8,7 @@
 //
 // Beside it, backend/pitch-server/pitch-names.json: every name the engine's pitch-name
 // generator makes (2.1, `tw.pitchnames.all()`, the scenes' themed names), which names.words
-// does not carry, so the api can judge a pitch's place's name (backend/api/social.mjs
+// does not carry, so the api can judge a pitch's place's name (backend/api/social.ts
 // pitchNameValid) as the engine's `pitch.checkName` does.
 //
 //   node tools/names-words.mjs write    writes both from vendor/engine
@@ -16,7 +16,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { Engine } from "../src/engine/index.js";
+import { Engine } from "../src/engine/index.ts";
 import { bundleLua } from "./lua-bundle.mjs";
 
 const here = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");

@@ -8,24 +8,24 @@ the calls that are not live (replays, shares, reports, records) are the api,
 
 | File                              | What it does                                                                                                      |
 | --------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `src/net/pitch.js`                | `Pitch`, the controller: joins the pitch, starts a match on the room's engine, reads the pitch's news, sends aim. |
-| `src/net/pitch-doors.js`          | Methods of `Pitch`: the welcome, the PIN, joining or watching, a refused join, a pitch gone, a sealed match.      |
-| `src/net/pitch-making.js`         | Methods of `Pitch`: making a pitch and the code the api gives.                                                    |
-| `src/net/pitch-cards.js`          | Methods of `Pitch`: the player cards, the faces beside names, the player sheet, following.                        |
-| `src/net/pitch-lobby.js`          | Methods of `Pitch`: the lobby document's writes, names, teams, computer seats, options, drawing it.               |
-| `src/net/pitch-checked.js`        | Methods of `Pitch`: a match checked move by move, rebuilt, out of step, adopted.                                  |
-| `src/net/pitch-end.js`            | Methods of `Pitch`: the winner card, keeping a guest's match, the replay after it.                                |
-| `src/net/pitch-emotes.js`         | Methods of `Pitch`: emotes on a shared pitch.                                                                     |
-| `src/net/pitch-lines.js`          | What several parts of `Pitch` use: the teams line, a pitch error in words, the seat of one who may not play.      |
-| `src/net/pitch-client.js`         | `PitchClient`, the socket: join and resume, lobby writes, actions in flight, casts, reconnects.                   |
-| `src/net/aim.js`                  | The aim on the wire: the sender's rate and the watcher's buffer, drawn 100 ms behind between samples.             |
-| `src/net/api.js`                  | The HTTPS api's one call (`apiCall`), its address from the page's `kubb-config`.                                  |
-| `src/game/pacing.js`              | The match's online pacing, one named tune (see "Pace").                                                           |
-| `src/net/lobby.js`                | Wrappers over the engine's `pitch.*` document reducers (what `update(fn)` runs), and `setTeamName`.               |
-| `src/net/seats.js`                | Cached wrappers over the engine's seat and actor rules.                                                           |
-| `src/net/room-engine.js`          | The bridge: `engine.call("pitch.<name>", args).value` on the newest engine or a named one.                        |
-| `src/ui/lobby.js`                 | `Lobby`, the lobby (its screen `lobby.jsx`, words `lobby-words.js`).                                              |
-| `src/ui/welcome.js`               | The welcome card a device new to the game sees before the lobby ("The welcome", below).                           |
+| `src/net/pitch.ts`                | `Pitch`, the controller: joins the pitch, starts a match on the room's engine, reads the pitch's news, sends aim. |
+| `src/net/pitch-doors.ts`          | Methods of `Pitch`: the welcome, the PIN, joining or watching, a refused join, a pitch gone, a sealed match.      |
+| `src/net/pitch-making.ts`         | Methods of `Pitch`: making a pitch and the code the api gives.                                                    |
+| `src/net/pitch-cards.ts`          | Methods of `Pitch`: the player cards, the faces beside names, the player sheet, following.                        |
+| `src/net/pitch-lobby.ts`          | Methods of `Pitch`: the lobby document's writes, names, teams, computer seats, options, drawing it.               |
+| `src/net/pitch-checked.ts`        | Methods of `Pitch`: a match checked move by move, rebuilt, out of step, adopted.                                  |
+| `src/net/pitch-end.ts`            | Methods of `Pitch`: the winner card, keeping a guest's match, the replay after it.                                |
+| `src/net/pitch-emotes.ts`         | Methods of `Pitch`: emotes on a shared pitch.                                                                     |
+| `src/net/pitch-lines.ts`          | What several parts of `Pitch` use: the teams line, a pitch error in words, the seat of one who may not play.      |
+| `src/net/pitch-client.ts`         | `PitchClient`, the socket: join and resume, lobby writes, actions in flight, casts, reconnects.                   |
+| `src/net/aim.ts`                  | The aim on the wire: the sender's rate and the watcher's buffer, drawn 100 ms behind between samples.             |
+| `src/net/api.ts`                  | The HTTPS api's one call (`apiCall`), its address from the page's `kubb-config`.                                  |
+| `src/game/pacing.ts`              | The match's online pacing, one named tune (see "Pace").                                                           |
+| `src/net/lobby.ts`                | Wrappers over the engine's `pitch.*` document reducers (what `update(fn)` runs), and `setTeamName`.               |
+| `src/net/seats.ts`                | Cached wrappers over the engine's seat and actor rules.                                                           |
+| `src/net/room-engine.ts`          | The bridge: `engine.call("pitch.<name>", args).value` on the newest engine or a named one.                        |
+| `src/ui/lobby.ts`                 | `Lobby`, the lobby (its screen `lobby.tsx`, words `lobby-words.ts`).                                              |
+| `src/ui/welcome.ts`               | The welcome card a device new to the game sees before the lobby ("The welcome", below).                           |
 | `tools/pitch-dev.mjs`             | The pitch core and the api on this machine, for `npm run dev` and the tests (see Tests).                          |
 | `tests/net/pitch-client.test.mjs` | The socket against the pitch core: resume, retries, every socket dropped, refusals, two clients.                  |
 | `tests/net/aim.test.mjs`          | The aim maths.                                                                                                    |
@@ -36,7 +36,7 @@ the calls that are not live (replays, shares, reports, records) are the api,
 
 A device that has never played (no throw of its own kept: `firstVisit`, the `throwsMade`
 pref the nudge counts) arriving on someone else's pitch sees one card before the lobby
-(`src/ui/welcome.js`, its words in `WELCOME_WORDS`). It is the 3.0 polish's Join
+(`src/ui/welcome.ts`, its words in `WELCOME_WORDS`). It is the 3.0 polish's Join
 board, "Signed out: play as a guest": BACK (home), the pitch first (its
 scene's picture, its name, else its tag, a Quick Pitch "Quick Pitch", and one line,
 `arrivingLine`: "Beach · 🔒 PIN · Sam playing", the scene's name, a lock for a PIN, then
@@ -57,7 +57,7 @@ TO THROW is not shown on a pitch link to a new device (the welcome offers it). A
 mid-match, the match takes the screen; PLAY AS GUEST then only closes the card.
 
 **Join with a code** (the Arriving board; `openJoinCode` in
-`src/ui/welcome.js`): a pitch's "No such pitch" card opens one sheet
+`src/ui/welcome.ts`): a pitch's "No such pitch" card opens one sheet
 that takes the whole code as the host read it out ("k7q2 xbm4 9hft": spaces, dashes and
 capitals left out) or a pasted link (the code after `/p/`, whatever comes with it), shows
 "Pitch K7Q2XBM49HFT" as soon as it reads as one, and JOIN opens that pitch; anything else
@@ -74,9 +74,9 @@ vendored engine's major.minor (`"1.4"`), read from `pitch.constants`. `throw` is
 device's throw level (engine 1.3 on: `"easy"` or `"hard"`, left out for Standard).
 
 The lobby (the redesign's "A pitch with friends" boards LWait, LSeatOpen,
-LSeatPerson, LSeatBot, LMenu, LOptions, LGuest and LTablet; the screen `src/ui/lobby.jsx`,
-the class Pitch drives `src/ui/lobby.js`, its words and seat rules
-`src/ui/lobby-words.js`) is one screen with one thing to do. Top to bottom:
+LSeatPerson, LSeatBot, LMenu, LOptions, LGuest and LTablet; the screen `src/ui/lobby.tsx`,
+the class Pitch drives `src/ui/lobby.ts`, its words and seat rules
+`src/ui/lobby-words.ts`) is one screen with one thing to do. Top to bottom:
 
 - **BACK** (a round button, home) at the left and the **pitch menu** (three lines) at
   the right.
@@ -109,7 +109,7 @@ the class Pitch drives `src/ui/lobby.js`, its words and seat rules
   `startCheck` refuses says the engine's own sentence there. READY is off with no seat;
   tapped it reads "READY ✓" and the seat says `ready`.
 
-A tap opens a card (`src/ui/look/parts.jsx` `Card`, centred, never a sheet from the
+A tap opens a card (`src/ui/look/parts.tsx` `Card`, centred, never a sheet from the
 bottom), one at a time, over the lobby; Escape, its × or a tap outside closes it.
 
 - **An open seat** (LSeatOpen): "Fill this seat" over the side; **SIT HERE** (not on
@@ -136,7 +136,7 @@ bottom), one at a time, over the lobby; Escape, its × or a tap outside closes i
   never changed here), **Shuffle teams** (the host's, with people on both sides: the
   same players and bots dealt again at random, each side keeping its size), **Last game** (its line and tonight's score;
   GAMES opens the pitch's games, else REPLAY), and **This pitch** (the pitch's card,
-  `src/ui/pitch-card.js`: FOLLOW, the place, Played here) while the pitch has a lasting
+  `src/ui/pitch-card.ts`: FOLLOW, the place, Played here) while the pitch has a lasting
   record.
 - **Options** (LOptions): "This game", "For the next game only"; the host's rows as
   segmented bars: Sides **1 v 1 | 2 v 2 | 3 v 3 | 6 v 6** (a size smaller than a side
@@ -155,14 +155,14 @@ screen scrolls. The watch card keeps one column.
 = true`, written with `setMe` and relayed like any `me` field: the server keeps no ready
 state, nothing gates PLAY on it, and the Apple apps ignore it. Sides is a top-level
 document key, `sides`, that only the web reads and writes (`setSides` in
-`src/net/lobby.js`); the engine's reducers keep it. MOVE TO THEM is the engine's
+`src/net/lobby.ts`); the engine's reducers keep it. MOVE TO THEM is the engine's
 `joinTeam`, nothing new.
 
 **Making a pitch** (Jamie, 2026-12-10: "the pitch and the game are
 different. The pitch is the scene, its mode, a possible PIN code. Those are not
 changeable. A game (progressive open, auto Kubb raise) are per game and changeable by
 the players."). The maker of a new pitch (its host at `v` 0, not a house pitch, not an
-observer) sees one card over the pitch before its lobby (`src/ui/make-pitch.js`), with
+observer) sees one card over the pitch before its lobby (`src/ui/make-pitch.ts`), with
 the kicker NEW PITCH, the title "Make your pitch" and the line "Pick these once. They
 stay with the pitch. The game's options are in the lobby." In order:
 
@@ -230,7 +230,7 @@ PIN, and the lobby opens. The document is the game's options by `setOptions`, wh
 takes no scene, then the pitch's own fields by `pitch.setPitch { scene, open, name }`
 (engine 3.0, feature `pitchFixed`), `open` written both ways, landing in
 `settings.scene`, `open` and `pitchName`. The page never sends `setAccess`, and the
-host's later option writes carry no scene (`gameOptions` in `src/net/lobby.js`). A reload
+host's later option writes carry no scene (`gameOptions` in `src/net/lobby.ts`). A reload
 before MAKE shows the card again. Nothing on the card changes afterwards: the lobby shows
 the scene, Who can find it and the PIN read only, for the host too, and a host who took
 over keeps what the pitch was made with. Local tests not about it make a pitch without the
@@ -259,7 +259,7 @@ docs/SYSTEM.md "Computer seats".
   The host's ADD COMPUTER writes `pitch.addComputer` (at Club, with no name or seed), the
   seat's level bar `setComputerLevel` (Beginner, Club, Pro), ↑ ↓ and TO A / TO B
   `moveComputer` (a place in the order, or last on the other team) and REMOVE
-  `removeComputer`, through `src/net/lobby.js` like every lobby write. Everyone else
+  `removeComputer`, through `src/net/lobby.ts` like every lobby write. Everyone else
   reads the row, "Club Bot" (the level is in the name, so no bot mark) or, for a
   generated name, "Bold Birch · bot · Pro". A row whose id `isSeat` says is a seat is
   drawn from `computers`, never looked up as a member.
@@ -311,7 +311,7 @@ docs/SYSTEM.md "Computer seats".
 One shared lobby document per pitch, written with compare-and-set (`set {v, doc}`: the
 server takes it only at the version this browser read; `PitchClient.update(fn)` runs `fn`
 again on the newer document when another write landed first). Only the reducers in
-kubb-engine's `pitch/lobby.lua` write it, through `src/net/lobby.js`:
+kubb-engine's `pitch/lobby.lua` write it, through `src/net/lobby.ts`:
 
 ```js
 {
@@ -441,9 +441,9 @@ generator"). The typed name is the record's, written into the document's top-lev
 `pitchName` by the pitch server and the maker's `setPitch`, with the tag as `pitchTag`.
 The lobby's title is the name, with the tag under it, or with no name the tag alone; there
 is no SPIN AGAIN. A name the game spun (2.1 to 3.0's makers, in old documents and
-records) is never shown: `pitchNameShown` in `src/net/pitch-names.js` takes only what the
+records) is never shown: `pitchNameShown` in `src/net/pitch-names.ts` takes only what the
 engine's `pitch.checkName` says is typed, and the api answers a spun name as null
-(`backend/pitch-shown.mjs`), so those pitches go by their tags with no migration. The
+(`backend/pitch-shown.ts`), so those pitches go by their tags with no migration. The
 lists (Playing now, your pitches, the tag page, the pitch card) show `pitchTitle`: the
 name, else the tag. A house pitch shows its fixed name (`pitch.houseNames`, from
 `house.level`). The name lives in the document, not the api's place (PUT `/api/pitch/<code>/place`, which needs a signed-in maker
@@ -494,7 +494,7 @@ A match is checked move by move on every page (engine 1.5's `applyFrom`): no mem
 has to trust another's browser (the engine's docs/SESSION.md and docs/PITCH.md, "... you
 do not have to trust"; the pitch's member keys, revision 2, make the sender of each
 action one the pitch has authenticated). Every engine the web carries (3.2 on) has
-`applyFrom` and `rebuild`, so `Pitch.trusted()` (`src/net/pitch-checked.js`) asks only
+`applyFrom` and `rebuild`, so `Pitch.trusted()` (`src/net/pitch-checked.ts`) asks only
 whether this page plays the match and the pitch has not refused it.
 
 - **Every incoming action through `applyFrom`** (`drain`, `Game.applyRemote` with
@@ -531,13 +531,13 @@ whether this page plays the match and the pitch has not refused it.
   of the log refused, a hash that is not the engine's, a start that is not a match's
   first), and the match cannot go on as it is: the page stays on the last good state,
   sends nothing more for it (no control, `onAction` sends nothing), applies nothing more,
-  never resyncs into the head, and shows one calm card (`src/ui/out-of-step.js`, the
+  never resyncs into the head, and shows one calm card (`src/ui/out-of-step.ts`, the
   words below). WAIT closes it and the line over the pitch keeps saying it; the host's
   card offers TAKE OFF for the member whose action was refused, NEW MATCH (back to the
   lobby) and LEAVE THE PITCH. A new match clears it.
 - **An action made while the line is down** is played here at once and sent when the line is
   back. It is also kept on the device from its commit until the pitch answers, in
-  localStorage `kubb.unsent.<code>` (`src/net/unsent.js`), so a page closed or loaded again
+  localStorage `kubb.unsent.<code>` (`src/net/unsent.ts`), so a page closed or loaded again
   in between does not lose it. The next page takes it only where the match stands as it did:
   the same match, not over, nobody's action since. Of several, those the pitch took as the
   page went (its head is one of them, by its seq and hash) are passed over and the rest are
@@ -570,7 +570,7 @@ whether this page plays the match and the pitch has not refused it.
   pitch".
 
 The words, kept in one place for the iPhone app to match (`OUT_OF_STEP_WORDS` and
-`KICK_WORDS` in `src/ui/out-of-step.js`):
+`KICK_WORDS` in `src/ui/out-of-step.ts`):
 
 | Where                   | Words                                                                                                                                  |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -589,7 +589,7 @@ No engine the web carries lacks them (`docs/ENGINES.md`), so this is the page's
 fallback (`Pitch.trusted()` false), not met on a pitch the web plays:
 
 - **Protected**: who sent an action. Before it is applied, `senderMay` in
-  `src/net/seats.js` asks the match's own engine's `pitch.mayAct` with only the sender
+  `src/net/seats.ts` asks the match's own engine's `pitch.mayAct` with only the sender
   connected ("a person of that side, or a host"; a resignation only for the sender's
   own side; the computer's throw a host's), and a refusal is out of step, as in a checked match. The
   pitch itself refuses an act from a member who plays no side and keeps a member's
@@ -640,7 +640,7 @@ limit (PROTOCOL.md).
 In a race (King Race) both players throw at once, so the rule above would refuse a throw
 each time two cross on the wire, the more often the slower the line. Where the pitch server
 and every page there know it, a race is played **in its lanes' own order** instead
-(PROTOCOL.md section 5b; `src/modes/lanes.js`):
+(PROTOCOL.md section 5b; `src/modes/lanes.ts`):
 
 - The join of a mode's pitch says `lanes: 1`; the host's `start` names each lane's member;
   the answer's `lanes` says it is on. Without it the race plays by the rule above. What is
@@ -704,7 +704,7 @@ did is lost or doubled:
 
 ## Who acts
 
-`pitch.*` seat calls through `src/net/seats.js`, from the match's players, the computer's
+`pitch.*` seat calls through `src/net/seats.ts`, from the match's players, the computer's
 side, the room's host and who is connected now (`ctx.connected` is an array of ids):
 
 - **A throw** is for the member whose player the engine names (`need.setup.thrower.key`).
@@ -763,7 +763,7 @@ too, as the iPhone app's is (engine 1.4.1, whose held raise camera stands over t
 group from the raiser's side). The end camera is a person's eyes on the player's own baseline, turning part of the way toward the baton as
 it flies (the engine's docs/SESSION.md "A view from one side"); with
 prefers-reduced-motion the page holds the recording's first frame's camera, fitted to
-the whole throw, for all of it (`src/game/held-end.js`, the app's `Playback.heldEnd`).
+the whole throw, for all of it (`src/game/held-end.ts`, the app's `Playback.heldEnd`).
 
 Whose turn it is shows by name: the status pill says YOUR THROW (marigold), MIGHTY MAPLE THROWS,
 COMPUTER THROWS, YOUR RAISE, TEAM B PLACES A KUBB and so on, and the hand-off cue says
@@ -781,7 +781,7 @@ clears when they are back; RECONNECTING, a browser's own drop, comes first.
 
 ## Being there
 
-- **Aim** (`src/net/aim.js`; the iPhone follows the same numbers). While it is this
+- **Aim** (`src/net/aim.ts`; the iPhone follows the same numbers). While it is this
   browser's throw, the engine's `aimState()` is sampled 15 times a second and cast as
   `{ t: "aim", s, k, c }` when it changed (`k` counts this browser's samples and starts
   again when the page reloads, so a watcher drops a lower `k` only when it is also stamped
@@ -802,9 +802,9 @@ clears when they are back; RECONNECTING, a browser's own drop, comes first.
 - **The hand-off while watching**: someone else's turn is the same status cue as one's
   own (docs/CLIENT.md "Match flow"), not a modal: no dimming, the thrower's aim drawn
   under it, fading after 2.5 s. It says whose turn and the one line.
-- **Pace** (`src/game/pacing.js`, one tune): the pitch rests 0.8 s after a throw lands
+- **Pace** (`src/game/pacing.ts`, one tune): the pitch rests 0.8 s after a throw lands
   (`restAfterThrow`) and an automatic raise's first kubb lies 0.4 s (`autoRaiseWait`),
-  then each is watched for half a second, 4 s at most (`src/game/lift.js` `liftPace`).
+  then each is watched for half a second, 4 s at most (`src/game/lift.ts` `liftPace`).
   The rest is the value from before the pitch server, and online play keeps it (the
   owner, 2026-11-21).
 - **No Holler** (Jamie, 2026-12-21: "Holler should be removed entirely. Emotes replaced
@@ -816,13 +816,13 @@ clears when they are back; RECONNECTING, a browser's own drop, comes first.
 ## Finding a game
 
 Throwing Wood's "Finding a game" (the plan's section; Jamie, 2026-12-08): all of it is
-on only while `socialOn("pitches")` (`src/net/social.js`, the site's
+on only while `socialOn("pitches")` (`src/net/social.ts`, the site's
 `/versions.json` `social.pitches` being exactly `true`; docs/VERSIONS.md). Off, the web
 joins with protocol revision 2 and shows the open games list. On
 127.0.0.1 and localhost, `?social=pitches` (with `accounts` for the signed-in parts) turns
-it on for a test. The pieces are `src/net/finding.js` (GET /open read row by row, the
-api's calls, the card token and the maker's proof), `src/ui/playing-now.js` (Playing now) and
-`src/ui/pitch-place.js` (the place and FOLLOW panel; the lobby does not mount it: its
+it on for a test. The pieces are `src/net/finding.ts` (GET /open read row by row, the
+api's calls, the card token and the maker's proof), `src/ui/playing-now.ts` (Playing now) and
+`src/ui/pitch-place.ts` (the place and FOLLOW panel; the lobby does not mount it: its
 head and the pitch's card carry the same). "Bot" is their word (Jamie, 2026-12-08); the rest of
 the game says "computer" until that rename is made everywhere.
 
@@ -830,7 +830,7 @@ the game says "computer" until that rename is made everywhere.
   is one list, `GET /api/pitches/list` (backend/api/API.md), with the Backyard first, one
   field and ten filters. The home has no Playing now, Your pitches, Pitches near me or Join
   with a code of their own; the bullets below on those lists are what
-  `src/ui/playing-now.js` holds, not on the home. A row opens the pitch's card; follow is
+  `src/ui/playing-now.ts` holds, not on the home. A row opens the pitch's card; follow is
   on the card only.
 - **Revision 3 and cards** (PROTOCOL.md section 3b). A pitch joins with `rev: 3`. A
   signed-in player with a card asks the api for a card token first (POST
@@ -843,7 +843,7 @@ the game says "computer" until that rename is made everywhere.
   picture, not "<Scene> king" in words), " · <country>" and a
   signed-in mark (✓); a guest's row has the grey guest mark. A computer seat carries the
   BOT mark and its level's bot avatar.
-- **Tap a player** (2.1.2, the Player board; `src/ui/player-sheet.js`). The lobby's
+- **Tap a player** (2.1.2, the Player board; `src/ui/player-sheet.ts`). The lobby's
   own cards show a player ("The lobby"); the sheet below is what VIEW PROFILE
   and the pitch's card open. A member with a card opens a sheet from the bottom: their
   avatar, name, "<avatar's name> · <city>, <country>" (the card's `city` while the pitch
@@ -853,7 +853,7 @@ the game says "computer" until that rename is made everywhere.
   wood band, PLAYER and DONE, and every badge's coin by name with "31 of 63 levels", no
   progress bars (those are your own). A guest's sheet: a grey dashed avatar, "Guest · no
   profile yet". A computer seat's: "Club Bot", "Plays like a club player". KICK is never
-  on the sheet (it stays on the row). `cardOf` (`src/net/finding.js`) reads the city and
+  on the sheet (it stays on the row). `cardOf` (`src/net/finding.ts`) reads the city and
   badges as strictly as the rest of the card. Not shown yet: "Playing since" and "You and
   <name>: 4 games, you won 3", which no answer carries today.
 - **House pitches** (PROTOCOL.md 4b). Playing now lists the three houses first, Beginner,
@@ -867,7 +867,7 @@ the game says "computer" until that rename is made everywhere.
   the pitch. Watch: games under way with the score so far; WATCH opens them as an
   observer (`?observe=1`, docs/OBSERVER.md). GET /open is asked every 30 s while the page
   is in view; a section the server did not send is not shown.
-- **Pitches near me** (GET `pitches/near`). By the device's location (`src/net/where.js`,
+- **Pitches near me** (GET `pitches/near`). By the device's location (`src/net/where.ts`,
   rounded to 0.01 degree) once the player presses USE MY LOCATION, or at once when the
   browser already allows it for the site; else, signed in, by the card's city (Jamie,
   2026-12-09: a player's city stays a city, a pitch is "location based using
@@ -888,7 +888,7 @@ the game says "computer" until that rename is made everywhere.
   (open, and the place listed for Pitches near me). Chosen when the pitch is made and
   shown read only to everyone, the host too; the lobby's head
   line says it (`Invite`, `Open`, `Nearby`). The value reads from both halves
-  (`visibilityOf` in `src/ui/pitch-place.js`): invite only whenever the document is. A
+  (`visibilityOf` in `src/ui/pitch-place.ts`): invite only whenever the document is. A
   house pitch has no row: it is always open.
 - **Follow a pitch** (signed in; Jamie, 2026-12-09: "watch"
   means watching live, "follow" means alerts). Every pitch a signed-in player plays on is
@@ -907,7 +907,7 @@ the game says "computer" until that rename is made everywhere.
   in three groups, Made by you, Played on and Following, 10 each then SHOW <n> MORE. Rows
   carry no buttons: a row opens the pitch's card, where OPEN, UNFOLLOW, CHANGE SCENE and
   PULL UP STAKES are. A signed-out player sees no list.
-- **A pitch's card** (the 3.0 polish's PitchCard board, `src/ui/pitch-card.js`; docs/CLIENT.md "You, other players and the pitch card"
+- **A pitch's card** (the 3.0 polish's PitchCard board, `src/ui/pitch-card.ts`; docs/CLIENT.md "You, other players and the pitch card"
   has its words), a page of its own with a history entry (back and DONE return to Pick a
   pitch at its scroll and filter; who played here is a page under it), built from `GET /api/pitch/<code>` and `GET
 /api/pitch/<code>/players`: the scene's picture, the name, "<Scene> · <Mode>", the
@@ -943,7 +943,7 @@ the game says "computer" until that rename is made everywhere.
   this pitch." with HOME alone; `update` "Update needed", "This pitch plays on a newer
   Throwing Wood." with RELOAD (UPDATE on the iPhone).
 - **"<Level> Bot"**: the side the game plays is named by its level, "Club
-  Bot wins", wherever a page shows it (`botName` in `src/ui/bot-words.js`). The match
+  Bot wins", wherever a page shows it (`botName` in `src/ui/bot-words.ts`). The match
   itself names that side "Computer" (the engine's default, which names.check takes,
   and what records, replays and the pitch server keep): only the words a page shows
   change.
@@ -959,7 +959,7 @@ and a host who took over finding nothing to change) hold it; `tools/pitch-dev.mj
 2.1.2's PIN (the Pin board; PROTOCOL.md section 4c, dark until the pitch server's
 `PITCH_PIN` is on): an optional lock on a pitch, like a meeting passcode. The long link
 finds the pitch; with a PIN, someone new needs the link and the PIN to play or watch.
-`src/ui/pin.js` draws it; `PitchClient` carries it.
+`src/ui/pin.ts` draws it; `PitchClient` carries it.
 
 - **The maker sets it** when the pitch is made ("Making a pitch" above): four numbers,
   or none. It goes as `{ t: "pin", pin }` (`PitchClient.setPin`) once the document is
@@ -982,7 +982,7 @@ finds the pitch; with a PIN, someone new needs the link and the PIN to play or w
   JOIN off until then. JUST WATCH is the observer link, which asks for the PIN too. A
   member already on the pitch is never asked.
 - **A link that skips the PIN** (the Join board's "The owner shares"):
-  SHARE in the lobby opens "Share <pitch>" (`src/ui/share-pitch.js`): the message "Come
+  SHARE in the lobby opens "Share <pitch>" (`src/ui/share-pitch.ts`): the message "Come
   throw some wood on <pitch>." with the link, and for the pitch's owner who knows the
   digits (the record's `pinCode`, or the PIN this device set) "Let the link skip the
   PIN", on by default: "Anyone with this link gets in. Turn it off to make them ask you
@@ -993,7 +993,7 @@ finds the pitch; with a PIN, someone new needs the link and the PIN to play or w
   from the address at once (`history.replaceState`) and answers the first `pin` refusal
   with them, once; a wrong one shows the gate as above. The fragment never reaches a
   server, and the link's preview never shows the PIN or the code.
-- **A dead link** (the Join board's "A dead link"; `src/ui/gone-pitch.js`):
+- **A dead link** (the Join board's "A dead link"; `src/ui/gone-pitch.ts`):
   a pitch the pitch server no longer has (`no-pitch`, 30 days with no game), whose record
   faded, or a Quick Pitch from another day shows BACK, the pitch's scene faded, "This
   pitch is gone.", one line ("Nobody played on it for 30 days, so its stakes came up.",
@@ -1066,7 +1066,7 @@ null`), so the teams hold only who is on and the computer seats, and a PLAY AGAI
   ended, and only a verified result counts). An evening is a run of games with at most
   an hour between one's end and the next's, so a new evening starts at nothing after an
   hour with nothing played; "tonight" is the last run while its last game ended under an
-  hour ago (`evenings`, `tonight` in `src/replay/games.js`). THIS PITCH'S GAMES (in place of
+  hour ago (`evenings`, `tonight` in `src/replay/games.ts`). THIS PITCH'S GAMES (in place of
   WATCH THE LAST MATCH, from one game) opens "<Pitch>'s games" over the card: its scene and
   its availability when known (today only for a Quick Pitch, otherwise the record’s fadesAt), then the games by evening, newest first, each evening headed "TONIGHT · TEAM A 2 · TEAM B 1" or
   its day's, each game with REPLAY and SHARE, and STREAK on the game that ends a run of
@@ -1105,7 +1105,7 @@ keep these the same, or the two disagree on screen:
   after a reconnect and never waited for; `open` with `{ seats, state }`; `resync` on a
   gap in `s` or a hash that differs; no `keep`, no host claims.
 - The lobby ("The lobby": the redesign's boards LWait to LTablet; the words
-  and seat rules are `LOBBY_TEXT`, `BOT_PLAYS` and `seatPlan` in `src/ui/lobby-words.js`).
+  and seat rules are `LOBBY_TEXT`, `BOT_PLAYS` and `seatPlan` in `src/ui/lobby-words.ts`).
   BACK and the pitch menu at the top; the name and one pill of facts (`<Scene> ·
 <Invite only|Open pitch|Nearby>`, ` · 🔒 PIN`, the tag; a house pitch's `Park · House ·
 <Level>`; a Quick Pitch's "Quick Pitch" over `<Scene> · today only`); the seats as
@@ -1230,7 +1230,7 @@ keep these the same, or the two disagree on screen:
   options, no scene) and `pitch.setPitch { scene, open, name }` (engine 3.0), read back
   with `pitch.pitchOf`; no `setAccess`, and no scene in a later `setOptions`.
 - What a pitch says when a member is too old to share an engine (docs/VERSIONS.md "What a
-  pitch says", `src/net/update-words.js`): the host hears who needs to update, everyone
+  pitch says", `src/net/update-words.ts`): the host hears who needs to update, everyone
   else that a player does, and nobody is named as at fault.
 - The engines a client announces (docs/ENGINES.md, the owner, 2026-12-08): its newest
   and each older engine it keeps live, newest first, spoken down to the room's engine;
@@ -1293,7 +1293,7 @@ kubb }`, the end the engine's), a `not lying` refusal redrawn;
   list in section 12, "What the iPhone app mirrors"), the only revision the pitch takes
   (a join that does not say `rev: 2` is refused `update`):
   the web joins with `rev: 2`; keeps the member key the pitch mints, with its member id, per
-  pitch (`pitchIdentity` in `src/net/pitch-client.js`: localStorage
+  pitch (`pitchIdentity` in `src/net/pitch-client.ts`: localStorage
   `kubb.pitch.<code>`, an observer's in sessionStorage) and sends it on every join; takes
   a member id of its own for each pitch with a 12-character code (and makes 12-character
   codes); gives up a refused kept id (`bad-key`) for a new one, once; ends as "Taken off
@@ -1399,7 +1399,7 @@ kubb }`, the end the engine's), a `not lying` refusal redrawn;
   title, "<host> invites you · <Scene>", the scene's ground; never the PIN or the code.
 
 - **Emotes** (behind `social.emotes`; docs/EMOTES.md, docs/CLIENT.md
-  "Emotes", the words `EMOTES_TEXT` in `src/ui/emotes.js`, the numbers in docs/SYSTEM.md
+  "Emotes", the words `EMOTES_TEXT` in `src/ui/emotes.ts`, the numbers in docs/SYSTEM.md
   "Emotes (3.0)"). Exactly these:
   - Shown while `social.emotes` is on, or when `GET account/chips` answers
     `preview: true` for the signed-in account (forgotten on signing out). There is no

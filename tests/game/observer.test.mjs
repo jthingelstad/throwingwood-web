@@ -17,7 +17,7 @@ import {
   sit,
 } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
-import { makePitchCode } from "../../src/net/pitch-client.js";
+import { makePitchCode } from "../../src/net/pitch-client.ts";
 import { LIMITS } from "../../backend/pitch-server/core.mjs";
 
 let available = false;
@@ -495,7 +495,7 @@ browserTest(
 );
 
 // A kept match on a code the pitch server keeps no pitch for, as the api's store holds
-// it (backend/api/memory-store.mjs): a finished pitch's, as its pushes leave it, since
+// it (backend/api/memory-store.ts): a finished pitch's, as its pushes leave it, since
 // wiped from the pitch server; or a shared match's, as `share` keeps it (sealed).
 async function keepMatch(code, { sealed = false } = {}) {
   const store = rooms.api.store;

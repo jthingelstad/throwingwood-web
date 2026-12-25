@@ -1,16 +1,16 @@
 // The reel function's check of a shared match on this machine, for `npm run dev`'s api
 // stand-in (tools/pitch-dev.mjs): the reel function's own check
-// (backend/reels/check.mjs), on each match's own engine among this checkout's
+// (backend/reels/check.ts), on each match's own engine among this checkout's
 // (docs/ENGINES.md), with the same wait as on AWS; and its verification of a finished
-// pitch match (backend/reels/verify.mjs, API.md "Verified results"). Badges' jobs
-// (backend/reels/badges.mjs) and a game's score sheet (backend/reels/sheet.mjs) run
+// pitch match (backend/reels/verify.ts, API.md "Verified results"). Badges' jobs
+// (backend/reels/badges.ts) and a game's score sheet (backend/reels/sheet.ts) run
 // here too.
-import { LIMITS } from "../backend/api/checks.mjs";
-import { ShareBusy } from "../backend/api/core.mjs";
-import { checkShare } from "../backend/reels/check.mjs";
-import { verifyMatch } from "../backend/reels/verify.mjs";
-import { runBadges } from "../backend/reels/badges.mjs";
-import { sheetOf } from "../backend/reels/sheet.mjs";
+import { LIMITS } from "../backend/api/checks.ts";
+import { ShareBusy } from "../backend/api/core.ts";
+import { checkShare } from "../backend/reels/check.ts";
+import { verifyMatch } from "../backend/reels/verify.ts";
+import { runBadges } from "../backend/reels/badges.ts";
+import { sheetOf } from "../backend/reels/sheet.ts";
 import { bundleLua, clientEngines, packagedEngines } from "./lua-bundle.mjs";
 
 // The engines this checkout carries, newest first: REEL_ENGINES as tools/infra.mjs sets it.
@@ -41,7 +41,7 @@ export function devShareChecker({
 } = {}) {
   const carried = devCarried(vendorDir);
   // `vouched`: the typed names the api took from the sharer's session, as
-  // lambdaShareChecker forwards them (backend/api/handler.mjs)
+  // lambdaShareChecker forwards them (backend/api/handler.ts)
   return async function check(g, { vouched = [] } = {}) {
     const t0 = Date.now();
     const out = await checkShare({
@@ -84,7 +84,7 @@ export function devVerifier({
 }
 
 // The reel function's badges job (API.md "Badges"), in this process, on this checkout's
-// engines: what the api's runBadges waits for (backend/api/handler.mjs badgesFromEnv).
+// engines: what the api's runBadges waits for (backend/api/handler.ts badgesFromEnv).
 export function devBadgesRunner({
   vendorDir,
   stage4 = false,

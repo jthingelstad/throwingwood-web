@@ -6,9 +6,9 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { fakeDom, byTest } from "./fake-dom.mjs";
-import { EmoteBar, coveredByCard, placePicker } from "../../src/ui/emotes.js";
-import { LocalEmotes } from "../../src/game/local-emotes.js";
-import { startSocial, resetSocial } from "../../src/net/social.js";
+import { EmoteBar, coveredByCard, placePicker } from "../../src/ui/emotes.ts";
+import { LocalEmotes } from "../../src/game/local-emotes.ts";
+import { startSocial, resetSocial } from "../../src/net/social.ts";
 
 fakeDom();
 

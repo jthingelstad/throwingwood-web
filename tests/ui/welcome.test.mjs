@@ -1,4 +1,4 @@
-// Arriving (src/ui/welcome.js; 2.1.2, the Arriving board): Join with a code takes the
+// Arriving (src/ui/welcome.ts; 2.1.2, the Arriving board): Join with a code takes the
 // whole code as the host read it out, or the whole link pasted.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -8,8 +8,8 @@ import {
   JOIN_WORDS,
   WELCOME_WORDS,
   arrivingLine,
-} from "../../src/ui/welcome.js";
-import { makePitchCode, PITCH_CODE } from "../../src/net/pitch-client.js";
+} from "../../src/ui/welcome.ts";
+import { makePitchCode, PITCH_CODE } from "../../src/net/pitch-client.ts";
 
 test("a pitch recognizes a returning player from either hand or a recorded game", () => {
   const prefs = new Map();

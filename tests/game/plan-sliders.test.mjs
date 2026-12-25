@@ -1,4 +1,4 @@
-// src/game/plan-sliders.js, the pure part: the sliders' scales both ways and
+// src/game/plan-sliders.ts, the pure part: the sliders' scales both ways and
 // their words. The sliders in a real browser are in plan-client.test.mjs.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -24,7 +24,7 @@ import {
   driveShare,
   kneeOf,
   isDrive,
-} from "../../src/game/plan-sliders.js";
+} from "../../src/game/plan-sliders.ts";
 
 test("ARC: the track is the engine's release range, up is higher", () => {
   assert.equal(releaseAt(0), limits.releaseMin);

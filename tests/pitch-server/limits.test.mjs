@@ -164,7 +164,7 @@ test("an honest match's keep is pushed, and measured as the receiver measures it
   h.send("a", act(81, { over: true }), { dt: 2000 });
   const keep = h.pushes.find((p) => p.topic === "keep");
   assert.ok(keep);
-  // what backend/api/push.mjs keptReplay measures: ASCII JSON of the replay
+  // what backend/api/push.ts keptReplay measures: ASCII JSON of the replay
   const log = keep.body.log.map((e) => ({
     a: e.a,
     h: e.h ?? null,

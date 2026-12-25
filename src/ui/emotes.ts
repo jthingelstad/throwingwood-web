@@ -1,0 +1,1126 @@
+// Emotes on the screen (Throwing Wood 3.0; docs/EMOTES.md, docs/CLIENT.md "Emotes"):
+// the emote button and its picker in a match, the three places an emote plays, the
+// shop on the profile (Collection and Shop), and Most used. The rules and the catalog
+// are src/net/emotes.ts; the words are EMOTES_TEXT (docs/SYSTEM.md "Words", Emotes).
+//
+// Only the places on the pitch and the Shop's card (one emote, opened by a tap) make a
+// sound; every list is silent. Every list of emotes
+// (the picker, the collection, the shop, Most used) draws each still on the catalog's
+// tail-free bubble (`shells.list`), the 164 by 124 artboard:
+// the still alone is only the foreground. Only the places on the pitch use the
+// sender's bubbles, with their tails.
+//
+//   new EmoteBar({ ui, catalog, mine, send })   the button where HOLLER was
+//   coveredByCard(ui)                           a card, sheet, menu or replay over the
+//                                               pitch: the button goes
+//   new EmotePlaces({ catalog, sound })         near, far and crowd; play(place, id, who),
+//                                               each with its sound (src/game/emote-sound.ts)
+//   lockerModel({ api, catalog, onChanged })    the Locker's emotes: favorites
+//                                               and buying (src/ui/look/locker.tsx)
+//   emotePreview({ catalog, sounds })           one emote played in the Shop's card
+//   mostUsedSection(list, { title, test })      Most used, or null when there is none
+import {
+  localeFor,
+  phrase,
+  sentence,
+  wordRows,
+  wordTable,
+} from "../game/translate.ts";
+import { keyNamed, keysFor } from "../game/inputs.ts";
+import { h } from "./dom.ts";
+import { ACTIVE_TEXT } from "./active-words.ts";
+import { EmoteSounds } from "../game/emote-sound.ts";
+import { sectionHead } from "./you.ts";
+import {
+  emoteCatalog,
+  emoteTune,
+  mineOf,
+  pickerPages,
+  quickEight,
+  toggleFav,
+  topUsed,
+} from "../net/emotes.ts";
+
+const count = (n) => Number(n || 0).toLocaleString(localeFor("en-US"));
+
+// the tail-free bubble, served with the site: the last stand-in when a catalog names
+// neither it nor the crowd's
+export const LIST_SHELL = "/art/emotes/bubbles/bubble-collection.png";
+
+export const EMOTES_TEXT = wordTable({
+  button: "Emotes",
+  title: "Emotes",
+  shopKicker: "EMOTES",
+  shopRow: "Emotes",
+  shopRowLine: (owned, all) => sentence`${owned} of ${all} yours`,
+  balance: (n) => `${count(n)} ${phrase(n === 1 ? "chip" : "chips")}`,
+  price: (n) => count(n),
+  tabs: wordRows([
+    ["collection", "Collection"],
+    ["market", "Shop"],
+  ]),
+  favorites: "Favorites",
+  favCount: (n) => sentence`${n} of 8`,
+  favHelp: "You send these in a match. Tap one to take it off.",
+  more: "More of yours",
+  moreHelp: "Tap one to make it a favorite.",
+  noMore: "Get more in the Shop.",
+  favFull: "You have eight favorites. Take one off first.",
+  favLast: "Keep at least one favorite.",
+  buy: "BUY",
+  owned: "Owned",
+  got: "Yours!",
+  fresh: "NEW",
+  short: (n) => sentence`Need ${count(n)} more`,
+  replay: "Replay",
+  card: (name, n) => sentence`${name}, ${count(n)} chips`,
+  allBought: "You have every emote. Nice!",
+  noChips: "Need more chips",
+  shopShut: "Shop closed",
+  failed: "That did not work. Try again.",
+  loading: "Loading...",
+  tiers: wordTable({
+    beginner: "Beginner",
+    club: "Club",
+    pro: "Pro",
+    flags: "Flags",
+  }),
+  mostUsed: "Most used",
+  mostUsedHere: "Most used here",
+  times: (n) => (n === 1 ? phrase("1 time") : sentence`${count(n)} times`),
+  crowd: "CROWD",
+  // the picker's pages (web 3.2.x): the favorites, then every other emote owned
+  pagePrevious: "Previous emotes",
+  pageNext: "More emotes",
+  page: (i, n) => sentence`Page ${i} of ${n}`,
+});
+const T = EMOTES_TEXT;
+
+export const reduced = () =>
+  typeof matchMedia === "function" &&
+  matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// The bubble every list draws under a still: the catalog's tail-free one in the
+// emote's tier's outline (docs/EMOTES.md), else the plain one, else the crowd's, never
+// none. With no emote (an empty favorite's place) the plain one.
+export const listShell = (cat, e = null) =>
+  (e?.tier ? cat?.tierShells?.[e.tier]?.list : null) ??
+  cat?.shells?.list ??
+  cat?.shells?.crowd ??
+  LIST_SHELL;
+
+// One emote as a list shows it: the bubble, then the still over it, the same 164 by
+// 124 box (CSS sizes it; the width and height only give the ratio)
+function emoteArt(e, cat, { lazy = true }: { lazy?: boolean } = {}) {
+  const img = (cls, src) =>
+    h(`img.${cls}`, {
+      src,
+      alt: "",
+      width: 164,
+      height: 124,
+      loading: lazy ? "lazy" : null,
+      decoding: "async",
+      draggable: "false",
+    });
+  return h(
+    "span.emote-art",
+    { "aria-hidden": "true" },
+    img("emote-shell", listShell(cat, e)),
+    img("emote-still", e.still),
+  );
+}
+
+// ---------- the button and its picker ----------
+
+// The button goes while something covers the pitch (as the aim's controls go, game.css
+// `#ui:has(...)`): a card that dims it (a notice, the lobby, the winner card of a watched
+// match, the Backyard), the badge moment, the menu, a sheet, the report card, or a
+// replay. The end card leaves the pitch undimmed above it, so the button stays there.
+export function coveredByCard(ui) {
+  if (!ui) return false;
+  if (ui.classList?.contains("replaying")) return true;
+  for (const el of ui.children ?? []) {
+    const c = el.classList;
+    if (!c) continue;
+    if (c.contains("scrim") || c.contains("badge-moment")) return true;
+    if (c.contains("card-layer"))
+      for (const k of el.children ?? [])
+        if (
+          k.classList?.contains("scrim") &&
+          !k.classList.contains("end-scrim")
+        )
+          return true;
+  }
+  return false;
+}
+
+// Keys on the button or in the picker stay there: the game's keys (Space or Enter
+// throws or skips a flight, the arrows aim) listen on the window and must never act
+// on a key meant for an emote (docs/CLIENT.md "Emotes"). A key's release stays only
+// when its press did: one pressed for the game (an arrow held to aim, Space winding
+// a throw) is let go for the game too, wherever the focus is by then.
+// the keys that press a focused button: Select's, and the number pad's Enter
+const ACTIVATE = new Set([...keysFor("select"), "NumpadEnter"]);
+const kept = new Set<any>(); // the codes whose press stayed here, until their release
+let watching = false;
+const keepPress = (e) => {
+  kept.add(e.code);
+  e.stopPropagation?.();
+  // a release that reached the window (the focus moved on) forgets its press
+  if (!watching && typeof window !== "undefined") {
+    watching = true;
+    window.addEventListener("keyup", (u) => kept.delete(u.code));
+  }
+};
+export const keepRelease = (e) => {
+  if (!kept.delete(e.code)) return;
+  e.stopPropagation?.();
+};
+const keepKey = (e) => {
+  if (ACTIVATE.has(e.code) || keyNamed("select", e)) keepPress(e);
+};
+
+export class EmoteBar {
+  declare shown: any;
+  declare quieted: any;
+  declare restUntil: number;
+  declare sheet: any;
+  declare img: any;
+  declare toggle: any;
+  declare bar: any;
+  declare ui: any;
+  declare restTimer: any;
+  declare catalog: any;
+  declare send: any;
+  declare mine: any;
+  declare pageTo: any;
+
+  // ui: the game's layer; catalog: emoteCatalog(); mine: () => the account's emotes
+  // answer or null (the free eight until it is in); send(id): one emote out
+  constructor({
+    ui,
+    catalog = emoteCatalog(),
+    mine = () => null,
+    send,
+  }: {
+    ui?: any;
+    catalog?: any;
+    mine?: (...args: any[]) => any;
+    send?: any;
+  }) {
+    Object.assign(this, { ui, catalog, mine, send });
+    this.shown = false;
+    this.quieted = false;
+    this.restUntil = 0;
+    this.sheet = null;
+    this.img = h("img", { alt: "", width: 40, height: 36 });
+    this.toggle = h(
+      "button.emote-btn",
+      {
+        type: "button",
+        "aria-label": T.button,
+        "aria-haspopup": "dialog",
+        "data-test": "emote-button",
+        onclick: () => this.openSheet(),
+      },
+      this.img,
+    );
+    // never the throw's: a press on it is not the pitch's, and its keys stay here
+    this.toggle.addEventListener("keydown", keepKey);
+    this.toggle.addEventListener("keyup", keepRelease);
+    this.bar = h("div.emote-bar", { hidden: true }, this.toggle);
+    catalog.load().then((cat) => {
+      if (cat?.button?.url) this.img.src = cat.button.url;
+    });
+    if (!catalog.current()) this.img.src = "/art/emotes/button.png";
+  }
+
+  get open() {
+    return !!this.sheet;
+  }
+
+  // shown at all: a signed-in member in a match
+  show(on) {
+    this.home();
+    if (on === this.shown) return;
+    this.shown = on;
+    this.sync();
+  }
+
+  // on the end card the button stands in the card's head: where the match has it, it lay
+  // over the pitch's name. Back over the pitch when the card goes
+  home() {
+    const at = this.ui?.querySelector?.(".end-head:not([hidden])") ?? this.ui;
+    if (at && this.bar.parentElement !== at) at.append(this.bar);
+  }
+
+  // while something covers the pitch (coveredByCard): no button, no sheet. Never for
+  // the aim: the button stays through your own throw
+  quiet(on) {
+    if (on === this.quieted) return;
+    this.quieted = on;
+    this.sync();
+  }
+
+  sync() {
+    const off = !this.shown || this.quieted;
+    this.bar.hidden = off;
+    if (off) this.close(false);
+  }
+
+  // the 2 seconds after a send: the button rests (the pitch takes one every 2 s)
+  rest(ms = emoteTune.cooldownMs) {
+    this.restUntil = Date.now() + ms;
+    this.toggle.classList.remove("resting");
+    void this.toggle.offsetWidth; // the ring starts again
+    this.toggle.classList.add("resting");
+    this.toggle.setAttribute("aria-disabled", "true");
+    clearTimeout(this.restTimer);
+    this.restTimer = setTimeout(() => {
+      this.toggle.classList.remove("resting");
+      this.toggle.removeAttribute("aria-disabled");
+    }, ms);
+  }
+
+  resting() {
+    return Date.now() < this.restUntil;
+  }
+
+  // The picker: the favorites, 4 by 2, in a small panel by the button, and then a page
+  // for each further eight of the emotes the player owns (Jamie, 2026-12-19: "the
+  // favorite 8 are the first options I should see however I should be able to swipe to
+  // see all the emotes I own and send any of them"). It opens on the favorites. A swipe
+  // across the grid, the ‹ and › under it, the left or right arrow past the row's end,
+  // Page Up and Page Down or a controller's LB and RB (src/ui/game-focus.ts
+  // `data-step`) go to the page before or after. One tap sends that emote and closes it;
+  // a tap anywhere else or Escape closes it.
+  async openSheet() {
+    if (this.sheet || this.resting()) return;
+    const cat = await this.catalog.load();
+    if (!cat || this.sheet || this.bar.hidden) return;
+    // focus goes back to the button after a key (a click's `detail` is 0), never
+    // after a tap: a focused button would take the Space that throws next
+    let swiped = false;
+    const pick = (id) => (e) => {
+      // the click that ends a swipe sends nothing
+      if (swiped) return;
+      this.close(e?.detail === 0);
+      this.send(id);
+    };
+    const tile = (id, lazy) => {
+      const e = cat.byId.get(id);
+      return h(
+        "button.emote-tile",
+        {
+          type: "button",
+          "aria-label": phrase(e.name),
+          title: phrase(e.name),
+          "data-emote": id,
+          onclick: pick(id),
+        },
+        emoteArt(e, cat, { lazy }),
+      );
+    };
+    const lists = pickerPages(cat, this.mine());
+    const pages = lists.map((ids, i) =>
+      h(
+        `div.emote-grid.emote-page${i === 0 ? ".emote-quick" : ""}`,
+        {
+          "data-test": i === 0 ? "emote-quick" : "emote-page",
+          "data-page": String(i),
+        },
+        ids.map((id) => tile(id, i > 0)),
+      ),
+    );
+    const track = h("div.emote-track", pages);
+    const view = h("div.emote-pages", track);
+    let at = 0;
+    const prev = h("button.emote-step", {
+      type: "button",
+      "aria-label": T.pagePrevious,
+      "data-step": "previous",
+      "data-edge": "left",
+      "data-test": "emote-previous",
+      onclick: () => go(at - 1),
+    });
+    const next = h("button.emote-step", {
+      type: "button",
+      "aria-label": T.pageNext,
+      "data-step": "next",
+      "data-edge": "right",
+      "data-test": "emote-next",
+      onclick: () => go(at + 1),
+    });
+    const dots = h(
+      "span.emote-dots",
+      { "aria-hidden": "true" },
+      pages.map(() => h("span.emote-dot")),
+    );
+    const nav =
+      pages.length > 1
+        ? h(
+            "div.emote-nav",
+            { "data-test": "emote-nav", role: "group" },
+            prev,
+            dots,
+            next,
+          )
+        : null;
+    // page i shown: the others are inert (no focus, no tap, no screen reader)
+    const go = (i, { focus = null }: { focus?: any } = {}) => {
+      if (i < 0 || i >= pages.length) return;
+      const hadTile = !!pages[at]?.contains?.(document.activeElement);
+      const back = i < at;
+      at = i;
+      track.style.transform = i ? `translateX(${-100 * i}%)` : "";
+      pages.forEach((p, k) => {
+        p.inert = k !== i;
+        if (k === i) p.removeAttribute?.("inert");
+        else p.setAttribute?.("inert", "");
+      });
+      [...dots.children].forEach((d, k) =>
+        k === i ? d.classList.add("on") : d.classList.remove("on"),
+      );
+      prev.disabled = i === 0;
+      next.disabled = i === pages.length - 1;
+      panel.dataset.page = String(i);
+      if (nav) nav.setAttribute("aria-label", T.page(i + 1, pages.length));
+      // the keyboard or a controller was on a tile: it goes on to the new page's
+      const tiles = pages[i].querySelectorAll(".emote-tile");
+      if (focus === "last" || (hadTile && focus !== "first" && back))
+        tiles[tiles.length - 1]?.focus({ preventScroll: true });
+      else if (hadTile || focus === "first")
+        tiles[0]?.focus({ preventScroll: true });
+    };
+    // a swipe across the pages: one page on, or back, for a move mostly sideways
+    let down = null;
+    view.addEventListener("pointerdown", (e) => {
+      swiped = false;
+      down = { x: e.clientX ?? 0, y: e.clientY ?? 0 };
+    });
+    view.addEventListener("pointerup", (e) => {
+      if (!down) return;
+      const dx = (e.clientX ?? 0) - down.x;
+      const dy = (e.clientY ?? 0) - down.y;
+      down = null;
+      if (Math.abs(dx) < emoteTune.swipePx || Math.abs(dx) < Math.abs(dy) * 1.2)
+        return;
+      swiped = true;
+      // only the click this release makes is a swipe's: the next tap sends
+      setTimeout(() => (swiped = false), 0);
+      go(at + (dx < 0 ? 1 : -1));
+    });
+    view.addEventListener("pointercancel", () => (down = null));
+    const panel = h(
+      "div.emote-pop",
+      {
+        role: "dialog",
+        "aria-modal": "true",
+        "aria-label": T.title,
+        "data-test": "emote-picker",
+      },
+      view,
+      nav,
+    );
+    go(0);
+    // see-through over the pitch: a tap outside the panel closes it and goes no
+    // further (never a throw)
+    const scrim = h("div.emote-pop-scrim", panel);
+    scrim.addEventListener("pointerdown", (e) => {
+      if (e.target === scrim) this.close(false);
+    });
+    // every key in the picker stays in it (the game's keys listen on the window)
+    scrim.addEventListener("keydown", (e) => {
+      keepPress(e);
+      if (keyNamed("back", e)) this.close(true);
+      // with no game listening (src/game/game-input.ts pages it first, as
+      // game-focus.ts `data-step`): Page Up and Page Down
+      else if (!e.defaultPrevented && keyNamed("next", e))
+        go(at + 1, { focus: "first" });
+      else if (!e.defaultPrevented && keyNamed("previous", e))
+        go(at - 1, { focus: "first" });
+    });
+    scrim.addEventListener("keyup", keepRelease);
+    this.sheet = scrim;
+    this.pageTo = go;
+    this.ui.append(scrim);
+    this.place(panel);
+    requestAnimationFrame(() =>
+      pages[0].querySelector(".emote-tile")?.focus({ preventScroll: true }),
+    );
+  }
+
+  // The panel by the button, kept on the screen and off the throw's controls (the
+  // ARC and TILT/SPIN plates, STAND, practice's tray, SKIP, the watcher's camera bar):
+  // the button stays through your own aim, so the picker may open over it
+  // (placePicker)
+  place(panel) {
+    const b = this.toggle.getBoundingClientRect?.();
+    const u = this.ui.getBoundingClientRect?.();
+    if (!b || !u || !u.width) return;
+    const rel = (r) => ({
+      left: r.left - u.left,
+      top: r.top - u.top,
+      right: r.right - u.left,
+      bottom: r.bottom - u.top,
+    });
+    const clear = [...(this.ui.querySelectorAll?.(KEEP_CLEAR) ?? [])]
+      .map((el) => el.getBoundingClientRect?.())
+      .filter((r) => r && r.width > 0 && r.height > 0)
+      .map(rel);
+    const at = placePicker({
+      button: rel(b),
+      size: { w: panel.offsetWidth, h: panel.offsetHeight },
+      screen: { w: u.width, h: u.height },
+      clear,
+    });
+    panel.style.left = `${Math.round(at.left)}px`;
+    panel.style.top = `${Math.round(at.top)}px`;
+  }
+
+  close(refocus) {
+    if (!this.sheet) return;
+    this.sheet.remove();
+    this.sheet = null;
+    if (refocus && this.toggle.isConnected && !this.bar.hidden)
+      this.toggle.focus({ preventScroll: true });
+  }
+
+  destroy() {
+    this.close(false);
+    clearTimeout(this.restTimer);
+    this.bar.remove();
+  }
+}
+
+// What the picker keeps clear of: the throw's controls on the screen
+export const KEEP_CLEAR = ".plate, .tray, .skip-btn, .cam-bar > *";
+
+// Where the picker goes ({ left, top } in the game layer): the first of under the
+// button at its left, above it, beside it on the right, then right of every control at
+// the screen's left (a phone held sideways: the ARC and TILT plates under the button),
+// that fits on the screen and covers none of `clear` (rects in the layer). With none
+// that does, the one that covers the least.
+export function placePicker({
+  button: b,
+  size,
+  screen,
+  clear = [],
+  gap = 6,
+}: {
+  button?: any;
+  size?: any;
+  screen?: any;
+  clear?: any[];
+  gap?: number;
+}) {
+  const { w, h: ht } = size;
+  const x = (left) => Math.max(gap, Math.min(left, screen.w - w - gap));
+  const y = (top) => Math.max(gap, Math.min(top, screen.h - ht - gap));
+  const leftSide = clear.filter((r) => r.left < screen.w / 2);
+  const pastLeft = Math.max(b.right, ...leftSide.map((r) => r.right)) + gap;
+  const tries = [
+    { left: x(b.left), top: b.bottom + gap },
+    { left: x(b.left), top: b.top - ht - gap },
+    { left: b.right + gap, top: y(b.top) },
+    { left: pastLeft, top: y(b.top) },
+  ];
+  const fits = (p) =>
+    p.left >= gap - 0.5 &&
+    p.top >= gap - 0.5 &&
+    p.left + w <= screen.w - gap + 0.5 &&
+    p.top + ht <= screen.h - gap + 0.5;
+  const overlap = (p) =>
+    clear.reduce((sum, r) => {
+      const dx =
+        Math.min(p.left + w, r.right + gap / 2) -
+        Math.max(p.left, r.left - gap / 2);
+      const dy =
+        Math.min(p.top + ht, r.bottom + gap / 2) -
+        Math.max(p.top, r.top - gap / 2);
+      return sum + (dx > 0 && dy > 0 ? dx * dy : 0);
+    }, 0);
+  const good = tries.find((p) => fits(p) && overlap(p) === 0);
+  if (good) return good;
+  // none is clear: on the screen, the least covered (the first on a tie)
+  const shown = tries.map((p) => ({ left: x(p.left), top: y(p.top) }));
+  return shown.reduce((best, p) => (overlap(p) < overlap(best) ? p : best));
+}
+
+// The favorites, fetched ahead once the account's answer is in: their animations (and
+// their sounds while the game's sound is on), and their stills and the bubble warmed so
+// the picker opens at once.
+export function prefetchQuick(
+  catalog,
+  mine,
+  { sounds = false }: { sounds?: boolean } = {},
+) {
+  const cat = catalog.current();
+  if (!cat) return;
+  const ids = quickEight(cat, mine);
+  catalog.prefetch(ids, { sounds });
+  if (typeof Image !== "function") return;
+  const favs = ids.map((id) => cat.byId.get(id)).filter(Boolean);
+  const srcs = new Set([
+    ...favs.map((e) => listShell(cat, e)),
+    ...favs.map((e) => e.still),
+  ]);
+  for (const src of srcs) {
+    if (!src) continue;
+    const img = new Image();
+    img.decoding = "async";
+    img.src = src;
+  }
+}
+
+// ---------- where emotes play ----------
+
+// The side of the screen a watcher's emotes come in from: the same for the same member
+// every time (a hash of its id), so two watchers are told apart, and either side.
+export function crowdSide(id) {
+  const s = String(id ?? "");
+  let n = 0;
+  for (let i = 0; i < s.length; i++)
+    n = (Math.imul(n, 31) + s.charCodeAt(i)) >>> 0;
+  return n % 2 ? "left" : "right";
+}
+
+// Three places over the pitch (art/emotes/review/match.html): near, the bottom of this
+// view's side (yours, or the side at the bottom for a watcher); far, the other side;
+// crowd, a watcher's. Each shows one emote at a time: a newer one there replaces it.
+// The still shows at once, the animation once it is in; with reduced motion the still
+// stays for the same time. The sound (with `sound`, the game's src/game/sound.ts) is
+// fetched with the animation and starts with its first frame (with reduced motion, as
+// the still shows), only when it is decoded by then; a newer emote at a place takes its
+// sound, a crowd sound plays alone (src/game/emote-sound.ts).
+export class EmotePlaces {
+  declare catalog: any;
+  declare reducedMotion: any;
+  declare sounds: any;
+  declare places: any;
+  declare el: any;
+
+  constructor({
+    catalog = emoteCatalog(),
+    reducedMotion = reduced,
+    sound = null,
+    sounds = null,
+  }: {
+    catalog?: any;
+    reducedMotion?: (...args: any[]) => any;
+    sound?: any;
+    sounds?: any;
+  } = {}) {
+    this.catalog = catalog;
+    this.reducedMotion = reducedMotion;
+    this.sounds =
+      sounds ?? (sound ? new EmoteSounds({ sound, catalog }) : null);
+    this.places = {};
+    this.el = h("div.emote-places", { "aria-live": "off" });
+    for (const place of ["far", "near", "crowd"]) {
+      const shell = h("img.shell", { alt: "" });
+      const art = h("img.foreground", { alt: "" });
+      const who = h("span.emote-who");
+      const stage = h("div.emote-stage", shell, art);
+      const box = h(
+        "div.emote-place",
+        { "data-place": place, "data-test": `emote-${place}`, hidden: true },
+        stage,
+        who,
+      );
+      this.places[place] = { box, stage, shell, art, who, n: 0, timer: null };
+      this.el.append(box);
+    }
+  }
+
+  // id: the emote; who: the sender's name (or null); side: at the crowd's place, the
+  // screen's side a watcher's comes in from ("left" or "right", crowdSide)
+  play(place, id, who = null, { side = "right" }: { side?: string } = {}) {
+    const p = this.places[place];
+    const cat = this.catalog.current();
+    const e = cat?.byId.get(id);
+    if (!p || !e) {
+      // A new id may have arrived while watching. load() bounds refreshes.
+      if (p)
+        this.catalog
+          .load()
+          .then((c) => c?.byId.has(id) && this.play(place, id, who, { side }));
+      return false;
+    }
+    const n = ++p.n;
+    clearTimeout(p.timer);
+    // its sound, fetched and decoded with the animation; the one before at a player's
+    // place goes now (a crowd sound plays on, and this one is skipped if it still does)
+    this.sounds?.prepare(e);
+    if (place !== "crowd") this.sounds?.stop(place);
+    // the one before is replaced: its animation's address goes now
+    if (p.url) {
+      URL.revokeObjectURL?.(p.url);
+      p.url = null;
+    }
+    // the place's tail, in the emote's tier's outline (docs/EMOTES.md)
+    p.shell.src =
+      (e.tier ? cat.tierShells?.[e.tier]?.[place] : null) ??
+      cat.shells[place] ??
+      "";
+    p.box.dataset.emote = id;
+    p.box.setAttribute("aria-label", phrase(e.name));
+    // a watcher's slides in from its side of the screen, its bubble's tail to that
+    // edge (game.css `.emote-place[data-place="crowd"]`): never where a player's plays
+    if (place === "crowd") {
+      p.box.dataset.side = side === "left" ? "left" : "right";
+      p.box.classList.remove("arrive");
+      void p.box.offsetWidth;
+      p.box.classList.add("arrive");
+    }
+    p.who.textContent = who
+      ? place === "crowd"
+        ? `${T.crowd} · ${String(who).toUpperCase()}`
+        : String(who).toUpperCase()
+      : "";
+    p.who.hidden = !who;
+    const still = h("img.foreground", { alt: "", src: e.still });
+    p.art.replaceWith(still);
+    p.art = still;
+    p.stage.classList.remove("playing");
+    void p.stage.offsetWidth; // the shell's fade starts again
+    p.stage.classList.add("playing");
+    p.box.hidden = false;
+    this.fit(place, p.box);
+    const ms = e.ms ?? cat.playMs ?? emoteTune.playMs;
+    p.timer = setTimeout(() => this.clear(place, n), ms);
+    // reduced motion: the still is the emote's showing, and its sound starts with it
+    if (this.reducedMotion()) this.sounds?.start(place, e);
+    else {
+      this.catalog.art(e).anim.then((url) => {
+        if (!url) return;
+        if (p.n !== n || p.box.hidden) return URL.revokeObjectURL?.(url);
+        const anim = new Image();
+        anim.alt = "";
+        anim.className = "foreground";
+        anim.onload = () => {
+          if (p.n !== n || p.box.hidden) return URL.revokeObjectURL?.(url);
+          // the animation plays its whole 2.5 s from here, its sound from frame zero
+          p.art.replaceWith(anim);
+          p.art = anim;
+          this.sounds?.start(place, e);
+          clearTimeout(p.timer);
+          p.stage.classList.remove("playing");
+          void p.stage.offsetWidth;
+          p.stage.classList.add("playing");
+          p.timer = setTimeout(() => this.clear(place, n), ms);
+        };
+        anim.onerror = () => {
+          URL.revokeObjectURL?.(url);
+          if (p.url === url) p.url = null;
+        };
+        anim.src = url;
+        p.url = url;
+      });
+    }
+    return true;
+  }
+
+  // What an emote at the near or the crowd's place keeps off: the end card, which
+  // leaves the pitch undimmed above it (src/ui/end-card.ts), and at the near place the
+  // throw's plates (ARC, TILT/SPIN: the button stays through your own aim). One that
+  // would land on them goes just above the highest, when there is room there; anything
+  // else plays where it always does. The far place keeps below the header and its
+  // pills (THROW TO GO, a turn's line: web 3.1.22, a phone on its side put the
+  // sender's name over them), when there is room below.
+  fit(place, box) {
+    if (!box.style) return;
+    box.style.bottom = "";
+    box.style.top = "";
+    const root = this.el.parentNode;
+    const r = box.getBoundingClientRect?.();
+    const u = root?.getBoundingClientRect?.();
+    if (!r || !u) return;
+    const sel =
+      place === "far"
+        ? ".hud-rail"
+        : place === "near"
+          ? ".end-scrim > .end-card, .plate"
+          : ".end-scrim > .end-card, .plate";
+    const hit = [...(root.querySelectorAll?.(sel) ?? [])]
+      .map((el) => el.getBoundingClientRect?.())
+      .filter(
+        (c) =>
+          c &&
+          c.width > 0 &&
+          c.height > 0 &&
+          r.left < c.right &&
+          r.right > c.left &&
+          r.bottom > c.top &&
+          r.top < c.bottom,
+      );
+    if (!hit.length) return;
+    const gap = 6;
+    if (place === "far") {
+      const under = Math.max(...hit.map((c) => c.bottom)) - u.top + gap;
+      if (under + r.height > u.height - gap) return; // no room below
+      box.style.top = `${Math.round(under)}px`;
+      return;
+    }
+    const over = Math.min(...hit.map((c) => c.top));
+    const top = over - u.top - r.height - gap;
+    if (top < gap) return; // no room above: it plays where it is
+    if (place === "near")
+      box.style.bottom = `${Math.round(u.bottom - over + gap)}px`;
+    else box.style.top = `${Math.round(top)}px`;
+  }
+
+  // n: the play whose time is up (its sound has ended with it); none: cleared now (a
+  // replay's BACK, the match over), its sound faded out at once
+  clear(place, n = null) {
+    const p = this.places[place];
+    if (!p || (n != null && p.n !== n)) return;
+    if (n == null) this.sounds?.stop(place);
+    p.n++;
+    clearTimeout(p.timer);
+    p.box.hidden = true;
+    p.stage.classList.remove("playing");
+    if (p.url) {
+      URL.revokeObjectURL?.(p.url);
+      p.url = null;
+    }
+  }
+
+  clearAll() {
+    for (const place of Object.keys(this.places)) this.clear(place);
+  }
+
+  destroy() {
+    this.clearAll();
+    this.sounds?.destroy();
+    this.el.remove();
+  }
+}
+
+// ---------- the Locker's emotes (the Locker tab, src/ui/look/locker.tsx) ----------
+
+export const priceOf = (e, prices) =>
+  e.flag ? prices?.flags : e.tier ? prices?.[e.tier] : null;
+
+// The player's emotes, with no drawing of its own (web 3.1.3; the Locker tab draws
+// them): the catalog and the api's answer once both are in, and the two things a
+// player does with them. star(id) puts an emote in the favorites or takes it out (at
+// most eight, at least one, in the order chosen), saved at once; buy(e) buys it (the
+// Shop's card asks nothing more: its BUY is the one tap); takeOver() is USE HERE
+// (useHere, when given). onChanged(mine, { bought, id })
+// hears each save and purchase.
+//
+//   model.cat, model.mine   null until both are in
+//   model.owns(id)          the player owns it
+//   model.isFresh(id)       bought on this page (the Collection marks it NEW)
+//   model.said              the last thing to tell the player
+//   model.failed            the first answer did not come
+//   listen(fn) -> stop
+export function lockerModel({
+  api,
+  useHere = null,
+  catalog = emoteCatalog(),
+  onChanged = null,
+}: {
+  api?: any;
+  useHere?: any;
+  catalog?: any;
+  onChanged?: any;
+}) {
+  let cat = null;
+  let mine = null; // the api's answer
+  let said = "";
+  let failed = false;
+  let saving = Promise.resolve();
+  let confirmed = [];
+  let wantFav = null; // the newest favorites not yet saved
+  let stopped = false;
+  // counts this page's saves and purchases: a background answer asked before one is old
+  let mineFrom = 0;
+  // the emotes bought on this page, newest last: the Collection marks them NEW
+  const fresh = new Set<any>();
+  const listeners = new Set<any>();
+  const changed = () => {
+    if (stopped) return;
+    for (const fn of [...listeners]) fn();
+  };
+  const say = (words) => {
+    said = words;
+    changed();
+  };
+
+  function star(id) {
+    if (!cat || !mine) return;
+    const m = mineOf(cat, mine);
+    const next = toggleFav(quickEight(cat, mine), id, m.owned);
+    if (next.full) return say(T.favFull);
+    // the last one stays: an empty list is "not chosen" to the api and the picker, which
+    // show the free eight for it, so taking the last off would quietly bring them back
+    if (!next.fav.length) return say(T.favLast);
+    said = "";
+    mineFrom++;
+    wantFav = next.fav;
+    mine = { ...mine, fav: wantFav };
+    changed();
+    // One save at a time, each sending the newest list. An answer to an older list
+    // never replaces a newer one the player has chosen since; a save with nothing
+    // new to send is skipped.
+    saving = saving.then(async () => {
+      const sent = wantFav;
+      if (sent == null) return;
+      try {
+        const r = await api.setFav(sent);
+        confirmed = r?.fav ?? sent;
+        if (wantFav === sent) wantFav = null;
+        // only the favorites from this answer: a purchase made while it was out stays
+        mine = { ...mine, fav: wantFav ?? confirmed };
+        onChanged?.({ ...mine, fav: confirmed }, { bought: false });
+      } catch {
+        // A later tap already queued the next save. Roll back only the
+        // failed list, preserving purchases and their balance.
+        if (wantFav !== sent) return;
+        wantFav = null;
+        mine = { ...mine, fav: confirmed };
+        said = T.failed;
+      }
+      changed();
+    });
+  }
+
+  // Buys it, asked nothing more (the Shop's card has the one BUY): resolves
+  // { ok: true } or { ok: false, said } with the words for the card
+  async function buy(e) {
+    if (!mine || !e) return { ok: false, said: T.failed };
+    try {
+      mineFrom++;
+      const r = await api.buy(e.id);
+      // the favorites stay this page's (only a favorites save changes them), so an
+      // answer that left before a save finished cannot undo it
+      mine = { ...r, fav: wantFav ?? mine?.fav ?? r?.fav ?? [] };
+      if (r?.bought) fresh.add(e.id);
+      changed();
+      onChanged?.(mine, { bought: r?.bought === true, id: e.id });
+      return { ok: true, bought: r?.bought };
+    } catch (err) {
+      return {
+        ok: false,
+        said:
+          err?.code === "chips"
+            ? T.noChips
+            : err?.code === "chips-off"
+              ? T.shopShut
+              : // another device of the account is in use (API.md "The device in use")
+                err?.code === "active-elsewhere"
+                ? ACTIVE_TEXT.shop
+                : T.failed,
+        elsewhere: err?.code === "active-elsewhere",
+      };
+    }
+  }
+
+  // USE HERE after a BUY refused because another device is in use: this one is the one
+  // in use from now, as on a pitch (src/net/pitch-doors.ts showElsewhere). It never buys:
+  // the player presses BUY again. Resolves to the words for the card, "" when it worked
+  async function takeOver() {
+    try {
+      await useHere();
+      return "";
+    } catch {
+      return ACTIVE_TEXT.failed;
+    }
+  }
+
+  // the player owns it (the free eight always)
+  const owns = (id) => !!cat && !!mine && mineOf(cat, mine).owned.has(id);
+
+  // the kept answer at once (src/net/read-cache.ts); a newer one redraws, unless a
+  // save or a purchase on this page has answered since. fresh: the api's answer, not
+  // the kept one (the gift card's emote, paid since the kept answer was)
+  function load({ fresh = false }: { fresh?: boolean } = {}) {
+    failed = false;
+    said = "";
+    const firstAsk = ++mineFrom;
+    // a newer answer heard before the catalog is in is the one the Locker opens with
+    let latest = null;
+    Promise.all([
+      catalog.load(),
+      api.mine({
+        cached: !fresh,
+        onFresh: (m) => {
+          if (!m || stopped || mineFrom !== firstAsk || wantFav) return;
+          latest = m;
+          confirmed = m.fav ?? [];
+          mine = m;
+          changed();
+        },
+      }),
+    ])
+      .then(([c, m]) => {
+        if (stopped || firstAsk !== mineFrom) return;
+        if (!c || !(latest ?? m)) throw new Error("Locker unavailable");
+        cat = c;
+        confirmed = (latest ?? m).fav ?? [];
+        // a save or purchase since then has set mine itself
+        if (mineFrom === firstAsk) mine = latest ?? m;
+        changed();
+      })
+      .catch(() => {
+        if (stopped || firstAsk !== mineFrom) return;
+        failed = true;
+        say(T.failed);
+      });
+    changed();
+  }
+  load();
+  return {
+    retry: () => load(),
+    refresh: () => load({ fresh: true }),
+    get cat() {
+      return cat;
+    },
+    get mine() {
+      return mine;
+    },
+    get said() {
+      return said;
+    },
+    get failed() {
+      return failed;
+    },
+    get catalog() {
+      return catalog;
+    },
+    star,
+    buy,
+    takeOver: useHere ? takeOver : null,
+    owns,
+    // bought on this page (the Collection's NEW)
+    isFresh: (id) => fresh.has(id),
+    listen(fn) {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
+    stop() {
+      stopped = true;
+      listeners.clear();
+    },
+  };
+}
+
+// ---------- the Shop's card: one emote shown and heard ----------
+
+// One emote played in the Shop's card (src/ui/look/shop.tsx): its animation once, with
+// its sound from the first frame (docs/EMOTES.md "Sound"), then its still again. The
+// sound waits for its decoding here (nothing else is on screen to keep in time), but
+// never more than `waitMs`: a sound later than that is not heard this time; with
+// reduced motion the still stays and only the sound plays. sounds: an EmoteSounds over
+// the game's Sound (its sound setting), or null for silence.
+//
+//   const p = emotePreview({ catalog, sounds })
+//   p.play(emote, show)   show(url, started) once the animation is in: draw it, then
+//                         call started() at its first frame; show(null) when it has
+//                         played (back to the still)
+//   p.stop()              what plays stops, its address is let go
+export function emotePreview({
+  catalog = emoteCatalog(),
+  sounds = null,
+  reducedMotion = reduced,
+  waitMs = 1500,
+}: {
+  catalog?: any;
+  sounds?: any;
+  reducedMotion?: (...args: any[]) => any;
+  waitMs?: number;
+} = {}) {
+  let n = 0;
+  let url = null;
+  let timer = null;
+  const drop = () => {
+    clearTimeout(timer);
+    timer = null;
+    if (url) URL.revokeObjectURL?.(url);
+    url = null;
+    sounds?.stop("near");
+  };
+  return {
+    play(e, show) {
+      const k = ++n;
+      drop();
+      if (!e) return;
+      const heard = sounds?.prepare(e) ?? Promise.resolve(null);
+      if (reducedMotion()) {
+        heard.then(() => k === n && sounds?.start("near", e));
+        return;
+      }
+      const ms = e.ms ?? catalog.current?.()?.playMs ?? emoteTune.playMs;
+      const late = new Promise((r) => setTimeout(r, waitMs));
+      Promise.all([catalog.art(e).anim, Promise.race([heard, late])]).then(
+        ([u]) => {
+          if (k !== n) {
+            if (u) URL.revokeObjectURL?.(u);
+            return;
+          }
+          if (!u) return;
+          url = u;
+          show(u, () => {
+            if (k !== n) return;
+            sounds?.start("near", e);
+            clearTimeout(timer);
+            timer = setTimeout(() => k === n && show(null), ms);
+          });
+        },
+      );
+    },
+    stop() {
+      n++;
+      drop();
+    },
+  };
+}
+
+// ---------- Most used ----------
+
+// A profile's or a pitch's three most used emotes ([{ id, count }] from the api), each
+// on its bubble with its name and count, 3 a row; null when there are none. Drawn once
+// the catalog is in; an emote it does not know is left out, and a section left empty
+// goes.
+export function mostUsedSection(
+  list,
+  {
+    title = T.mostUsed,
+    test = "emotes-most-used",
+    catalog = emoteCatalog(),
+  }: { title?: any; test?: string; catalog?: any } = {},
+) {
+  if (!topUsed(list, null).length) return null;
+  const rows = h("ul.emote-used");
+  const el = h(
+    "section.you-section",
+    { "data-test": test },
+    sectionHead(title),
+    rows,
+  );
+  const fill = (cat) => {
+    const top = cat ? topUsed(list, cat) : [];
+    if (!top.length) {
+      el.remove();
+      el.hidden = true;
+      return;
+    }
+    rows.replaceChildren(
+      ...top.map(({ emote, count: n }: { emote?: any; count?: any }) =>
+        h(
+          "li.emote-used-item",
+          { "data-emote": emote.id },
+          h("span.emote-card-art", emoteArt(emote, cat)),
+          h("span.emote-name", phrase(emote.name)),
+          h("span.emote-times", T.times(n)),
+        ),
+      ),
+    );
+  };
+  const cat = catalog.current();
+  if (cat) fill(cat);
+  else catalog.load().then(fill, () => fill(null));
+  return el;
+}

@@ -1,5 +1,5 @@
-// Speed Kubb's second game on the page (src/modes/speed/many-hud.js, many-end.js) and its
-// start at Home (src/modes/solo.js): what the HUD reads from the engine's view, and the
+// Speed Kubb's second game on the page (src/modes/speed/many-hud.ts, many-end.ts) and its
+// start at Home (src/modes/solo.ts): what the HUD reads from the engine's view, and the
 // choice of games with the name the engine gives. The rules are the engine's.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -12,16 +12,16 @@ import {
   placeOut,
   pressureWords,
   stillIn,
-} from "../../src/modes/speed/many-view.js";
+} from "../../src/modes/speed/many-view.ts";
 import {
   finishOrder,
   manyHead,
   outHead,
   outWord,
-} from "../../src/modes/speed/many-end.js";
-import { manyPlayers } from "../../src/modes/speed/many-players.js";
-import speed from "../../src/modes/speed/index.js";
-import { gameLevelKey, gamesOf, soloMatch } from "../../src/modes/solo.js";
+} from "../../src/modes/speed/many-end.ts";
+import { manyPlayers } from "../../src/modes/speed/many-players.ts";
+import speed from "../../src/modes/speed/index.ts";
+import { gameLevelKey, gamesOf, soloMatch } from "../../src/modes/solo.ts";
 
 const view = {
   lane: "C",

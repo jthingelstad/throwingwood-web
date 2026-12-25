@@ -27,7 +27,7 @@ import {
   sit,
 } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
-import { makePitchCode } from "../../src/net/pitch-client.js";
+import { makePitchCode } from "../../src/net/pitch-client.ts";
 import { bundleText, carriedEngines } from "../../tools/lua-bundle.mjs";
 import { writeEngineTree } from "../engine/engine-fixture.mjs";
 

@@ -1,12 +1,12 @@
-// A rival's throw as the Speedway shows it (src/modes/speed/rivals.js): flown from the real
+// A rival's throw as the Speedway shows it (src/modes/speed/rivals.ts): flown from the real
 // engine's own record of it, on the race's clock.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Engine } from "../../src/engine/index.js";
+import { Engine } from "../../src/engine/index.ts";
 import { bundleLua, modesEngine } from "../../tools/lua-bundle.mjs";
-import { Rivals, tune } from "../../src/modes/speed/rivals.js";
-import { Race } from "../../src/modes/speed/race.js";
-import { tune as fieldTune } from "../../src/modes/speed/field.js";
+import { Rivals, tune } from "../../src/modes/speed/rivals.ts";
+import { Race } from "../../src/modes/speed/race.ts";
+import { tune as fieldTune } from "../../src/modes/speed/field.ts";
 
 const sources = bundleLua(modesEngine().dir);
 

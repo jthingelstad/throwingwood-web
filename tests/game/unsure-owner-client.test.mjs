@@ -1,6 +1,6 @@
 // A signed-in player whose account the page cannot read, in a real browser against the api
 // run on this machine: what they finish is kept on the device and goes to their account the
-// next time it answers (src/net/solo-recording.js, src/modes/solo.js).
+// next time it answers (src/net/solo-recording.ts, src/modes/solo.ts).
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";

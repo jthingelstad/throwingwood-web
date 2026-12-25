@@ -1,6 +1,6 @@
 // infra/site.json carries three things whose one source is elsewhere: the
 // viewer request function (infra/viewer-request.js, which the preview server
-// also runs), the site's Content-Security-Policy (src/site/csp.mjs, which the
+// also runs), the site's Content-Security-Policy (src/site/csp.ts, which the
 // preview server also sends; never framed), and the embed's viewer response
 // function (infra/embed-response.mjs: the same headers, any site may frame it). tools/infra.mjs writes them in before every
 // plan; tests/site fails when the template has drifted.
@@ -10,9 +10,9 @@
 import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { format } from "prettier";
-import { contentSecurityPolicy } from "../src/site/csp.mjs";
+import { contentSecurityPolicy } from "../src/site/csp.ts";
 import { embedResponseCode } from "../infra/embed-response.mjs";
-import { PLAY_HOST } from "../src/site/site.mjs";
+import { PLAY_HOST } from "../src/site/site.ts";
 
 const TEMPLATE = new URL("../infra/site.json", import.meta.url);
 const FUNCTION = new URL("../infra/viewer-request.js", import.meta.url);

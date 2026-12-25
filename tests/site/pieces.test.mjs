@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { piecesData } from "../../tools/pieces.mjs";
-import { PAGES } from "../../src/site/pages.mjs";
+import { PAGES } from "../../src/site/pages.ts";
 
 test("the pieces come from the engine: every set, its kubb, king and baton", async () => {
   const d = await piecesData();

@@ -1,7 +1,7 @@
 // DynamoDB cancels a transaction that meets another write to one of its items
 // (TransactionConflict) and writes none of it. Every transaction the api sends goes
-// through backend/api/conflict-retry.mjs: tried again up to five times in all, then the
-// error goes to the caller. accounts-store.mjs `atomic` (chips, gifts, emote purchases)
+// through backend/api/conflict-retry.ts: tried again up to five times in all, then the
+// error goes to the caller. accounts-store.ts `atomic` (chips, gifts, emote purchases)
 // is held in chips/gifts/emotes.test.mjs; these hold the shared retry, accounts-store
 // `countOnce` (a pitch's regulars) and dynamo-store `keepShare` (a shared match kept).
 import { test } from "node:test";
@@ -11,9 +11,9 @@ import {
   CONFLICT_TRIES,
   conflicted,
   retryConflicts,
-} from "../../backend/api/conflict-retry.mjs";
-import { dynamoAccountsStore } from "../../backend/api/accounts-store.mjs";
-import { dynamoStore } from "../../backend/api/dynamo-store.mjs";
+} from "../../backend/api/conflict-retry.ts";
+import { dynamoAccountsStore } from "../../backend/api/accounts-store.ts";
+import { dynamoStore } from "../../backend/api/dynamo-store.ts";
 
 const NOW = 1_800_000_000_000;
 const now = () => NOW;

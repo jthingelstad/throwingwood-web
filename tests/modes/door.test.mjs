@@ -1,9 +1,9 @@
-// Who may open a mode's page (src/modes/door.js): everybody, signed in or not. A paused
+// Who may open a mode's page (src/modes/door.ts): everybody, signed in or not. A paused
 // mode or one this page has not is a plain card, and nothing of the mode is loaded.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DOOR_WORDS, doorTo, openDoor } from "../../src/modes/door.js";
-import { modeIds } from "../../src/modes/index.js";
+import { DOOR_WORDS, doorTo, openDoor } from "../../src/modes/door.ts";
+import { modeIds } from "../../src/modes/index.ts";
 
 const [id] = modeIds();
 

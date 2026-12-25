@@ -5,14 +5,14 @@ import fs from "node:fs/promises";
 import { pitchEmotes } from "./pitch-emotes.mjs";
 import { apiCatalog } from "./emotes-catalog.mjs";
 import { isDeepStrictEqual } from "node:util";
-import { iconFile, stepsOf } from "../src/badges/served.js";
+import { iconFile, stepsOf } from "../src/badges/served.ts";
 
 export const lists = [
   "badges.json",
   "art/emotes/sound-index.json",
   "art/emotes/catalog.json",
 ];
-// The Badges tab icon has a fixed checksum in the installed worker (pwa.mjs).
+// The Badges tab icon has a fixed checksum in the installed worker (pwa.ts).
 export const media = (key) =>
   key !== "art/badges/winner-club-128.png" &&
   /^art\/(badges\/[a-zA-Z]+-(one|beginner|club|pro)-(64|128|256|512)\.png|emotes\/(stills|animations|sounds)\/[a-z0-9-]+\.[0-9a-f]{12}\.(png|wav))$/.test(

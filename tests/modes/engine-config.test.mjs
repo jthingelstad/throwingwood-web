@@ -10,7 +10,7 @@ import {
   stagingEngines,
   releaseEngines,
 } from "../../tools/build.mjs";
-import { NOT_OPEN, hasMode } from "../../src/modes/index.js";
+import { NOT_OPEN, hasMode } from "../../src/modes/index.ts";
 
 // (an engine asked for its options, in place of a real one)
 const options = async () => ({});

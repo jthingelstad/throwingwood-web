@@ -1,9 +1,9 @@
-// Render the site's images: from the drawings in src/site/art.mjs the share
+// Render the site's images: from the drawings in src/site/art.ts the share
 // image (public/share/kubb.png, 1200 x 630), Pitchside's share image
 // (public/share/pitchside.png, 1200 x 630) and the favicon (public/favicon.png,
 // 64 x 64); from art/app-icon.png the apple-touch-icon (public/apple-touch-icon.png,
 // 180 x 180) and the installed game's icons (public/icons/: 192 and 512, and a
-// maskable 512; src/site/pwa.mjs).
+// maskable 512; src/site/pwa.ts).
 //
 // art/app-icon.png is the iPhone app's default icon, Park (Jamie, 2026-12-17: "make
 // the icon for the PWA for play. The same as the default icon for the iOS app."): a
@@ -20,11 +20,7 @@
 // PNGs are committed; run this again after changing a drawing.
 import fs from "node:fs/promises";
 import { chromium } from "playwright";
-import {
-  iconImage,
-  pitchsideShareImage,
-  shareImage,
-} from "../src/site/art.mjs";
+import { iconImage, pitchsideShareImage, shareImage } from "../src/site/art.ts";
 
 const font = (
   await fs.readFile("public/fonts/LondrinaSolid-Black.woff2")

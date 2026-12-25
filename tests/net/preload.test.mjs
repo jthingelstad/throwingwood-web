@@ -1,10 +1,10 @@
-// The game's preload (src/net/preload.js, docs/EMOTES.md "Kept on the device"): what
+// The game's preload (src/net/preload.ts, docs/EMOTES.md "Kept on the device"): what
 // the opening's line waits for, the rest left to the Wi-Fi fill, progress by bytes with
 // every failure counted as done, the fill's rule, and the kept art pruned to the catalog.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { readCatalog, readSoundIndex } from "../../src/net/emotes.js";
+import { readCatalog, readSoundIndex } from "../../src/net/emotes.ts";
 import {
   ART_CACHE,
   GUESS_BYTES,
@@ -15,7 +15,7 @@ import {
   pruneArt,
   readySet,
   restSet,
-} from "../../src/net/preload.js";
+} from "../../src/net/preload.ts";
 
 const read = (path) =>
   JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));

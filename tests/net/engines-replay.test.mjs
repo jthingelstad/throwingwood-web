@@ -9,10 +9,10 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { Engine } from "../../src/engine/index.js";
-import { engineFor, makeRegistry } from "../../src/engine/registry.js";
-import { luaFor } from "../../src/site/config.js";
-import { matchRecord } from "../../src/net/record.js";
+import { Engine } from "../../src/engine/index.ts";
+import { engineFor, makeRegistry } from "../../src/engine/registry.ts";
+import { luaFor } from "../../src/site/config.ts";
+import { matchRecord } from "../../src/net/record.ts";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
 import { checkoutEngines, engineForMatch } from "../../tools/engines.mjs";
 import { matchEngineOf, replayRecords } from "../../tools/games.mjs";
@@ -207,7 +207,7 @@ test("a record names the engine that played and the bundle it came from", async 
 // can no longer be replayed, wherever it is opened, and one of the newest plays.
 test("a kept 0.18 match is old; a newest one plays", async () => {
   const { replayProblem, problemText, OLD_REPLAY } =
-    await import("../../src/replay/player.js");
+    await import("../../src/replay/player.ts");
   const r = JSON.parse(
     fs.readFileSync(
       new URL("../fixtures/replay-north-south.json", import.meta.url),

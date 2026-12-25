@@ -1,8 +1,8 @@
-// The plan's sliders in a real browser (src/game/plan-sliders.js; Jamie,
+// The plan's sliders in a real browser (src/game/plan-sliders.ts; Jamie,
 // 2026-11-19: "I'd like to make arc and tilt less buttons and more a slider
 // with continuous movement"): ARC, TILT and SPIN take any value in the engine's
 // range (engine 0.9's aim.controls; on 0.8 and 0.7 TILT and SPIN settled on
-// steps), and the tray (the 1.0 design: src/game/tray.js): three plates of
+// steps), and the tray (the 1.0 design: src/game/tray.ts): three plates of
 // one size, each opened by a tap into its control, one at a time, ARC open the
 // side view, closed by Escape, a tap outside or its band; in every layout the
 // plates, closed and open, keep clear of the meter, the minimap and the header.
@@ -462,7 +462,7 @@ browserTest(
     const page = await open(env, "/practice/?nohowto=1", "desktop");
     try {
       await waitPhase(page, "aim", 10000);
-      // (Enter is the plate's for a player who went to it with Tab: game-input.js)
+      // (Enter is the plate's for a player who went to it with Tab: game-input.ts)
       const at0 = () =>
         page.evaluate(() => document.activeElement?.dataset?.test);
       for (let i = 0; i < 20 && (await at0()) !== "arc-plate"; i++)
@@ -636,7 +636,7 @@ for (const [kind, prefs, name] of [
         (b) => b.width > 0,
       );
       assert.equal(closed.length, 2, "ARC and TILT; STAND has no plate");
-      // the column is where layout.js puts it, its plates the size it plans
+      // the column is where layout.ts puts it, its plates the size it plans
       const t = L.tray;
       const col = (await box("[data-test=plans]"))[0];
       assert.ok(Math.abs(col.x - t.x) < 1, "the column's x");
@@ -702,7 +702,7 @@ for (const [kind, prefs, name] of [
   });
 }
 
-// Engine 0.16's drive (src/game/plan-sliders.js, docs/SYSTEM.md "The drive"): a person's
+// Engine 0.16's drive (src/game/plan-sliders.ts, docs/SYSTEM.md "The drive"): a person's
 // baton 1 m from a group off the advantage line (tests/fixtures/snap-advantage.json,
 // a computer match's position with Team A handed to a person; 1 m since engine 3.2,
 // whose default leaves the hand going down through 1.1 m and rises a little by 1.5 m:

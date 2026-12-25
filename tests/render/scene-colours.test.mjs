@@ -1,4 +1,4 @@
-// The scenes' colours are the engine's served look (src/render/look.js, engine 1.13.13):
+// The scenes' colours are the engine's served look (src/render/look.ts, engine 1.13.13):
 // moving them out of the renderer changed no colour. tests/fixtures/scene-colours.json is
 // what web 1.44.8 drew each scene with (its ground, the pieces' paint, the shadow, the
 // cone and set, and the palette's scene tables), less the off-surface grounds no scene
@@ -6,17 +6,17 @@
 // Remake it only for a deliberate recolour: KUBB_PIN=print node --test this file.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Engine } from "../../src/engine/index.js";
+import { Engine } from "../../src/engine/index.ts";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
 import { madeLook, engineLook } from "../../tools/look.mjs";
-import { useLook, lookRevision, scenePaints } from "../../src/render/look.js";
-import * as P from "../../src/render/palette.js";
-import * as W from "../../src/render/world.js";
-import { sceneOf } from "../../src/render/scenes.js";
-import { WOODS } from "../../src/render/woods.js";
-import { ARENA } from "../../src/render/arena.js";
-import { litOf, sparkConfig, NeonFx } from "../../src/render/neon.js";
-import { GLOW_SET, dustConfig } from "../../src/render/night.js";
+import { useLook, lookRevision, scenePaints } from "../../src/render/look.ts";
+import * as P from "../../src/render/palette.ts";
+import * as W from "../../src/render/world.ts";
+import { sceneOf } from "../../src/render/scenes.ts";
+import { WOODS } from "../../src/render/woods.ts";
+import { ARENA } from "../../src/render/arena.ts";
+import { litOf, sparkConfig, NeonFx } from "../../src/render/neon.ts";
+import { GLOW_SET, dustConfig } from "../../src/render/night.ts";
 import PINNED from "../fixtures/scene-colours.json" with { type: "json" };
 
 const engine = await Engine.create({ sources: bundleLua() });
@@ -106,7 +106,7 @@ test("a served recolour reaches the scenes in place, and the build's comes back"
   assert.equal(
     P.PAINTS.day.cone.cone,
     "#020304",
-    "the Kid cones (world.js DAY_CONE)",
+    "the Kid cones (world.ts DAY_CONE)",
   );
   assert.match(sceneOf("night").light.shadowFill, /^rgba\(3, 4, 5, /);
   assert.equal(WOODS.pine, "#040506");

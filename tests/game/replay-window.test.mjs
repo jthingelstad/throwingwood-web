@@ -1,5 +1,5 @@
-// The replay window (src/replay/window.js): a match plays again for 28 days after it
-// ended, and its link then shows the winner and one sentence (src/replay/player.js).
+// The replay window (src/replay/window.ts): a match plays again for 28 days after it
+// ended, and its link then shows the winner and one sentence (src/replay/player.ts).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -8,12 +8,12 @@ import {
   REPLAY_MS,
   replayEnds,
   replayOpen,
-} from "../../src/replay/window.js";
+} from "../../src/replay/window.ts";
 import {
   EXPIRED_LAST,
   EXPIRED_REPLAY,
   expiredTitle,
-} from "../../src/replay/player.js";
+} from "../../src/replay/player.ts";
 
 const ENDED = Date.UTC(2026, 11, 4, 18, 0, 0);
 

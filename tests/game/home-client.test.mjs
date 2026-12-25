@@ -1,6 +1,6 @@
 // The game's home, Pick a pitch (play.throwingwood.com/, built as /play/; the 3.0 polish
-// boards Pitches, Filters, Backyard and States; src/site/landing.mjs homeScreen,
-// src/ui/pick-pitch.js, src/main.js bootHome). The frame and the Backyard row are the
+// boards Pitches, Filters, Backyard and States; src/site/landing.ts homeScreen,
+// src/ui/pick-pitch.ts, src/main.ts bootHome). The frame and the Backyard row are the
 // page's own HTML, up before the client loads; the list is GET /api/pitches/list, answered
 // here by a route mock (backend/api/API.md), shown in the api's order. The Backyard's PLAY
 // starts a match at once; its row opens the Backyard lobby.

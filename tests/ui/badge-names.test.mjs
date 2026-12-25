@@ -4,10 +4,10 @@ import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { fakeDom } from "./fake-dom.mjs";
 fakeDom();
-const { language } = await import("../../src/game/language.js");
-const { endCard } = await import("../../src/ui/end-card.js");
-const { modeBadgeGroups } = await import("../../src/ui/badges-board.js");
-const { paidLine } = await import("../../src/modes/paid.js");
+const { language } = await import("../../src/game/language.ts");
+const { endCard } = await import("../../src/ui/end-card.ts");
+const { modeBadgeGroups } = await import("../../src/ui/badges-board.ts");
+const { paidLine } = await import("../../src/modes/paid.ts");
 
 const WORDS = {
   en: ["Eight metres", "Last one in"],

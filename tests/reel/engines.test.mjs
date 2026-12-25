@@ -10,12 +10,12 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { asciiJson } from "../../backend/api/checks.mjs";
-import { createApi } from "../../backend/api/core.mjs";
-import { memoryStore } from "../../backend/api/memory-store.mjs";
-import { carriedLookup } from "../../backend/reels/carried.mjs";
-import { checkShare } from "../../backend/reels/check.mjs";
-import { packageEngines } from "../../backend/reels/handler.mjs";
+import { asciiJson } from "../../backend/api/checks.ts";
+import { createApi } from "../../backend/api/core.ts";
+import { memoryStore } from "../../backend/api/memory-store.ts";
+import { carriedLookup } from "../../backend/reels/carried.ts";
+import { checkShare } from "../../backend/reels/check.ts";
+import { packageEngines } from "../../backend/reels/handler.ts";
 import { bundleLua, packagedEngines } from "../../tools/lua-bundle.mjs";
 import {
   bundleReels,
@@ -180,7 +180,7 @@ function apiWith({ engines, store }) {
 test("after the site moves to 0.8: a 0.7 share is still checked, until 0.7 is dropped", async () => {
   const store = memoryStore({ now: () => T0 });
   // a 0.7 share from an iPhone build still on 0.7 goes on to the check (shaped like a
-  // match, so the api's cheap refusals, backend/api/checks.mjs shareProblem, pass it)
+  // match, so the api's cheap refusals, backend/api/checks.ts shareProblem, pass it)
   const share = {
     engine: "0.7.4",
     start: JSON.stringify({ opts: {} }),

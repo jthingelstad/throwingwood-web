@@ -1,4 +1,4 @@
-// What shot.mjs takes of each step in fixtures.js: ms after the step begins.
+// What shot.mjs takes of each step in fixtures.ts: ms after the step begins.
 export const WHEN = {
   "Tied after six": 900,
   "Walk-off": 500,

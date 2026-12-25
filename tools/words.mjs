@@ -1,12 +1,12 @@
-// The game's words, a file per language, for the page's bundle (src/game/catalog-page.js
+// The game's words, a file per language, for the page's bundle (src/game/catalog-page.ts
 // takes catalog.js's place). An esbuild plugin: `words:loaders` is a table of imports on
 // demand, and `words:<code>` one language's words from the same catalogs every tool and
 // test reads. A language with a file of its own (docs/LANGUAGES.md) keeps only its
-// `messages` in the bundle, which src/game/messages.js reads at once.
+// `messages` in the bundle, which src/game/messages.ts reads at once.
 import fs from "node:fs";
 import path from "node:path";
-import { phrases, sentences, extras } from "../src/game/catalog.js";
-import { table } from "../src/languages/index.js";
+import { phrases, sentences, extras } from "../src/game/catalog.ts";
+import { table } from "../src/languages/index.ts";
 
 const OWN = /src[/\\]languages[/\\]([a-z]{2})\.json$/;
 const own = (code) =>
@@ -38,10 +38,10 @@ export function wordFiles({ drafts = false } = {}) {
   return {
     name: "words",
     setup(build) {
-      build.onResolve({ filter: /\/catalog\.js$/ }, (args) =>
+      build.onResolve({ filter: /\/catalog\.ts$/ }, (args) =>
         path.resolve(args.resolveDir, args.path) ===
-        path.resolve("src/game/catalog.js")
-          ? { path: path.resolve("src/game/catalog-page.js") }
+        path.resolve("src/game/catalog.ts")
+          ? { path: path.resolve("src/game/catalog-page.ts") }
           : undefined,
       );
       build.onResolve({ filter: /^words:/ }, (args) => ({

@@ -12,7 +12,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { chromium } from "playwright";
 import { serve, open, SOCIAL_OFF } from "./browser.mjs";
-import { NAME_FIT } from "../../src/ui/name-row.js";
+import { NAME_FIT } from "../../src/ui/name-row.ts";
 
 let available = false;
 try {
@@ -78,7 +78,7 @@ browserTest(
           }
           return best;
         };
-        // the name picker's type (src/ui/name-row.js: the name's text and a word's
+        // the name picker's type (src/ui/name-row.ts: the name's text and a word's
         // button, in the lobby and the profile's editor); Settings' guest row is the
         // name beside its face and SHUFFLE (the 3.0 polish's Settings board)
         const text = probe('<span class="name-text">X</span>').firstChild;

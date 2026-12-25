@@ -1,18 +1,18 @@
 // The renderer's check of a finished pitch match before its result is shown
-// (backend/reels/verify.mjs, backend/api/API.md "Verified results"): the kept replay of a
+// (backend/reels/verify.ts, backend/api/API.md "Verified results"): the kept replay of a
 // real match (tests/fixtures/replay-north-south.json, the computer on both sides) plays
 // again to its own final snapshot, and each kind of forgery is refused.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import { Engine } from "../../src/engine/index.js";
-import { useRoomEngine } from "../../src/net/lobby.js";
+import { Engine } from "../../src/engine/index.ts";
+import { useRoomEngine } from "../../src/net/lobby.ts";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
 import { playSolo, soloSetup } from "../../tools/solo-match.mjs";
-import { checkSection } from "../../backend/reels/sections.mjs";
-import { verifyMatch } from "../../backend/reels/verify.mjs";
+import { checkSection } from "../../backend/reels/sections.ts";
+import { verifyMatch } from "../../backend/reels/verify.ts";
 import { devCarried, devVerifier } from "../../tools/reels-dev.mjs";
-import { verifyHandler } from "../../backend/reels/handler.mjs";
+import { verifyHandler } from "../../backend/reels/handler.ts";
 import engineInfo from "../../vendor/engine.json" with { type: "json" };
 
 const sources = bundleLua();
@@ -191,7 +191,7 @@ test("the reel function's verify event answers the verdict and logs no name", as
 test("verification can return the same seat facts in one pass", async () => {
   const opts = { sources, engine: ENGINE, engines: [MINOR] };
   const facts = { date: "2026-12-12", where: "pitch" };
-  const { runBadges } = await import("../../backend/reels/badges.mjs");
+  const { runBadges } = await import("../../backend/reels/badges.ts");
   const expected = await runBadges({
     ...opts,
     job: { facts: { ...facts, replay: REPLAY } },

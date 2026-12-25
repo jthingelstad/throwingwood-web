@@ -1,4 +1,4 @@
-// The api's product lines (backend/api/product.mjs): what the dashboards count about
+// The api's product lines (backend/api/product.ts): what the dashboards count about
 // how the game is used. This file is the list's guard: a product line says what
 // happened and never who, so a new field is added here on purpose.
 import assert from "node:assert/strict";
@@ -11,7 +11,7 @@ import {
   overFacts,
   productLine,
   startFacts,
-} from "../../backend/api/product.mjs";
+} from "../../backend/api/product.ts";
 
 test("the whole list: every action and the fields it may carry", () => {
   assert.deepEqual(
@@ -189,7 +189,7 @@ test("frontOf and engineOf: the program and the engine's major.minor", () => {
   assert.equal(engineOf(1), null);
 });
 
-// A start as the web sends it (src/net/pitch.js): the setup is the engine's match
+// A start as the web sends it (src/net/pitch.ts): the setup is the engine's match
 // options, `players` each side as seated (a computer player marked `cpu`, with its
 // level), `cpu` a side nobody is on.
 const SETUP = {

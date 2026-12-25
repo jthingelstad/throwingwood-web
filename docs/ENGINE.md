@@ -31,13 +31,13 @@ match the frame is the throwing side's (the defending side's for raising and pun
 | `tools/vendor.mjs`         | `vendor:sync` reads a tag from the engine checkout's git objects; `vendor:check` holds every file and the bundle to the manifest.             |
 | `tools/lua-bundle.mjs`     | Writes `build/lua-sources-<mm>.json` per carried engine: `{ "core/world": "<source>", ... }`, keys sorted: the engine's own bundle.           |
 | `tools/lua-slim.mjs`       | What a page downloads of a bundle: the same Lua without comments and indentation, each line on its own number, compiling to the same bytes.   |
-| `src/engine/index.js`      | `Engine`: wasmoon, the `import` shim, typed wrappers over `kubbCall`. Browser and Node; no DOM.                                               |
-| `src/engine/registry.js`   | The carried engines by major.minor: `loadEngine(mm)` makes each once, from the config's `engines` map.                                        |
+| `src/engine/index.ts`      | `Engine`: wasmoon, the `import` shim, typed wrappers over `kubbCall`. Browser and Node; no DOM.                                               |
+| `src/engine/registry.ts`   | The carried engines by major.minor: `loadEngine(mm)` makes each once, from the config's `engines` map.                                        |
 | `tests/engine/`            | The bundle is the engine's, the start-up calls, the kept fixtures and the engine's golden corpus hash for hash (when due or asked).           |
 | `tools/replay-fixture.mjs` | Writes `tests/fixtures/replay-north-south.json` again after an engine change that moves hashes.                                               |
 
 Lua modules use the Playdate's `import "core/x"` convention and the `tw.*` namespace; in
-wasmoon the shim in `src/engine/index.js` loads them from the sources map. `BOOT`
+wasmoon the shim in `src/engine/index.ts` loads them from the sources map. `BOOT`
 imports `session/api`, which defines the global `kubbCall(method, argJson) ->
 resultJson`.
 
@@ -45,11 +45,11 @@ resultJson`.
 
 ```js
 import { Engine } from "../engine/index.js";
-const config = readConfig(); // src/site/config.js
+const config = readConfig(); // src/site/config.ts
 const engine = await Engine.create({
   sources: config.luaUrl, // the newest; config.engines[mm].luaUrl for another
   wasmUrl: config.wasmUrl,
-  client: clientLabel(config.version), // "web 0.2.0", src/net/sync.js
+  client: clientLabel(config.version), // "web 0.2.0", src/net/sync.ts
 });
 ```
 
@@ -83,7 +83,7 @@ are plain objects. Angles are degrees unless named otherwise; times are seconds.
 | Call          | Returns                                                                                                                                                        |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `view()`      | `{ need, items, minimap, aim, camera, dial, surface, set }`: everything the screen needs when nothing plays back.                                              |
-| `frameView()` | The same view, in the thrower's view frame even while the wide view is on: what a report records (`src/net/report.js`), so its replay compares like with like. |
+| `frameView()` | The same view, in the thrower's view frame even while the wide view is on: what a report records (`src/net/report.ts`), so its replay compares like with like. |
 | `need()`      | What happens next (below).                                                                                                                                     |
 | `aim()`       | `{ aim, camera }`.                                                                                                                                             |
 | `recording()` | The last throw's recording (below), or `{}`.                                                                                                                   |

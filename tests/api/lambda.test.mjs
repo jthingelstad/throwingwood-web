@@ -1,18 +1,18 @@
-// The api function's Lambda adapters (backend/api/handler.mjs) against fakes: the reel
+// The api function's Lambda adapters (backend/api/handler.ts) against fakes: the reel
 // function asked to check a shared match synchronously within the wait. Moved from the old rooms function's tests when it was
 // retired (2026-11-21): the api runs the same adapters.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import pitches from "../../infra/pitches.json" with { type: "json" };
-import { LIMITS } from "../../backend/api/checks.mjs";
-import { ShareBusy } from "../../backend/api/core.mjs";
+import { LIMITS } from "../../backend/api/checks.ts";
+import { ShareBusy } from "../../backend/api/core.ts";
 import {
   checkStarter,
   lambdaShareChecker,
   lambdaVerifyStarter,
   makeHandler,
   warmKeys,
-} from "../../backend/api/handler.mjs";
+} from "../../backend/api/handler.ts";
 
 class TooManyRequestsException extends Error {
   name = "TooManyRequestsException";

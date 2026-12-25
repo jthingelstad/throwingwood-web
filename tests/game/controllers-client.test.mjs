@@ -13,7 +13,7 @@ import {
   SOCIAL_OFF,
 } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
-import { makePitchCode } from "../../src/net/pitch-client.js";
+import { makePitchCode } from "../../src/net/pitch-client.ts";
 
 function fakeController() {
   const pad = {

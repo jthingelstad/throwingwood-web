@@ -1,5 +1,5 @@
 // Sliced throws in the page's own engine host (engine 1.7.0, its docs/SESSION.md "Sliced
-// throws"; docs/CLIENT.md "Sliced throws"): src/engine/index.js's sliced calls, advance
+// throws"; docs/CLIENT.md "Sliced throws"): src/engine/index.ts's sliced calls, advance
 // and finish, against the same calls made whole. Slicing changes when a throw is computed,
 // never what: a match played with every release, every applied action, the computer's
 // skipped turn, a rebuild and a replay's steps sliced ends every action on the hash the
@@ -8,10 +8,10 @@
 // no call it is sent carries `slice`.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Engine, SLICE_MS } from "../../src/engine/index.js";
+import { Engine, SLICE_MS } from "../../src/engine/index.ts";
 import { bundleLua, carriedEngines } from "../../tools/lua-bundle.mjs";
 import "../net/room-engine.mjs";
-import { ENGINE, lineup, matchOptions, announce } from "../../src/net/lobby.js";
+import { ENGINE, lineup, matchOptions, announce } from "../../src/net/lobby.ts";
 
 const START = { year: 2026, month: 11, day: 28, hour: 12, min: 0 };
 const newest = () => Engine.create({ sources: bundleLua() });

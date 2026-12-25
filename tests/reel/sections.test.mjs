@@ -1,12 +1,12 @@
-// A finished game checked in sections (backend/reels/cuts.mjs and sections.mjs,
+// A finished game checked in sections (backend/reels/cuts.ts and sections.ts,
 // backend/api/API.md "Checked in sections"): the same answer as the whole check, its facts
 // to the letter, and every way to change the positions, or the game under them, refused.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import { Engine } from "../../src/engine/index.js";
-import { useRoomEngine } from "../../src/net/lobby.js";
-import { packPositions, unpackPositions } from "../../src/net/positions.js";
+import { Engine } from "../../src/engine/index.ts";
+import { useRoomEngine } from "../../src/net/lobby.ts";
+import { packPositions, unpackPositions } from "../../src/net/positions.ts";
 import { devCarried, devReelEngines } from "../../tools/reels-dev.mjs";
 import { modesEngine } from "../../tools/lua-bundle.mjs";
 import {
@@ -14,12 +14,12 @@ import {
   joinSections,
   positionsOf,
   sectionsOf,
-} from "../../backend/reels/cuts.mjs";
-import { checkSection } from "../../backend/reels/sections.mjs";
-import { sectionHandler } from "../../backend/reels/handler.mjs";
-import { runBadges } from "../../backend/reels/badges.mjs";
-import { majorMinor } from "../../backend/reels/tag.mjs";
-import { verifyMatch } from "../../backend/reels/verify.mjs";
+} from "../../backend/reels/cuts.ts";
+import { checkSection } from "../../backend/reels/sections.ts";
+import { sectionHandler } from "../../backend/reels/handler.ts";
+import { runBadges } from "../../backend/reels/badges.ts";
+import { majorMinor } from "../../backend/reels/tag.ts";
+import { verifyMatch } from "../../backend/reels/verify.ts";
 
 const carried = devCarried();
 const engines = devReelEngines();

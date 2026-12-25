@@ -2,8 +2,8 @@
 // the runner plays it beside check.test.mjs.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Engine } from "../../src/engine/index.js";
-import { checkShare, nameAllowed } from "../../backend/reels/check.mjs";
+import { Engine } from "../../src/engine/index.ts";
+import { checkShare, nameAllowed } from "../../backend/reels/check.ts";
 import { devShareChecker } from "../../tools/reels-dev.mjs";
 import {
   sources,
@@ -79,7 +79,7 @@ test("check: a typed name, You, or a team's name is refused: Pick a name", async
 });
 
 // A typed name goes on a reel only as the api vouched for it: the signed-in sharer's own
-// card name (backend/api/core.mjs share; Jamie, 2026-12-10: only account holders have
+// card name (backend/api/core.ts share; Jamie, 2026-12-10: only account holders have
 // typed names). Never on the client's word, and never one with a never-fine word.
 test("check: a typed name the api vouched for replays; the same name unvouched is refused", async () => {
   const r = await renamed({ A: "Grandma Jo" });
@@ -109,7 +109,7 @@ test("check: a typed name the api vouched for replays; the same name unvouched i
 });
 
 // `npm run dev`'s checker in this process forwards the api's vouched names as the
-// Lambda's does (backend/api/handler.mjs lambdaShareChecker)
+// Lambda's does (backend/api/handler.ts lambdaShareChecker)
 test("check: the dev share checker forwards the vouched names", async () => {
   const g = share(await renamed({ A: "Grandma Jo" }));
   // (no time limit: on a busy runner a check can take longer than the service waits)

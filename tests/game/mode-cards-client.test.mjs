@@ -104,7 +104,7 @@ browserTest("a controller answers Baseball's lag", async () => {
   const { ctx, page, errors, press } = await player();
   await play(page, "baseball");
   const { default: fixtures } =
-    await import("../../src/modes/baseball/fixtures.js");
+    await import("../../src/modes/baseball/fixtures.ts");
   const { view, need } = fixtures.steps.find((s) => s.label === "Choose");
   await page.evaluate(
     ([v, n]) => {
@@ -171,7 +171,7 @@ for (const [variant, card, first] of [
       if (variant === "baseball") {
         // (its game opens on the lag, where a resignation waits for the baton: a fixture's)
         const { default: fixtures } =
-          await import("../../src/modes/baseball/fixtures.js");
+          await import("../../src/modes/baseball/fixtures.ts");
         const { view, need } = fixtures.steps.find((s) => s.label === "Final");
         await page.evaluate(
           ([v, n]) => {

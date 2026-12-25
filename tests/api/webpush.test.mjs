@@ -1,4 +1,4 @@
-// Web Push (backend/api/webpush.mjs, API.md "Watch a pitch"): the payload decrypts as a
+// Web Push (backend/api/webpush.ts, API.md "Watch a pitch"): the payload decrypts as a
 // browser decrypts it (RFC 8291, written out again here from the RFC, not from the
 // sender), the VAPID header verifies with the public key (RFC 8292), only the browser
 // vendors' push services are ever called, and the sender's answers. Nothing here calls
@@ -22,8 +22,8 @@ import {
   subscriptionKeys,
   vapidHeader,
   webPushSender,
-} from "../../backend/api/webpush.mjs";
-import { apnsJwt, apnsKey } from "../../backend/api/accounts-services.mjs";
+} from "../../backend/api/webpush.ts";
+import { apnsJwt, apnsKey } from "../../backend/api/accounts-services.ts";
 
 const b64 = (x) => Buffer.from(x).toString("base64url");
 const unb64 = (s) => Buffer.from(s, "base64url");
@@ -314,7 +314,7 @@ test("the Apple key, however it was pasted into the secret", async () => {
 });
 
 test("the FCM service account, as an object or as its JSON in a string", async () => {
-  const { serviceAccount } = await import("../../backend/api/fcm.mjs");
+  const { serviceAccount } = await import("../../backend/api/fcm.ts");
   const sa = { project_id: "p", client_email: "e", private_key: "k" };
   assert.deepEqual(serviceAccount(sa), sa);
   assert.deepEqual(serviceAccount(JSON.stringify(sa)), sa);

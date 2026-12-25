@@ -1,4 +1,4 @@
-/* ---------- a replay (src/replay/player.js) ---------- */
+/* ---------- a replay (src/replay/player.ts) ---------- */
 
 /* the controls along the bottom, the score sheet down the right */
 .replay-bar {
@@ -78,7 +78,7 @@
   user-select: text;
   -webkit-user-select: text;
 }
-/* Emotes (3.0, src/ui/emotes.js, docs/CLIENT.md "Emotes"): the button where HOLLER was,
+/* Emotes (3.0, src/ui/emotes.ts, docs/CLIENT.md "Emotes"): the button where HOLLER was,
    its picker (the favorites in a small panel by the button), and the three places an
    emote plays, each the catalog's 164 by 124 artboard: the bubble's shell under the
    emote */
@@ -305,7 +305,7 @@
     transition: none;
   }
 }
-/* The end card leaves the pitch undimmed above it (src/ui/end-card.js): the button stays
+/* The end card leaves the pitch undimmed above it (src/ui/end-card.ts): the button stays
    above the card, and an emote plays over it (the places never take a touch) */
 #ui:has(> .card-layer > .end-scrim) > :is(.emote-bar, .emote-places) {
   z-index: 5;
@@ -352,7 +352,7 @@
 }
 /* crowd: a watcher's, never where a player's plays (Jamie, 2026-12-19: "those emotes
    should notably come from the sides of the screen"): it slides in from its side of the
-   screen (each watcher keeps one side, src/ui/emotes.js crowdSide), its tail to that
+   screen (each watcher keeps one side, src/ui/emotes.ts crowdSide), its tail to that
    edge, the name on a dashed crowd tag */
 .emote-place[data-place="crowd"] {
   right: calc(var(--safe-right) + 4px + var(--look-r));
@@ -467,7 +467,7 @@
   }
 }
 
-/* Who is watching (src/ui/watchers-row.js): their faces under the header, at its left
+/* Who is watching (src/ui/watchers-row.ts): their faces under the header, at its left
    (placed there by the row; this is where it goes with no header), each a button that
    opens their player card */
 #ui > .watchers-row {
@@ -544,7 +544,7 @@
   margin: 4px 0 8px;
 }
 
-/* ---------- the embed, /e/<code> (src/embed/embed.js) ---------- */
+/* ---------- the embed, /e/<code> (src/embed/embed.ts) ---------- */
 
 /* It fills whatever frame it is given; below this it scrolls rather than crush. */
 body.embed {
@@ -607,7 +607,7 @@ body.embed .replay-controls {
   -webkit-user-select: text;
 }
 
-/* the share card of a match against the computer (src/ui/share.js) */
+/* the share card of a match against the computer (src/ui/share.ts) */
 .share-card {
   width: min(460px, 100%);
 }

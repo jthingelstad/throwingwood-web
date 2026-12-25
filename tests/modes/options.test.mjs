@@ -1,5 +1,5 @@
-// What a player picks before a mode's game (src/modes/options.js) and a pitch's card of
-// them (src/modes/lobby.js).
+// What a player picks before a mode's game (src/modes/options.ts) and a pitch's card of
+// them (src/modes/lobby.ts).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fakeDom, byTest } from "../ui/fake-dom.mjs";
@@ -10,10 +10,10 @@ import {
   optionsIn,
   pickedOptions,
   withOptions,
-} from "../../src/modes/options.js";
+} from "../../src/modes/options.ts";
 
 fakeDom();
-const { ModeLobby } = await import("../../src/modes/lobby.js");
+const { ModeLobby } = await import("../../src/modes/lobby.ts");
 
 const innings = {
   id: "innings",

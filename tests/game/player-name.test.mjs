@@ -1,20 +1,20 @@
-// src/game/player-name.js: the device's name is a generated one. The first run rolls it,
+// src/game/player-name.ts: the device's name is a generated one. The first run rolls it,
 // a typed name kept from before is replaced (never shown), and only a generated name is
-// kept. src/game/names.js: the door to the engine's names.* calls, Shuffle with locks,
+// kept. src/game/names.ts: the door to the engine's names.* calls, Shuffle with locks,
 // the display check and the lobby's "II".
-// src/ui/settings.js prefsDevice: the /settings/ page writes the prefs the game reads.
+// src/ui/settings.ts prefsDevice: the /settings/ page writes the prefs the game reads.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { engine } from "../net/room-engine.mjs";
-import { loadName, saveName } from "../../src/game/player-name.js";
+import { loadName, saveName } from "../../src/game/player-name.ts";
 import {
   Names,
   apartNames,
   namesOf,
   playerDefault,
   teamDefault,
-} from "../../src/game/names.js";
-import { prefsDevice } from "../../src/ui/settings.js";
+} from "../../src/game/names.ts";
+import { prefsDevice } from "../../src/ui/settings.ts";
 
 const store = (init = {}) => {
   const m = new Map(Object.entries(init));

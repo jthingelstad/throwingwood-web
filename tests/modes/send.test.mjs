@@ -1,16 +1,16 @@
 // A finished mode game against the computer on its way to the account, by Kubb's own path
-// (src/net/solo-recording.js finishSolo, src/net/record.js).
+// (src/net/solo-recording.ts finishSolo, src/net/record.ts).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   finishSolo,
   keepGuestMode,
   sendGuestMode,
-} from "../../src/net/solo-recording.js";
-import { pendingRecords } from "../../src/game/solo-save.js";
-import { resendGame } from "../../src/net/record.js";
-import { setProfile } from "../../src/game/profile.js";
-import { wholeRecord } from "../../src/modes/saves.js";
+} from "../../src/net/solo-recording.ts";
+import { pendingRecords } from "../../src/game/solo-save.ts";
+import { resendGame } from "../../src/net/record.ts";
+import { setProfile } from "../../src/game/profile.ts";
+import { wholeRecord } from "../../src/modes/saves.ts";
 
 const memory = new Map();
 globalThis.localStorage ??= {

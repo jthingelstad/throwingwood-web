@@ -3,16 +3,16 @@
 import { afterEach, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { Engine } from "../../src/engine/index.js";
+import { Engine } from "../../src/engine/index.ts";
 import { bundleLua, modesEngine } from "../../tools/lua-bundle.mjs";
 import {
   gameOfSave,
   revOf,
   rulesRefused,
   startModeSolo,
-} from "../../src/modes/solo.js";
-import { keptModeGame } from "../../src/modes/saves.js";
-import speed from "../../src/modes/speed/index.js";
+} from "../../src/modes/solo.ts";
+import { keptModeGame } from "../../src/modes/saves.ts";
+import speed from "../../src/modes/speed/index.ts";
 
 // (its lanes' names are ones the page's own door does not take)
 const OLD = JSON.parse(

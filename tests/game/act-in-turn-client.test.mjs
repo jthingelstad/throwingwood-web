@@ -18,9 +18,9 @@ import {
   sit,
 } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
-import { makePitchCode } from "../../src/net/pitch-client.js";
-import { Pitch } from "../../src/net/pitch.js";
-import { Game } from "../../src/game/game.js";
+import { makePitchCode } from "../../src/net/pitch-client.ts";
+import { Pitch } from "../../src/net/pitch.ts";
+import { Game } from "../../src/game/game.ts";
 
 let available = false;
 try {

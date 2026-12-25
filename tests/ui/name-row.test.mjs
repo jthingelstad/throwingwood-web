@@ -1,6 +1,6 @@
-// The name picker's words (src/ui/name-row.js; 2.1.2, the Names board, option A): a
+// The name picker's words (src/ui/name-row.ts; 2.1.2, the Names board, option A): a
 // slot's words grouped by theme, the classic words first, from the engine's own calls;
-// four different names to take. A stand-in for src/game/names.js's door.
+// four different names to take. A stand-in for src/game/names.ts's door.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -8,7 +8,7 @@ import {
   suggestions,
   NAME_TEXT,
   SUGGESTIONS,
-} from "../../src/ui/name-row.js";
+} from "../../src/ui/name-row.ts";
 
 function fakeNames({ themes = true } = {}) {
   let n = 0;

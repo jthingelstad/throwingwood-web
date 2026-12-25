@@ -101,7 +101,7 @@ The rules, in every client:
 - **A setting only the newer engine has** (Kubb Stacking, 3.3) is shown on an older
   pitch as "Not on this pitch" with the reason "Needs every player on version 3.3.", and
   while the document holds it on, the lobby says "Kubb Stacking is off for this game: not
-  every player has the newest Throwing Wood." (`newerRows` in `src/ui/lobby.js`; the words
+  every player has the newest Throwing Wood." (`newerRows` in `src/ui/lobby.ts`; the words
   in `contract/words.json` `lobby.newerValue`, `newerNote`, `newerOff`, which the Apple
   and Kotlin clients follow). The setting stays in the document, never dropped: it plays
   again once every seated player carries 3.3. An engine before 3.3 rewrites the
@@ -145,7 +145,7 @@ A patch of either carried engine moves only that engine (`--tag v3.2.1` on the w
 - **Sync** a new minor with `--keep` (`npm run vendor:sync -- --tag vX.Y.0 --keep --repo
 ../kubb-engine`). The engine it replaces moves to `vendor/engines/<mm>/`, pinned in
   `older` with `live: true`. The build marks it `live` in the page's engines map
-  (`configEngines`, `src/site/config.js`). What follows in the same pull request: the kept replay fixture moves to the old engine's name and the
+  (`configEngines`, `src/site/config.ts`). What follows in the same pull request: the kept replay fixture moves to the old engine's name and the
   newest's is written afresh (`tools/replay-fixture.mjs`); the tests that name the carried
   engines (the registry, the room's engines, the reel function's `REEL_ENGINES`, the tools' engines,
   the version label's "Also plays") name both; browser tests of a pitch play the newest by
@@ -162,11 +162,11 @@ A patch of either carried engine moves only that engine (`--tag v3.2.1` on the w
   match against the computer on a live engine is continued on it (`keptSave` is given
   `engines.live()`). `vendor:check` names each live engine and when to retire it.
 - **Retire** it (`node tools/vendor.mjs retire <mm>`) once `onlinePlay` in
-  `src/site/versions.mjs` names no iPhone version on it, that is when the App Store has
+  `src/site/versions.ts` names no iPhone version on it, that is when the App Store has
   a version on a newer engine and `onlinePlay` has been raised to it (docs/VERSIONS.md).
   Retiring clears `live` and sets `replaysUntil`, 28 days on: no new match starts on it,
   and every match played on it can be watched again for its whole replay window
-  (`src/replay/window.js`; backend/api/API.md "The replay window"). After that its link
+  (`src/replay/window.ts`; backend/api/API.md "The replay window"). After that its link
   shows the result, for a year.
 - **Drop** it (`node tools/vendor.mjs drop <mm>`) once `vendor:check` says its 28 days
   are over. A live engine is not dropped: it is retired first.
@@ -174,7 +174,7 @@ A patch of either carried engine moves only that engine (`--tag v3.2.1` on the w
   match is never started on it, and a kept solo match on it is not continued. A match on
   it in play elsewhere can be watched.
 - `/engine/` says the site plays the version before the newest on a pitch that needs it
-  (`src/site/landing.mjs`, its site test); a sync or drop that leaves no live older engine
+  (`src/site/landing.ts`, its site test); a sync or drop that leaves no live older engine
   changes those words.
 
 Before 2026-12-08 the rule was "play on the newest, replays for 28 days" (the owner,
@@ -210,10 +210,10 @@ does the same in `check` (the newest engine, 3.3.4, must have a list). A call th
 `engine.has("name")` may be missing from an older engine. An engine whose `engine.json`
 has no `calls` (3.2.2, today's older one) is skipped by name in the test's output.
 
-How the page holds several engines: the registry (`src/engine/registry.js`) makes each
+How the page holds several engines: the registry (`src/engine/registry.ts`) makes each
 carried engine the first time it is asked for, one wasmoon state apiece; each one
 loaded is registered with the room's logic too (`useOlderEngine`,
-`src/net/room-engine.js` `addRoomEngine`), so a match on a live older engine is checked
+`src/net/room-engine.ts` `addRoomEngine`), so a match on a live older engine is checked
 move by move on its own engine (`roomMinor`). An engine kept for replays alone is loaded
 only when one of its matches is looked back at (`engineFor` in `startReplay`,
 `Pitch.showSealed`, the embed), and the Game draws and reads the score sheet from it
@@ -234,7 +234,7 @@ with `engine` spoken down to the room's, `"3.2+engines"` on a pitch that plays 3
 with a 3.2.0 app seated). A player whose
 client carries no engine in common (an iPhone build older than every live engine, an
 old tab) leaves the pitch unable to start, and the lobby says so kindly, naming nobody as at fault (`Pitch.blockedText`,
-`src/net/pitch.js`; the words in `src/net/update-words.js`; docs/VERSIONS.md "What a
+`src/net/pitch.ts`; the words in `src/net/update-words.ts`; docs/VERSIONS.md "What a
 pitch says"). A watcher never holds a pitch back. A match on an engine the page does not
 carry is never played here: "This match is on an older version of Throwing Wood, which
 this page no longer plays. You can watch it, and play the next one once everyone has
@@ -244,7 +244,7 @@ updated."
 
 A match made on an engine the site does not carry cannot be played again, so every
 place it can be opened fails kindly, with one sentence and nothing broken around it
-(`OLD_REPLAY` in `src/replay/player.js`):
+(`OLD_REPLAY` in `src/replay/player.ts`):
 
 > This match was made on an older version of the game and can no longer be replayed.
 
@@ -258,7 +258,7 @@ place it can be opened fails kindly, with one sentence and nothing broken around
 | A kept unfinished solo match                   | Card "Cannot continue this match", the sentence ending "continued"; OK, the normal start (`keptSave`).                   |
 | The same, made on a newer engine               | Card "Your match is still kept"; OK, the normal start. The match stays on the device (`keptSave`, `keepSave`).           |
 
-A match past its 28 days (`src/replay/window.js`) is not played either, whatever its
+A match past its 28 days (`src/replay/window.ts`) is not played either, whatever its
 engine: the api answers its result instead of its replay (backend/api/API.md "The replay
 window"), and each place says so in one sentence, `EXPIRED_REPLAY`: "This match is no
 longer available for replay." (the owner, 2026-12-04: "We don't need all the details."):
@@ -274,8 +274,8 @@ A kept match whose snapshot holds a name the game did not make is refused the sa
 with "This match has a name the game did not make, so it cannot be shown."
 (`NAMES_REPLAY`; docs/MULTIPLAYER.md "Names").
 
-- **Records and reports** (`src/net/record.js`, `report.js`) name the engine that played
-  (`engine.version`) and the bundle it was loaded from (`luaFor` in `src/site/config.js`).
+- **Records and reports** (`src/net/record.ts`, `report.ts`) name the engine that played
+  (`engine.version`) and the bundle it was loaded from (`luaFor` in `src/site/config.ts`).
 - **The tools** (`tools/engines.mjs`): `games:replay` and `reports:replay` play each
   match or report on its own engine where the checkout carries it, else on the newest
   (`--engine <mm>` plays all on one); a snapshot of another minor is refused by its

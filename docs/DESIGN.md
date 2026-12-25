@@ -171,7 +171,7 @@ The Playdate's crank is an arm on a clock: 6 is the arm hanging down, the backsw
 up the left side, the forward swing up the right; how far back is the power, where the
 arm stops is the arc, the flick's speed delivers the power, its steadiness keeps it
 straight. On the web there is one throw, the timed release (docs/CLIENT.md "The
-throw", `src/game/timed.js`): THROW is a tap, the meter's arm swings down on its own, a
+throw", `src/game/timed.ts`): THROW is a tap, the meter's arm swings down on its own, a
 tap sets POWER (lower is a deeper backswing), and it swings forward to the RELEASE tap on
 the solid mark. The taps become the touch samples a stroke of that depth and timing
 makes (the engine's `session/touch.lua`), so the swing itself is the core's, not a copy,
@@ -194,7 +194,7 @@ and the release's error is the player's timing alone.
 Woodcut in color. Black ink outlines and hard black shadows stay; the 1-bit checker grey
 becomes color: a green pitch with a darker rough (sand and snow each their own ground),
 pale wood pieces with a darker face away from the light, thin white lines (1.2 cm on the
-ground, `render/world.js` `tune.lineWidth`), the
+ground, `render/world.ts` `tune.lineWidth`), the
 king's crown, painted kubb sets in their real colors. Type is Londrina Solid Black
 (display) and Inter (labels), from the shared tokens. No italics on sans-serif type.
 Bursts (TOK!, KLAK KLAK!, KING!) and the recorded knocks carry over.

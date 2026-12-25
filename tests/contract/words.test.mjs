@@ -4,9 +4,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { message, messages } from "../../src/game/messages.js";
-import { LANGUAGES } from "../../src/languages/index.js";
-import { handWords } from "../../src/game/hand.js";
+import { message, messages } from "../../src/game/messages.ts";
+import { LANGUAGES } from "../../src/languages/index.ts";
+import { handWords } from "../../src/game/hand.ts";
 import {
   API_DEVICE_PLATFORMS,
   API_FRONTS,
@@ -25,13 +25,13 @@ test("contract/words.json is the web's words (node tools/contract.mjs write)", (
 });
 
 // The api's names, as the contract writes them, are the ones the api takes: the fronts
-// through backend/api/product.mjs's frontOf (a Steam build's is "steam" since
+// through backend/api/product.ts's frontOf (a Steam build's is "steam" since
 // 2026-12-21; any other tag is "other"), and the device platforms as backend/api/API.md "Devices" lists them.
 test("the contract's api names are the api's", async () => {
-  const { frontOf } = await import("../../backend/api/product.mjs");
+  const { frontOf } = await import("../../backend/api/product.ts");
   const words = JSON.parse(readFileSync(CONTRACT_FILE, "utf8"));
   assert.deepEqual(words.api.fronts, [...API_FRONTS]);
-  const { ERROR_OSES } = await import("../../src/net/errors.js");
+  const { ERROR_OSES } = await import("../../src/net/errors.ts");
   assert.deepEqual(words.api.errorOses, [...ERROR_OSES]);
   for (const f of API_FRONTS) assert.equal(frontOf(f), f, f);
   assert.equal(frontOf("playdate"), "other");

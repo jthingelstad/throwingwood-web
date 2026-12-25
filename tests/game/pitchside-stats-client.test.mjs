@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { chromium } from "playwright";
 import { serve, open, openScoreSheet, VIEWPORTS } from "./browser.mjs";
-import { matchId } from "../../src/game/solo-save.js";
+import { matchId } from "../../src/game/solo-save.ts";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
 
 const browserTest = fs.existsSync(chromium.executablePath()) ? test : test.skip;

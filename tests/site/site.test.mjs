@@ -9,17 +9,17 @@ import { loadViewerRequest, cloudfrontRequest } from "../../tools/preview.mjs";
 import { cacheControl, prepareObject } from "../../tools/delivery-plan.mjs";
 import { expectedTemplate, withPlayHost } from "../../tools/site-template.mjs";
 import { zipOne } from "../../tools/api-bundle.mjs";
-import { APPLE_BUTTON, APPLE_SCRIPT } from "../../src/net/apple.js";
+import { APPLE_BUTTON, APPLE_SCRIPT } from "../../src/net/apple.ts";
 import {
   PITCH_ORIGINS,
   PLAYDATE_SITE,
   contentSecurityPolicy,
   embedSecurityPolicy,
   handoffSecurityPolicy,
-} from "../../src/site/csp.mjs";
+} from "../../src/site/csp.ts";
 import { contentHash, zipFiles } from "../../tools/pages-bundle.mjs";
-import { COLLECTOR as COUNTS_COLLECTOR } from "../../src/net/counts.js";
-import { pitchCode } from "../../src/site/config.js";
+import { COLLECTOR as COUNTS_COLLECTOR } from "../../src/net/counts.ts";
+import { pitchCode } from "../../src/site/config.ts";
 import {
   CODE_ALPHABET,
   CODE_LENGTH,
@@ -45,17 +45,17 @@ import {
   WEEKLY,
   WEEKLY_BUILD_ISSUE,
   TURNSTILE_ORIGIN,
-} from "../../src/site/site.mjs";
-import { NEWSLETTER_PAGES, signup } from "../../src/site/newsletter.mjs";
-import { REPLAY_DAYS } from "../../src/replay/window.js";
+} from "../../src/site/site.ts";
+import { NEWSLETTER_PAGES, signup } from "../../src/site/newsletter.ts";
+import { REPLAY_DAYS } from "../../src/replay/window.ts";
 import {
   CRAWL_BLOCKED,
   PREVIEW_AGENTS,
   robotsTxt,
   playRobotsTxt,
-} from "../../src/site/robots.mjs";
+} from "../../src/site/robots.ts";
 import { PITCH_CODE } from "../../backend/pitch-server/core.mjs";
-import { PITCH_CODE as API_CODE } from "../../backend/api/checks.mjs";
+import { PITCH_CODE as API_CODE } from "../../backend/api/checks.ts";
 import { releaseOf } from "../../tools/build.mjs";
 import { carriedEngines } from "../../tools/lua-bundle.mjs";
 import {
@@ -64,7 +64,7 @@ import {
   footNav,
   footer,
   gamePage,
-} from "../../src/site/layout.mjs";
+} from "../../src/site/layout.ts";
 import {
   LOVE,
   GOLDEN_COUNT,
@@ -82,15 +82,15 @@ import {
   playdateBuildVersion,
   storeLink,
   storeSections,
-} from "../../src/site/landing.mjs";
-import { PAGES } from "../../src/site/pages.mjs";
+} from "../../src/site/landing.ts";
+import { PAGES } from "../../src/site/pages.ts";
 import {
   PITCHSIDE_PAGES,
   PITCHSIDE_SHARE,
   pitchsideStore,
-} from "../../src/site/pitchside.mjs";
-import { STEPS as HOWTO_STEPS } from "../../src/ui/howto.js";
-import { ONLINE_NOTE } from "../../src/site/versions.mjs";
+} from "../../src/site/pitchside.ts";
+import { STEPS as HOWTO_STEPS } from "../../src/ui/howto.ts";
+import { ONLINE_NOTE } from "../../src/site/versions.ts";
 
 const json = async (file) => JSON.parse(await fs.readFile(file, "utf8"));
 const viewer = await loadViewerRequest();
@@ -140,7 +140,7 @@ test("the throw page and HOW TO THROW name the controls the game has", () => {
 test('no page or card sends a player to "the web game\'s page"', async () => {
   // since the 1.0 design / is the landing page and the game's page with it: the
   // words say the home page (QA, 2026-11-22)
-  for (const f of ["src/ui/lobby.js", "src/net/pitch.js", "src/site/pages.mjs"])
+  for (const f of ["src/ui/lobby.ts", "src/net/pitch.ts", "src/site/pages.ts"])
     assert.ok(!(await fs.readFile(f, "utf8")).includes("web game’s page"), f);
 });
 
@@ -854,7 +854,7 @@ test("the optional pitch association is served directly as JSON", async (t) => {
 });
 
 // The Tournament's live neighbours run a second engine in a Web Worker
-// (src/engine/neighbours-worker.js), a same-origin hashed module the build writes under
+// (src/engine/neighbours-worker.ts), a same-origin hashed module the build writes under
 // /assets/. The policy the site already sends lets it in: worker-src 'self' loads it,
 // and the worker, under the same policy (CloudFront's default behaviour serves /assets/
 // with the Headers policy), compiles wasmoon by 'wasm-unsafe-eval' and fetches the VM
@@ -880,7 +880,7 @@ test("the CSP lets the neighbours' worker in: worker-src 'self', wasm, connect '
   });
   // the build names the worker as its own hashed entry and gives the pages its address
   const build = await fs.readFile("tools/build.mjs", "utf8");
-  assert.match(build, /neighbours: "src\/engine\/neighbours-worker\.js"/);
+  assert.match(build, /neighbours: "src\/engine\/neighbours-worker\.ts"/);
   assert.match(build, /neighboursUrl: assets\.neighbours/);
 });
 
@@ -1091,7 +1091,7 @@ test("/support/: how to reach Jamie, the one page with an address, nothing not l
   });
   assert.match(html, /Matches are recorded to help make the game better\./);
   assert.match(privacy, /Matches are recorded to help make the game better\./);
-  // the replay window (src/replay/window.js): replays 28 days, the result a year
+  // the replay window (src/replay/window.ts): replays 28 days, the result a year
   assert.match(
     html,
     new RegExp(
@@ -1111,7 +1111,7 @@ test("/support/: how to reach Jamie, the one page with an address, nothing not l
 });
 
 // Accounts on for everyone on the web (Jamie, 2026-12-09): /privacy/ and /support/ say
-// what an account keeps, in the Settings words (src/ui/account.js) and the api's numbers
+// what an account keeps, in the Settings words (src/ui/account.ts) and the api's numbers
 // (backend/api/API.md "Accounts"), and no longer that there are none.
 test("/privacy/ and /support/: accounts, optional, no age question", () => {
   const render = (path) =>
@@ -1178,7 +1178,7 @@ test("/privacy/ and /support/: accounts, optional, no age question", () => {
 });
 
 // QA play-through 2026-12-02: /privacy/ did not say that a match against the computer is
-// kept on the device while it is played (src/game/solo-save.js), nor that the reading
+// kept on the device while it is played (src/game/solo-save.ts), nor that the reading
 // pages' footer photo is loaded from avatars.micro.blog. Both are said, and the photo is
 // on the reading pages only, never on a game's own page.
 test("/privacy/: the match kept on the device and the footer photo's host", () => {
@@ -1841,7 +1841,7 @@ test("/pitchside/privacy/: scoring stays on the phone, the counts, and the websi
 
 // The website's counter (Tinylytics, the marketing site's id) is on the reading pages
 // only. The game's pages and its launcher, on play.throwingwood.com, count with the
-// apps instead (src/net/counts.js, docs/ANALYTICS.md): the deploy build's config.counts,
+// apps instead (src/net/counts.ts, docs/ANALYTICS.md): the deploy build's config.counts,
 // never the page's address (/p/<code> carries the pitch's code, web 1.8.0).
 test("analytics: the website's on the reading pages, the game's counts on the game's", () => {
   const counts = { collector: COUNTS_COLLECTOR, host: "play.throwingwood.com" };
@@ -1990,7 +1990,7 @@ test("/privacy/: the apps' anonymous counts", () => {
 
 test("security.txt names the support page, never an address, and is current", async () => {
   const { SECURITY_TXT_PATH, securityTxt } =
-    await import("../../src/site/security-txt.mjs");
+    await import("../../src/site/security-txt.ts");
   assert.equal(SECURITY_TXT_PATH, ".well-known/security.txt");
   const now = Date.UTC(2026, 11, 4);
   const text = securityTxt("https://throwingwood.com", now);

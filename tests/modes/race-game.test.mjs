@@ -2,7 +2,7 @@
 // engine: what a frame's actions do, and that each is sent once.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Game } from "../../src/game/game.js";
+import { Game } from "../../src/game/game.ts";
 
 const need = {
   kind: "throw",
@@ -236,7 +236,7 @@ test("the rush plays the computers on in slices, each action sent once with its 
 });
 
 test("a race's own sliced throw is finished whole and sent once RACE_SEND_MS has passed", async () => {
-  const { RACE_SEND_MS } = await import("../../src/game/game.js");
+  const { RACE_SEND_MS } = await import("../../src/game/game.ts");
   const g = Object.create(Game.prototype);
   const calls = [];
   g.need = {};
@@ -279,7 +279,7 @@ test("a race's own sliced throw is finished whole and sent once RACE_SEND_MS has
 });
 
 test("a race's own job has half the frame, and its last frame does nothing else", async () => {
-  const { RACE_JOB_MS } = await import("../../src/game/game.js");
+  const { RACE_JOB_MS } = await import("../../src/game/game.ts");
   const g = racing([]);
   const calls = [];
   Object.assign(g, {

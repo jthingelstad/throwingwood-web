@@ -1,4 +1,4 @@
-// A race found too close to call after it ended (src/modes/speed/verdict.js): the end card
+// A race found too close to call after it ended (src/modes/speed/verdict.ts): the end card
 // learns it from the game's row, and holds its headline where it could be so.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -9,8 +9,8 @@ import {
   tooCloseHead,
   watchVerdict,
   whenItStands,
-} from "../../src/modes/speed/verdict.js";
-import { paidLine } from "../../src/modes/paid.js";
+} from "../../src/modes/speed/verdict.ts";
+import { paidLine } from "../../src/modes/paid.ts";
 import { fakeDom } from "../ui/fake-dom.mjs";
 
 const race = (A, B) => ({ lanes: { A, B } });

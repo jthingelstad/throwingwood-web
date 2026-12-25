@@ -1,4 +1,4 @@
-// Scene first (src/ui/scene-tiles.js; 2.1.2, the canvas's Scenes board): the nine
+// Scene first (src/ui/scene-tiles.ts; 2.1.2, the canvas's Scenes board): the nine
 // scenes in three labelled rows, Everyday, Demanding and Unreal, each scene's group the
 // engine's own (core/scenes.lua `group`), and one line about the scene picked.
 import { test } from "node:test";
@@ -9,7 +9,7 @@ import {
   SCENE_GROUPS,
   sceneLine,
   sceneShort,
-} from "../../src/ui/scene-tiles.js";
+} from "../../src/ui/scene-tiles.ts";
 
 const lua = readFileSync(
   new URL("../../vendor/engine/core/scenes.lua", import.meta.url),

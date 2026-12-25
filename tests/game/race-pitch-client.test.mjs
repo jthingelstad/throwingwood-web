@@ -3,9 +3,9 @@
 // Speed Kubb). Both throw in the same tick: each holds back what the pitch relays until
 // its own throw is sent, so both send the race's next action under the same number. The
 // pitch takes one and refuses the other; the refused throw goes in again after the one
-// taken (src/net/pitch.js retryRace), and both browsers go on to the same race. That is
+// taken (src/net/pitch.ts retryRace), and both browsers go on to the same race. That is
 // the rule where a page or the pitch does not know a race of lanes; where all do
-// (src/modes/lanes.js), neither is refused.
+// (src/modes/lanes.ts), neither is refused.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";

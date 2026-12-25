@@ -11,8 +11,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { Engine } from "../../src/engine/index.js";
-import { makeRegistry } from "../../src/engine/registry.js";
+import { Engine } from "../../src/engine/index.ts";
+import { makeRegistry } from "../../src/engine/registry.ts";
 import { bundleLua, carriedEngines } from "../../tools/lua-bundle.mjs";
 import {
   ENGINE,
@@ -26,8 +26,8 @@ import {
   startMatch,
   useOlderEngine,
   useRoomEngine,
-} from "../../src/net/lobby.js";
-import { roomMinor } from "../../src/net/room-engine.js";
+} from "../../src/net/lobby.ts";
+import { roomMinor } from "../../src/net/room-engine.ts";
 import { writeEngineTree } from "../engine/engine-fixture.mjs";
 
 // The older engine: the checkout's own live older engine when it carries one (2.1

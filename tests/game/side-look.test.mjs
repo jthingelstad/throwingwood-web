@@ -1,12 +1,12 @@
-// The score strip's sides (Game.sideLook, hud.js updateStrip). In a match against the
+// The score strip's sides (Game.sideLook, hud.ts updateStrip). In a match against the
 // computer the bot's side is its level's bot, with the bot's face. A replay plays no
 // side, and it named that side "Computer" with a guest's face while the rail said
 // "Beginner Bot" (web 3.2.4): the "Computer" side is the bot there too.
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
-import { Game } from "../../src/game/game.js";
-import { startSocial, resetSocial } from "../../src/net/social.js";
-import { VERSIONS_SCHEMA } from "../../src/site/versions.mjs";
+import { Game } from "../../src/game/game.ts";
+import { startSocial, resetSocial } from "../../src/net/social.ts";
+import { VERSIONS_SCHEMA } from "../../src/site/versions.ts";
 
 // the bot words, as /versions.json turns them on
 before(async () => {

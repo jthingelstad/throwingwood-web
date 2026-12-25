@@ -1,8 +1,8 @@
 // A mode's match played at Home against the computer, checked from its start and actions
-// (backend/reels/verify.mjs). Its own file so the runner plays it beside the others.
+// (backend/reels/verify.ts). Its own file so the runner plays it beside the others.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { verifyMatch } from "../../backend/reels/verify.mjs";
+import { verifyMatch } from "../../backend/reels/verify.ts";
 import { snapFacts } from "../../backend/pitch-server/variants.mjs";
 import {
   engines,

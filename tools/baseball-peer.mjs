@@ -4,7 +4,7 @@
 import fs from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
-import { PITCH_CODE } from "../src/net/pitch-client.js";
+import { PITCH_CODE } from "../src/net/pitch-client.ts";
 import {
   assertLocal,
   played,

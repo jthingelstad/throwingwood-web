@@ -1,14 +1,14 @@
 // Joining from a link (the 3.0 polish's Join board): the share sheet's words and the
-// PIN riding in the link's fragment (src/ui/share-pitch.js), and the dead link's words
-// (src/ui/gone-pitch.js).
+// PIN riding in the link's fragment (src/ui/share-pitch.ts), and the dead link's words
+// (src/ui/gone-pitch.ts).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   SHARE_TEXT,
   pinInHash,
   linkWithPin,
-} from "../../src/ui/share-pitch.js";
-import { GONE_TEXT } from "../../src/ui/gone-pitch.js";
+} from "../../src/ui/share-pitch.ts";
+import { GONE_TEXT } from "../../src/ui/gone-pitch.ts";
 
 test("the PIN in a link: four digits after #pin=, nothing else", () => {
   assert.equal(pinInHash("#pin=4821"), "4821");

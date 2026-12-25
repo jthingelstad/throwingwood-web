@@ -94,7 +94,7 @@ browserTest(
   },
 );
 
-// Kid is gone (Jamie, 2026-12-09; src/game/kid-mode.js): the solo card never offers it,
+// Kid is gone (Jamie, 2026-12-09; src/game/kid-mode.ts): the solo card never offers it,
 // and a kept Kid level is Beginner, which START plays. A Kid match is drawn now only on a
 // pitch on 1.13 whose 2.0 host chose Kid (tests/game/computer-seats-client.test.mjs).
 browserTest(

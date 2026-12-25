@@ -1,4 +1,4 @@
-// The browser's pitch client (src/net/pitch-client.js) against the pitch core
+// The browser's pitch client (src/net/pitch-client.ts) against the pitch core
 // (backend/pitch-server/core.mjs), served in this process by tools/pitch-dev.mjs over
 // real sockets (Node's own WebSocket): two players, an observer, lobby writes that
 // cross, actions committed while others are away, a retried action, every socket
@@ -13,7 +13,7 @@ import {
   PitchError,
   pitchIdentity,
   socketUrl,
-} from "../../src/net/pitch-client.js";
+} from "../../src/net/pitch-client.ts";
 
 let server;
 before(async () => {

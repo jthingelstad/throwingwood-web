@@ -2,7 +2,7 @@
 // the page being away; and that a shared pitch's race is never held.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Game } from "../../src/game/game.js";
+import { Game } from "../../src/game/game.ts";
 
 const race = (more = {}) =>
   Object.assign(Object.create(Game.prototype), {

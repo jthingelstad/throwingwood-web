@@ -1,4 +1,4 @@
-// The browser's side of sharing a match against the computer (src/net/share.js;
+// The browser's side of sharing a match against the computer (src/net/share.ts;
 // docs/CLIENT.md "Sharing a match"): the name the card takes, the `share` message the
 // engine makes, the card's states as a pure reducer, and real shares (POST /api/share)
 // against the local api (tools/pitch-dev.mjs) with the reel function's own check: a code,
@@ -18,18 +18,18 @@ import {
   shareStep,
   shareView,
   shareable,
-} from "../../src/net/share.js";
-import { askReplay, fetchReplay } from "../../src/replay/fetch.js";
-import { Engine } from "../../src/engine/index.js";
-import { LOG_BUDGET, useRoomEngine } from "../../src/net/lobby.js";
-import { ShareBusy } from "../../backend/api/core.mjs";
-import { LIMITS } from "../../backend/api/checks.mjs";
-import { checkShare } from "../../backend/reels/check.mjs";
+} from "../../src/net/share.ts";
+import { askReplay, fetchReplay } from "../../src/replay/fetch.ts";
+import { Engine } from "../../src/engine/index.ts";
+import { LOG_BUDGET, useRoomEngine } from "../../src/net/lobby.ts";
+import { ShareBusy } from "../../backend/api/core.ts";
+import { LIMITS } from "../../backend/api/checks.ts";
+import { checkShare } from "../../backend/reels/check.ts";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
 import { devReelEngines } from "../../tools/reels-dev.mjs";
 import { bundleLua, engineVersion } from "../../tools/lua-bundle.mjs";
 import { playSolo, soloSetup } from "../../tools/solo-match.mjs";
-import { namesOf } from "../../src/game/names.js";
+import { namesOf } from "../../src/game/names.ts";
 
 const sources = bundleLua();
 const engine = await Engine.create({ sources });
@@ -116,7 +116,7 @@ test("share: signed in with a profile, the shared match carries its name, typed 
     name: "Lucky Larch",
     typed: false,
   });
-  // engine 3.0.1 on: a typed name is the shared match's own (backend/reels/check.mjs)
+  // engine 3.0.1 on: a typed name is the shared match's own (backend/reels/check.ts)
   assert.deepEqual(profileShareName(names, "King Thing"), {
     name: "King Thing",
     typed: false,
@@ -417,7 +417,7 @@ test("share (server): the shared code reads as a finished pitch's replay; a reel
 
 // The old rooms server refused a join on a sealed room; the pitch server knows nothing of
 // shares, so the page asks the api first and never joins a pitch it says is sealed
-// (src/net/pitch.js `sealedAsk`).
+// (src/net/pitch.ts `sealedAsk`).
 test("share (server): the shared code is sealed, so the page watches its replay and never joins", async () => {
   assert.ok(sharedCode);
   const a = await askReplay({ ...at(server), code: sharedCode });

@@ -9,8 +9,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { chromium } from "playwright";
 import { serve, open, adoptFixture, waitPhase, nextFrame } from "./browser.mjs";
-import { tune as gameTune } from "../../src/game/game.js";
-import { tune as liftTune } from "../../src/game/lift.js";
+import { tune as gameTune } from "../../src/game/game.ts";
+import { tune as liftTune } from "../../src/game/lift.ts";
 
 let available = false;
 try {
@@ -188,7 +188,7 @@ browserTest(
           assert.ok(!meets(v, p), `${what}: a tray plate ${p} ${v}`);
       }
       // upright, in the engine's aim camera, the far baseline stands at 41% of the
-      // height (the whole pitch is fitted by its own camera, pitch-view.js)
+      // height (the whole pitch is fitted by its own camera, pitch-view.ts)
       if (L.tall && !L.pitchView)
         assert.ok(
           Math.abs(L.far / L.H - 0.41) < 0.01,
@@ -389,7 +389,7 @@ browserTest(
 
     // the computer against itself raising automatically: its last kubb thrown in, then
     // the engine stands them itself, with no need and no action. Engine 0.16.0 hands
-    // them out (setup.settled; lift.js settledClips): each is watched, in its order,
+    // them out (setup.settled; lift.ts settledClips): each is watched, in its order,
     // and a watcher's zen pause before the next throw still comes after them
     const watch = await soloAim("portrait", { solo: { ...SOLO("day").solo } });
     await watch.evaluate(() => {

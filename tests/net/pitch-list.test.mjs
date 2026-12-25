@@ -1,4 +1,4 @@
-// Pick a pitch's pure half (src/net/pitch-list.js): the list call's query, reading its
+// Pick a pitch's pure half (src/net/pitch-list.ts): the list call's query, reading its
 // answer, a row's title, line and word, the one field, and the words of an empty list.
 // The boards' own examples are the expected lines.
 import { test } from "node:test";
@@ -17,9 +17,9 @@ import {
   rowTitle,
   searchText,
   whenWords,
-} from "../../src/net/pitch-list.js";
-import { homeScreen } from "../../src/site/landing.mjs";
-import { sceneName as nameOf } from "../../src/render/scenes.js";
+} from "../../src/net/pitch-list.ts";
+import { homeScreen } from "../../src/site/landing.ts";
+import { sceneName as nameOf } from "../../src/render/scenes.ts";
 
 const sceneName = (id) => nameOf(id) ?? id;
 const NOW = new Date("2026-12-11T15:00:00").getTime();
@@ -273,7 +273,7 @@ test("an empty list says why in one line; signed out, three filters ask to sign 
 });
 
 test("the Backyard row's line counts each team: ADD A BOT may leave them one apart", async () => {
-  const { backyardLine } = await import("../../src/ui/pick-pitch.js");
+  const { backyardLine } = await import("../../src/ui/pick-pitch.ts");
   const name = (id) => nameOf(id);
   assert.match(backyardLine({ computer: "club" }, name), / · you vs Club Bot$/);
   assert.match(

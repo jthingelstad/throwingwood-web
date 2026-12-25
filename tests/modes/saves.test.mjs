@@ -1,4 +1,4 @@
-// A mode's games against the computer, kept on the device (src/modes/saves.js).
+// A mode's games against the computer, kept on the device (src/modes/saves.ts).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -15,7 +15,7 @@ import {
   setModeLevel,
   setModeOption,
   wholeRecord,
-} from "../../src/modes/saves.js";
+} from "../../src/modes/saves.ts";
 
 const memory = () => {
   const m = new Map();
@@ -25,7 +25,7 @@ const memory = () => {
     set: (k, v) => m.set(k, structuredClone(v)),
   };
 };
-// a game as saveOf reads it (src/game/solo-save.js)
+// a game as saveOf reads it (src/game/solo-save.ts)
 const game = ({ seed = 7, over = false, hash = "h1" } = {}) => ({
   mode: "match",
   need: { kind: "throw", turn: 3 },

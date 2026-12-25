@@ -2,7 +2,7 @@
 // made only while `watchPush` is on, for a player coming to the lobby and never during a
 // match or for a dropped connection; and the `open` push's maker, named by member id in
 // the outbox and sent as its key's commitment, the one the api checks a device's proof
-// against (backend/api/social.mjs).
+// against (backend/api/social.ts).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -17,7 +17,7 @@ import {
 import {
   makerCommitment as apiCommitment,
   makerProof,
-} from "../../backend/api/social.mjs";
+} from "../../backend/api/social.ts";
 import { Harness, id, start } from "./harness.mjs";
 import { CARD, signCard } from "../../backend/pitch-server/card.mjs";
 

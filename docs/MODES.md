@@ -2,7 +2,7 @@
 
 A game mode is a game of its own on the same pitch, with the same throw. Its rules are the
 engine's; what this page adds is a folder, `src/modes/<id>/`, and one line in
-`src/modes/index.js`. Deleting both removes it. Nothing outside a mode's folder may ask
+`src/modes/index.ts`. Deleting both removes it. Nothing outside a mode's folder may ask
 which mode is playing: shared code asks the module.
 
 In code, on the wire and in storage a mode's key is `variant`; Kubb is its absence. Players
@@ -12,7 +12,7 @@ On the 4.0 client every player has every mode. The 3.x preview is for accounts w
 `modes` lists the game. A module's `betaOnRelease` keeps its Beta label visible
 on the picker, Home card and setup, even before a network answer.
 
-A mode the site is not ready to open is named in `NOT_OPEN` (`src/modes/index.js`): the
+A mode the site is not ready to open is named in `NOT_OPEN` (`src/modes/index.ts`): the
 deploy build leaves it out of the page's list even when the vendored engine plays it, and a
 link to it says it is not on the site yet. Local builds open it.
 
@@ -39,7 +39,7 @@ link to it says it is not on the site yet. Local builds open it.
 | `moments`    | `moments(ctx)` gives `{ play(event, view), destroy? }`: the big moments. `play` may answer a promise                                         |
 | `end`        | `end(ctx)` gives `{ show(need, view), destroy? }`: the end screen. `destroy({ replaced: true })`: the match ended another way than it said   |
 | `how`        | `how(ctx)` gives `{ destroy? }`: the rules, on `rulesPage`. `ctx.close()` closes it                                                          |
-| `pace`       | `"race"`: your own throw flies at its speed, its wood settles fast, and the next aim opens with no rest (game.js `racePace`)                 |
+| `pace`       | `"race"`: your own throw flies at its speed, its wood settles fast, and the next aim opens with no rest (game.ts `racePace`)                 |
 | `fixtures`   | `() => import("./fixtures.js")`, for the development page                                                                                    |
 
 `view` is the engine's `need().variant`; `need` the whole need.
@@ -71,7 +71,7 @@ first-game Home menu. The pitch server decides who may return to a paused mode's
 game. Joining, watching and resuming bypass the hand lesson.
 
 A 4.x page offers every mode it carries, signed in or not, online or offline
-(`src/modes/availability.js`). It never asks an account's list. The one exception is a
+(`src/modes/availability.ts`). It never asks an account's list. The one exception is a
 mode the server has paused: the last good `GET /api/modes` names it in `disabled`, and is
 kept on the device. No answer, an old server or an error hides nothing. Home shows what the
 device knows at once, asks again, and asks on reconnect. A paused mode with a local game,
@@ -136,19 +136,19 @@ one as `build/development/sources.json`); the deploy build refuses it:
 
 ## Against the computer
 
-`/p/<code>?solo=1&variant=<id>&play=1` (`src/modes/solo.js`) starts a game at once: you on
+`/p/<code>?solo=1&variant=<id>&play=1` (`src/modes/solo.ts`) starts a game at once: you on
 side A, the computer on B at the level picked on the home, with the module's `match` over
 the engine's own options. A game left unfinished is offered first, or gone on with at once
 with `&resume=1` (Games). It is kept as "Games" below says.
 A finished one is sent for the signed-in account by Kubb's own path
-(`src/net/solo-recording.js`: once, kept until the api has it and tried again on a later
+(`src/net/solo-recording.ts`: once, kept until the api has it and tried again on a later
 load), and `actions.paid()` is the end screen's line of where
 that stands and what it paid. Signed out, nothing is sent: the line asks the guest to sign
-in, as Kubb's end card does (`paid.js` `guestLine`), and the game goes to that account with
+in, as Kubb's end card does (`paid.ts` `guestLine`), and the game goes to that account with
 the sign-in (`sendGuestMode`). It is also among the device's guest games
-(`src/net/guest-games.js`), so any other sign-in that day takes it along. One too long to
+(`src/net/guest-games.ts`), so any other sign-in that day takes it along. One too long to
 send asks only for the next. No share. MENU has How it plays in place of the score sheet, and
-Feedback, whose report names the mode (`variant`, `game`: `src/net/report.js`). Emotes work as they do against Kubb's computer. A module with no `end` gets a
+Feedback, whose report names the mode (`variant`, `game`: `src/net/report.ts`). Emotes work as they do against Kubb's computer. A module with no `end` gets a
 plain card with the engine's title.
 
 A Web Lock protects the active save slot as well as the match itself.
@@ -177,14 +177,14 @@ an action with no throw, which the Game logs and shows like any other (`variantC
 `/p/<code>?make=1&variant=<id>` (Play a friend) makes a pitch at once, Invite only, and shows
 one card: who is here and the link to send, which names the mode. Signed in, the pitch lasts
 and waits in Games; a guest's is a Quick Pitch, whose link ends a day after everyone leaves,
-and the card says which. `src/modes/pitch.js` is
-Kubb's shared pitch (`src/net/pitch.js`) with a mode's own way in and out of it:
+and the card says which. `src/modes/pitch.ts` is
+Kubb's shared pitch (`src/net/pitch.ts`) with a mode's own way in and out of it:
 
 - **In.** The pitch's record is read first, so a code opens as what it is: a mode's link
   without its mode, or Kubb's with one, goes to the right page. A join names the mode, and
   carries the card of a player who has one (PROTOCOL.md section 4e). A pitch server before 71
   refuses a join with no card; the page then says to sign in.
-- **A first visit.** A device that has never played sees Kubb's welcome (`src/ui/welcome.js`)
+- **A first visit.** A device that has never played sees Kubb's welcome (`src/ui/welcome.ts`)
   with the mode's name, place and picture: a made-up name, JOIN THE GAME, sign in, or JUST
   WATCH. No side is taken for them until they say.
   A pitch server older than modes (before 50) writes no mode into the document: the page
@@ -206,13 +206,13 @@ Kubb's shared pitch (`src/net/pitch.js`) with a mode's own way in and out of it:
   go where the mode opens with one.
 - **A card over the pitch** (a question, the end, a pause, the rules) is an element with
   `role="dialog"` and a name. That is what the keyboard and a controller work while it
-  shows (`src/ui/game-focus.js`); Escape stays the mode's `back`, then MENU's. A part of it
-  that scrolls says `data-scroll`. The end's frame is `src/modes/end-card.js` for every
+  shows (`src/ui/game-focus.ts`); Escape stays the mode's `back`, then MENU's. A part of it
+  that scrolls says `data-scroll`. The end's frame is `src/modes/end-card.ts` for every
   mode: the dialog, the ways on and the focus; a mode gives its look and what stands in it.
 - **The end** is the module's `end`, whose `actions.again` starts the next game on the same
   pitch; a module with none gets a plain card.
 - **A race** (`pace: "race"`) is played in its lanes' own order where the pitch and every
-  page there can (`src/modes/lanes.js`, docs/MULTIPLAYER.md "A race"): no throw is refused
+  page there can (`src/modes/lanes.ts`, docs/MULTIPLAYER.md "A race"): no throw is refused
   because another lane's came first.
 
 Emotes are Kubb's, players' and watchers'. Nothing a Kubb pitch does for a person's record
@@ -253,7 +253,7 @@ When other modes are available, the home screen shows the picked mode's
 picture (`art`, transparent, about 5:4) floating in the open middle where the speech bubble
 is for everyone else, with its `name` and `line` under it and an arrow either side. The
 arrows, a swipe and the arrow keys change the mode; a tap on the picture opens every mode.
-Kubb is always the first (`KUBB_MODE`, `src/ui/look/modes.jsx`). The mode picked is kept on
+Kubb is always the first (`KUBB_MODE`, `src/ui/look/modes.tsx`). The mode picked is kept on
 the device. The account, the chips and the other tabs do not change with it.
 
 In a mode its own card stands in the Backyard's place, from the module's `home`:
@@ -269,10 +269,10 @@ In a mode its own card stands in the Backyard's place, from the module's `home`:
 | `levels`  | the levels its engine plays, for the card's CHANGE (`beginner`, `club`, `pro` when absent) |
 
 Under it: Play a friend, and How it plays when the module has a `how`, which opens with no
-game under it (`src/modes/how.js`): there `ctx` has only `root`, `close()`,
+game under it (`src/modes/how.ts`): there `ctx` has only `root`, `close()`,
 `reduced()` and `options`, the value of every option as picked ("Options").
 
-Behind it all is the picked mode's `scenery` (`src/ui/look/scenery.js`), Kubb's too: `src` an
+Behind it all is the picked mode's `scenery` (`src/ui/look/scenery.ts`), Kubb's too: `src` an
 address (`import scenery from "./home-background.svg"`, drawn 3:2 and at full strength),
 `base` the colour it fades into on a tall screen. It fades from one mode to the next, or
 swaps with reduced motion. Only the pictures of the account's own modes are fetched. The page
@@ -294,13 +294,13 @@ these pictures.
 What a player picks before a game, as Baseball Kubb's innings, is the engine's list: `modes`
 gives a mode's `options`, `[{ id, name, default, choices: [{ value, label, text }] }]` (engine
 4.0.10). Nothing on the page names an option, so a mode's next one needs no code here but what
-the mode itself says about it. `src/modes/options.js` reads the list, holds a choice to it and
+the mode itself says about it. `src/modes/options.ts` reads the list, holds a choice to it and
 puts it in words; what is picked is `{ [id]: value }` with the defaults left out, as the engine
 keeps it.
 
-- **Against the computer** a card sets the game up before it begins (`setupCard`, `solo.js`), after
+- **Against the computer** a card sets the game up before it begins (`setupCard`, `solo.ts`), after
   the home's big button: a row of buttons an option, open on the last choice, which is kept on the
-  device (`modeOptions`, `saves.js`). A mode with no options has no such card, and neither does a
+  device (`modeOptions`, `saves.ts`). A mode with no options has no such card, and neither does a
   game gone on with or a rematch: the choice is the match's `variantOptions` and the kept game has
   it. The home itself says nothing of options.
 - **On a pitch** it is the document's `variantOptions`. A pitch begins with its maker's last
@@ -315,16 +315,16 @@ keeps it.
 
 In a mode the Pitches tab is Games: the games to go back to, then the finished ones, each
 with the module's `brief`. A game against the computer is kept on the device after every
-action under the mode's own key (`src/modes/saves.js`), apart from Kubb's kept match. It
+action under the mode's own key (`src/modes/saves.ts`), apart from Kubb's kept match. It
 goes on only on the engine and the rules (`rev`) it was started with.
 
 A game this device sent is known by the id the api gave it (`sent`), so it is listed once here
 and by the api on every other device.
 
-Games with other people come from the api (`src/modes/online-games.js`), on every device:
+Games with other people come from the api (`src/modes/online-games.ts`), on every device:
 whose turn it is, how it ended, and a pitch nobody has come to yet. The tab counts the
 games that wait for this player. Under the list, "your turn" notices are turned on and off
-(`src/modes/turn-notices.js`; the browser is asked only from that tap).
+(`src/modes/turn-notices.ts`; the browser is asked only from that tap).
 
 ## What a part is given (`ctx`)
 
@@ -344,10 +344,10 @@ games that wait for this player. Under the list, "your turn" notices are turned 
 | `items()`                       | the pieces as drawn                                                                                                                                                                                                                                                                                                                                              |
 | `openHow()`                     | shows the rules                                                                                                                                                                                                                                                                                                                                                  |
 | `sound`, `reduced()`            | the page's sound (or null), and whether motion is to be reduced                                                                                                                                                                                                                                                                                                  |
-| `actions`                       | what the end screen may offer: `again`, `home`, `games`, each a function or absent, and `other()`, which answers a function for "Play something else" or null, asked when the end shows; and `paid()`, which answers the line of what the game paid and the badge levels it brought (an element that shows itself once the api knows, src/modes/paid.js) or null |
+| `actions`                       | what the end screen may offer: `again`, `home`, `games`, each a function or absent, and `other()`, which answers a function for "Play something else" or null, asked when the end shows; and `paid()`, which answers the line of what the game paid and the badge levels it brought (an element that shows itself once the api knows, src/modes/paid.ts) or null |
 
 Points are in the frame the view is in, the thrower's, as everywhere on this page. A part
-keeps to `ctx` and never reaches for the Game. The host is `src/game/mode-host.js`; the
+keeps to `ctx` and never reaches for the Game. The host is `src/game/mode-host.ts`; the
 Game's side is `useMode(module, { actions })` and `actVariant(action)`. A need of kind
 `variant` is a mode's own question: the aim is put away until the mode's action answers it.
 
@@ -355,12 +355,12 @@ A mode may ask for a kubb to be put down by hand on a line: `view.place`, `{ sid
 left, at, free }`, with `free` the stretches of the line it may stand in (Baseball's kubb left
 standing). The Game shows that itself, on the punishment kubb's screen: the kubb slides along
 the free stretches by a drag, a tap, the arrows or a stick, and PLACE IT sends `{ act: "place",
-x, kubb, frame }` (`src/game/placement.js`). The module draws nothing for it.
+x, kubb, frame }` (`src/game/placement.ts`). The module draws nothing for it.
 
 ## Play something else
 
 The host of a pitch, between matches, may take everyone there to a pitch in another mode, or
-in Kubb (`src/modes/other.js`): the lobby's card, the end screen, and in Kubb the lobby's
+in Kubb (`src/modes/other.ts`): the lobby's card, the end screen, and in Kubb the lobby's
 menu and the end card. The host's page makes the
 new pitch, sends `move` (backend/pitch-server/PROTOCOL.md section 5), and follows. The new
 pitch is one that lasts for a signed-in host, and a Quick Pitch for a guest. A player whose
@@ -378,13 +378,13 @@ coin. Players have the ones marked `live: true`; mark one once it can really be 
 the games already played count for it.
 
 - **The Badges tab** has a grid a mode and one across them under Kubb's, for who has the
-  mode (`setModes`, src/ui/look/badges.jsx). Kubb's count, Next card and grid stay its own.
+  mode (`setModes`, src/ui/look/badges.tsx). Kubb's count, Next card and grid stay its own.
 - **The end screen** shows the levels a game brought in `actions.paid()`'s element, under
-  its chips, so a mode's own screen does nothing for it (src/modes/paid.js).
+  its chips, so a mode's own screen does nothing for it (src/modes/paid.ts).
 - **The game's row.** On a pitch that element's `row` is a promise of the api's row for the
   game (null when none came). Speed Kubb's two end cards read it: a race the row says was
   `too-close` has no winner, so they hold the headline where it could be, 22 s at most, and
-  change it when it is (src/modes/speed/verdict.js).
+  change it when it is (src/modes/speed/verdict.ts).
 - **The coins** are drawn like Kubb's (`npm run art:modes`, tools/render-mode-art.mjs), each in
   its mode's place with the mode's band inside the level's ring; what is on each is
   `tools/art/mode-art.json`. `npm run art:modes -- --sheet <folder>` makes contact sheets, one
@@ -395,7 +395,7 @@ the games already played count for it.
 `npm run build`, `npm run preview`, then `/modes-dev/?mode=<id>&step=<n>`. It is in no
 deploy build. The pitch, camera and throw are the real game's on the Kubb engine this page
 carries; the mode's view is laid over the engine's need, so a mode can be built before its
-engine is. `fixtures.js` exports `{ steps: [{ label, view, need? }], act(action, view) }`:
+engine is. `fixtures.ts` exports `{ steps: [{ label, view, need? }], act(action, view) }`:
 `need` goes over the engine's (`{ kind: "over", winner }`), and `act` answers an action with
 the next view, or `{ ok: false, why }`.
 
@@ -423,7 +423,7 @@ and resuming a game bypass the guide. How to throw opens
 `/practice/?variant=<id>` through the same door. After the guide
 this is normal 4.x practice starting at the outside baseline. There is no
 control selector. The 4.x labels, prompts and corrections live in
-`src/game/hand.js` and the generated words contract.
+`src/game/hand.ts` and the generated words contract.
 
 On engine 4.0.18 the computer also uses the three presses. In Baseball and
 Power, Beginner throws on Easy, Club on Standard and Pro on Hard. The races

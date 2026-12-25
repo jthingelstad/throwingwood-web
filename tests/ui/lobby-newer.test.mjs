@@ -8,9 +8,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { engine } from "../net/room-engine.mjs";
-import { addRoomEngine, roomEngineMinor } from "../../src/net/room-engine.js";
-import { newerRows } from "../../src/ui/lobby.js";
-import { LOBBY_TEXT } from "../../src/ui/lobby-words.js";
+import { addRoomEngine, roomEngineMinor } from "../../src/net/room-engine.ts";
+import { newerRows } from "../../src/ui/lobby.ts";
+import { LOBBY_TEXT } from "../../src/ui/lobby-words.ts";
 
 const newest = roomEngineMinor();
 const [major, minor] = newest.split(".").map(Number);

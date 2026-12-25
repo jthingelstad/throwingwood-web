@@ -1,5 +1,5 @@
-// src/game/layout.js and the pure parts of src/game/sound.js and
-// src/game/scenes.js: the match screens' parts (the strip, the minimap, the throw tray
+// src/game/layout.ts and the pure parts of src/game/sound.ts and
+// src/game/scenes.ts: the match screens' parts (the strip, the minimap, the throw tray
 // upright, the rail wide; web 3.1.8), the tall-canvas framing (its un-projection must
 // match its projection), and the knock take choice.
 import { test } from "node:test";
@@ -17,21 +17,21 @@ import {
   linearFirst,
   inLinearZone,
   tune,
-} from "../../src/game/layout.js";
-import { pickTake } from "../../src/game/sound.js";
+} from "../../src/game/layout.ts";
+import { pickTake } from "../../src/game/sound.ts";
 import {
   lookAt,
   teamOf,
   raiseCamera,
   punishCamera,
   punishNearY,
-} from "../../src/game/scenes.js";
+} from "../../src/game/scenes.ts";
 import {
   project,
   projectView,
   unprojectView,
-} from "../../src/render/camera.js";
-import { linearGeometry, tune as linearTune } from "../../src/render/linear.js";
+} from "../../src/render/camera.ts";
+import { linearGeometry, tune as linearTune } from "../../src/render/linear.ts";
 
 const overlaps = (a, b) =>
   a.x < b.x + b.width &&

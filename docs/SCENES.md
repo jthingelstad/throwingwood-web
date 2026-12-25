@@ -34,7 +34,7 @@ with every `newMatch`, `newPractice` and `setOptions`, and draws what the view s
 ## One entry: the Stage
 
 Every surface that draws a match draws it through one `Stage`
-(`src/render/scenes.js`):
+(`src/render/scenes.ts`):
 
 - the game, and with it its replay player and the embed (`Game.world` takes the
   scene from the session's view, `viewData.scene`)
@@ -50,18 +50,18 @@ stage.draw(ctx, view, camera, scene, time); // drawWorld in the scene
 
 `drawWorld` with no look is the pinned picture: a recording of four pictures is pinned
 by hash (`tests/render/scene-day.test.mjs`). A Stage draws the day, and
-any id this client does not draw, as Park (`src/render/park.js`): that pinned picture with
+any id this client does not draw, as Park (`src/render/park.ts`): that pinned picture with
 Park's scenery round it; `stage.useLook(null)` draws the bare picture.
 
-The share image of a pitch (`/og/`, `pitchCardImage` in `src/site/art.mjs`) is a
+The share image of a pitch (`/og/`, `pitchCardImage` in `src/site/art.ts`) is a
 drawing from above of its own, on the scene's ground (`CARD_GROUNDS`).
 
 ## A scene's picture
 
 Every screen that shows a scene shows the same picture of it (Jamie, 2026-12-11):
 Pick a pitch's rows, By scene and the Backyard row, a pitch's card, every scene picker,
-Make a pitch, the lobby's head, the welcome and Playing now. `src/ui/scene-picture.js`
-draws each scene's postcard once a page (`src/render/postcard.js`: the bare pitch from
+Make a pitch, the lobby's head, the welcome and Playing now. `src/ui/scene-picture.ts`
+draws each scene's postcard once a page (`src/render/postcard.ts`: the bare pitch from
 behind the near baseline, low, looking down to past the far end, on the scene's own
 ground and set, 192 by 112 at 2x), one scene a frame, and every picture of that scene
 shows it cut to its own box. Until it is drawn the picture is the scene's sky over its
@@ -71,7 +71,7 @@ their own render of the same postcard wherever a scene is shown.
 ## Picking one: scene first
 
 Every options card is the engine's card for the scene picked, `pitch.optionRows({ scene
-})`: the Scene first as picture tiles (`src/ui/scene-tiles.js`; nine in rows of three, each the scene's
+})`: the Scene first as picture tiles (`src/ui/scene-tiles.ts`; nine in rows of three, each the scene's
 picture), no
 Surface row and no Kubbs row (engine 1.10.0 leaves no scene a choice of either), then
 Computer level, Opening, Raising and Wind. The pitch behind the card or lobby is started again in
@@ -91,7 +91,7 @@ the pick (`Game.showScene`), skin and ground.
 - **Scene first** (the canvas's Scenes board, Jamie, 2026-12-09): PLAY A BOT
   opens on the scene picker, the nine scenes in three labelled rows, Everyday,
   Demanding and Unreal, from easy to hard (the engine's `group`), with one line about the
-  scene picked (`SCENE_INFO` in `src/ui/scene-tiles.js`), and PLAY SNOW (the scene's name)
+  scene picked (`SCENE_INFO` in `src/ui/scene-tiles.ts`), and PLAY SNOW (the scene's name)
   as its go button; the pitch behind shows each tile pressed, and CANCEL goes home. Then
   the solo card, the scene as a plate at its top with CHANGE. A `?scene=` link skips the
   picker. Playing now shows each row's scene as a picture: the house pitches on Park, and
@@ -100,17 +100,17 @@ the pick (`Game.showScene`), skin and ground.
   for links and testing. Never a shared pitch's.
 
 End to end: a solo match's start names its scene, the reel function's share check
-(`backend/reels/check.mjs`) replays it unchanged into the sealed room's document and
+(`backend/reels/check.ts`) replays it unchanged into the sealed room's document and
 replay, and the replay plays in it (`tests/reel/scene.test.mjs`). A
 pitch's replay and embed play its match's views, which carry it. A pitch's share card
-(`/og/`, `pitchCardImage` in `src/site/art.mjs`) takes the scene's ground
+(`/og/`, `pitchCardImage` in `src/site/art.ts`) takes the scene's ground
 (`CARD_GROUNDS`).
 
 ## What a scene is made of
 
 `sceneOf(id)` makes a scene's look, an object of three parts:
 
-- **The look**: data and hooks `drawWorld` calls (`src/render/world.js` says when).
+- **The look**: data and hooks `drawWorld` calls (`src/render/world.ts` says when).
   Data: `groundOf` (the ground's colours by surface), `setOf` (the pieces' wood),
   `light` (the sun's direction and shadow), `paint` (the pieces' ink, and
   `litOf(item)` for a piece's own light), `clearing` (the rough round the pitch).
@@ -125,7 +125,7 @@ pitch's replay and embed play its match's views, which carry it. A pitch's share
   ground's paint), `cone` (the Kid line's cones), `spinOpaque` (Black & White: a spinning
   piece's own pose is never faded). A hook left out is the day's.
 - **The skin tokens** (`skin`): the colours of everything drawn over the pitch, for
-  the canvas (`ui`, `hud`, `burst`, `aim`: `useSkin` in `src/render/palette.js`) and
+  the canvas (`ui`, `hud`, `burst`, `aim`: `useSkin` in `src/render/palette.ts`) and
   for the page (`css`: custom properties on the root, and `data-scene`). The accent
   plates (SLOW MOTION, GO buttons such as BACK TO THE PITCH, the status pill) take
   `--accent` and `--on-accent`. A card on the paper takes `--card`, never white, and
@@ -133,8 +133,8 @@ pitch's replay and embed play its match's views, which carry it. A pitch's share
   The team colours stay the same in every scene.
 - **The effects** (`makeFx`, or `dust` for the stardust's numbers): an object with
   `clear`, `watch`, `observe`, `tick` and `draw`, fed by the throw being shown.
-  Night has the stardust (`src/render/stardust.js`); neon wraps it as sparks and adds
-  the ribbon (`NeonFx` in `src/render/neon.js`).
+  Night has the stardust (`src/render/stardust.ts`); neon wraps it as sparks and adds
+  the ribbon (`NeonFx` in `src/render/neon.ts`).
 
 ## What stands round a pitch
 
@@ -144,7 +144,7 @@ scene apart stands near: the sea 3 m past the far baseline, snowbanks a metre of
 sidelines and Tournament’s number card just outside the corner. The trees, the
 neighbouring pitches and the canopy are for a tall screen's aim view, the wide view and
 the throw's wider shots. Things are flat pictures standing at their place
-(`src/render/scenery.js`: `standAt`, `pine`, `birch`, `cone`), scaled by
+(`src/render/scenery.ts`: `standAt`, `pine`, `birch`, `cone`), scaled by
 their distance, with the ink line (3 CSS px up close, never under 1). Anything nearer
 the camera than the pitch's middle is left out, so the wide view never has a tree
 between it and the pitch. (The Tournament had people too, players and watchers, until web
@@ -158,20 +158,20 @@ the look." (the review, Claude Doc "Throwing Wood: making the nine scenes fuller
 it is drawing only, outside the field, its variety from the renderer's own `hash`, and held
 still under reduced motion (pinned in `tests/render/scene-day.test.mjs`).
 
-- **Park** (`src/render/park.js`, colours `PARK` in `palette.js`): a summer sky (drawn only
+- **Park** (`src/render/park.ts`, colours `PARK` in `palette.ts`): a summer sky (drawn only
   over the horizon) with seven flat clouds drifting 0.35 degrees a second, a kite, and a
   small flock of birds every 46 s; a tree line of round-canopy trees 65 to 140 m off
-  (`oaks` in `scenery.js`, one batch of four fills), four big shade trees nearer, and outside
+  (`oaks` in `scenery.ts`, one batch of four fills), four big shade trees nearer, and outside
   the sidelines a bench, a bin, a lamp post, a picnic blanket with a cooler and an open
   kubb box, a second bench and a worn path across the far left corner. No people.
-- **Techno** (`src/render/arena.js`): a wireframe ridge of low mountains on a ring 260 m
+- **Techno** (`src/render/arena.ts`): a wireframe ridge of low mountains on a ring 260 m
   out, magenta at its crest to blue; a wall of light 0.42 m high round the floor
   (x ±6.5, y -4.5 to 12.5), red along Team A's half and blue along Team B's (turned with
   Team B's frame), left out only within 3 m of the camera; a pylon of light at each corner
   with rings that pulse and a ring going out on the floor; light trails running out along
   the far grid. All light is two strokes, wide and faint under thin and bright, with
   `lighter`; no canvas shadow blur.
-- **Camping** (`src/render/woods.js`): three rows of pine silhouettes past the clearing's
+- **Camping** (`src/render/woods.ts`): three rows of pine silhouettes past the clearing's
   rim on a dark floor of their own, so the edge reads as a wood and not a cliff; the
   nearest row lit warm on the side facing the campfire within 8 m of it. The fire is
   decoration (Jamie, 2026-12-04): its light is a fixed point
@@ -199,7 +199,7 @@ his call: "no do them all. I love the idea of court having a pitch on either sid
 live just like in tournament… it has the feel of an indoor Kubb court then." Drawing only,
 outside the field, its variety from the renderer's own `hash`, still under reduced motion.
 
-- **Court** (`src/render/court.js`): a sports hall three courts wide (walls at x ±15.5), a
+- **Court** (`src/render/court.ts`): a sports hall three courts wide (walls at x ±15.5), a
   court either side of the player's at x -8 and +8 playing live computer matches as the
   Tournament's neighbours do ("The Court's live neighbours", below); a low net (1.1 m, a
   faint mesh, a top cord and three posts) between the player's boards and each
@@ -207,26 +207,26 @@ outside the field, its variety from the renderer's own `hash`, still under reduc
   benches with kit bags and a water bottle along the side walls; club banners on both end
   walls (two colours, a band and a diamond, no words or emblems). Everything is symmetric
   about the pitch's centre, so it reads the same from either end.
-- **Tournament** (`src/render/tournament.js` `tune.tents`, `flags`): three more canopies in
+- **Tournament** (`src/render/tournament.ts` `tune.tents`, `flags`): three more canopies in
   club colours outside the grid (x -13 y 25.5, x ±18.5) and a line of ten club flags at y
   30, past the far row and clear of the sightline over the play, waving gently.
-- **Beach** (`src/render/beach.js`): a lifeguard's chair past the far left corner (x -7.4,
+- **Beach** (`src/render/beach.ts`): a lifeguard's chair past the far left corner (x -7.4,
   y 10.3), a sandcastle by the right sideline (x 4.3, y 5.4), and four gulls wheeling
   slowly over the water.
-- **Snow** (`src/render/minnesota.js`): a log warming hut with smoke from its chimney (x
+- **Snow** (`src/render/minnesota.ts`): a log warming hut with smoke from its chimney (x
   -15, y 29), a red ice-fishing house farther off (x 19, y 36), a red sled by the right
   bank (x 4.7, y 7.3); the far row of trees 3 m farther back (y 17 to 26), so the
   whole-pitch view on a laptop shows their tops.
-- **Mars** (`src/render/mars.js` `marsTune`): a pale small Earth low over Team B's end, a
+- **Mars** (`src/render/mars.ts` `marsTune`): a pale small Earth low over Team B's end, a
   lander on its legs (x -16, y 38), a habitat dome with a lit band of windows (x 21, y 48),
   and a dust devil walking along the horizon 68 m out; all in permanent A coordinates,
   turned with the pitch as the mesas are.
-- **Black & White** (`src/render/mono.js` `landTune`; the review left it to the owner): in
+- **Black & White** (`src/render/mono.ts` `landTune`; the review left it to the owner): in
   the Playdate's own manner and nothing more, a line of low hills 110 m out dithered at 50%
   under a black ridge line, and seven clouds as an ink outline on the white sky. Pure
   1-bit, no motion. The Playdate's own renderer is unchanged.
 
-**One list for both renderers.** `src/render/scenery-list.js` gathers every scene's
+**One list for both renderers.** `src/render/scenery-list.ts` gathers every scene's
 places and sizes from its file into one object; `tests/render/scenery-list.test.mjs`
 holds it to `tests/fixtures/scenery.json` (`UPDATE_SCENERY=1` writes it again), and the
 iPhone app copies that file into its test fixtures and holds its Swift tables to it, so a
@@ -236,7 +236,7 @@ place changed here fails there until the port follows.
 
 Each neighbour plays inside its own boards (engine 1.13.4). The same machinery as the Tournament's ("The
 Tournament's live neighbours", below), opened with `{ scene: "court", layout: "row",
-count: 2 }` (`NEIGHBOUR_SCENES` in `src/game/neighbours.js`), so the engine's row puts
+count: 2 }` (`NEIGHBOUR_SCENES` in `src/game/neighbours.ts`), so the engine's row puts
 pitch 1 at x -8 and pitch 2 at +8. `drawNeighbours` takes a style (`COURT_STYLE`): each
 court's mat, halves, baseline boxes and lines, its boards from the engine's own
 measurements (`BOARDS`), the far boards before its pieces and the near ones after. The
@@ -253,19 +253,19 @@ The pitches round the player's play real computer-against-computer matches, as s
 docs/notes/tournament.md). Nothing in them touches the player's match, its engine, its
 snapshot or its hashes.
 
-- **A second engine in a Web Worker.** `src/engine/neighbours-worker.js` is its own
+- **A second engine in a Web Worker.** `src/engine/neighbours-worker.ts` is its own
   esbuild entry, a same-origin hashed module (`/assets/neighbours-<hash>.js`, the
   pages' config `neighboursUrl`), started with `new Worker(url, { type: "module" })`.
   It loads wasmoon and the same Lua bundle and import shim as the page
   (`Engine.create` with `tune: null`: no `useTune`, no `setClient`) and sets
   `__kubbClock` to `performance.now`. Its messages are in
-  `src/engine/neighbours-host.js`: `open`, `advance`, `view`, `close`, each answered
+  `src/engine/neighbours-host.ts`: `open`, `advance`, `view`, `close`, each answered
   once, in order, with the engine's own JSON text. The site's CSP needed nothing new:
   `worker-src 'self'` lets the module in, and under the same policy the worker
   compiles wasmoon by `'wasm-unsafe-eval'` and fetches the VM and the bundle from
   `'self'` (`tests/site/site.test.mjs` pins it).
 - **When.** On entering a match, practice, replay or watch in the Tournament scene the
-  Game (`sceneryTick`, gated by `neighboursWanted` in `src/game/neighbours.js`) opens
+  Game (`sceneryTick`, gated by `neighboursWanted` in `src/game/neighbours.ts`) opens
   `neighbours.open({ seed: <the match's seed>, scene: "tournament" })`: the ring of 8
   round the pitch (`layout: "grid"`) in every window and view. The engine's `"row"` is
   never asked for: with the thrower's camera it puts every neighbour outside the aim
@@ -300,7 +300,7 @@ snapshot or its hashes.
   `riseOf`; drawing only, `itemsAt` stays the engine's model). The canopy stands between two columns beyond the grid’s far row (x 12, y 26).
 - **Pitch numbers.** A small ivory card rests just outside the far-right corner in Team A’s frame. The player’s pitch is 1 and each neighbour carries its engine ID plus one. The numbers stay with their pitches as the camera changes ends.
 - **Sounds** (the owner: "We should hear the sounds from the other pitches.";
-  `src/game/neighbour-sound.js`, `Field.takeCues`, `Game.neighbourSounds`,
+  `src/game/neighbour-sound.ts`, `Field.takeCues`, `Game.neighbourSounds`,
   `Sound.distant`). The game's own knock takes, cued on the match clock from each
   neighbour throw's recording, by its `hits` and `landing` (engine 0.16.0):
   each body struck knocks once, at its first contact's `t`; one that toppled at a share
@@ -321,7 +321,7 @@ snapshot or its hashes.
   (no field), in the embed (no sound), and for a quarter second either side of the
   player's own knock. Replays play sound, so their neighbours do too.
 - **The frame.** Each pitch is drawn at its `offset`, in the frame of whatever the Game
-  is drawing, decided in one place (`pitchFrameOf` in `src/game/neighbours.js`,
+  is drawing, decided in one place (`pitchFrameOf` in `src/game/neighbours.ts`,
   `Game.pitchFrame`): the raise and punishment screens are the defender's frame
   (`need.side`) in every view, the engine giving their poses that way
   (`Session:raiseInfo`, `punishInfo`) and the wide view leaving a need as it is;
@@ -337,7 +337,7 @@ snapshot or its hashes.
   view and the wide view, and checks the frame against the engine's own poses at each.
 - **Far detail.** A live piece is its long axis drawn as a thick stroke in the wood's
   colour over a thin ink one, with the USA set's head on a kubb and the crown on the
-  king (`posedPiece` in `src/render/tournament.js`): three strokes at most, no shadow,
+  king (`posedPiece` in `src/render/tournament.ts`): three strokes at most, no shadow,
   no faces, whatever way it lies or flies. A pitch whose middle is in front of the
   camera and wholly off the frame is not drawn. The engine's spacing stands (8 m across,
   12 m ahead).
@@ -359,7 +359,7 @@ snapshot or its hashes.
 ## Sounds
 
 A scene's sounds are part of it (the owner, 2026-12-01: "Unique sounds, like sets, is
-part of the plan"; `SCENE_SOUNDS` in `src/game/sound.js`). Every scene but two keeps the
+part of the plan"; `SCENE_SOUNDS` in `src/game/sound.ts`). Every scene but two keeps the
 wood: a recorded take at each piece's first touch and the king's C-G chord. The Court's
 knock is the duller thud of wood on its foam mat: the take low-passed at 650 Hz, slower
 and cut short in 0.11 s, a soft 96 Hz body under it, and the hall's early reflection
@@ -376,24 +376,24 @@ with prefers-reduced-motion Techno's keep their pitch: no glide and no dive.
 Techno rings where a piece strikes the floor, Beach puffs sand and Minnesota sprays snow,
 all from the engine's ground impacts (`setImpacts`, `timeline.impacts`), each started
 when playback reaches its `t` and aged by the throw's own clock (slow motion included):
-`src/render/impacts.js`. A ring grows to 0.22 m plus 0.17 m for each m/s the piece came
+`src/render/impacts.ts`. A ring grows to 0.22 m plus 0.17 m for each m/s the piece came
 down at (0.95 m at most) over 0.75 s, in its side's light (the king's own, a baton's
 cyan); none nearer the camera than 2.2 m. A puff is a small inked cloud, never more
 than 11 CSS px a disc on the screen.
 
 A fast-spinning kubb stays opaque at its current position. Four intermediate rotations
 soften its face details inside its outline, including during fast computer playback.
-A fast-tumbling baton or king keeps its four solid in-between poses under its own, faded (`spinAmount` and `Stage.observe` in `src/render/scenes.js`,
-`drawSpin` in `world.js`): from 30 degrees a frame about its long axis (a square section
+A fast-tumbling baton or king keeps its four solid in-between poses under its own, faded (`spinAmount` and `Stage.observe` in `src/render/scenes.ts`,
+`drawSpin` in `world.ts`): from 30 degrees a frame about its long axis (a square section
 repeats every quarter turn), fully at 50; end over end from 60 to 100.
 
 ## Adding a scene
 
-1. A file in `src/render/` with `make<Name>({ reduced })` returning the look (`night.js`
-   and `beach.js` are the models), its colours and skin in `palette.js`. The engine must
+1. A file in `src/render/` with `make<Name>({ reduced })` returning the look (`night.ts`
+   and `beach.ts` are the models), its colours and skin in `palette.ts`. The engine must
    list its id first (core/scenes).
-2. Its id in `MAKERS`, `SCENES` and `SCENE_NAMES` (`src/render/scenes.js`), and its ground
-   in `CARD_GROUNDS` (`src/site/art.mjs`).
+2. Its id in `MAKERS`, `SCENES` and `SCENE_NAMES` (`src/render/scenes.ts`), and its ground
+   in `CARD_GROUNDS` (`src/site/art.ts`).
 3. The tests: it draws and differs from the day, its type is 7:1 or better on its
    paper and its accent plates (`tests/render/scene-day.test.mjs`), and the day pin
    still holds.
@@ -470,7 +470,7 @@ When the running engine advertises `ground`, the game samples the pitch at
 2026-12-01: "The undulations and differences in the surface are much more meaningful
 than impacting of cubes or like depressions as a result of footsteps."). `ground()` is
 fetched when a match, practice, restore or replay is installed and drawn until the next
-of those (`GROUND_REPLACES` in `src/engine/index.js`); a throw, a replay's step back and
+of those (`GROUND_REPLACES` in `src/engine/index.ts`); a throw, a replay's step back and
 a rewind keep it. Nothing in the client draws, stores or transfers changing ground: no
 worn grass, craters, footprints or fine detail grids, and no `groundRevision` or
 `groundDelta`. Every pitch is flat (engine 1.11.0; `flat = true`, every height and
@@ -478,7 +478,7 @@ slope 0): Real Pitch is each surface's own contact and, on Park, Camping, the To
 Snow, Black & White and Mars, its patches of harder and softer ground (`hard`, `thick`),
 which give the ground its contours of tone on the plane (a flat pitch with no patches,
 the Court, Techno and Beach, has no mesh). Only Tournament grass adds regular mowing
-stripes to those contours. `src/render/terrain.js` reads only `hard` and `thick`: its
+stripes to those contours. `src/render/terrain.ts` reads only `hard` and `thick`: its
 contours lie on the plane z = 0, its `height` is 0 everywhere, and a tap's ground is the
 plane's (no height mesh, and no slope term in the tone). Beach is loose sand, the same everywhere: the sea and the
 wet strip past the far baseline are scenery. Snow's falling snow and the puffs and sprays
@@ -488,7 +488,7 @@ lie on the plane. Team B's view half-turns the fixed pitch by `(-x,
 wide view keeps Team A's frame.
 
 The Court's floor is a soft 25 mm foam mat (surface `foam`, shown as Foam): matte, laid in metre tiles whose seams show, with
-nothing on it that shines (`src/render/court.js`).
+nothing on it that shines (`src/render/court.ts`).
 Court paints the two halves teal and blue, with centre grouping bands, metre ticks,
 a 30 cm radius around the king and a marked throwing box behind each baseline.
 The six stakes come from the normal items. The four low boards and the five seeded

@@ -2,15 +2,15 @@
 // (games:replay, reports:replay, replay-fixture; docs/ENGINES.md): one
 // wasmoon engine per major.minor in vendor/ (tools/lua-bundle.mjs carriedEngines),
 // each made the first time it is asked for. The same registry as the browser's
-// (src/engine/registry.js).
+// (src/engine/registry.ts).
 //
 //   const engines = checkoutEngines();
 //   const { engine, own } = await engineForMatch(engines, "0.7");
 //       the match's own engine when the checkout carries it (own: true), else the
 //       newest (own: false; a match that names no engine is the newest's)
 //   await engineForMatch(engines, "0.7", { only: "0.8" })   that one, whatever the match
-import { Engine } from "../src/engine/index.js";
-import { makeRegistry, majorMinor } from "../src/engine/registry.js";
+import { Engine } from "../src/engine/index.ts";
+import { makeRegistry, majorMinor } from "../src/engine/registry.ts";
 import { bundleLua, carriedEngines, packagedEngines } from "./lua-bundle.mjs";
 
 // `modes`: also the engines the game modes play on (4.x), which the lists above leave out.

@@ -4,15 +4,15 @@
 // scene for the card; a code with no record is a 404 keyed on its status.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { findingApi } from "../../src/net/finding.js";
-import { PitchClient, PitchError } from "../../src/net/pitch-client.js";
+import { findingApi } from "../../src/net/finding.ts";
+import { PitchClient, PitchError } from "../../src/net/pitch-client.ts";
 import {
   pitchBody,
   makeError,
   START_PITCH,
   FADED_WORDS,
-} from "../../src/net/pitch.js";
-import { MAKE_WORDS } from "../../src/ui/make-pitch.js";
+} from "../../src/net/pitch.ts";
+import { MAKE_WORDS } from "../../src/ui/make-pitch.ts";
 
 const CODE = "abcdefghjkmn";
 

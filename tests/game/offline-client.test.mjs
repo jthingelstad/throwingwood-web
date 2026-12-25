@@ -1,4 +1,4 @@
-// The installed game plays offline (src/site/pwa.mjs, src/sw/service-worker.js,
+// The installed game plays offline (src/site/pwa.ts, src/sw/service-worker.js,
 // docs/CLIENT.md "Installed and offline"): once the launcher has been opened, the
 // service worker has the game's pages, client, engine and sounds, so with the network
 // gone practice, a match against the computer and watching it all start, a shared
@@ -48,7 +48,7 @@ test("the installed game: offline play, the pitch's message, a new build's cache
         timeout: 30000,
       },
     );
-    // one build's cache, beside the emotes' lasting one (src/net/preload.js)
+    // one build's cache, beside the emotes' lasting one (src/net/preload.ts)
     const first = await page.evaluate(async () =>
       (await caches.keys()).filter((k) => k.startsWith("kubb-")),
     );
@@ -324,8 +324,8 @@ test("same installed game discovers a new emote, sound and badge without a new w
     const fresh = await read();
     assert.deepEqual(fresh, [cat, index, badges]);
     const { readCatalog, readSoundIndex, marketOrder, pickerPages } =
-      await import("../../src/net/emotes.js");
-    const { readBadgeList } = await import("../../src/net/badge-list.js");
+      await import("../../src/net/emotes.ts");
+    const { readBadgeList } = await import("../../src/net/badge-list.ts");
     const catalog = readCatalog(fresh[0]);
     assert(marketOrder(catalog, {}).some((group) => group.ids.includes(id)));
     assert(pickerPages(catalog, mine)[0].includes(id));

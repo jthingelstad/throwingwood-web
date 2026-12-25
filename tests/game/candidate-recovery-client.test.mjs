@@ -3,7 +3,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { chromium } from "playwright";
-import { saveOf } from "../../src/game/solo-save.js";
+import { saveOf } from "../../src/game/solo-save.ts";
 import words from "../../src/game/game-words.json" with { type: "json" };
 import { serve, played, VIEWPORTS } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";

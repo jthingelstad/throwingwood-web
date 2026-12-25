@@ -1,10 +1,10 @@
-// The Badges board (src/ui/badges-board.js; 2.1.2, the design's Badges board): the model
+// The Badges board (src/ui/badges-board.ts; 2.1.2, the design's Badges board): the model
 // from the engine's list and the api's counts, the way to the next level ("12 of 20 to
 // Club"), the four newest, when a level came, and what each badge counts in words; the
-// moment's lead and ALSO CLOSER (src/ui/badge-moment.js).
+// moment's lead and ALSO CLOSER (src/ui/badge-moment.ts).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Engine } from "../../src/engine/index.js";
+import { Engine } from "../../src/engine/index.ts";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
 import {
   BADGE_UNITS,
@@ -13,13 +13,13 @@ import {
   newestBadges,
   progress,
   reachedOn,
-} from "../../src/ui/badges-board.js";
+} from "../../src/ui/badges-board.ts";
 import {
   MOMENT_TEXT,
   alsoCloser,
   ordinal,
   topChange,
-} from "../../src/ui/badge-moment.js";
+} from "../../src/ui/badge-moment.ts";
 
 let list = null;
 const badgeList = async () => {

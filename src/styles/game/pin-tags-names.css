@@ -1,4 +1,4 @@
-/* ---------- the PIN (src/ui/pin.js; 2.1.2, the Pin board) ---------- */
+/* ---------- the PIN (src/ui/pin.ts; 2.1.2, the Pin board) ---------- */
 
 /* arriving at a pitch with a PIN: over the page until the right PIN is taken */
 .pin-scrim {
@@ -101,7 +101,7 @@
     display: none;
   }
 }
-/* the PIN on the card that makes a pitch (src/ui/make-pitch.js) */
+/* the PIN on the card that makes a pitch (src/ui/make-pitch.ts) */
 .make-pitch .pin-optional {
   font-weight: 400;
   letter-spacing: 0;
@@ -210,7 +210,7 @@
   gap: 4px;
 }
 
-/* ---------- tags (3.0, src/ui/tag-line.js, src/ui/tag-page.js, src/ui/find-tag.js) ---------- */
+/* ---------- tags (3.0, src/ui/tag-line.ts, src/ui/tag-page.ts, src/ui/find-tag.ts) ---------- */
 
 /* a tag, small and quiet under its name, with COPY */
 .tag-line {
@@ -321,7 +321,7 @@
 .find-tag-said:empty {
   display: none;
 }
-/* ---------- a typed name (3.0, src/ui/typed-name.js): the box, what the engine says
+/* ---------- a typed name (3.0, src/ui/typed-name.ts): the box, what the engine says
    of it as it is typed, and the api's suggestions as chips. It spans the option's
    whole width, as the name row does. ---------- */
 .opt > .typed-name,
@@ -368,7 +368,7 @@
   display: none;
 }
 
-/* A picture beside a name where a player acts (3.0, src/ui/art.js faceImg): a card's
+/* A picture beside a name where a player acts (3.0, src/ui/art.ts faceImg): a card's
    avatar, a bot's (its level's ring), or a guest's grey mark. */
 .face {
   flex: none;
@@ -407,7 +407,7 @@
   align-items: center;
 }
 
-/* Share a pitch (src/ui/share-pitch.js, the Join board's "The owner shares") */
+/* Share a pitch (src/ui/share-pitch.ts, the Join board's "The owner shares") */
 .share-scrim {
   z-index: var(--layer-sheet);
 }
@@ -465,7 +465,7 @@
   display: none;
 }
 
-/* A dead link (src/ui/gone-pitch.js, the Join board's "A dead link") */
+/* A dead link (src/ui/gone-pitch.ts, the Join board's "A dead link") */
 .card.gone-card {
   display: grid;
   gap: 12px;

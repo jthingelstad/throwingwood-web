@@ -1,4 +1,4 @@
-// The room's engine through the web's wrappers (src/net/lobby.js, sync.js) with the
+// The room's engine through the web's wrappers (src/net/lobby.ts, sync.ts) with the
 // engines this checkout carries (docs/ENGINES.md "Engines 3.2 and 3.3 together": 3.3,
 // and 3.2 live beside it for the App Store's 3.2.0 apps). The
 // rules are kubb-engine's (pitch/engines.lua and its tests); what these pin is the web's
@@ -10,8 +10,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { Pitch } from "../../src/net/pitch.js";
-import { Engine } from "../../src/engine/index.js";
+import { Pitch } from "../../src/net/pitch.ts";
+import { Engine } from "../../src/engine/index.ts";
 import { bundleLua, carriedEngines } from "../../tools/lua-bundle.mjs";
 import {
   ENGINE,
@@ -36,11 +36,11 @@ import {
   setPitch,
   pitchOf,
   gameOptions,
-} from "../../src/net/lobby.js";
-import { decide, rider } from "../../src/net/sync.js";
-import { pitchFeatures } from "../../src/net/lobby.js";
-import { senderMay } from "../../src/net/seats.js";
-import { roomMinor } from "../../src/net/room-engine.js";
+} from "../../src/net/lobby.ts";
+import { decide, rider } from "../../src/net/sync.ts";
+import { pitchFeatures } from "../../src/net/lobby.ts";
+import { senderMay } from "../../src/net/seats.ts";
+import { roomMinor } from "../../src/net/room-engine.ts";
 
 const engines = carriedEngines();
 const newest = await Engine.create({ sources: bundleLua(engines[0].dir) });
@@ -393,7 +393,7 @@ test("a side's team name is the document's own key, kept by the engine's reducer
   assert.deepEqual(d3.teamNames, { A: "Wobbly Towers" });
   assert.deepEqual(lobbyOf(d3).teams.A, ["a"]);
   // a side of one plays under its player's name; the host puts the team's name on a
-  // side of several (src/net/pitch.js start)
+  // side of several (src/net/pitch.ts start)
   const lu = lineup(joinTeam(d3, "b", "A"), [
     member("a", { ...page, name: "Mighty Maple" }),
     member("b", { ...page, name: "Lucky Larch" }),
@@ -423,7 +423,7 @@ test("a host writes a game option through the engine negotiated for the lobby; t
   };
   const seen = (mock) => mock.mock.calls.map((c) => c.arguments[0]);
 
-  // The scene was chosen when the pitch was made (src/ui/make-pitch.js): the lobby
+  // The scene was chosen when the pitch was made (src/ui/make-pitch.ts): the lobby
   // cannot change it, and nothing is asked of the engine.
   calls.mock.resetCalls();
   await Pitch.prototype.setOption.call(host, "scene", "snow");

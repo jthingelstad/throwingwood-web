@@ -1,5 +1,5 @@
 // The day scene is pinned: without the address switch the pitch is drawn
-// exactly as before scenes existed (src/render/scenes.js). Every call
+// exactly as before scenes existed (src/render/scenes.ts). Every call
 // drawWorld makes on the canvas, with its arguments, is written down by a
 // recording context and hashed, for a spread of pictures: three surfaces, two
 // sets, a crowded field, a baton in the air, the aim's marks and the wide view.
@@ -10,15 +10,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
-import { drawWorld } from "../../src/render/world.js";
-import { makePark } from "../../src/render/park.js";
+import { drawWorld } from "../../src/render/world.ts";
+import { makePark } from "../../src/render/park.ts";
 import {
   sceneOf,
   sceneFromQuery,
   lookOf,
   Stage,
   SCENES,
-} from "../../src/render/scenes.js";
+} from "../../src/render/scenes.ts";
 
 // Re-pinned for a drill's landing spot and the throw drawn as dots (2026-12-20).
 const PINNED =
@@ -212,7 +212,7 @@ test("the address switch: ?scene=night, neon or day, nothing else", () => {
 });
 
 test("the controls' skin: the day's tokens are the palette's, and come back", async () => {
-  const P = await import("../../src/render/palette.js");
+  const P = await import("../../src/render/palette.ts");
   const before = JSON.stringify([P.UI, P.HUD, P.BURST, P.AIM]);
   assert.deepEqual(P.UI, { ink: P.INK, paper: P.PAPER, drop: P.INK });
   assert.equal(P.HUD.face, P.PAPER);
@@ -240,7 +240,7 @@ test("the night and the neon draw without failing, and differ from the day", () 
 
 // Every surface draws a match through one Stage: the scene id is all it is
 // given, and an id this client does not know is the day, drawn in the Park
-// (src/render/park.js): the pinned picture with Park's scenery round it.
+// (src/render/park.ts): the pinned picture with Park's scenery round it.
 function drawStaged(id, bare = false) {
   const all = [];
   const stage = new Stage({ reduced: false });
@@ -307,8 +307,8 @@ function contrast(a, b) {
 }
 
 test("a scene's type is 7:1 or better on its paper and on its accent plates", async () => {
-  const P = await import("../../src/render/palette.js");
-  const { MONO_SKIN } = await import("../../src/render/mono.js");
+  const P = await import("../../src/render/palette.ts");
+  const { MONO_SKIN } = await import("../../src/render/mono.ts");
   // Beach, Minnesota and Tournament keep the day's controls (no skin of their own)
   for (const id of ["beach", "minnesota", "tournament"])
     assert.equal(sceneOf(id).skin, null, id);
@@ -328,8 +328,8 @@ test("a scene's type is 7:1 or better on its paper and on its accent plates", as
   }
 });
 
-// The scenery round Park, Techno and Camping (src/render/park.js, arena.js,
-// woods.js) moves with the time (clouds, kite, birds, pylons, trails); under
+// The scenery round Park, Techno and Camping (src/render/park.ts, arena.ts,
+// woods.ts) moves with the time (clouds, kite, birds, pylons, trails); under
 // prefers-reduced-motion it stands still.
 // A level camera that shows the horizon, the sky and the far scenery.
 function drawLevel(look, time) {

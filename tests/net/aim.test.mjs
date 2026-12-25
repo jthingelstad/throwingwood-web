@@ -1,9 +1,9 @@
-// Aim on the wire (src/net/aim.js): the sender's rate and its release frame, and the
+// Aim on the wire (src/net/aim.ts): the sender's rate and its release frame, and the
 // watcher's maths: the clock offset, drawing 100 ms behind between samples, the arm's
 // short way round, never across a new throw, and an action held for its aim.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { AimBuffer, AimSender, aimTune, lerpAim } from "../../src/net/aim.js";
+import { AimBuffer, AimSender, aimTune, lerpAim } from "../../src/net/aim.ts";
 
 const aim = (seq, x, extra = {}) => ({
   seq,

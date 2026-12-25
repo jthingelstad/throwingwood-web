@@ -2,8 +2,8 @@
 // automatic raise, and another player's actions wait for it (docs/MODES.md "Each view").
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Game } from "../../src/game/game.js";
-import { newAutoRaise } from "../../src/game/auto-raise.js";
+import { Game } from "../../src/game/game.ts";
+import { newAutoRaise } from "../../src/game/auto-raise.ts";
 
 const held = (phase) => {
   const g = Object.create(Game.prototype);
@@ -45,7 +45,7 @@ test("another player's action waits, and goes on when the moment is over", () =>
 // A race (a mode's `pace: "race"`): your own throw flies at real speed and its wood
 // settles fast from a beat after the baton's first touch; anyone else's plays as in Kubb.
 test("a race's playback: real flight, fast settle, only for your own throw", async () => {
-  const { racePlayRate, tune } = await import("../../src/game/game.js");
+  const { racePlayRate, tune } = await import("../../src/game/game.ts");
   const p = (t) => ({ t, rec: { timeline: { firstContact: { t: 0.9 } } } });
   assert.equal(racePlayRate(p(0.5)), 1);
   assert.equal(racePlayRate(p(0.9 + tune.raceBeat - 0.01)), 1);

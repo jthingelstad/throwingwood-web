@@ -4,7 +4,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { chromium } from "playwright";
-import { makePitchCode } from "../../src/net/pitch-client.js";
+import { makePitchCode } from "../../src/net/pitch-client.ts";
 import { serve, VIEWPORTS, played, sit } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
 

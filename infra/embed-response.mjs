@@ -12,10 +12,7 @@
 // It also answers /handoff/ (the one page play.throwingwood.com frames, to take a
 // browser's saved settings from throwingwood.com once: src/site/handoff.mjs): the same
 // headers, with frame-ancestors the game's host alone.
-import {
-  embedSecurityPolicy,
-  handoffSecurityPolicy,
-} from "../src/site/csp.mjs";
+import { embedSecurityPolicy, handoffSecurityPolicy } from "../src/site/csp.ts";
 
 // The powerful browser features no page of the site uses, turned off for it and for
 // anything it frames (the security review of 2026-12-02). The game uses sound, the

@@ -13,10 +13,7 @@ import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import { contentType, cacheControl } from "./delivery-plan.mjs";
-import {
-  contentSecurityPolicy,
-  embedSecurityPolicy,
-} from "../src/site/csp.mjs";
+import { contentSecurityPolicy, embedSecurityPolicy } from "../src/site/csp.ts";
 
 // The viewer request function, run as CloudFront runs it.
 export async function loadViewerRequest() {

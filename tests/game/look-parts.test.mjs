@@ -1,21 +1,21 @@
-// The match screens' strip, steps and hint (src/game/look-parts.jsx, web 3.1.8) and the end
-// card's chips row (src/ui/end-chips.jsx), Preact components drawn into the small stand-in DOM (tests/ui/fake-dom.mjs) through the
-// bridge's element(), as src/game/hud.js uses them: the step now and the ones done,
+// The match screens' strip, steps and hint (src/game/look-parts.tsx, web 3.1.8) and the end
+// card's chips row (src/ui/end-chips.tsx), Preact components drawn into the small stand-in DOM (tests/ui/fake-dom.mjs) through the
+// bridge's element(), as src/game/hud.ts uses them: the step now and the ones done,
 // two rows in the rail, the hint's words and gold, hidden when they say nothing.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fakeDom } from "../ui/fake-dom.mjs";
 
 fakeDom();
-const { element } = await import("../../src/ui/preact/bridge.js");
-// a count (src/ui/motion.js) runs its frames at once here
-const { setFrames } = await import("../../src/ui/motion.js");
+const { element } = await import("../../src/ui/preact/bridge.ts");
+// a count (src/ui/motion.ts) runs its frames at once here
+const { setFrames } = await import("../../src/ui/motion.ts");
 let clock = 0;
 setFrames((step) => step((clock += 10_000)));
 const { LookSteps, LookHint, LookStrip, STEPS } =
-  await import("../../src/game/look-parts.jsx");
-const { Hud } = await import("../../src/game/hud.js");
-const { EndChips, matchPayment } = await import("../../src/ui/end-chips.jsx");
+  await import("../../src/game/look-parts.tsx");
+const { Hud } = await import("../../src/game/hud.ts");
+const { EndChips, matchPayment } = await import("../../src/ui/end-chips.tsx");
 
 test("the steps: the one now in gold, the ones before it done", () => {
   const v = element(LookSteps, { shown: true, now: "power" });

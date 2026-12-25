@@ -1,4 +1,4 @@
-// Speed Kubb's words on the page (src/modes/speed/words.js): how a race time is written
+// Speed Kubb's words on the page (src/modes/speed/words.ts): how a race time is written
 // and who is ahead, the two things a racer reads without looking away from the throw.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -9,8 +9,8 @@ import {
   keepBest,
   progressOf,
   standing,
-} from "../../src/modes/speed/words.js";
-import { bigTime } from "../../src/modes/speed/pages.js";
+} from "../../src/modes/speed/words.ts";
+import { bigTime } from "../../src/modes/speed/pages.ts";
 
 test("a race time reads like a stopwatch, tenths cut", () => {
   assert.equal(clock(0), "0.0");

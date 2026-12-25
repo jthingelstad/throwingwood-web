@@ -6,8 +6,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { flagFor } from "../../src/game/rulings.js";
-import { Engine } from "../../src/engine/index.js";
+import { flagFor } from "../../src/game/rulings.ts";
+import { Engine } from "../../src/engine/index.ts";
 import path from "node:path";
 import {
   bundleLua,
@@ -17,7 +17,7 @@ import {
 import { sync } from "../../tools/vendor.mjs";
 import { makeEngineRepo, makeVendorRoot } from "./engine-fixture.mjs";
 import { playGolden } from "./golden-play.mjs";
-import { clientLabel, LOCATION } from "../../src/net/sync.js";
+import { clientLabel, LOCATION } from "../../src/net/sync.ts";
 
 const read = (p) => fs.readFileSync(new URL(`../../${p}`, import.meta.url));
 const manifest = JSON.parse(read("vendor/engine/engine.json"));

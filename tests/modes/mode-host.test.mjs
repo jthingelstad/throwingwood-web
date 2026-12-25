@@ -6,8 +6,8 @@ import {
   MOMENT_MAX_MS,
   ModeHost,
   sceneMaker,
-} from "../../src/game/mode-host.js";
-import { hasMode, loadMode, modeIds, modesFor } from "../../src/modes/index.js";
+} from "../../src/game/mode-host.ts";
+import { hasMode, loadMode, modeIds, modesFor } from "../../src/modes/index.ts";
 
 // Just enough of a page for the host's own elements.
 class El {

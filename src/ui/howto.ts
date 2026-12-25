@@ -1,0 +1,335 @@
+// HOW TO THROW: the one throw (the timed backswing, src/game/timed.ts) in four short
+// steps: throw, power, release, aim if you like. Shown on the first visit and from the
+// menu; remembered once dismissed. The words follow the input: a finger, or a mouse
+// and keys.
+//
+// The picture is the game's own: the heads-up bar and the idle ghost of the gesture
+// (render/throw-hud.ts drawThrowGhost, ghostAt), drawn on a patch of the pitch's
+// green, with the player's bands and Throw side when the game has them. Each step
+// plays its part of the ghost's timeline (`ghostWindow`); the last plays it all. So
+// when the throw's display changes, this picture changes with it (Jamie, 2026-12-11:
+// "this dialog shows the OLD 1.x throwing controls"; a test holds the two together).
+import { phrase, sentence, wordTable } from "../game/translate.ts";
+import { keyNamed } from "../game/inputs.ts";
+import { h, button } from "./dom.ts";
+import { linearGeometry } from "../render/linear.ts";
+import {
+  drawThrowGhost,
+  ghostAt,
+  ghostTimes,
+  ghostTune,
+} from "../render/throw-hud.ts";
+import { GROUND } from "../render/palette.ts";
+import { descentFor, sweepFor } from "../game/timed.ts";
+import { prefs } from "../game/prefs.ts";
+import { nextControl } from "./cards.ts";
+
+export const STEPS = [
+  {
+    touch: wordTable(["Throw", "Tap THROW. The ring drops on its own."]),
+    mouse: wordTable([
+      "Throw",
+      "Click the bar or press Space. The ring drops on its own.",
+    ]),
+    part: "throw",
+  },
+  {
+    touch: wordTable([
+      "Power",
+      "Tap again in the stripes. Lower throws farther.",
+    ]),
+    mouse: wordTable([
+      "Power",
+      "Click or press Space in the stripes. Lower throws farther.",
+    ]),
+    part: "power",
+  },
+  {
+    touch: wordTable(["Release", "Tap again on the solid mark."]),
+    mouse: wordTable(["Release", "Click or press Space on the solid mark."]),
+    part: "tap",
+  },
+  {
+    touch: wordTable([
+      "Aim if you like",
+      "Tap or drag the pitch to aim. Tap or slide ARC and TILT. Two fingers step along your line. Or just throw.",
+    ]),
+    mouse: wordTable([
+      "Aim if you like",
+      "Click or drag the pitch to aim. Click or drag ARC and TILT. Scroll sideways to step along your line. Or just throw.",
+    ]),
+    part: "all",
+  },
+];
+
+// The bands the picture shows when the game has none yet (the Standard throw at about
+// 8 m): the game's own, from the last frame it drew, replace them (Game.throwBands).
+export const HOWTO_BANDS = {
+  powerLo: 100,
+  powerHi: 116,
+  releaseLo: 52,
+  releaseHi: 66,
+};
+
+// The part of the ghost's timeline (ghostAt) a step plays, in seconds: [from, to].
+// It plays that span, holds its last frame a moment, and starts again. sweep and descent
+// are the throw level's (Standard's descent when none is given).
+export function ghostWindow(part, st, sweep, descent) {
+  const T = ghostTimes(st, sweep, descent);
+  if (part === "throw") return [0, T.thrown + 0.35];
+  if (part === "power") return [ghostTune.in - 0.1, T.power + 0.15];
+  if (part === "tap")
+    // from just before the swing to the tap's ring: the knob at rest on the mark
+    // after it would hide the mark
+    return [T.power - 0.2, T.release + 0.45];
+  // the whole throw, to the tap's ring fading (the rest after it draws nothing)
+  return [0, T.release + ghostTune.after + 0.3];
+}
+export const FINGER_BESIDE = 36; // px: the fingertip outside the bar, on touch
+export const HOLD = 0.6; // s: the step's last frame, before it plays again
+
+// The ghost's time for a step `t` seconds after it opened.
+export function ghostTime(part, t, st, sweep, descent) {
+  const [a, b] = ghostWindow(part, st, sweep, descent);
+  if (part === "all") return a + (t % (b - a));
+  const u = t % (b - a + HOLD);
+  return Math.min(b, a + u);
+}
+
+// The game's bar, fitted to the picture: its rail (from the solid mark's top + 50
+// degrees to the stripes' foot + 20, as drawThrowHud draws it) fills the height,
+// toward the edge on the player's Throw side, its words toward the middle. On touch
+// the fingertip taps beside it, clear of it (a tap anywhere is POWER and RELEASE);
+// with a mouse it is on the ring, as the game's idle ghost draws it
+// (Game.drawGhostOn). { g, beside }
+export function howtoGeometry(
+  { width, height }: { width?: any; height?: any },
+  st,
+  side,
+  touch,
+) {
+  const right = side !== "left";
+  const pad = 14;
+  const upper = Math.min(180, st.releaseHi + 50);
+  const lower = Math.min(180, Math.max(st.powerHi, st.powerLo) + 20);
+  const scale = (height - 2 * pad) / (upper + lower);
+  const cx = right ? width - (touch ? 62 : 40) : touch ? 62 : 40;
+  const base = linearGeometry({ x: 0, y: 0, width: 72, height: 400 }, side);
+  return {
+    g: {
+      ...base,
+      chanX: base.chanX + (cx - base.cx),
+      cx,
+      y0: pad + upper * scale,
+      scale,
+    },
+    beside: touch ? (right ? 1 : -1) * FINGER_BESIDE : 0,
+  };
+}
+
+// The picture: the pitch's green with the game's heads-up bar and its ghost on it,
+// drawn by the game's own drawThrowGhost (render/throw-hud.ts). box: { width, height }
+// in css px; side: Throw side; bands: the player's (Game.throwBands); level: the Throw
+// setting, for the sweep and the descent.
+export function drawHowto(
+  ctx,
+  {
+    part,
+    t,
+    box,
+    side = "right",
+    touch = false,
+    bands = null,
+    level,
+    reduced,
+  }: {
+    part?: any;
+    t?: any;
+    box?: any;
+    side?: string;
+    touch?: boolean;
+    bands?: any;
+    level?: any;
+    reduced?: any;
+  },
+) {
+  const st = { ...HOWTO_BANDS, ...(bands ?? {}) };
+  const sweep = sweepFor(level);
+  const descent = descentFor(level);
+  const { width, height } = box;
+  ctx.clearRect(0, 0, width, height);
+  ctx.fillStyle = GROUND.grass.pitch;
+  ctx.beginPath();
+  ctx.roundRect(0, 0, width, height, 10);
+  ctx.fill();
+  const { g, beside } = howtoGeometry(box, st, side, touch);
+  if (reduced && part === "all") {
+    // The last step explains aiming. Show the target instead of another throw.
+    const x = width / 2;
+    const y = height / 2;
+    ctx.strokeStyle = "white";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(x, y, 48, 24, 0, 0, 2 * Math.PI);
+    ctx.moveTo(x - 16, y);
+    ctx.lineTo(x + 16, y);
+    ctx.moveTo(x, y - 12);
+    ctx.lineTo(x, y + 12);
+    ctx.stroke();
+    return;
+  }
+  const time = reduced
+    ? stillTime(part, st, sweep, descent)
+    : ghostTime(part, t, st, sweep, descent);
+  const f = ghostAt(time, st, sweep, { descent });
+  // the ghost's own fainter look is for over a match; here it is the picture
+  drawThrowGhost(ctx, g, st, f, { alpha: 1 / ghostTune.alpha, width, beside });
+}
+
+// The stills: THROW's press, the ring in the stripes, and the tap at the mark.
+function stillTime(part, st, sweep, descent) {
+  const T = ghostTimes(st, sweep, descent);
+  if (part === "throw") return T.thrown - 0.05;
+  if (part === "power") return T.power - 0.01;
+  return T.release - 0.01;
+}
+
+export function shouldShowHowto() {
+  return !prefs.get("howtoSeen", false);
+}
+
+export function showHowto(root, game = null, onDone = null) {
+  let i = 0;
+  let raf = 0;
+  // where the keyboard was, to go back to when the guide closes
+  const opener = document.activeElement as HTMLElement;
+  let t0 = performance.now();
+  // the bar at the side it is on (Settings, Throw side)
+  const side = game?.meterSide === "left" ? "left" : "right";
+  const touch = !!game?.coarse;
+  const reduced =
+    typeof matchMedia === "function" &&
+    matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const [cw, ch] = [240, 260];
+  const canvas = h("canvas.howto-dial.hud", {
+    width: cw,
+    height: ch,
+    "data-test": "howto-picture",
+  });
+  const title = h("h3.display");
+  const text = h("p", { class: "howto-instructions" });
+  const count = h("p.kicker");
+  const next = button(phrase("NEXT"), () => go(i + 1), "go", {
+    "data-default": true,
+    "data-test": "howto-next",
+    "data-step": "next",
+  });
+  const back = button(phrase("BACK"), () => go(i - 1), "", {
+    "data-step": "previous",
+  });
+  const card = h(
+    "div.card.howto",
+    {
+      "data-test": "howto",
+      role: "dialog",
+      "aria-modal": "true",
+      "aria-label": phrase("How to throw"),
+    },
+    h("h2.display", phrase("How to throw")),
+    h(
+      "div.howto-body",
+      canvas,
+      h(
+        "div",
+        count,
+        title,
+        text,
+        h("p.howto-buttons", { "aria-hidden": "true" }),
+      ),
+    ),
+    h(
+      "div.row.howto-row",
+      button(phrase("CLOSE"), () => done(), "quiet", {
+        "data-test": "howto-close",
+      }),
+      back,
+      next,
+    ),
+  );
+  const scrim = h("div.scrim.howto-scrim", card);
+  const quieted = [...root.children].filter((el) => !el.inert);
+  for (const el of quieted) el.inert = true;
+  root.append(scrim);
+  if (game) game.modal++;
+  const first = card.querySelector("[data-test=howto-close]");
+  scrim.addEventListener("keydown", (event) => {
+    if (!keyNamed("focus", event)) return;
+    const edge = event.shiftKey ? first : next;
+    if (document.activeElement !== edge) return;
+    event.preventDefault();
+    (event.shiftKey ? next : first).focus();
+  });
+
+  const dpr = Math.min(3, window.devicePixelRatio || 1);
+  canvas.width = cw * dpr;
+  canvas.height = ch * dpr;
+  const ctx = canvas.getContext("2d");
+  const frame = (now) => {
+    if (!reduced) raf = requestAnimationFrame(frame);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawHowto(ctx, {
+      part: STEPS[i].part,
+      t: (now - t0) / 1000,
+      box: { width: cw, height: ch },
+      side,
+      touch,
+      bands: game?.throwBands ?? null,
+      level: game?.activeThrowLevel,
+      reduced,
+    });
+  };
+  function go(n) {
+    i = Math.max(0, Math.min(STEPS.length - 1, n));
+    if (n >= STEPS.length) return done();
+    t0 = performance.now();
+    card.dataset.stepIndex = String(i);
+    count.textContent = sentence`${i + 1} OF ${STEPS.length}`;
+    const words = touch ? STEPS[i].touch : STEPS[i].mouse;
+    title.textContent = words[0];
+    text.textContent = words[1];
+    back.disabled = i === 0;
+    next.textContent = i === STEPS.length - 1 ? phrase("PLAY") : phrase("NEXT");
+    if (reduced) frame(t0);
+  }
+  function done() {
+    if (!scrim.isConnected) return;
+    cancelAnimationFrame(raf);
+    for (const el of quieted) el.inert = false;
+    scrim.remove();
+    prefs.set("howtoSeen", true);
+    if (game) game.modal = Math.max(0, game.modal - 1);
+    window.removeEventListener("keydown", esc);
+    onDone?.();
+    // the keyboard goes to a card the guide stood over, else back where it was,
+    // else (a first visit's match, whose hand-off is a cue with nothing to focus)
+    // to the throw's own control
+    requestAnimationFrame(() => {
+      const under = root.querySelector(".card-layer [data-default]");
+      const back =
+        opener && opener !== document.body && opener.isConnected
+          ? opener
+          : null;
+      const to = under ?? back;
+      if (to) to.focus({ preventScroll: true });
+      else nextControl(root);
+    });
+  }
+  const esc = (e) => {
+    if (keyNamed("back", e)) done();
+  };
+  window.addEventListener("keydown", esc);
+  go(0);
+  if (!reduced) raf = requestAnimationFrame(frame);
+  requestAnimationFrame(() => next.focus({ preventScroll: true }));
+  return done;
+}

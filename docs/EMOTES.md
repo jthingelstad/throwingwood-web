@@ -111,11 +111,11 @@ lists them; `art/emotes/README.md` "Emote sound standard" says how they are made
 
 (Jamie, 2026-12-15: "only kind of re-download when there's a change in art or a new emote
 added", with a progress bar on the loading screen.) Every game page but the embed runs the
-preload (`src/net/preload.js`) at start:
+preload (`src/net/preload.ts`) at start:
 
 - **The ready set**, about 15 MB the first time: the catalog, the sound index (while the
   game's sound is on), every still, every bubble, the button, the chip icons at the sizes
-  this screen draws (`chipFiles`, `src/ui/chip-art.js`), and the
+  this screen draws (`chipFiles`, `src/ui/chip-art.ts`), and the
   free eight's animations and sounds. Its progress, by bytes, goes out as the
   `kubb:preload` event (the latest on `window.__kubbPreload`); the opening
   (`public/js/opening.js`) draws it as a thin line under its words and holds its last
@@ -264,14 +264,14 @@ docs/MULTIPLAYER.md "What the iPhone app mirrors").
   dashed `CROWD · NAME` tag. A signed-in watcher has the button and the picker as a
   player has.
 - **Who watches**: in a match, a row of the connected watchers' faces under
-  the header, at its left (`src/ui/watchers-row.js`), on every screen, players' too; a tap
+  the header, at its left (`src/ui/watchers-row.ts`), on every screen, players' too; a tap
   on one opens that watcher's player card. It goes with the button while a card covers
   the pitch. A newer emote at the same place replaces the older.
   Each plays 2.5 seconds, once; with reduced motion the still shows instead.
 - The animations are large (about 1.6 MB each), so a client fetches one when it is first
   needed, shows its still at once and swaps in the animation when it has loaded, and keeps
   what it has fetched. It fetches ahead only the player's own quick eight.
-- Sound: "Sound" above (`src/game/emote-sound.js`).
+- Sound: "Sound" above (`src/game/emote-sound.ts`).
 - A replay plays the kept `emotes` from the replay answer (API.md "replay" adds `emotes`
   beside `replay`) at their place, `d` after action `s` has played, divided by the replay's
   speed and capped at 3 seconds, `/e/` embeds too, with no sender's name. The replay a
@@ -287,7 +287,7 @@ docs/MULTIPLAYER.md "What the iPhone app mirrors").
 A match against bots (the Backyard), practice and watching the computer have no pitch
 server, and they have the same button, picker and favorites
 (`GET /account/emotes`) for a signed-in player with emotes on
-(`src/game/local-emotes.js`). A guest has no button there either.
+(`src/game/local-emotes.ts`). A guest has no button there either.
 
 - An emote plays here only, with its sound by the same rules: at the near place when the
   player plays (solo and practice), with the crowd when they only watch.
@@ -295,7 +295,7 @@ server, and they have the same button, picker and favorites
   bots may answer (below, "Bots").
 - The REPLAY on a solo match's end card carries the match's emotes, kept as a pitch keeps
   them (`s`, `d` from this browser's clock, `by` `"A"` or `"w"`, at most 300, none after
-  the match is over). The match's record (`src/net/record.js`) and its share
+  the match is over). The match's record (`src/net/record.ts`) and its share
   (`POST /api/share`, sealed by the reel function, docs/CHECKS.md) do not: carrying them
   would need the api's record and share checks and the apps' contract to take an `emotes`
   field, and it would send them off the device.
@@ -320,8 +320,8 @@ behave alike:
   engine's delay (about half a second to a second once the throw has settled). Dropped
   if a throw is in flight by then or a card covers the pitch.
 - **Who sees them**: everyone while emotes are on, signed in or not (a guest sees emotes).
-  The Backyard (`src/game/local-emotes.js`) and a pitch with bot seats, such as a house
-  (`src/net/pitch-emotes.js` `botEmoteFrame`): there every client asks its own engine, the draws
+  The Backyard (`src/game/local-emotes.ts`) and a pitch with bot seats, such as a house
+  (`src/net/pitch-emotes.ts` `botEmoteFrame`): there every client asks its own engine, the draws
   agree, and nothing goes on the wire. A bot owns no chips: nothing is counted, tallied
   or kept by the pitch. The Backyard's end-card REPLAY keeps them (`by` the bot's side).
 

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { apiCall, usePublicModes } from "../../src/net/api.js";
+import { apiCall, usePublicModes } from "../../src/net/api.ts";
 
 test("only a 4.x account call to the site's own API announces public mode support", async (t) => {
   t.after(() => usePublicModes(false));

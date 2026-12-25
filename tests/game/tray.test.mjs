@@ -1,10 +1,10 @@
-// The tray's plates (src/game/tray.js; the 1.0 design, "Aim layout"): each
+// The tray's plates (src/game/tray.ts; the 1.0 design, "Aim layout"): each
 // plate's band and spoken name from the engine's aim, and its picture. The
 // plates in the page, opening one at a time and closing on Escape, are
 // plan-client.test.mjs's.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fractionOf, valueAt } from "../../src/game/plan-sliders.js";
+import { fractionOf, valueAt } from "../../src/game/plan-sliders.ts";
 import {
   PLATES,
   SLIDES,
@@ -13,7 +13,7 @@ import {
   slideTo,
   plateWords,
   platePicture,
-} from "../../src/game/tray.js";
+} from "../../src/game/tray.ts";
 
 const aim = (over = {}) => ({
   projectile: "baton",

@@ -1,18 +1,18 @@
 // A shared match checked move by move (engine 1.5.0; docs/MULTIPLAYER.md "Checked move
 // by move"): the web's doors to the engine's applyFrom, rebuild and togoSeal, and the
-// pitch's side of them (src/net/pitch.js): an action another member sent is refused
+// pitch's side of them (src/net/pitch.ts): an action another member sent is refused
 // for its sender or for a throw the dial cannot make, nothing changes, and the match is
 // out of step (one calm card, no resync); a head the pitch offers is verified against
 // the match made again from its log, never taken.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Engine, SLICE_MS } from "../../src/engine/index.js";
+import { Engine, SLICE_MS } from "../../src/engine/index.ts";
 import { engine as newest } from "./room-engine.mjs";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
-import { ENGINE, lineup, matchOptions, announce } from "../../src/net/lobby.js";
-import { Pitch } from "../../src/net/pitch.js";
-import { OUT_OF_STEP_WORDS } from "../../src/ui/out-of-step.js";
-import { randomSalt } from "../../src/game/game.js";
+import { ENGINE, lineup, matchOptions, announce } from "../../src/net/lobby.ts";
+import { Pitch } from "../../src/net/pitch.ts";
+import { OUT_OF_STEP_WORDS } from "../../src/ui/out-of-step.ts";
+import { randomSalt } from "../../src/game/game.ts";
 
 const victim = await Engine.create({ sources: bundleLua() });
 const me = announce([ENGINE]);
@@ -158,7 +158,7 @@ test("the strict door: a snapshot with a field the engine never writes is refuse
   victim.restoreChecked(after);
 });
 
-// ---------- the pitch's side (src/net/pitch.js), with a stand-in game and socket ----------
+// ---------- the pitch's side (src/net/pitch.ts), with a stand-in game and socket ----------
 
 function pitchOn({ host = "anna", you = "bo", log = null } = {}) {
   const p = Object.create(Pitch.prototype);

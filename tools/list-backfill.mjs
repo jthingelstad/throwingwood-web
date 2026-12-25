@@ -14,9 +14,9 @@
 // The pure part (backfillList) is tested in tests/api/list-backfill.test.mjs.
 import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { indexRow } from "../backend/api/pitch-list.mjs";
-import { listedMode } from "../backend/api/social.mjs";
-import { shownPitchName } from "../backend/pitch-shown.mjs";
+import { indexRow } from "../backend/api/pitch-list.ts";
+import { listedMode } from "../backend/api/social.ts";
+import { shownPitchName } from "../backend/pitch-shown.ts";
 
 // rows: an async iterable of the accounts table's pitch records. Answers the counts:
 // `listed` (written, or on a dry run would be), `skipped` (Invite only, a Quick Pitch,
@@ -80,7 +80,7 @@ async function main(argv) {
   const { STSClient, GetCallerIdentityCommand } =
     await import("@aws-sdk/client-sts");
   const { dynamoAccountsStore } =
-    await import("../backend/api/accounts-store.mjs");
+    await import("../backend/api/accounts-store.ts");
   const config = JSON.parse(await fs.readFile("infra/deployment.json", "utf8"));
   const settings = { region: config.region, maxAttempts: 5 };
   const identity = await new STSClient(settings).send(

@@ -1,16 +1,16 @@
-// A mode's game with another person (src/modes/pitch.js, lobby.js) and the client's side
-// of a mode's pitch (src/net/pitch-client.js; PROTOCOL.md section 4e).
+// A mode's game with another person (src/modes/pitch.ts, lobby.ts) and the client's side
+// of a mode's pitch (src/net/pitch-client.ts; PROTOCOL.md section 4e).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import "../net/room-engine.mjs";
 import { fakeDom } from "../ui/fake-dom.mjs";
-import { ModePitch, freeSide, pitchHref } from "../../src/modes/pitch.js";
-import { PitchClient } from "../../src/net/pitch-client.js";
-import { startRefused } from "../../src/net/pitch-lines.js";
-import { language } from "../../src/game/language.js";
-import { setProfile } from "../../src/game/profile.js";
-import { MOVE_AFTER } from "../../src/modes/other.js";
+import { ModePitch, freeSide, pitchHref } from "../../src/modes/pitch.ts";
+import { PitchClient } from "../../src/net/pitch-client.ts";
+import { startRefused } from "../../src/net/pitch-lines.ts";
+import { language } from "../../src/game/language.ts";
+import { setProfile } from "../../src/game/profile.ts";
+import { MOVE_AFTER } from "../../src/modes/other.ts";
 
 test("a code opens in its own mode, and Kubb's with none", () => {
   const here = { search: "?make=1&variant=one&nohowto=1" };

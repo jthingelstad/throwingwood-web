@@ -1,0 +1,83 @@
+// Anonymous counts for the first 4.1 hand on this installation. Read before
+// each write so a second tab sees a decision already made. Keep only the
+// milestones, never a player, pitch, throw, or time.
+import { counter } from "../net/counts.ts";
+import { prefs } from "./prefs.ts";
+
+export function handLearning(
+  store: any = prefs,
+  count: (...args: any[]) => any = (name) => counter().action(name),
+) {
+  let memory: Record<string, any> = {};
+  const read = () => store.get("handProgress", memory) ?? {};
+  const save = (changes) => {
+    memory = { ...read(), ...changes };
+    store.set("handProgress", memory);
+  };
+  const eligible = (game) =>
+    !counter().kid &&
+    game.hand4 &&
+    /^4\.1\./.test(game.engine?.version) &&
+    !game.observing &&
+    !game.driver;
+  return {
+    lesson(game, done) {
+      if (!eligible(game) || read().lesson) return;
+      save({ lesson: true });
+      count(done ? "hand_lesson_done" : "hand_lesson_skip");
+    },
+    released(game, action) {
+      if (
+        !eligible(game) ||
+        game.lesson ||
+        game.racing ||
+        game.need?.cpu ||
+        action?.type !== "throw" ||
+        action.cpu ||
+        action.scripted ||
+        action.how !== "baton"
+      )
+        return null;
+      const seen = read();
+      if (seen.hit || seen.throws >= 12) return null;
+      const ordinal = (Number.isInteger(seen.throws) ? seen.throws : 0) + 1;
+      save({ throws: ordinal });
+      if (ordinal === 1) count("hand_started");
+      return ordinal;
+    },
+    landed(ordinal, result) {
+      if (
+        counter().kid ||
+        !ordinal ||
+        !result?.legal ||
+        !(result.down > 0) ||
+        read().hit
+      )
+        return;
+      const bin = [1, 3, 6, 12].find((n) => ordinal <= n);
+      if (!bin) return;
+      save({ hit: true });
+      count("hand_hit_" + bin);
+    },
+    finished(game) {
+      if (
+        !eligible(game) ||
+        game.mode !== "match" ||
+        !game.localSide ||
+        read().finished
+      )
+        return;
+      save({ finished: true });
+      count("hand_game_finished");
+    },
+    levelChanged() {
+      count("hand_level_changed");
+    },
+    letDown(game) {
+      if (eligible(game) && !game.lesson && !game.racing)
+        count("hand_let_down");
+    },
+  };
+}
+
+export const learning = handLearning();

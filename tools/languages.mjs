@@ -13,9 +13,9 @@
 // a file, `check` names the lines, and `new` run again adds them, empty, to that file.
 import fs from "node:fs";
 import zlib from "node:zlib";
-import { phrases, sentences, extras } from "../src/game/catalog.js";
-import { messages } from "../src/game/messages.js";
-import { files, LANGUAGES } from "../src/languages/index.js";
+import { phrases, sentences, extras } from "../src/game/catalog.ts";
+import { messages } from "../src/game/messages.ts";
+import { files, LANGUAGES } from "../src/languages/index.ts";
 
 const fileOf = (code) => `src/languages/${code}.json`;
 const isName = (id) => /^language\.[a-z]{2}$/.test(id);
@@ -99,7 +99,7 @@ export function problems(code, words, lines = english()) {
   return out;
 }
 
-// The languages with a file of words that no player can choose yet (src/languages/index.js).
+// The languages with a file of words that no player can choose yet (src/languages/index.ts).
 export const draftCodes = (names = fs.readdirSync("src/languages")) =>
   names
     .flatMap((f) => f.match(/^([a-z]{2})\.json$/)?.[1] ?? [])

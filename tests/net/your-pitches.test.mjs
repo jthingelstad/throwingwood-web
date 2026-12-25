@@ -3,20 +3,20 @@
 // tests/game/finding-client.test.mjs.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FIND_WORDS, cardOf, dayWords } from "../../src/net/finding.js";
+import { FIND_WORDS, cardOf, dayWords } from "../../src/net/finding.ts";
 import {
   PITCH_CARD_TEXT,
   pitchFacts,
   pitchLine,
-} from "../../src/ui/pitch-card.js";
+} from "../../src/ui/pitch-card.ts";
 import {
   YOU_TEXT,
   agoWords,
   groupPitches,
   profileLine,
   yourLine,
-} from "../../src/ui/you.js";
-import { gotItOn } from "../../src/ui/badges-board.js";
+} from "../../src/ui/you.ts";
+import { gotItOn } from "../../src/ui/badges-board.ts";
 
 const NOW = new Date(2026, 11, 10, 20, 0).getTime();
 const DAY = 86400000;

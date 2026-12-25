@@ -1,4 +1,4 @@
-// The embed, /e/<code> (src/embed/embed.js), in a real browser inside an iframe on
+// The embed, /e/<code> (src/embed/embed.ts), in a real browser inside an iframe on
 // a page of another origin: a kept replay plays read only, without sound, with the
 // score sheet closed, while at least half of it is in view; a match in play, a
 // waiting pitch and a pitch with nothing to show are quiet cards. The pages
@@ -11,7 +11,7 @@ import http from "node:http";
 import { chromium } from "playwright";
 import { serve } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
-import { injectPreview, pitchState } from "../../backend/pages/pitch.mjs";
+import { injectPreview, pitchState } from "../../backend/pages/pitch.ts";
 
 let available = false;
 try {
@@ -39,11 +39,11 @@ const CODES = {
   over: "vvvvvvvv", // finished, its replay not kept
   none: "nnnnnnnn",
 };
-// The pitch's records as the pages function reads them (backend/pages/pitch.mjs
+// The pitch's records as the pages function reads them (backend/pages/pitch.ts
 // readPitch): the state of its latest match and the kept replay of the last finished one.
 const M = 1_763_700_000_000;
 const R = JSON.parse(REPLAY);
-// ended a minute ago, inside the replay window (src/replay/window.js)
+// ended a minute ago, inside the replay window (src/replay/window.ts)
 const KEPT = {
   v: Date.now() - 60_000,
   made: M,
@@ -87,7 +87,7 @@ before(async () => {
   await new Promise((r) => hostServer.listen(0, "127.0.0.1", r));
   embedder = `http://127.0.0.1:${hostServer.address().port}/`;
   // the kept replay in the api's store as the pitch's pushes leave it: the final
-  // snapshot and the kept half (backend/api/memory-store.mjs putFinal, putKept)
+  // snapshot and the kept half (backend/api/memory-store.ts putFinal, putKept)
   const { snap, ...half } = R;
   const exp = Math.floor(Date.now() / 1000) + 3600;
   for (const code of [CODES.replay, CODES.rematch, CODES.older]) {
@@ -208,7 +208,7 @@ browserTest(
   },
 );
 
-// /e/<code>#<n> (src/replay/games.js): that game of the pitch, whatever the pitch's
+// /e/<code>#<n> (src/replay/games.ts): that game of the pitch, whatever the pitch's
 // latest match is, and its link names the game; a game with no replay is quiet.
 browserTest("one game of a pitch plays by its number", async () => {
   const one = await host(CODES.older, { hash: `#${R.n}` });

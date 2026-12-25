@@ -1,7 +1,7 @@
 // Two players and an observer on one pitch, in three real browsers, against the pitch
 // server run on this machine (docs/MULTIPLAYER.md): they complete a turn in step, and
 // the observer's picture of the thrower's dial moves between the aim samples the pitch
-// relays (src/net/aim.js), not only on them.
+// relays (src/net/aim.ts), not only on them.
 //
 // The pitch server is tools/pitch-dev.mjs (the pitch core in Node) unless
 // KUBB_E2E_PITCH and KUBB_E2E_API name another, such as `wrangler dev` from
@@ -22,7 +22,7 @@ import {
   sit,
 } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
-import { makePitchCode } from "../../src/net/pitch-client.js";
+import { makePitchCode } from "../../src/net/pitch-client.ts";
 
 let available = false;
 try {

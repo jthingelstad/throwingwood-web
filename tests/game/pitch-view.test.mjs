@@ -1,4 +1,4 @@
-// The whole pitch in the thrower's view (src/game/pitch-view.js): for every shape of
+// The whole pitch in the thrower's view (src/game/pitch-view.ts): for every shape of
 // canvas the page is played on, the whole pitch and the far kubbs' tops are on the
 // canvas, the far baseline is under the header's band, the horizon is in view, and the
 // camera depends on the canvas alone.
@@ -10,8 +10,8 @@ import {
   pitchCamera,
   standsInFor,
   tune,
-} from "../../src/game/pitch-view.js";
-import { projectView, unprojectView } from "../../src/render/camera.js";
+} from "../../src/game/pitch-view.ts";
+import { projectView, unprojectView } from "../../src/render/camera.ts";
 
 const CANVASES = {
   laptop: [1440, 900],

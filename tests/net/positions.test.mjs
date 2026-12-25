@@ -1,4 +1,4 @@
-// The positions a match on one device keeps and sends (src/net/positions.js, API.md
+// The positions a match on one device keeps and sends (src/net/positions.ts, API.md
 // "game", "positions"): few enough whatever its length, packed small, and read back to the
 // letter or not at all.
 import assert from "node:assert/strict";
@@ -9,7 +9,7 @@ import {
   packPositions,
   positionsOfTrail,
   unpackPositions,
-} from "../../src/net/positions.js";
+} from "../../src/net/positions.ts";
 
 const start = JSON.stringify({ opts: { teams: "Brave Birch".repeat(50) } });
 const at = (i) =>

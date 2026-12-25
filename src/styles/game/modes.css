@@ -30,12 +30,12 @@
 #ui[data-variant-turns="off"] .strip-label {
   display: none;
 }
-/* a mode's rules opened from the home, with no game under them (src/modes/how.js) */
+/* a mode's rules opened from the home, with no game under them (src/modes/how.ts) */
 .mode-layer-page {
   z-index: var(--layer-sheet);
 }
 
-/* ---------- a mode's rules (src/modes/rules-page.js) ----------
+/* ---------- a mode's rules (src/modes/rules-page.ts) ----------
    The same page in every mode: the game's name on wood, the rules on paper, the button at
    the foot. The whole screen on a phone, a card of its own height where there is room. */
 .rules-scrim {
@@ -124,7 +124,7 @@
   }
 }
 
-/* ---------- the home's game modes (src/ui/look/modes.jsx; docs/MODES.md "Home") ----------
+/* ---------- the home's game modes (src/ui/look/modes.tsx; docs/MODES.md "Home") ----------
    The picked mode's picture floats over the scene, see-through, with an arrow either side
    and nothing round it: no box, no neighbours. */
 .lk-modes {
@@ -298,7 +298,7 @@
   }
 }
 
-/* The picked mode's picture behind the home (src/ui/look/scenery.js), quieter than what
+/* The picked mode's picture behind the home (src/ui/look/scenery.ts), quieter than what
    stands on it: the picture and the colour it fades into are dimmed, never the hero or the
    controls. Every number of it is here. */
 .lk-scenery {
@@ -657,7 +657,7 @@ button.lk-tile {
   }
 }
 
-/* what is picked before a game (src/modes/options.js): on the card before one against the
+/* what is picked before a game (src/modes/options.ts): on the card before one against the
    computer, and on a pitch while its host waits */
 .mode-option {
   display: flex;
@@ -713,7 +713,7 @@ button.lk-tile {
   font-weight: 700;
 }
 
-/* a mode's pitch between games (src/modes/lobby.js) */
+/* a mode's pitch between games (src/modes/lobby.ts) */
 .mode-places {
   display: grid;
   gap: 8px;
@@ -754,11 +754,11 @@ button.lk-tile {
   margin-inline: -3px 14px; /* (its border, which is not seen) */
 }
 
-/* Play something else (src/modes/other.js), over a mode's end too */
+/* Play something else (src/modes/other.ts), over a mode's end too */
 .other-scrim {
   z-index: var(--layer-sheet);
 }
-/* what a game paid (src/modes/paid.js): a pale card on any mode's page */
+/* what a game paid (src/modes/paid.ts): a pale card on any mode's page */
 .mode-layer .end-chips {
   align-self: center;
   max-width: 320px;
@@ -798,7 +798,7 @@ button.lk-tile {
   font-weight: 400;
 }
 
-/* ---------- a mode's choice of games at Home (src/modes/solo.js gamesCard) ----------
+/* ---------- a mode's choice of games at Home (src/modes/solo.ts gamesCard) ----------
    Its own backdrop (nothing of the page behind shows through), one card: each game a big
    button with its line under it, the first the default; a game played against several
    computers has their level beside it. */

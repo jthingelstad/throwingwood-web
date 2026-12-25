@@ -1,5 +1,5 @@
 /* ---------- the game's home: Pick a pitch (play.throwingwood.com/; 3.0 polish) ----------
-   src/site/landing.mjs homeScreen draws it, src/ui/pick-pitch.js fills the list. One
+   src/site/landing.ts homeScreen draws it, src/ui/pick-pitch.ts fills the list. One
    paper column: the title with your face, the one field with NEW PITCH and the gear, the filters as
    one scrolling row, the Backyard first, then the api's pitches, SHOW 20 MORE, and at
    the foot YOUR GAMES and the version. No match plays behind it; only the screen and
@@ -300,7 +300,7 @@ body.home
   border: 2px solid var(--ink);
   border-radius: 6px;
 }
-/* A scene's picture (src/ui/scene-picture.js), the same on every screen: the scene's
+/* A scene's picture (src/ui/scene-picture.ts), the same on every screen: the scene's
    postcard once drawn, its sky over its ground until then */
 .scene-pic {
   display: block;
@@ -371,7 +371,7 @@ body.home
   line-height: 1.35;
   color: var(--ink);
 }
-/* a wide screen's card says more (src/ui/pick-pitch.js rowEl); a phone's row does not */
+/* a wide screen's card says more (src/ui/pick-pitch.ts rowEl); a phone's row does not */
 .pick-row-facts,
 .pick-badge {
   display: none;
@@ -478,8 +478,8 @@ body.home
   margin: 0;
   font-size: 14px;
 }
-/* Your games (#games, src/ui/your-games.js, the Games board): over the list while the
-   address is #games (src/main.js sets .games-open, pushed: src/ui/push.js) */
+/* Your games (#games, src/ui/your-games.ts, the Games board): over the list while the
+   address is #games (src/main.ts sets .games-open, pushed: src/ui/push.ts) */
 .pick .home-games {
   display: none;
 }
@@ -729,7 +729,7 @@ button.games-pitch {
   margin-left: 6px;
 }
 
-/* ---------- the Backyard (3.0 polish; src/ui/backyard.js) ----------
+/* ---------- the Backyard (3.0 polish; src/ui/backyard.ts) ----------
    Your own pitch's set-up as one lk card over the scene it will be played in (the
    MSetup board, web 3.1.8): BACK, the scene with CHANGE SCENE, Team A (marigold) and
    Team B (violet) as boxes of seat rows, SIDES, the "This game" line, and PLAY, the one
@@ -1091,13 +1091,13 @@ button.games-pitch {
   text-align: center;
 }
 
-/* Your profile's Settings section (src/ui/settings.js, signed in with a profile) */
+/* Your profile's Settings section (src/ui/settings.ts, signed in with a profile) */
 .card .settings-heading {
   margin: 4px 0 2px;
   font-size: 26px;
 }
 
-/* A pitch's games (src/ui/games-list.js): each with WATCH and SHARE */
+/* A pitch's games (src/ui/games-list.ts): each with WATCH and SHARE */
 .pitch-games {
   margin-top: 12px;
 }
@@ -1118,7 +1118,7 @@ button.games-pitch {
   flex: 1 1 12em;
 }
 
-/* Accounts (src/ui/account.js, src/ui/signin.js; shown only while accounts are on):
+/* Accounts (src/ui/account.ts, src/ui/signin.ts; shown only while accounts are on):
    the sign-in sheet, the player card editor and Settings' Account rows */
 .account-card .account-label {
   display: block;
@@ -1214,7 +1214,7 @@ button.games-pitch {
   text-align: left;
 }
 
-/* The badge moment (src/ui/badge-moment.js, docs/CLIENT.md "Badges"): over the
+/* The badge moment (src/ui/badge-moment.ts, docs/CLIENT.md "Badges"): over the
    winner card, each player's card turning over in turn */
 .badge-moment {
   position: absolute;
@@ -1268,7 +1268,7 @@ button.games-pitch {
 .badge-faded {
   opacity: 0.5;
 }
-/* the avatars are round and carry their own ring (src/ui/art.js) */
+/* the avatars are round and carry their own ring (src/ui/art.ts) */
 .badge-king,
 .account-king {
   border-radius: 50%;
@@ -1292,7 +1292,7 @@ button.games-pitch {
   align-items: center;
   gap: 10px;
 }
-/* a badge's icon at its level, round with its ring (src/ui/art.js) */
+/* a badge's icon at its level, round with its ring (src/ui/art.ts) */
 .badge-icon {
   flex: none;
   width: 52px;
@@ -1312,7 +1312,7 @@ button.games-pitch {
   text-align: center;
   color: var(--muted);
 }
-/* the States board's lines on Playing now (2.1.2, src/ui/playing-now.js) */
+/* the States board's lines on Playing now (2.1.2, src/ui/playing-now.ts) */
 .find-status {
   display: flex;
   align-items: center;
@@ -1328,7 +1328,7 @@ button.games-pitch {
 .playing-now.find-stale .find-section {
   opacity: 0.5;
 }
-/* Scene first (2.1.2, src/ui/scene-tiles.js): the picker's three labelled rows and the
+/* Scene first (2.1.2, src/ui/scene-tiles.ts): the picker's three labelled rows and the
    picked scene's line; the scene plate (the solo card, the lobby, practice's MENU) */
 .scene-groups {
   display: grid;
@@ -1401,7 +1401,7 @@ button.games-pitch {
 .scene-scrim {
   z-index: var(--layer-sheet);
 }
-/* Making a pitch (2.1.2, src/ui/make-pitch.js): the scene picker's card, then who can
+/* Making a pitch (2.1.2, src/ui/make-pitch.ts): the scene picker's card, then who can
    find it, then the PIN, one step under the other */
 .make-pitch {
   width: min(640px, 100%);
@@ -1513,7 +1513,7 @@ button.games-pitch {
   color: var(--muted);
   font-size: 14px;
 }
-/* Arriving (the 3.0 polish's Join board, src/ui/welcome.js): BACK, the pitch first,
+/* Arriving (the 3.0 polish's Join board, src/ui/welcome.ts): BACK, the pitch first,
    "Jump in as a guest?", the picked name, PLAY AS GUEST and SIGN IN; Join with a code */
 .card.welcome {
   display: grid;
@@ -1618,7 +1618,7 @@ button.games-pitch {
 .join-scrim {
   z-index: var(--layer-sheet);
 }
-/* The Badges board (2.1.2, src/ui/badges-board.js): a coin, its pips, the way to the next
+/* The Badges board (2.1.2, src/ui/badges-board.ts): a coin, its pips, the way to the next
    level; the Badges sheet, one badge, the profile's BADGES row and the moment's lead */
 .coin {
   display: inline-block;
@@ -1889,7 +1889,7 @@ button.games-pitch {
   align-items: center;
   gap: 8px;
 }
-/* Another player (2.1.2, src/ui/player-sheet.js, the Player board): a name is a button;
+/* Another player (2.1.2, src/ui/player-sheet.ts, the Player board): a name is a button;
    a sheet from the bottom over the game, and their whole profile */
 .name-btn {
   padding: 0;

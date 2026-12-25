@@ -13,7 +13,7 @@ import {
   lobbyOf,
   pruneTeams,
   setOptions,
-} from "../../src/net/lobby.js";
+} from "../../src/net/lobby.ts";
 import { freshLobby } from "../../backend/pitch-server/core.mjs";
 
 const A1 = "anna-member-0001";

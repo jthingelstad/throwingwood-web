@@ -6,7 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { pitchUrl } from "../../tools/build.mjs";
-import * as site from "../../src/site/site.mjs";
+import * as site from "../../src/site/site.ts";
 import { assertLocal, assertLocalPath } from "./browser.mjs";
 
 const { PITCH_URL, LOCAL_PITCH_URL } = site;

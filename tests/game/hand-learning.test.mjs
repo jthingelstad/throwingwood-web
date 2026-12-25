@@ -1,7 +1,7 @@
-import { counter } from "../../src/net/counts.js";
+import { counter } from "../../src/net/counts.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { handLearning } from "../../src/game/hand-learning.js";
+import { handLearning } from "../../src/game/hand-learning.ts";
 
 const game = {
   engine: { version: "4.1.3" },

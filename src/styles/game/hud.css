@@ -3,11 +3,11 @@
 #ui .hud {
   pointer-events: none;
 }
-/* The score strip (the new look, web 3.1.8; the GScore board, src/game/hud.js):
+/* The score strip (the new look, web 3.1.8; the GScore board, src/game/hud.ts):
    one paper plate with your face, your name and the kubbs standing in your half as
    pips, "vs", the other side's, then MENU round beside it, and under them the
    label: the status pill and the turn's line with the thrower's name, light on
-   ink. Its box is the layout's (layout.js headerBox: --head-x, --head-y,
+   ink. Its box is the layout's (layout.ts headerBox: --head-x, --head-y,
    --rail-w): across the top upright, beside the minimap on a wide screen. */
 .hud-rail {
   position: absolute;
@@ -245,7 +245,7 @@
   flex: none;
   max-width: calc(var(--rail-w, 320px) - 100px);
 }
-/* words too long for one line beside any name (hud.js) run on from it, face, name and
+/* words too long for one line beside any name (hud.ts) run on from it, face, name and
    turn as one text, and the name keeps up to two fifths of the rail: cut to what one line
    left, "Maple Fox" was "M..." beside two */
 .strip-pill.wraps:not([hidden]) {
@@ -347,7 +347,7 @@
   min-width: min-content;
   justify-content: flex-start;
 }
-/* a narrow verdict box (beside the tray upright, layout.js verdictCompactW): the flag
+/* a narrow verdict box (beside the tray upright, layout.ts verdictCompactW): the flag
    26 px, an off word 15 px and the on-target chips 12 px, so the verdict keeps to two
    rows of chips over the target */
 .verdict-compact .flag {
@@ -376,7 +376,7 @@
   line-height: 1.05;
   letter-spacing: 0.02em;
 }
-/* the king toppled (web 3.1.29, src/game/king-moment.js): KING! over the pitch for a
+/* the king toppled (web 3.1.29, src/game/king-moment.ts): KING! over the pitch for a
    second, a flag in the display face but larger; it pops in and fades out at the end.
    Reduce Motion (.still, and the media query): it simply shows */
 .king-word {
@@ -510,7 +510,7 @@
 }
 
 /* The throw tray and the rail's parts (the new look, web 3.1.8; the GTray, MReady
-   and WPower boards; hud.js updateLook, layout.js barParts and railParts). Their
+   and WPower boards; hud.ts updateLook, layout.ts barParts and railParts). Their
    dark ground is the canvas's (Game.drawLookBack). The hint: one or two words,
    paper, gold while the throw is under way. The steps: THROW, POWER, RELEASE as
    numbered chips, the one now gold, the ones done ticked. The emote button sits
@@ -539,7 +539,7 @@
   background: var(--marigold);
   color: #16130f;
 }
-/* the hint is a button (look-parts.jsx LookHint): no border or margin of its own */
+/* the hint is a button (look-parts.tsx LookHint): no border or margin of its own */
 button.look-hint {
   margin: 0;
   border: 0;
@@ -693,7 +693,7 @@ html.look-on #ui:has(> .tray:not([hidden])) > .emote-bar {
   --look-hint-edge: none;
 }
 
-/* stand-ins over the canvas's prompt, meter and minimap (hud.js proxies): a
+/* stand-ins over the canvas's prompt, meter and minimap (hud.ts proxies): a
    place for the keyboard's focus ring and a screen reader's words, never a
    press */
 .meter-proxy {
@@ -705,7 +705,7 @@ html.look-on #ui:has(> .tray:not([hidden])) > .emote-bar {
   pointer-events: none;
 }
 
-/* The plates (src/game/tray.js, layout.js plateRow, hud.js place; the new look's
+/* The plates (src/game/tray.ts, layout.ts plateRow, hud.ts place; the new look's
    GTray board): ARC and TILT (or SPIN) as small boxes in a row, in the throw tray
    at a tall screen's foot or at the rail's, each its word over its value, light on
    the dark ground. A tap opens one (data-open): it grows up from its place into
@@ -785,7 +785,7 @@ html.look-on #ui:has(> .tray:not([hidden])) > .emote-bar {
 .plate-side:not([data-open]) .plate-value.compact {
   font-size: 16px;
 }
-/* ARC and TILT (SPIN) slide as well as open (tray.js bindSlide): the press is the
+/* ARC and TILT (SPIN) slide as well as open (tray.ts bindSlide): the press is the
    tray's, never the page's, and two small arrows on the closed plate's edges say
    which way it slides (up and down for ARC, across for TILT and SPIN) */
 .plate-arc .plate-toggle,
@@ -916,7 +916,7 @@ html.look-on #ui:has(> .tray:not([hidden])) > .emote-bar {
   min-height: 0;
 }
 
-/* STAND: the throwing line from above (src/game/stand-pad.js). The run is
+/* STAND: the throwing line from above (src/game/stand-pad.ts). The run is
    the ground it shows: --line and --limit are the line's and the forward
    limit's places down it (0 the top, toward the target), --fx and --fy
    the thrower's. The ground the rules allow is light, the rest shaded; the
@@ -989,7 +989,7 @@ html.look-on #ui:has(> .tray:not([hidden])) > .emote-bar {
   transform: scale(1.25);
 }
 
-/* What the held slider does (hud.js showCaption): a paper line above the
+/* What the held slider does (hud.ts showCaption): a paper line above the
    plan, where the finger on a slider is not, shown while a slider is held
    and through the side view's peek after. In the HUD's capitals, never
    italic. While TILT is held a small baton beside it leans by the tilt
@@ -1027,7 +1027,7 @@ html.look-on #ui:has(> .tray:not([hidden])) > .emote-bar {
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
-/* the throw's coach (src/game/coach.js), just over the meter's prompt:
+/* the throw's coach (src/game/coach.ts), just over the meter's prompt:
    words only, never a control, so a press goes through to the pitch */
 .coach {
   position: absolute;
@@ -1262,7 +1262,7 @@ html.look-on #ui:has(> .tray:not([hidden])) > .emote-bar {
   margin-top: -6px;
   border-left-color: var(--ink);
 }
-/* engine 0.16's drive: the track under the knee (plan-sliders.js driveZone),
+/* engine 0.16's drive: the track under the knee (plan-sliders.ts driveZone),
    tinted across the run and named DRIVE up its lane side, its top the knee's
    heavy mark; none where the floor is the knee */
 .slider.vertical .slider-drive {
@@ -1410,7 +1410,7 @@ html.look-on #ui:has(> .tray:not([hidden])) > .emote-bar {
   top: calc(var(--safe-top) + 10px);
 }
 /* a phone on its side: the strip reaches over SKIP's corner, so SKIP (and the
-   computer's bar) stands under the strip's right end (layout.js skipPlace) */
+   computer's bar) stands under the strip's right end (layout.ts skipPlace) */
 .skip-under .skip-btn {
   /* and under the strip's own lines (whose turn, WATCH), however many they are */
   top: max(
@@ -1443,7 +1443,7 @@ html.look-on #ui:has(> .tray:not([hidden])) > .emote-bar {
   gap: 8px;
 }
 /* a wide screen whose strip's row is too short beside the rail (a phone on its side):
-   the row under the strip, at its left (layout.js cornerRow) */
+   the row under the strip, at its left (layout.ts cornerRow) */
 .corner-under .tray {
   top: var(--corner-y);
   left: var(--corner-x);

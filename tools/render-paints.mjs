@@ -2,10 +2,10 @@
 // tables, and each site build checks them against the newest carried engine's look.
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
-import { Engine } from "../src/engine/index.js";
+import { Engine } from "../src/engine/index.ts";
 import { bundleLua } from "./lua-bundle.mjs";
 import { madeLook } from "./look.mjs";
-import { paintedSets, scenePaints } from "../src/render/look.js";
+import { paintedSets, scenePaints } from "../src/render/look.ts";
 
 const render = new URL("../src/render/", import.meta.url);
 

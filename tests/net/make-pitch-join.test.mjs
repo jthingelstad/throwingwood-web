@@ -1,10 +1,10 @@
-// Signing in on the making card (3.0, src/ui/make-pitch.js): the pitch knows a member's
+// Signing in on the making card (3.0, src/ui/make-pitch.ts): the pitch knows a member's
 // account only from its join, so the card token is asked again and the pitch joined
 // again with it (Pitch.joinSignedIn), and the card comes back once the pitch is open.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { engine } from "./room-engine.mjs";
-import { Pitch } from "../../src/net/pitch.js";
+import { Pitch } from "../../src/net/pitch.ts";
 
 void engine;
 

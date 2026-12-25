@@ -1,4 +1,4 @@
-// Touch the kubb to raise it (src/game/raise-touch.js): the pure geometry, against the
+// Touch the kubb to raise it (src/game/raise-touch.ts): the pure geometry, against the
 // raise camera the game draws with.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -11,13 +11,13 @@ import {
   tiltItem,
   pickEnd,
   tune,
-} from "../../src/game/raise-touch.js";
+} from "../../src/game/raise-touch.ts";
 import {
   raiseCamera,
   poseItem,
   lookAt,
   tune as sceneTune,
-} from "../../src/game/scenes.js";
+} from "../../src/game/scenes.ts";
 
 const pose = { x: 0.7, y: 2.3, angle: 0.35, standing: false };
 const foot = (k) => ({

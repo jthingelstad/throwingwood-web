@@ -1,4 +1,4 @@
-// Toppling the king (web 3.1.29, src/game/king-moment.js): the pitch shakes, KING!
+// Toppling the king (web 3.1.29, src/game/king-moment.ts): the pitch shakes, KING!
 // shows for a second, a phone buzzes while Haptics is on; under Reduce Motion nothing
 // moves and KING! simply shows.
 import { test } from "node:test";
@@ -7,7 +7,7 @@ import { fakeDom, byTest } from "./fake-dom.mjs";
 
 fakeDom();
 const { KING_MOMENT, kingMoment, hapticsOn, canVibrate } =
-  await import("../../src/game/king-moment.js");
+  await import("../../src/game/king-moment.ts");
 
 const store = (v) => ({ get: (_k, f) => v ?? f, set() {} });
 

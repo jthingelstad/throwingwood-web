@@ -1,8 +1,8 @@
-// What a pitch's match paid (src/net/pitch-chips.js): the match payment that names this
+// What a pitch's match paid (src/net/pitch-chips.ts): the match payment that names this
 // match, asked again until the api has verified the match.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { paymentFor, pitchPayment } from "../../src/net/pitch-chips.js";
+import { paymentFor, pitchPayment } from "../../src/net/pitch-chips.ts";
 
 const answer = (recent, balance = 500) => ({ balance, recent });
 const match = (at, amount, pitch = "abcdefghjkmn", n = 2) => ({

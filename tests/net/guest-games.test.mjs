@@ -1,4 +1,4 @@
-// A guest's games of today (src/net/guest-games.js): kept on the device, today's only,
+// A guest's games of today (src/net/guest-games.ts): kept on the device, today's only,
 // at most MOST_KEPT, and sent once when someone signs in.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -8,7 +8,7 @@ import {
   sendGuestGames,
   MODES_KEPT,
   MOST_KEPT,
-} from "../../src/net/guest-games.js";
+} from "../../src/net/guest-games.ts";
 
 const store = () => {
   const m = new Map();

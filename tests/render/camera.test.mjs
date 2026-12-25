@@ -1,10 +1,10 @@
-// src/render/camera.js against the Lua camera (vendor/engine/core/camera.lua)
+// src/render/camera.ts against the Lua camera (vendor/engine/core/camera.lua)
 // running under wasmoon: the same projection for a grid of points under
 // several cameras, the scale rule, near-plane clipping, and un-projection.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { loadCore, JSON_LUA, runJSON } from "../../dev/fixtures/core.mjs";
-import * as cam from "../../src/render/camera.js";
+import * as cam from "../../src/render/camera.ts";
 
 const lua = await loadCore(["core/camera"]);
 await lua.doString(JSON_LUA);

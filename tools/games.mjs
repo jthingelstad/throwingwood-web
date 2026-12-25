@@ -1,4 +1,4 @@
-// The recorded games (backend/api/records.mjs): fetch them, and play them back
+// The recorded games (backend/api/records.ts): fetch them, and play them back
 // through the engine.
 //
 //   node tools/games.mjs pull [--room <code>] [--since 2026-11-15]
@@ -51,8 +51,8 @@ export const TEST_PITCHES = Object.freeze([
 ]);
 export const isTestPitch = (code) => TEST_PITCHES.includes(code);
 
-// A one-browser match's record (backend/api/records.mjs: { t, game }, game as
-// src/net/record.js sends it) as { mode, t, start, actions, hashes, end, name }, or null
+// A one-browser match's record (backend/api/records.ts: { t, game }, game as
+// src/net/record.ts sends it) as { mode, t, start, actions, hashes, end, name }, or null
 // when it carries no history to replay (dropped to fit).
 export function browserMatch(record) {
   const g = record?.game;

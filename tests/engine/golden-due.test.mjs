@@ -69,14 +69,14 @@ test("the corpus's own files and the engine's are inputs; a page is not", () => 
     "vendor/engine/core/world.lua",
     "vendor/engines/0.18/version.lua",
     "vendor/engine.json",
-    "src/engine/index.js",
+    "src/engine/index.ts",
     "tools/lua-bundle.mjs",
     ".nvmrc",
   ])
     assert.equal(isGoldenInput(file), true, file);
   for (const file of [
-    "src/site/landing.mjs",
-    "src/game/hud.js",
+    "src/site/landing.ts",
+    "src/game/hud.ts",
     "package.json",
     "package-lock.json",
     "tests/engine/engine.test.mjs",

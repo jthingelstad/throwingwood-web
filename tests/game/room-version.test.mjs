@@ -7,7 +7,7 @@ import fs from "node:fs";
 import { chromium } from "playwright";
 import { serve, joinPitch } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
-import { makePitchCode } from "../../src/net/pitch-client.js";
+import { makePitchCode } from "../../src/net/pitch-client.ts";
 
 const available = fs.existsSync(chromium.executablePath());
 const browserTest = available ? test : test.skip;

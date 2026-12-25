@@ -32,7 +32,7 @@
   --wood-dark: #c79a58;
   --grass: #4f9a3b;
   --baton: #fbf6ea;
-  --card: #fff; /* a card on the paper: dark in a dark scene (palette.js) */
+  --card: #fff; /* a card on the paper: dark in a dark scene (palette.ts) */
   --marigold: #f2b705;
   --muted: #5b4a2c;
   --line: 3px;
@@ -865,7 +865,7 @@ main > section.intro + section {
   margin-top: 0.4rem;
 }
 
-/* The newsletter sign-up (src/site/newsletter.mjs): a plain post to Buttondown.
+/* The newsletter sign-up (src/site/newsletter.ts): a plain post to Buttondown.
    Big near the end of /, on a block of wood; small at the foot of the other
    landing pages. Ink on wood and ink on baton, well past 7:1. */
 .news__inner {
@@ -929,7 +929,7 @@ main > section.intro + section {
   font-size: var(--jt-size-meta);
 }
 
-/* The landing page (src/site/landing.mjs): PLAY NOW and the store link side by
+/* The landing page (src/site/landing.ts): PLAY NOW and the store link side by
    side, the three steps of a throw, the iPhone and Playdate band. */
 .actions__row {
   display: flex;
@@ -1160,7 +1160,7 @@ main > section.intro + section {
   }
 }
 
-/* The Markdown pages (content/*.md, src/site/markdown.mjs): every block to the measure. */
+/* The Markdown pages (content/*.md, src/site/markdown.ts): every block to the measure. */
 .article > * {
   max-width: var(--jt-measure);
 }
@@ -1203,7 +1203,7 @@ main > section.intro + section {
   margin: 0.4rem 0 0;
 }
 
-/* The home page (src/site/landing.mjs, the marketing design of 2026-12-15): the Park
+/* The home page (src/site/landing.ts, the marketing design of 2026-12-15): the Park
    behind a promise about friends, the facts strip, game night in three steps, the
    throw on grass, chips, emotes and badges, the scenes, every screen, what's new, and
    the ways to start over the park again. Two things lean: the hero's emote and TOK!. */
@@ -1866,7 +1866,7 @@ h2.ways__title {
   }
 }
 
-/* A gameplay clip on a reading page (src/site/markdown.mjs clip()): framed like the
+/* A gameplay clip on a reading page (src/site/markdown.ts clip()): framed like the
    captures, its poster shown until play. */
 .clip {
   margin: 1rem 0 1.2rem;

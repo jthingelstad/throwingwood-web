@@ -9,8 +9,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { engine } from "./room-engine.mjs";
-import { NamesRefused } from "../../src/engine/index.js";
-import { replayProblem } from "../../src/replay/player.js";
+import { NamesRefused } from "../../src/engine/index.ts";
+import { replayProblem } from "../../src/replay/player.ts";
 
 const REPLAY = JSON.parse(
   fs.readFileSync(
@@ -91,9 +91,9 @@ test("a pitch's document: a refused name is not among the places that pass", () 
 // is shown only when each typed name in its snapshot is one of the header's players,
 // which the pitch server checked against the members' signed cards (Pitch.snapAllowed).
 test("a start's typed name is shown only when the header's players carry it", async () => {
-  const { Engine } = await import("../../src/engine/index.js");
+  const { Engine } = await import("../../src/engine/index.ts");
   const { bundleLua } = await import("../../tools/lua-bundle.mjs");
-  const { Pitch } = await import("../../src/net/pitch.js");
+  const { Pitch } = await import("../../src/net/pitch.ts");
   const e = await Engine.create({ sources: bundleLua() });
   e.newMatch({
     seed: 6,

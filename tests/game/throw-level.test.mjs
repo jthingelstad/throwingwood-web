@@ -1,9 +1,9 @@
-// src/game/throw-level.js: the device's stored throw level (no longer picked since
+// src/game/throw-level.ts: the device's stored throw level (no longer picked since
 // engine 0.13, still kept and passed), and moving a device's older choices across
 // so nobody's level resets.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { loadThrowLevel, soloOptions } from "../../src/game/throw-level.js";
+import { loadThrowLevel, soloOptions } from "../../src/game/throw-level.ts";
 
 const store = (init) => {
   const m = new Map(Object.entries(init));

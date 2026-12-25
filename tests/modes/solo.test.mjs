@@ -1,15 +1,15 @@
-// A mode's game against the computer (src/modes/solo.js) and the Game's side of a mode's
+// A mode's game against the computer (src/modes/solo.ts) and the Game's side of a mode's
 // computer (engine 4.0's actions with no throw), with a stand-in engine.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fakeDom } from "../ui/fake-dom.mjs";
-import { Game } from "../../src/game/game.js";
+import { Game } from "../../src/game/game.ts";
 import {
   SOLO_WORDS,
   revOf,
   soloMatch,
   startModeSolo,
-} from "../../src/modes/solo.js";
+} from "../../src/modes/solo.ts";
 
 fakeDom();
 

@@ -13,7 +13,7 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   /* px the plates at a top corner move in to stand beside a wide screen's
-     linear meter (src/game/layout.js meterRoom; set by the game) */
+     linear meter (src/game/layout.ts meterRoom; set by the game) */
   --look-l: 0px;
   --look-r: 0px;
   --marigold: #f2b705;
@@ -25,7 +25,7 @@
      you press; groups are rows with hairlines between them, or a band) */
   --hairline: color-mix(in srgb, var(--ink) 20%, transparent);
   /* the rest of the controls' colours; a scene's skin may set them all
-     (src/render/scenes.js skinPage), the day's are these */
+     (src/render/scenes.ts skinPage), the day's are these */
   --muted: #5b4a2c;
   --stand-run: #b7c79a;
   --stand-zone: #e9f0d6;
@@ -47,7 +47,7 @@ body.game {
   position: fixed;
   inset: 0;
   /* pan for the cards and sheets that scroll, never a pinch or a double tap's zoom
-     (Safari on an iPhone, QA 2026-12-04; game.js stops WebKit's gesturestart too) */
+     (Safari on an iPhone, QA 2026-12-04; game.ts stops WebKit's gesturestart too) */
   touch-action: pan-x pan-y;
 }
 #pitch {

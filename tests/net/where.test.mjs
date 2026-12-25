@@ -1,9 +1,9 @@
-// The device's location for a pitch's place and Pitches near me (src/net/where.js):
+// The device's location for a pitch's place and Pitches near me (src/net/where.ts):
 // rounded to 0.01 degree before it goes anywhere, the browser's refusals as codes, and the
 // permission read without asking.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { locate, locationAllowed, roundPoint } from "../../src/net/where.js";
+import { locate, locationAllowed, roundPoint } from "../../src/net/where.ts";
 
 const geo = (answer) => ({
   getCurrentPosition(ok, fail, opts) {

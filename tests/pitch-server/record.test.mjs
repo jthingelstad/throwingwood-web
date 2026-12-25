@@ -17,7 +17,7 @@ import {
 } from "../../backend/pitch-server/core.mjs";
 import { createHash } from "node:crypto";
 
-// as the api makes it (backend/api/social.mjs pinHashOf)
+// as the api makes it (backend/api/social.ts pinHashOf)
 const pinHashOf = (code, salt, pin) =>
   createHash("sha256")
     .update(`throwing-wood pin ${code} ${salt} ${pin}`)

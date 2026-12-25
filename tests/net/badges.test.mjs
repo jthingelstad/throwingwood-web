@@ -1,12 +1,12 @@
-// The badge moment's working out (src/net/badges.js, src/engine/badges-host.js,
-// src/game/badge-flow.js; docs/CLIENT.md "Badges"): a match's facts on its own engine,
+// The badge moment's working out (src/net/badges.ts, src/engine/badges-host.ts,
+// src/game/badge-flow.ts; docs/CLIENT.md "Badges"): a match's facts on its own engine,
 // off the page, each person's new badges on top of what they are known to have, bots
 // sitting out, yours first; the proof of a seat the api checks; and nothing at all on an
 // engine before badges.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import { Engine } from "../../src/engine/index.js";
+import { Engine } from "../../src/engine/index.ts";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
 import {
   badgeMoment,
@@ -15,14 +15,14 @@ import {
   momentSelf,
   momentSeries,
   seatProof,
-} from "../../src/net/badges.js";
-import { badgesCaller, badgesHost } from "../../src/engine/badges-host.js";
+} from "../../src/net/badges.ts";
+import { badgesCaller, badgesHost } from "../../src/engine/badges-host.ts";
 import {
   engineHasBadges,
   factsAhead,
   runBadgeMoment,
-} from "../../src/game/badge-flow.js";
-import { seatProof as apiProof } from "../../backend/api/badges.mjs";
+} from "../../src/game/badge-flow.ts";
+import { seatProof as apiProof } from "../../backend/api/badges.ts";
 
 const sources = bundleLua();
 const SOLO = JSON.parse(

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { generateKeyPairSync } from "node:crypto";
-import { buildChannel, isBetaBuild } from "../../backend/api/accounts.mjs";
-import { fcmSender } from "../../backend/api/fcm.mjs";
+import { buildChannel, isBetaBuild } from "../../backend/api/accounts.ts";
+import { fcmSender } from "../../backend/api/fcm.ts";
 import { ANDROID_PREVIEW_CERT, androidLinks } from "../../tools/build.mjs";
 
 test("links name the Play app only with its fingerprint and never authorize debug", () => {

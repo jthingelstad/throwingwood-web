@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
 import { playSolo, soloSetup } from "../../tools/solo-match.mjs";
-import { checkShare } from "../../backend/reels/check.mjs";
+import { checkShare } from "../../backend/reels/check.ts";
 import engineInfo from "../../vendor/engine.json" with { type: "json" };
 
 const sources = bundleLua();

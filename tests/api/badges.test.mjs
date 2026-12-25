@@ -1,4 +1,4 @@
-// Badges in the api (backend/api/badges.mjs, API.md "Badges" and "Claiming a match"), on
+// Badges in the api (backend/api/badges.ts, API.md "Badges" and "Claiming a match"), on
 // the accounts table in memory and over DynamoDB on a fake: a verified pitch match keeps
 // each signed-in seat's facts with the api's own fields and counts their badges; a level
 // is never taken away; a guest's seat is claimed with the proof of its member key, once;
@@ -6,31 +6,31 @@
 // before 2.1; the card carries the adornment and the counts; off, nothing answers. The
 // engine's jobs are a fake here (the reel function's own runner is
 // tests/reel/badges.test.mjs, on the engine).
-import { CHIPS_RULES } from "../../backend/api/chips.mjs";
-import { readChipsStop, setChipsStop } from "../../backend/api/chips-stop.mjs";
-import { sentId } from "../../backend/api/game-id.mjs";
+import { CHIPS_RULES } from "../../backend/api/chips.ts";
+import { readChipsStop, setChipsStop } from "../../backend/api/chips-stop.ts";
+import { sentId } from "../../backend/api/game-id.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { heldToRole } from "./push-role.mjs";
-import { createApi } from "../../backend/api/core.mjs";
-import { memoryStore } from "../../backend/api/memory-store.mjs";
+import { createApi } from "../../backend/api/core.ts";
+import { memoryStore } from "../../backend/api/memory-store.ts";
 import {
   dynamoAccountsStore,
   memoryAccountsStore,
-} from "../../backend/api/accounts-store.mjs";
-import { fakePlaces } from "../../backend/api/accounts-services.mjs";
-import { badgeOf, sign } from "../../backend/api/push.mjs";
+} from "../../backend/api/accounts-store.ts";
+import { fakePlaces } from "../../backend/api/accounts-services.ts";
+import { badgeOf, sign } from "../../backend/api/push.ts";
 import {
   createBadges,
   keptOrder,
   seatCommitment,
   seatProof,
   withApiFields,
-} from "../../backend/api/badges.mjs";
-import { LIMITS } from "../../backend/api/checks.mjs";
+} from "../../backend/api/badges.ts";
+import { LIMITS } from "../../backend/api/checks.ts";
 import { NAMES } from "../../backend/pitch-server/names.mjs";
 import { readCard } from "../../backend/pitch-server/card.mjs";
-import { memoryRecords } from "../../backend/api/records.mjs";
+import { memoryRecords } from "../../backend/api/records.ts";
 import { fakeDynamo } from "./fake-dynamo.mjs";
 
 const T0 = Date.UTC(2026, 11, 9, 18, 0, 0);
@@ -166,7 +166,7 @@ function setup({
   // a device match paid at once, checked after (API.md "Badges"): the recordings kept in
   // memory and the push function's checks queued in `checks`; "down" fails every ask
   checks = false,
-  // that check in sections (backend/api/sections.mjs), or null: whole alone
+  // that check in sections (backend/api/sections.ts), or null: whole alone
   checkSections = null,
 } = {}) {
   let t = T0;
@@ -409,7 +409,7 @@ test("the api's fields beside a seat's facts", () => {
   });
 });
 
-import { Engine } from "../../src/engine/index.js";
+import { Engine } from "../../src/engine/index.ts";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
 
 for (const kind of ["memory", "dynamo"]) {
@@ -1366,7 +1366,7 @@ test("off: the badge calls answer badges-off, and a card carries none", async ()
 });
 
 test("the function takes badges only when configured for them", async () => {
-  const { badgesFromEnv } = await import("../../backend/api/handler.mjs");
+  const { badgesFromEnv } = await import("../../backend/api/handler.ts");
   const env = {
     BADGES: "on",
     ACCOUNTS_TABLE: "accounts",
@@ -1532,7 +1532,7 @@ for (const kind of ["memory", "dynamo"]) {
     const { s, a, send } = await fastSetup({
       checkSections: async (g) => (asked.push(g), joined),
     });
-    const { packPositions } = await import("../../src/net/positions.js");
+    const { packPositions } = await import("../../src/net/positions.ts");
     const actions = [{ type: "throw" }, { type: "raise" }, { type: "throw" }];
     const list = [[2, "{after two}"]];
     await send({

@@ -4,10 +4,10 @@
 // "The baton has multiple images when rotating").
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pieceKeys } from "../../src/render/piece-keys.js";
-import { Stage } from "../../src/render/scenes.js";
-import { tune } from "../../src/render/world.js";
-import { Rivals } from "../../src/modes/speed/rivals.js";
+import { pieceKeys } from "../../src/render/piece-keys.ts";
+import { Stage } from "../../src/render/scenes.ts";
+import { tune } from "../../src/render/world.ts";
+import { Rivals } from "../../src/modes/speed/rivals.ts";
 
 // a turn of `deg` about x as a quaternion
 const turn = (deg) => {
@@ -33,7 +33,7 @@ const flying = (i, step) => ({
 });
 
 // The batons the renderer draws for a frame: each once, and a blurred one
-// (render/world.js drawSpin) tune.spinGhosts times more.
+// (render/world.ts drawSpin) tune.spinGhosts times more.
 const drawn = (items) =>
   items
     .filter((it) => it.kind === "baton")

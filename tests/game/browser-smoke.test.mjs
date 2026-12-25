@@ -15,7 +15,7 @@ import {
   sit,
 } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
-import { makePitchCode } from "../../src/net/pitch-client.js";
+import { makePitchCode } from "../../src/net/pitch-client.ts";
 
 const available = fs.existsSync(chromium.executablePath());
 const browserTest = available ? test : test.skip;
@@ -75,7 +75,7 @@ browserTest("two tabs never resume or clear each other's match", async () => {
   const slotId = (p) =>
     p.evaluate(() => JSON.parse(localStorage.getItem("kubb:soloMatch"))?.id);
   // A match claims the slot once its tab holds the match's lock (an async Web Lock,
-  // src/game/match-lock.js), a moment after START: wait for the claim, never read it
+  // src/game/match-lock.ts), a moment after START: wait for the claim, never read it
   // at once. (The practice behind the options card is already in "aim", so waiting
   // for that phase does not wait for the match.)
   const claimed = (p, id) =>

@@ -1,0 +1,29 @@
+{
+  // The type check (npm run types; docs/TYPES.md). Nothing is built from here: esbuild
+  // makes every bundle and Node runs the rest as it is.
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    "target": "es2024",
+    "lib": ["es2024", "esnext", "dom", "dom.iterable"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "resolveJsonModule": true,
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact",
+    "skipLibCheck": true,
+    "strict": false,
+    "types": ["node"]
+  },
+  "include": ["src", "backend", "types"],
+  "exclude": [
+    "node_modules",
+    "**/node_modules",
+    "**/test",
+    "backend/pitch-server"
+  ]
+}

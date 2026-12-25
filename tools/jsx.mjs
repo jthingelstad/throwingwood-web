@@ -1,7 +1,7 @@
 // JSX, one setting for every place that reads it: Preact's automatic runtime
 // (docs/CLIENT.md "Preact"). tools/build.mjs bundles .jsx with JSX; Node has no JSX of
-// its own, so the tests run with tools/jsx-register.mjs (`node --import`), which turns a
-// .jsx module into JavaScript with esbuild as Node loads it, with the same settings.
+// its own (it takes the types off a .ts file by itself, not a .tsx), so the tests run with
+// tools/jsx-register.mjs (`node --import`), which turns a .tsx module into JavaScript with esbuild as Node loads it, with the same settings.
 import fs from "node:fs";
 import { registerHooks } from "node:module";
 import path from "node:path";
@@ -35,12 +35,12 @@ export function registerJsx() {
           shortCircuit: true,
         };
       }
-      if (!url.startsWith("file:") || !url.endsWith(".jsx"))
-        return nextLoad(url, context);
+      const loader = url.startsWith("file:") && /\.(jsx|tsx)$/.exec(url)?.[1];
+      if (!loader) return nextLoad(url, context);
       const file = fileURLToPath(url);
       const { code } = transformSync(fs.readFileSync(file, "utf8"), {
         ...JSX,
-        loader: "jsx",
+        loader,
         format: "esm",
         target: "es2022",
         sourcefile: file,

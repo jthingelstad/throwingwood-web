@@ -2,8 +2,8 @@
 // a device with no kept match options is dropped straight into a match against the
 // computer on Park (the day scene), a Beginner computer, 2-4-6, raising by hand and
 // no wind; a device that has played before starts at once on its kept options and
-// lineup, as the Backyard row's PLAY does (web 1.91.0; src/main.js begin,
-// src/ui/cards.js FIRST_MATCH and soloKept). The pure rule
+// lineup, as the Backyard row's PLAY does (web 1.91.0; src/main.ts begin,
+// src/ui/cards.ts FIRST_MATCH and soloKept). The pure rule
 // runs everywhere; the browser part is skipped with a notice when Playwright's
 // Chromium is not installed.
 import { test, before, after } from "node:test";
@@ -11,8 +11,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { chromium } from "playwright";
 import { serve, waitPhase, VIEWPORTS } from "./browser.mjs";
-import { FIRST_MATCH, SOLO_DEFAULTS, soloKept } from "../../src/ui/cards.js";
-import { soloOptions } from "../../src/game/throw-level.js";
+import { FIRST_MATCH, SOLO_DEFAULTS, soloKept } from "../../src/ui/cards.ts";
+import { soloOptions } from "../../src/game/throw-level.ts";
 
 test("the first match's options, and what counts as kept options", () => {
   assert.deepEqual(FIRST_MATCH, {
@@ -80,7 +80,7 @@ async function playNow(kind, prefs = {}) {
   return page;
 }
 
-// Whether closing the tab now would ask first (src/game/leave-guard.js): the page's
+// Whether closing the tab now would ask first (src/game/leave-guard.ts): the page's
 // beforeunload listener cancels the event.
 const asksToLeave = (page) =>
   page.evaluate(() => {
@@ -147,7 +147,7 @@ for (const kind of ["portrait", "desktop"])
         await page.goto(env.base + "/");
         await page.click("[data-test=play-now]");
         // the first match is still in progress, kept on the device: PLAY NOW offers
-        // it back (src/game/solo-save.js); NEW MATCH starts a new one at once, on the
+        // it back (src/game/solo-save.ts); NEW MATCH starts a new one at once, on the
         // kept options
         await page.waitForSelector("[data-test=resume]", { timeout: 30000 });
         await page.click("[data-test=resume-new]");

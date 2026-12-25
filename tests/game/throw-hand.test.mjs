@@ -1,7 +1,7 @@
-// The throw drawn as a hand (src/render/throw-hand.js): where it stands and what it says.
+// The throw drawn as a hand (src/render/throw-hand.ts): where it stands and what it says.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { handAt, handBox, handWords } from "../../src/render/throw-hand.js";
+import { handAt, handBox, handWords } from "../../src/render/throw-hand.ts";
 
 const bands = { powerLo: 127, powerHi: 131, releaseLo: 55, releaseHi: 65 };
 const safe = { left: 0, right: 0, top: 0, bottom: 0 };

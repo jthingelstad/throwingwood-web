@@ -1,14 +1,14 @@
 // A race played at Home, checked as the device that ran every lane logs it
-// (backend/reels/verify.mjs). Its own file so the runner plays it beside the others.
+// (backend/reels/verify.ts). Its own file so the runner plays it beside the others.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Engine } from "../../src/engine/index.js";
-import { useRoomEngine } from "../../src/net/lobby.js";
+import { Engine } from "../../src/engine/index.ts";
+import { useRoomEngine } from "../../src/net/lobby.ts";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
-import { verifyMatch } from "../../backend/reels/verify.mjs";
-import { sectionsOf } from "../../backend/reels/cuts.mjs";
-import { checkSection } from "../../backend/reels/sections.mjs";
-import { homeSeats, homeStart } from "../../backend/api/mode-games.mjs";
+import { verifyMatch } from "../../backend/reels/verify.ts";
+import { sectionsOf } from "../../backend/reels/cuts.ts";
+import { checkSection } from "../../backend/reels/sections.ts";
+import { homeSeats, homeStart } from "../../backend/api/mode-games.ts";
 import {
   own,
   engines,

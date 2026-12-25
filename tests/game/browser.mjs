@@ -6,12 +6,12 @@ import fs from "node:fs/promises";
 import { chromium, devices } from "playwright";
 import { buildSite } from "../../tools/build.mjs";
 import { startPreview } from "../../tools/preview.mjs";
-import { linearGeometry, armY } from "../../src/render/linear.js";
-import { timedTune } from "../../src/game/timed.js";
+import { linearGeometry, armY } from "../../src/render/linear.ts";
+import { timedTune } from "../../src/game/timed.ts";
 
 export const VIEWPORTS = {
   desktop: { viewport: { width: 1280, height: 768 }, deviceScaleFactor: 1 },
-  // a computer under the wide layouts' size (src/ui/wide.js): one column, as a phone
+  // a computer under the wide layouts' size (src/ui/wide.ts): one column, as a phone
   laptop: { viewport: { width: 1024, height: 700 }, deviceScaleFactor: 1 },
   // Headless Chrome keeps a window at least ~500 px wide: a phone is emulated
   // with isMobile and touch, which lays the page out at the device's width.
@@ -169,7 +169,7 @@ async function withLock(dir, fn, staleMs = 180000) {
 
 // A device that has played before (the `throwsMade` pref the nudge counts): a pitch
 // link then opens on its lobby, not on the welcome card a device new to the game sees
-// first (src/ui/welcome.js). For the pitch tests' own contexts; a test that sets the
+// first (src/ui/welcome.ts). For the pitch tests' own contexts; a test that sets the
 // pref itself keeps its value.
 export async function played(ctx) {
   await ctx.addInitScript(() => {
@@ -197,7 +197,7 @@ const OWN_API_ASKS = [
   // early, and the shop is shut (403) until chips are on
   [/^\/api\/account\/chips$/, ["401", "404", "503"]],
   [/^\/api\/account\/emotes$/, ["401", "403", "404", "503"]],
-  // the emotes' animations and sounds the opening brings in (src/net/preload.js) are
+  // the emotes' animations and sounds the opening brings in (src/net/preload.ts) are
   // pulled art, not in git (docs/EMOTES.md "Where the art lives"): a checkout that has
   // not pulled them answers 404, and the preload counts that file as done
   [
@@ -220,7 +220,7 @@ export function signedOutAsk(m) {
   );
 }
 
-// The switch-off path of the social release (src/net/social.js): the site's own
+// The switch-off path of the social release (src/net/social.ts): the site's own
 // /versions.json answered with every `social` part false, the rest of the file as
 // built. A test of behaviour that exists only with a switch off (the open games list, revision 2 joins, "computer" words) passes these routes to
 // open() or puts them on a context it makes itself with socialOff(context).
@@ -270,7 +270,7 @@ export async function skipBadgeMoment(page) {
 }
 
 // A page on `path`, with its console errors collected in page.errors.
-// prefs: the player's saved choices (src/game/prefs.js), set before it loads.
+// prefs: the player's saved choices (src/game/prefs.ts), set before it loads.
 // init: a script run before the page's own (addInitScript), given initArg; context:
 // more of the context's options (reducedMotion, ...); routes: { "<glob>": handler }
 // answered in the context before the page loads (page.route's handlers).
@@ -388,7 +388,7 @@ export function sweep({
   return arms;
 }
 
-// The throw (the timed release, src/game/timed.js; the one throw since web 1.26.0),
+// The throw (the timed release, src/game/timed.ts; the one throw since web 1.26.0),
 // from a swing's arm angles: the deepest backswing is the power and the last angle the
 // release. THROW is made as a player makes it: on touch (the bar hidden) a tap on the
 // THROW button (the hint, web 3.1.15), with a mouse a press on the bar's knob. POWER is
@@ -431,7 +431,7 @@ export async function swing(page, arms, { touch = false } = {}) {
   // The POWER tap after THROW takes more frames than a player's hands in a busy
   // headless browser: slow the ring's drop for the stroke, then put it back. The throw
   // depends only on where POWER lands, never on the speed of the drop. The speed is
-  // by throw level, and a stroke keeps the one it started with (timed.js beginDescent).
+  // by throw level, and a stroke keeps the one it started with (timed.ts beginDescent).
   await page.evaluate(() => {
     const t = window.__kubb.timedTune;
     t.descent = Object.fromEntries(Object.keys(t.descent).map((k) => [k, 60]));
@@ -547,7 +547,7 @@ export async function watchThrows(page) {
   });
 }
 
-// Open a plate of the tray (src/game/tray.js) if it is closed: which "arc",
+// Open a plate of the tray (src/game/tray.ts) if it is closed: which "arc",
 // "side" or "stand". Its control shows only while it is open.
 export async function openPlate(page, which) {
   const open = await page.evaluate(
@@ -649,7 +649,7 @@ export async function joinPitch(env, rooms, code, kind = "desktop") {
   return page;
 }
 
-// A name row's CHANGE (src/ui/name-row.js nameRow): opens the picker over the card,
+// A name row's CHANGE (src/ui/name-row.ts nameRow): opens the picker over the card,
 // takes one of its names to take that is not the name shown, SAVE. The new name.
 export async function pickName(page, key) {
   const before = await page.textContent(`[data-test=${key}-text]`);
@@ -668,7 +668,7 @@ export async function pickName(page, key) {
   return page.textContent(`[data-test=${key}-text]`);
 }
 
-// The name picker's word in `slot` (src/ui/name-row.js namePicker): its sheet, then the
+// The name picker's word in `slot` (src/ui/name-row.ts namePicker): its sheet, then the
 // first word there that is not the one shown. The new word.
 export async function chooseWord(page, key, slot) {
   const was = await page.textContent(`[data-test=${key}-word-${slot}]`);
@@ -685,7 +685,7 @@ export async function chooseWord(page, key, slot) {
 }
 
 // A scene plate's CHANGE, then a scene in the picker it opens, then its go button
-// (src/ui/scene-tiles.js: scenePlate, openScenePicker, every scene picker since web
+// (src/ui/scene-tiles.ts: scenePlate, openScenePicker, every scene picker since web
 // 3.0.11).
 export async function pickScene(page, change, picker, value) {
   await page.click(`[data-test=${change}]`);
@@ -696,7 +696,7 @@ export async function pickScene(page, change, picker, value) {
 }
 
 // For page.waitForFunction(drawnPicture, selector): the scene picture at `selector`
-// (src/ui/scene-picture.js) shows its drawn postcard, not the sky over ground it stands
+// (src/ui/scene-picture.ts) shows its drawn postcard, not the sky over ground it stands
 // on until then.
 export const drawnPicture = (sel) => {
   const el = document.querySelector(sel);
@@ -709,7 +709,7 @@ export const drawnPicture = (sel) => {
   );
 };
 
-// ---------- the pitch's lobby (web 3.1.4, src/ui/lobby.jsx) ----------
+// ---------- the pitch's lobby (web 3.1.4, src/ui/lobby.tsx) ----------
 // Seats are tapped: an open seat opens "Fill this seat" (SIT HERE, INVITE, a bot by
 // level); your own seat opens your card (MOVE TO THEM, SIT OUT); the rest of the lobby
 // is in the pitch menu (the burger at the top right).

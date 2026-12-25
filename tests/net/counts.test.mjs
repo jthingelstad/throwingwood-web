@@ -1,4 +1,4 @@
-// The web game's anonymous counts (src/net/counts.js, docs/ANALYTICS.md): only the fixed
+// The web game's anonymous counts (src/net/counts.ts, docs/ANALYTICS.md): only the fixed
 // lists' names go, batched, with the platform "Web" and the day's random key, and only
 // the deploy build on the game's own host sends. Nothing here reaches the network: every
 // counter is given its own `send`.
@@ -18,7 +18,7 @@ import {
   enabled,
   opponentAction,
   sceneAction,
-} from "../../src/net/counts.js";
+} from "../../src/net/counts.ts";
 
 const make = (opts = {}) => {
   const sent = [];

@@ -1,4 +1,4 @@
-// A scene's sounds (src/game/sound.js; the owner, 2026-12-01: "Unique sounds, like
+// A scene's sounds (src/game/sound.ts; the owner, 2026-12-01: "Unique sounds, like
 // sets, is part of the plan"): the Court's knock is a duller thud on its foam mat,
 // Techno's knock, floor and king are made in Web Audio with no file, every other scene
 // keeps the wood, and a muted Sound makes nothing.
@@ -10,7 +10,7 @@ import {
   cuesOf,
   soundsOf,
   tune,
-} from "../../src/game/sound.js";
+} from "../../src/game/sound.ts";
 
 // A Web Audio stand-in that records the nodes made and what they were set to.
 function fakeContext() {

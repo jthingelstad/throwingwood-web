@@ -1,7 +1,7 @@
 // Engine 1.13.0 on the web: the new player who only swings with the aim the game offers
 // (the iPhone QA of 2026-12-02: a first match lost on its second baton, "KING TOO EARLY:
 // GAME OVER") never fells the king early, and aim.kingInLine, the words "The king is in
-// the way" on the page (src/game/coach.js withKing), comes and goes with the line. The
+// the way" on the page (src/game/coach.ts withKing), comes and goes with the line. The
 // matches are played here on this checkout's engine as the page plays them
 // (tests/game/king-line.mjs); the page's own showing is tests/game/king-line-client.test.mjs.
 import { test } from "node:test";

@@ -22,7 +22,7 @@ any time, so what the apps must be able to follow without a new build is said he
 versions are current on each Apple platform, where the pitch server is, on/off switches
 for the riskier features, and one line to show.
 
-Built by `tools/build.mjs` from `versionsFile` in `src/site/versions.mjs` and served at
+Built by `tools/build.mjs` from `versionsFile` in `src/site/versions.ts` and served at
 `https://throwingwood.com/versions.json` with `Cache-Control: public, max-age=300,
 s-maxage=60` (`cacheControl` in `tools/delivery-plan.mjs`). It is a plain static file: a
 GET carries nothing but what any request for a file on the site carries, the site sets no
@@ -121,7 +121,7 @@ pitch server 18 and the pitches stack's `Badges` went on:
 | `pitches`         | Finding a game (docs/MULTIPLAYER.md "Finding a game"): revision 3 joins with the player's card, the house pitches, Playing now's join and watch, pitches near me, a pitch's place and Watch a pitch.                                                                                                                                                                                                                                             |
 | `badges`          | The badge moment at a match's end, the api's badge counts and claims (docs/CLIENT.md "Badges"). Needs `accounts`.                                                                                                                                                                                                                                                                                                                                |
 | `names`           | The name builder's reels (the engine's themed words) and a pitch's own name, spun from its scene's words (docs/CLIENT.md). Needs `accounts`, and a pitch server deployed with the themed words.                                                                                                                                                                                                                                                  |
-| `bots`            | "Bot" for "computer" in every word the game's pages show (`src/ui/bot-words.js`): PLAY A BOT, Bot level, a seat's " · bot". The engine's names, prefs and counts keep "computer".                                                                                                                                                                                                                                                                |
+| `bots`            | "Bot" for "computer" in every word the game's pages show (`src/ui/bot-words.ts`): PLAY A BOT, Bot level, a seat's " · bot". The engine's names, prefs and counts keep "computer".                                                                                                                                                                                                                                                                |
 | `typedNames`      | (3.0) A signed-in player types their own name and each lasting pitch's name, judged by the api (backend/api/API.md "Typed names", which sends the name to Claude Haiku). The api reads the same switch: off, it takes only names the game makes. Built dark, on since web 1.80.0 with /privacy/ saying so (Jamie, 2026-12-10).                                                                                                                   |
 | `chips`           | (3.0) Chips on the profile: the balance, today's five baseline kubbs and the newest payments (backend/api/API.md "Chips"). The api pays chips whatever this says, from the day it went out (Jamie, 2026-12-13: no back-pay); this only shows them. Built dark (the api's `preview` showed them to the accounts `src/chips/chips.json` names), on for everyone since web 3.0.25 with `emotes` (Jamie, 2026-12-14). Needs `accounts` and `badges`. |
 | `emotes`          | (3.0) Emotes (docs/EMOTES.md): the emote button in a match, replacing the Holler, for a signed-in player or watcher; the emote shop and favorites from the profile; Most used on a profile and a pitch card; emotes in a replay. The api and the pitch server keep emotes whatever this says; this only shows them. Built dark, on for everyone since web 3.0.25 with `chips` (Jamie, 2026-12-14). Needs `accounts`, `pitches` and `badges`.     |
@@ -134,14 +134,14 @@ pitch server 18 and the pitches stack's `Badges` went on:
 
 The 2.0 apps ignore the block (a reader ignores fields it does not know). The web reads
 `social` and nothing else here, once a page, through `socialOn(name)` in
-`src/net/social.js`: one GET of the page's own `/versions.json` at start, and every part
+`src/net/social.ts`: one GET of the page's own `/versions.json` at start, and every part
 is off on any failure (no answer, not JSON, another `schema`, a value that is not
 `true`). On 127.0.0.1 and localhost alone, `?social=accounts,pitches` turns the named
 parts on for a test. The web reads none of `tvos`, `visionos`, `pitch`, `features` or
 `announcement`: it ships a change by deploying.
 
 Every value is set by a person, in one place: `IOS`, `TVOS`, `VISIONOS`, `PITCH_SERVERS`,
-`FEATURES`, `SOCIAL` and `ANNOUNCEMENT` at the top of `src/site/versions.mjs`; the `web` values are
+`FEATURES`, `SOCIAL` and `ANNOUNCEMENT` at the top of `src/site/versions.ts`; the `web` values are
 read from the build. `checkSettings` fails the build on any value an app could not trust:
 `supported` newer than `appStore` (no build is shut out for a version the store lacks), a
 floor on a platform not in the store, an address that is not a throwingwood.workers.dev
@@ -149,7 +149,7 @@ floor on a platform not in the store, an address that is not a throwingwood.work
 not one plain line. `tests/site/versions.test.mjs` holds the shape and today's values;
 `validate:site` holds the built file to the source, the first pitch server to the web's own
 `PITCH_URL`, each platform's `appStore` to `APPLE_TV_IN_STORE` and `VISION_IN_STORE`
-(`src/site/site.mjs`), and the file under 2 KB (the apps read at most 16 KB).
+(`src/site/site.ts`), and the file under 2 KB (the apps read at most 16 KB).
 
 `onlinePlay` may be newer than `appStore` while the version that plays online with the
 web is in TestFlight and not yet in the App Store (the owner, 2026-12-02; web 1.25.0 is
@@ -200,7 +200,7 @@ the first build that takes this section) does this, and nothing else:
 
 ### What the owner edits
 
-Each is one line at the top of `src/site/versions.mjs`, by pull request. It is live once the
+Each is one line at the top of `src/site/versions.ts`, by pull request. It is live once the
 merge has deployed, and an app sees it at its next ask (at launch and on PLAY ONLINE, at
 most every few hours).
 
@@ -220,7 +220,7 @@ tools/vendor.mjs retire <mm>`, docs/ENGINES.md), in the same pull request or aft
 
 4. **Apple TV or Vision Pro is released**: set that platform's `appStore` (in `TVOS` or
    `VISIONOS`) the day Apple releases it, with `APPLE_TV_IN_STORE` or `VISION_IN_STORE` in
-   `src/site/site.mjs` in the same pull request (validate:site holds them together), and
+   `src/site/site.ts` in the same pull request (validate:site holds them together), and
    its floors as the iPhone's where they apply.
 5. **A feature misbehaves in the field**: set its switch in `FEATURES` to `false`; set it
    back to `true` once a build with the fix is out (and `onlinePlay` or `appStore` sends
@@ -230,7 +230,7 @@ tools/vendor.mjs retire <mm>`, docs/ENGINES.md), in the same pull request or aft
    site").
 7. **A part of the social release goes on**: set its switch in `SOCIAL` to `true`, in the
    pull request that releases it (for accounts, with the /privacy/ and /support/ changes).
-8. **The pitch server moves**: change `PITCH_URL` in `src/site/site.mjs` and put the new
+8. **The pitch server moves**: change `PITCH_URL` in `src/site/site.ts` and put the new
    address first in `PITCH_SERVERS`; keep the old one listed while builds carry it.
 
 Builds before 1.2.0 (1.0.0 and 1.1.0) do not read the file: whatever they show today is
@@ -321,7 +321,7 @@ The object is the engine's `look.doc`: `format` (1), `scenes`, `sets`, `pieces` 
 (FNV-1a of the rest, as the engine makes it). About 15 KB; the engine takes at most 64 KB.
 
 The web page gives it to its newest engine as the apps do (`takeServedLook` in
-`src/render/look.js`) and, when the engine takes it, lays it over the renderer's tables;
+`src/render/look.ts`) and, when the engine takes it, lays it over the renderer's tables;
 anything else keeps the build's.
 
 ### What the Apple apps mirror
@@ -369,7 +369,7 @@ so that we can add new badges WITHOUT an App Store release cycle"). The engine's
 (`badges.list`, kind `play`: what a match's facts add up) with the server's own laid over
 them, `src/badges/badges-over.json`: badges the api counts from what it keeps, which no
 engine needs to know. Written by `tools/build.mjs` (`engineServed` in
-`tools/badges-list.mjs`, from `src/badges/served.js`), never by hand, and served at
+`tools/badges-list.mjs`, from `src/badges/served.ts`), never by hand, and served at
 `https://throwingwood.com/badges.json` and the same path on play.throwingwood.com with
 `Cache-Control: public, max-age=300, s-maxage=60`. `validate:site` holds the built file
 to the newest engine's list and the over file, and every icon it names to a file;
@@ -433,7 +433,7 @@ The iPhone, iPad, Apple TV and Vision Pro apps, from the first 3.0 build:
 ## What a pitch says
 
 When a member's build is too old to share an engine with the rest, the pitch cannot start
-(`blockedText` in `src/net/pitch.js`, the words in `src/net/update-words.js`), and nobody
+(`blockedText` in `src/net/pitch.ts`, the words in `src/net/update-words.ts`), and nobody
 is named as at fault:
 
 - the host: "Lucky Larch needs to update Throwing Wood before this pitch can start." (the
@@ -451,7 +451,7 @@ is named as at fault:
 
 A lobby whose players share no version also asks `/version.json` at once, in case this tab
 is the one left open across a deploy. When the deploy it finds changed the engines the
-site plays (`enginesChanged` in `src/site/release.js`), the notice says "A new version is
+site plays (`enginesChanged` in `src/site/release.ts`), the notice says "A new version is
 out: reload to keep playing with friends" with RELOAD (after the match on a pitch with one
 on).
 

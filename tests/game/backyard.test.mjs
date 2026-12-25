@@ -1,4 +1,4 @@
-// The Backyard's lineup (src/game/backyard.js): you and bots, kept with the solo
+// The Backyard's lineup (src/game/backyard.ts): you and bots, kept with the solo
 // options; 1 v 1 is exactly the match against the computer the web always made.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -12,7 +12,7 @@ import {
   seatNames,
   setBot,
   withSides,
-} from "../../src/game/backyard.js";
+} from "../../src/game/backyard.ts";
 
 const you = { name: "Mossy Myrtle", level: "club" };
 

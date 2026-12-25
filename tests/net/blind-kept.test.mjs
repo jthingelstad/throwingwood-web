@@ -1,13 +1,13 @@
-// A blind throw to go's sealed batons on this device (src/net/pitch-checked.js; docs/
+// A blind throw to go's sealed batons on this device (src/net/pitch-checked.ts; docs/
 // MULTIPLAYER.md "The blind throw to go"): one kept for each pitch, old ones taken off,
 // and a resignation where one is never shown.
 import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import "./room-engine.mjs";
-import { Pitch } from "../../src/net/pitch.js";
-import { ModePitch } from "../../src/modes/pitch.js";
-import { pruneBlind, resignedStuck } from "../../src/net/pitch-checked.js";
-import { tune } from "../../src/net/pitch-tune.js";
+import { Pitch } from "../../src/net/pitch.ts";
+import { ModePitch } from "../../src/modes/pitch.ts";
+import { pruneBlind, resignedStuck } from "../../src/net/pitch-checked.ts";
+import { tune } from "../../src/net/pitch-tune.ts";
 
 const DAY = 24 * 3600 * 1000;
 class Storage {

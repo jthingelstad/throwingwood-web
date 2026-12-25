@@ -9,11 +9,11 @@ import {
   gameOfRow,
   liveBadges,
   rankAt,
-} from "../../backend/api/mode-badges.mjs";
-import { withResigned, withRival } from "../../backend/api/mode-games.mjs";
-import { grantModes, revokeModes } from "../../backend/api/modes-flag.mjs";
+} from "../../backend/api/mode-badges.ts";
+import { withResigned, withRival } from "../../backend/api/mode-games.ts";
+import { grantModes, revokeModes } from "../../backend/api/modes-flag.ts";
 import { VARIANTS } from "../../backend/pitch-server/variants.mjs";
-import { servedList } from "../../src/badges/served.js";
+import { servedList } from "../../src/badges/served.ts";
 import { badgesOver } from "../../tools/badges-list.mjs";
 import { backfillModeBadges } from "../../tools/mode-badges-backfill.mjs";
 import { T0, setup } from "./pitch-setup.mjs";
@@ -260,7 +260,7 @@ const both = (name, fn) => {
 
 const pad = (x, n) => String(x).padStart(n, "0");
 let n = 0;
-// a finished pitch game on each player's account, as mode-games.mjs keeps it
+// a finished pitch game on each player's account, as mode-games.ts keeps it
 async function played(s, { variant = "power", A, B = [], facts, ...more }) {
   n += 1;
   const at = s.now() + n * 60_000;
@@ -494,7 +494,7 @@ both("a level an older game brings is told on it", async (s) => {
   const { id } = await s.signIn("a@example.com");
   const badges = createModeBadges({ store: s.store, now: s.now });
   const pk = `acct#${id}`;
-  // each game's news as the check writes it (mode-games.mjs countBadges)
+  // each game's news as the check writes it (mode-games.ts countBadges)
   const count = async (sk) => {
     const { brought } = await badges.settle(id, { game: sk });
     await s.store.edit(pk, sk, { set: { badges: brought } });

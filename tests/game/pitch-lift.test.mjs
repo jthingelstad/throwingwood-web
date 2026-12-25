@@ -1,5 +1,5 @@
-// A shared pitch's raises arriving together while one is watched (src/net/pitch.js
-// drain over the Game's watched raise, src/game/lift.js): the pitch holds its queue while
+// A shared pitch's raises arriving together while one is watched (src/net/pitch.ts
+// drain over the Game's watched raise, src/game/lift.ts): the pitch holds its queue while
 // the Game's phase is `lift`, as it does during a playback, so every action is applied by
 // the Game itself and checked against its committed hash: no resync, the same hashes as
 // the browser that raised, every raise watched, and the ones behind hurrying it.
@@ -10,11 +10,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { Engine } from "../../src/engine/index.js";
+import { Engine } from "../../src/engine/index.ts";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
-import { Pitch } from "../../src/net/pitch.js";
-import { Game } from "../../src/game/game.js";
-import { liftPace, tune as liftTune } from "../../src/game/lift.js";
+import { Pitch } from "../../src/net/pitch.ts";
+import { Game } from "../../src/game/game.ts";
+import { liftPace, tune as liftTune } from "../../src/game/lift.ts";
 
 // A raise of four kubbs by hand for Team A (Team B the computer).
 const RAISE = fs.readFileSync("tests/fixtures/snap-raise.json", "utf8");

@@ -1,9 +1,9 @@
-// Where emotes play (src/ui/emotes.js EmotePlaces): each play gets its own address for
+// Where emotes play (src/ui/emotes.ts EmotePlaces): each play gets its own address for
 // the animation, and every one goes when its emote is replaced, cleared or too late.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fakeDom } from "./fake-dom.mjs";
-import { EmotePlaces } from "../../src/ui/emotes.js";
+import { EmotePlaces } from "../../src/ui/emotes.ts";
 
 fakeDom();
 
@@ -154,7 +154,7 @@ test("the far place plays below the header when it would land on it", () => {
 });
 
 test("a watcher's side: the same for the same member id, the hash PROTOCOL.md writes out", async () => {
-  const { crowdSide } = await import("../../src/ui/emotes.js");
+  const { crowdSide } = await import("../../src/ui/emotes.ts");
   // n = 0; n = (n * 31 + unit) mod 2^32; odd is left
   assert.equal(crowdSide("a"), "left"); // 97
   assert.equal(crowdSide("b"), "right"); // 98

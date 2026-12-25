@@ -1,4 +1,4 @@
-// A pitch's own name (3.0; src/net/pitch-names.js), in a real browser on this machine:
+// A pitch's own name (3.0; src/net/pitch-names.ts), in a real browser on this machine:
 // with the names switch off a new pitch's lobby shows no name; with it on, nothing is
 // spun either (a pitch goes by its tag or a typed name: tests/game/finding-client.test.mjs
 // "typed names (3.0)"), and the lobby has no SPIN AGAIN. The name picker for players
@@ -11,7 +11,7 @@ import fs from "node:fs";
 import { chromium } from "playwright";
 import { serve, played, VIEWPORTS, socialOff } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
-import { makePitchCode } from "../../src/net/pitch-client.js";
+import { makePitchCode } from "../../src/net/pitch-client.ts";
 
 let available = false;
 try {

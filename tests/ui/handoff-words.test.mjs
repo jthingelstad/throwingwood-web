@@ -1,4 +1,4 @@
-// The hand-off card's words (src/ui/handoff-words.js; the 1.0 design,
+// The hand-off card's words (src/ui/handoff-words.ts; the 1.0 design,
 // "Hand-off"): the title, and the one line that says what the thrower faces,
 // from the session's need, each state its own words.
 import test from "node:test";
@@ -9,7 +9,7 @@ import {
   handoffLine,
   handoffTitle,
   HANDOFF_LINES,
-} from "../../src/ui/handoff-words.js";
+} from "../../src/ui/handoff-words.ts";
 
 // A baton need as the session gives it (its setup and the engine's hand-off
 // card, whose pieces are in the receiving team's view frame).

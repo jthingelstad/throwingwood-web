@@ -1,11 +1,11 @@
-// The timed power (src/game/timed.js beginDescent, powerTap; Jamie, 2026-12-14): THROW
+// The timed power (src/game/timed.ts beginDescent, powerTap; Jamie, 2026-12-14): THROW
 // starts the ring down on its own, a tap sets the power at the ring's depth, and the
 // forward swing to the release tap is today's. The tap becomes exactly the touch
 // samples a pull of that depth makes, so the engine plays it unchanged.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Engine } from "../../src/engine/index.js";
-import { Game } from "../../src/game/game.js";
+import { Engine } from "../../src/engine/index.ts";
+import { Game } from "../../src/game/game.ts";
 import { bundleLua, carriedEngines } from "../../tools/lua-bundle.mjs";
 import {
   beginDescent,
@@ -25,7 +25,7 @@ import {
   timedTune,
   timedWords,
   trackTimed,
-} from "../../src/game/timed.js";
+} from "../../src/game/timed.ts";
 
 const { maxBack, minBack } = timedTune;
 const descent = timedTune.descent.standard;

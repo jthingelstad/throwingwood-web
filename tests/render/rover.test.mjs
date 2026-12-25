@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createCanvas } from "@napi-rs/canvas";
-import { lookAt } from "../../src/game/scenes.js";
-import { makeMars, roverSubject } from "../../src/render/mars.js";
-import { playbackProjectileIds } from "../../src/render/scenes.js";
+import { lookAt } from "../../src/game/scenes.ts";
+import { makeMars, roverSubject } from "../../src/render/mars.ts";
+import { playbackProjectileIds } from "../../src/render/scenes.ts";
 
 const items = [
   { id: "first", kind: "baton", x: -1, y: 6, z: 0.025 },

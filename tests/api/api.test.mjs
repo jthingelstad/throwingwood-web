@@ -15,17 +15,17 @@ import {
   originAllowed,
   originKeyMatches,
   shareProblem,
-} from "../../backend/api/checks.mjs";
-import { ShareBusy, VERIFY_TRIES, createApi } from "../../backend/api/core.mjs";
-import { dynamoStore } from "../../backend/api/dynamo-store.mjs";
-import { memoryStore } from "../../backend/api/memory-store.mjs";
+} from "../../backend/api/checks.ts";
+import { ShareBusy, VERIFY_TRIES, createApi } from "../../backend/api/core.ts";
+import { dynamoStore } from "../../backend/api/dynamo-store.ts";
+import { memoryStore } from "../../backend/api/memory-store.ts";
 import {
   cachedSecret,
   fromEvent,
   makeHandler,
   originGate,
   pushSecrets,
-} from "../../backend/api/handler.mjs";
+} from "../../backend/api/handler.ts";
 import {
   matchInfo,
   mergeState,
@@ -35,24 +35,20 @@ import {
   signatureValid,
   accountsOf,
   withSnap,
-} from "../../backend/api/push.mjs";
+} from "../../backend/api/push.ts";
 import {
   memoryRecords,
   replayKey,
   s3Pushes,
-} from "../../backend/api/records.mjs";
-import {
-  pitchState,
-  previewOf,
-  readPitch,
-} from "../../backend/pages/pitch.mjs";
-import { checkShare as realCheck } from "../../backend/reels/check.mjs";
+} from "../../backend/api/records.ts";
+import { pitchState, previewOf, readPitch } from "../../backend/pages/pitch.ts";
+import { checkShare as realCheck } from "../../backend/reels/check.ts";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
 import { playSolo, soloSetup } from "../../tools/solo-match.mjs";
 import engineInfo from "../../vendor/engine.json" with { type: "json" };
 import { fakeDynamo } from "./fake-dynamo.mjs";
-import { ERROR_LIMITS } from "../../src/net/errors.js";
-import { REPLAY_MS } from "../../src/replay/window.js";
+import { ERROR_LIMITS } from "../../src/net/errors.ts";
+import { REPLAY_MS } from "../../src/replay/window.ts";
 
 const SECRET = "a-test-secret-and-nothing-more";
 const T0 = Date.UTC(2026, 10, 21, 18, 0, 0);
@@ -160,7 +156,7 @@ function harness(kind = "memory", over = {}) {
     call("POST", path, { body, headers });
   const replay = async (code = CODE) =>
     (await call("GET", "/replay", { query: `pitch=${code}` })).json;
-  // what the pitch pages read: GetItem with the fields named, as backend/pages/main.mjs
+  // what the pitch pages read: GetItem with the fields named, as backend/pages/main.ts
   const item = async (pk, sk, fields) => {
     if (!fake) throw new Error("the pages read DynamoDB");
     const { Item } = await fake.send(
@@ -1636,7 +1632,7 @@ test("the pitch pages read the api's records: in play, over with its replay, a s
   );
 });
 
-// The replay window (src/replay/window.js; the owner, 2026-12-04): a kept replay plays
+// The replay window (src/replay/window.ts; the owner, 2026-12-04): a kept replay plays
 // for 28 days after its match ended; then the api answers the result alone and the
 // pitch's link shows the result. The records themselves stay a year.
 for (const kind of ["memory", "dynamo"])

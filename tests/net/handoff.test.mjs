@@ -1,5 +1,5 @@
 // The hand-off of a browser's saved settings from throwingwood.com to the game's own
-// host (src/net/handoff.js), with a fake frame, window and storage.
+// host (src/net/handoff.ts), with a fake frame, window and storage.
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import test from "node:test";
@@ -13,9 +13,9 @@ import {
   takeKeys,
   tookAll,
   takeOldStorage,
-} from "../../src/net/handoff.js";
-import { ORIGIN, PLAY_HOST } from "../../src/site/site.mjs";
-import { linkOrigin } from "../../src/site/config.js";
+} from "../../src/net/handoff.ts";
+import { ORIGIN, PLAY_HOST } from "../../src/site/site.ts";
+import { linkOrigin } from "../../src/site/config.ts";
 
 function storage(init = {}) {
   const map = new Map(Object.entries(init));

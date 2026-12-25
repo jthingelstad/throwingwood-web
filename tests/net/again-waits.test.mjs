@@ -1,9 +1,9 @@
-// PLAY AGAIN with a player gone (src/net/pitch.js startAgain): who it waits for, and what
+// PLAY AGAIN with a player gone (src/net/pitch.ts startAgain): who it waits for, and what
 // leaves the next match to START.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import "./room-engine.mjs";
-import { Pitch } from "../../src/net/pitch.js";
+import { Pitch } from "../../src/net/pitch.ts";
 
 function lobby({ watcher = false } = {}) {
   const p = Object.create(Pitch.prototype);
@@ -15,7 +15,7 @@ function lobby({ watcher = false } = {}) {
     note: () => {},
     nameOf: (id) => id,
     start: () => started.push(p.room.doc.n),
-    // a watcher's card (src/ui/watching.js) keeps no `noteText`
+    // a watcher's card (src/ui/watching.ts) keeps no `noteText`
     lobby: {
       ...(watcher ? {} : { noteText: "" }),
       say(text) {

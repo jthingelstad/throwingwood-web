@@ -1,4 +1,4 @@
-// The clock's box (src/render/dial.js): its geometry, the press on it and beside it,
+// The clock's box (src/render/dial.ts): its geometry, the press on it and beside it,
 // and where the red zone starts.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -8,7 +8,7 @@ import {
   trackHit,
   overFrom,
   tune,
-} from "../../src/render/dial.js";
+} from "../../src/render/dial.ts";
 
 const close = (a, b, eps = 1e-9) =>
   assert.ok(Math.abs(a - b) <= eps, `${a} vs ${b}`);

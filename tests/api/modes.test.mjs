@@ -1,25 +1,25 @@
 // Game modes on the api (backend/api/API.md "Modes"): a mode's pitch made by an account or
 // a guest, and a client that says nothing about modes answered byte for byte as if no
 // mode's pitch were there.
-import { WORDS } from "../../backend/api/words/index.mjs";
-import { createModeChecks, waitAfter } from "../../backend/api/mode-checks.mjs";
-import { memoryAccountsStore } from "../../backend/api/accounts-store.mjs";
-import { gameId, sentId } from "../../backend/api/game-id.mjs";
+import { WORDS } from "../../backend/api/words/index.ts";
+import { createModeChecks, waitAfter } from "../../backend/api/mode-checks.ts";
+import { memoryAccountsStore } from "../../backend/api/accounts-store.ts";
+import { gameId, sentId } from "../../backend/api/game-id.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import { setChipsStop } from "../../backend/api/chips-stop.mjs";
+import { setChipsStop } from "../../backend/api/chips-stop.ts";
 import { modePolicy } from "../../backend/pitch-server/mode-policy.mjs";
 import {
   mayKeepHome,
   readModes,
   grantModes,
   revokeModes,
-} from "../../backend/api/modes-flag.mjs";
-import { LIMITS, shareProblem, startsMode } from "../../backend/api/checks.mjs";
-import { SOCIAL_LIMITS } from "../../backend/api/social.mjs";
-import { MODE_CHIPS } from "../../backend/api/mode-chips.mjs";
-import { seatCommitment, seatProof } from "../../backend/api/badges.mjs";
+} from "../../backend/api/modes-flag.ts";
+import { LIMITS, shareProblem, startsMode } from "../../backend/api/checks.ts";
+import { SOCIAL_LIMITS } from "../../backend/api/social.ts";
+import { MODE_CHIPS } from "../../backend/api/mode-chips.ts";
+import { seatCommitment, seatProof } from "../../backend/api/badges.ts";
 import { MODES } from "../../backend/pitch-server/variants.mjs";
 import { OPEN_MODES } from "../open-modes.mjs";
 import { T0, setup } from "./pitch-setup.mjs";
@@ -667,7 +667,7 @@ both(
   () => ({ senders: (heard = senders()) }),
 );
 
-// The reel function's answer about the next mode match (backend/reels/verify.mjs), and
+// The reel function's answer about the next mode match (backend/reels/verify.ts), and
 // each check's own arguments.
 let reel;
 const checking = () => {

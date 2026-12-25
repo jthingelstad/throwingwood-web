@@ -196,7 +196,7 @@ browserTest(
   { timeout: 120000 },
   async () => {
     const { default: fixtures } =
-      await import("../../src/modes/speed/fixtures.js");
+      await import("../../src/modes/speed/fixtures.ts");
     const ctx = await site.browser.newContext({
       viewport: { width: 390, height: 844 },
     });
@@ -289,7 +289,7 @@ browserTest(
     await page.locator("[data-test=setup-go]").click({ timeout: 60000 });
     await aiming(page);
     const { default: fixtures } =
-      await import("../../src/modes/baseball/fixtures.js");
+      await import("../../src/modes/baseball/fixtures.ts");
     const { view } = fixtures.steps.find(
       (s) => s.label === "Middle, survivors",
     );

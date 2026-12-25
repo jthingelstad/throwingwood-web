@@ -1,0 +1,1916 @@
+// The pitch client: one WebSocket to the pitch server (backend/pitch-server/PROTOCOL.md),
+// with the members, the host, the lobby document, the match's head, the actions in
+// flight, casts and reconnects handled here. No dependencies; runs in browsers and under
+// Node 24+ (global WebSocket). docs/MULTIPLAYER.md says how the game uses it.
+//
+//   const pitch = connect({ url: config.pitchUrl, pitch: code, member: memberId() });
+//   pitch.on("state", ({ doc, match }) => ...);   // joined (every connect) and resync
+//   pitch.on("acts", (acts) => ...);              // actions others committed, in order
+//   await pitch.ready;
+//   await pitch.update((doc) => ({ ...doc, open: true }));   // compare-and-set, retried
+//   pitch.act({ n, seq, a, h, snap, over });      // sent at once, resent after a drop
+//
+// What it promises the game:
+// - Every action this client commits is sent once per connection, in order, until the
+//   server answers `ok` (a duplicate after a reconnect is answered `ok` with `dup`), or
+//   `refused` (someone else was first: the game resyncs). Nothing waits on `ok`.
+// - Every action someone else committed reaches `acts` exactly once, in order: live as
+//   they come, or after a reconnect as the server's resume (the actions after the last
+//   one this client holds). When it cannot be had that way the server sends the whole
+//   match instead (`state` with `match.full`), with the snapshot at the head.
+// - A jump in the pitch sequence `s` (something missed) asks for the whole pitch again.
+// - A dropped socket is tried again at once (a random wait under a third of a second,
+//   so a deploy that drops every socket does not bring them all back in the same
+//   instant), then with a growing wait up to 10 s, for as long as the page is open.
+// - It speaks the protocol's revision 2 (PROTOCOL.md section 3a): the member's key the
+//   pitch mints on the first join is kept per pitch (`pitchIdentity`) and shown on every
+//   later join; a host's kick ends it ("kicked"); and the match's start and log, as the
+//   pitch sends them after a full join or resync and as they are played here, are kept
+//   in `log` for the engine's `rebuild`.
+// - Revision 3 (PROTOCOL.md section 3b, 2.1, while socialOn("pitches")): `rev: 3` and
+//   `card`, a function giving the signed-in player's card token or null, shown on every
+//   join; `joined`'s `card` answer is `cardStatus` and a "card" event (`expired`: ask for
+//   a new token and `rejoin()`). Members' views then carry the others' cards. A house
+//   copy that would make this player wait answers `{ t: "house", go }` instead of
+//   `joined` (PROTOCOL.md 4b "Nobody waits"): the client stops, `ready` rejects a
+//   PitchError "house" with `go`, and a "house" event says where to go.
+// - Emotes (PROTOCOL.md section 5 "emote", docs/EMOTES.md): `emotes`, a function saying
+//   whether emotes are on, makes a revision 3 join say `"emotes": 1` and send the card
+//   for a watcher too; `sendEmote(id)` sends one, and an "emote" event ({ from, id })
+//   brings another member's. Refusals come as "error" with `re: "emote"`.
+
+import { phrase } from "../game/translate.ts";
+const BACKSLASH = String.fromCharCode(92);
+
+/** Pitch codes: 12 characters, no 0, 1, i, l or o (the server takes 8 to 24 of these). */
+export const CODE_ALPHABET = "23456789abcdefghjkmnpqrstuvwxyz";
+export const PITCH_CODE = /^[2-9a-hjkmnp-z]{8,24}$/;
+const ID_ALPHABET =
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-";
+
+export const pitchTune = {
+  pingMs: 20000, // the literal "ping" keep-alive, this often while connected
+  pongMs: 10000, // no "pong" (or anything) by then: the socket is dead, connect again
+  firstRetryMs: 300, // after a drop: once at a random wait under this ...
+  retryMs: 1000, // ... then this, doubled each time ...
+  retryMaxMs: 10000, // ... up to this ...
+  retryJitter: 0.25, // ... each with this much jitter either way (a quarter)
+  answerMs: 10000, // a lobby write with no answer by then: connect again to find out
+  // Our own actions go one at a time: each waits for the answer to the one before, so
+  // none is sent on top of a predecessor the pitch may refuse (someone else committed
+  // that seq first). A long backlog after a drop also stays under the server's burst of
+  // 60 messages a connection, then 30 a second (PROTOCOL.md section 9).
+  actWindow: 1, // sent and not answered at once, at most ...
+  actBurst: 20, // ... and sent at once after a quiet spell, at most ...
+  actRate: 15, // ... then this many a second
+  hostLateMs: 10000, // so long after a change of host, the one before may still act as host
+  rateRetryMs: 1000, // told "too many messages": what is out unanswered goes again
+  logRetryMs: 5000, // a full resync whose log the pitch could not send: asked again
+};
+
+// A page in the background, whose timers a browser slows to one a minute after five: from
+// here on it pings this often, and tells the pitch (PROTOCOL.md section 4 "Gone quiet").
+// The web's alone, so not in the numbers the other clients keep to (tools/contract.mjs).
+const hiddenTune = { hiddenPingMs: 60000, hiddenAfterMs: 240000 };
+
+// The frames that move `s` on by one (PROTOCOL.md section 2).
+const STAMPED = new Set([
+  "member",
+  "left",
+  "host",
+  "doc",
+  "start",
+  "act",
+  "end",
+]);
+// A join refused for good: no point trying again.
+const FINAL = new Set([
+  "full",
+  "no-pitch",
+  "bad-member",
+  "bad-role",
+  "already-joined",
+  "bad-message",
+  "replaced",
+  "bad-key",
+  // this client speaks a revision the pitch no longer takes: a new page is needed
+  "update",
+  // 3.0: the pitch's record has faded (PROTOCOL.md 4d), with `pitch` { name, scene }
+  "faded",
+  // server 42: the account is in use on another device (PROTOCOL.md section 5
+  // "release"); USE HERE, then join again
+  "elsewhere",
+  // server 50: a game mode's pitch this account may not join (section 4e), with `why`
+  "variant",
+]);
+const CARD_ASKS = 3;
+const LANE_TRIES = 30; // a race's action past the pitch's budget: sent again this often
+/** The protocol revision this client speaks (PROTOCOL.md section 3a). */
+export const REVISION = 2;
+/** The revision that carries player cards (PROTOCOL.md section 3b). */
+export const REVISION_CARDS = 3;
+
+function randomString(length, alphabet) {
+  const bytes = new Uint8Array(length);
+  globalThis.crypto.getRandomValues(bytes);
+  let out = "";
+  for (const b of bytes) out += alphabet[b % alphabet.length];
+  return out;
+}
+
+export function makePitchCode(length = 12) {
+  return randomString(length, CODE_ALPHABET);
+}
+
+/** This browser's member id, kept in localStorage so a refresh is the same member. */
+export function memberId(
+  storage: any = globalThis.localStorage,
+  key = "kubb.member",
+) {
+  try {
+    const kept = storage?.getItem(key);
+    if (kept && /^[A-Za-z0-9_-]{8,40}$/.test(kept)) return kept;
+  } catch {}
+  const id = randomString(16, ID_ALPHABET);
+  try {
+    storage?.setItem(key, id);
+  } catch {}
+  return id;
+}
+
+/**
+ * An observer's member id (docs/OBSERVER.md): its own, kept for the tab, never this
+ * browser's player id. A player who opens WATCH on their own pitch must not take over
+ * their playing connection: the server gives a join with a known id that member's place
+ * (and refuses one with the other role).
+ */
+export function observerId(storage: any = globalThis.sessionStorage) {
+  return memberId(storage, "kubb.observer");
+}
+
+const IDENTITY_PREFIX = "kubb.pitch.";
+const IDENTITY_KEEP_MS = 7 * 24 * 3600 * 1000; // a pitch nobody is on is wiped in 30 days; past a week here a player comes back as someone new
+const IDENTITY_MAX = 40;
+
+/**
+ * Who this browser is on one pitch (PROTOCOL.md section 3a): the member id and the
+ * key the pitch minted for it, kept per pitch (a player's in localStorage, so every tab
+ * is the same member; an observer's in sessionStorage, its tab's own). A pitch this
+ * browser has not joined gets a member id of its own, never seen on another pitch,
+ * when its code is 12 characters or more (made since revision 2, so never joined
+ * under the device's id); a shorter code may be one this browser joined before
+ * revision 2, under the device's id, and starts with that id so the same member comes
+ * back. `fresh()` gives up the kept member for a new id (its key was refused).
+ */
+export function pitchIdentity(
+  code,
+  {
+    role = "player",
+    storage = role === "observer"
+      ? globalThis.sessionStorage
+      : globalThis.localStorage,
+    now = () => Date.now(),
+  }: { role?: string; storage?: any; now?: (...args: any[]) => any } = {},
+) {
+  const slot = IDENTITY_PREFIX + (role === "observer" ? "watch." : "") + code;
+  let kept = null;
+  try {
+    const v = JSON.parse(storage?.getItem(slot) ?? "null");
+    if (v && /^[A-Za-z0-9_-]{8,40}$/.test(v.member)) kept = v;
+  } catch {}
+  const device = () =>
+    role === "observer" ? observerId(storage) : memberId(storage);
+  const id = {
+    member:
+      kept?.member ??
+      (code.length >= 12 ? randomString(16, ID_ALPHABET) : device()),
+    key: typeof kept?.key === "string" ? kept.key : null,
+    save(member, key) {
+      id.member = member;
+      id.key = key ?? null;
+      try {
+        storage?.setItem(
+          slot,
+          JSON.stringify({ member, key: key ?? null, at: now() }),
+        );
+        pruneIdentities(storage, now());
+      } catch {}
+    },
+    fresh() {
+      id.member = randomString(16, ID_ALPHABET);
+      id.key = null;
+      try {
+        storage?.removeItem(slot);
+      } catch {}
+      return id.member;
+    },
+  };
+  return id;
+}
+
+// Kept identities older than a week go, and the oldest past IDENTITY_MAX.
+function pruneIdentities(storage, t) {
+  const all = [];
+  for (let i = 0; i < (storage?.length ?? 0); i++) {
+    const k = storage.key(i);
+    if (!k?.startsWith(IDENTITY_PREFIX)) continue;
+    let at = 0;
+    try {
+      at = JSON.parse(storage.getItem(k))?.at ?? 0;
+    } catch {}
+    all.push([k, at]);
+  }
+  all.sort((a, b) => b[1] - a[1]);
+  all.forEach(([k, at], i) => {
+    if (i >= IDENTITY_MAX || t - at > IDENTITY_KEEP_MS) storage.removeItem(k);
+  });
+}
+
+// JSON with everything above "~" escaped: its length is its size in bytes.
+export function asciiJson(value) {
+  return JSON.stringify(value).replace(
+    /[^\x00-\x7e]/g,
+    (c) => BACKSLASH + "u" + c.charCodeAt(0).toString(16).padStart(4, "0"),
+  );
+}
+
+export class PitchError extends Error {
+  declare code: any;
+
+  constructor(code, message?, extra: any = {}) {
+    super(message);
+    this.code = code;
+    Object.assign(this, extra);
+  }
+}
+
+// The socket's address for a pitch: the server's origin and /ws?pitch=<code>.
+export function socketUrl(url, pitch) {
+  return `${String(url).replace(/\/+$/, "")}/ws?pitch=${encodeURIComponent(pitch)}`;
+}
+
+/** Connect to a pitch. Returns at once; `ready` resolves with the first `joined`. */
+export function connect(options) {
+  const p = new PitchClient(options);
+  p.open();
+  return p;
+}
+
+export class PitchClient {
+  declare identity: any;
+  declare key: any;
+  declare rev: number;
+  declare card: any;
+  declare variant: any;
+  declare renewCard: any;
+  declare knowsLanes: boolean;
+  declare cardAsks: number;
+  declare cardStatus: any;
+  declare emotes: any;
+  declare pin: any;
+  declare pinOn: any;
+  declare pinJoins: number;
+  declare renewed: boolean;
+  declare kicked: boolean;
+  declare log: any;
+  declare logPages: any;
+  declare tune: any;
+  declare me: any;
+  declare status: any;
+  declare you: any;
+  declare host: any;
+  declare members: any;
+  declare doc: any;
+  declare v: any;
+  declare by: any;
+  declare s: any;
+  declare limits: any;
+  declare match: any;
+  declare at: any;
+  declare pending: any;
+  declare unsent: any;
+  declare left: any;
+  declare writes: Map<any, any>;
+  declare listeners: Map<any, any>;
+  declare ws: any;
+  declare joined: boolean;
+  declare ever: boolean;
+  declare hostSeen: any;
+  declare hostAt: any;
+  declare waitState: boolean;
+  declare stateOwed: boolean;
+  declare attempt: number;
+  declare retryTimer: any;
+  declare pingTimer: any;
+  declare lastHeard: any;
+  declare pingAt: any;
+  declare pinged: any;
+  declare pingEvery: number;
+  declare hiddenAt: any;
+  declare seq: number;
+  declare ready: Promise<any>;
+  declare readyResolve: any;
+  declare readyReject: any;
+  declare onOnline: any;
+  declare onVisible: any;
+  declare now: any;
+  declare WebSocket: any;
+  declare url: any;
+  declare pitch: any;
+  declare skew: number;
+  declare mono: any;
+  declare member: any;
+  declare role: any;
+  declare logTimer: any;
+  declare actTimer: any;
+  declare rateTimer: any;
+  declare made: any;
+  declare claim: any;
+  declare elsewhere: boolean;
+  declare actBucket: any;
+  declare moving: any;
+
+  // url: the server's origin (wss://...); pitch: the code; member: the member id;
+  // role: "player" or "observer"; me: the member's own fields (name, level, engines);
+  // WebSocket: the constructor (tests); tune: pitchTune overrides; now: the clock.
+  constructor({
+    url,
+    pitch,
+    member,
+    role = "player",
+    me = {},
+    WebSocket = globalThis.WebSocket,
+    tune = {},
+    now = () => Date.now(),
+    // ms on a clock that is never set, for the server's (serverNow)
+    mono = () => performance.now(),
+    // who this browser is on this pitch (pitchIdentity), or a key given with `member`
+    identity = null,
+    key = null,
+    // the revision to speak (REVISION, or REVISION_CARDS while socialOn("pitches")) and,
+    // at revision 3, () => the card token or null
+    rev = REVISION,
+    card = null,
+    // the PIN to send on the first join (3.0: the maker's own, PROTOCOL.md 4d)
+    pin = null,
+    // the game mode the pitch plays (PROTOCOL.md section 4e), and () => a promise of a new
+    // card, asked for when the pitch wants one before it lets this page in
+    variant = null,
+    renew = null,
+    // this page can play a race in its lanes' own order (PROTOCOL.md "A race's own
+    // order"): said on a mode's join, so the host knows whether all here can
+    lanes = false,
+    // emotes (3.0, PROTOCOL.md section 5 "emote"): () => whether this page shows them;
+    // at revision 3 a join then says `emotes: 1`, and a watcher's carries its card too
+    emotes = null,
+    // this player's actions not answered yet, kept on the device (src/net/unsent.ts), or
+    // null: in memory only
+    unsent = null,
+  }: {
+    url?: any;
+    pitch?: any;
+    member?: any;
+    role?: string;
+    me?: any;
+    WebSocket?: any;
+    tune?: any;
+    now?: (...args: any[]) => any;
+    mono?: (...args: any[]) => any;
+    identity?: any;
+    key?: any;
+    rev?: number;
+    card?: any;
+    pin?: any;
+    variant?: any;
+    renew?: any;
+    lanes?: boolean;
+    emotes?: any;
+    unsent?: any;
+  }) {
+    if (!PITCH_CODE.test(pitch ?? ""))
+      throw new PitchError("bad-pitch", "That is not a pitch code.");
+    if (identity) {
+      member = identity.member;
+      key = identity.key;
+    }
+    Object.assign(this, { url, pitch, member, role, WebSocket, now, mono });
+    this.identity = identity;
+    this.key = key;
+    this.rev = rev === REVISION_CARDS ? REVISION_CARDS : REVISION;
+    this.card = typeof card === "function" ? card : null;
+    this.variant = variant;
+    this.renewCard = renew;
+    this.knowsLanes = lanes === true;
+    this.cardAsks = 0; // joins refused for want of a card, since the last one taken
+    this.cardStatus = null; // joined's `card`: { taken, why?, message? }, or null
+    this.emotes = typeof emotes === "function" ? emotes : () => false;
+    // the PIN this player typed, in memory only (PROTOCOL.md 4c)
+    this.pin = typeof pin === "string" && pin ? pin : null;
+    this.pinOn = false; // the pitch has a PIN
+    this.pinJoins = 0; // joins with a PIN on this socket
+    this.renewed = false; // a refused key has been given up for a new member id once
+    this.kicked = false; // the host took this member off the pitch
+    // The running match's start and log, for the engine's rebuild: { n, start: { snap,
+    // h0, meta, at, hosts }, acts: [{ seq, id, m, a, h, ts, over? }] }, or null while
+    // this client does not hold it whole.
+    this.log = null;
+    this.logPages = null; // pages of a log on their way
+    this.tune = { ...pitchTune, ...hiddenTune, ...tune };
+    this.me = { ...me };
+    this.status = "connecting"; // connecting | open | reconnecting | closed | replaced
+    this.you = member;
+    this.host = null;
+    this.members = [];
+    this.doc = null;
+    this.v = 0;
+    this.by = null;
+    this.s = 0;
+    this.limits = null;
+    this.match = null; // the head as last heard: { n, seq, h, over, h0?, meta?, at? }
+    this.at = { n: null, seq: 0 }; // the last action this client holds that the server has
+    this.pending = []; // our own actions not answered yet, in order
+    this.unsent = unsent;
+    // what a page before this one left unanswered in the running match, for the game to
+    // play again and commit (takeUnsent): { n, list: [{ seq, a, h }] }
+    this.left = null;
+    this.writes = new Map<any, any>(); // id -> { resolve, reject, timer } for set and start
+    this.listeners = new Map<any, any>();
+    this.ws = null;
+    this.joined = false; // this connection has had its `joined`
+    this.ever = false; // any connection has
+    this.hostSeen = null; // the host last told of, and since when (hostsNow)
+    this.hostAt = 0;
+    this.waitState = false; // a resync on its way: stamped frames wait for it
+    // the whole pitch was asked for and has not come: a connection lost before it does
+    // joins again for all of it, never for what came after the last action (this side
+    // may stand on one of its own that the pitch refused)
+    this.stateOwed = false;
+    this.attempt = 0;
+    this.retryTimer = null;
+    this.pingTimer = null;
+    this.lastHeard = 0;
+    this.pingAt = 0; // the ping not answered yet, and the last one sent
+    this.pinged = 0;
+    this.pingEvery = this.tune.pingMs; // what the pitch was told (`pings`)
+    this.hiddenAt = globalThis.document?.hidden ? now() : null;
+    this.seq = 0; // ids for writes
+    this.ready = new Promise((resolve, reject) => {
+      this.readyResolve = resolve;
+      this.readyReject = reject;
+    });
+    this.ready.catch(() => {}); // a refusal is also an event; nobody need await it
+    this.onOnline = () => {
+      if (this.status === "reconnecting") this.retryNow();
+    };
+    this.onVisible = () => {
+      this.hiddenAt = globalThis.document?.hidden ? this.now() : null;
+      if (this.hiddenAt !== null) return;
+      if (this.status === "reconnecting") this.retryNow();
+      else if (this.status === "open") {
+        this.ping(true);
+        // its answer has the server's clock, which this one may have stood still for
+        this.sendRaw({ t: "ping" });
+      }
+    };
+  }
+
+  // ---------- events ----------
+
+  on(name, fn) {
+    if (!this.listeners.has(name)) this.listeners.set(name, new Set());
+    this.listeners.get(name).add(fn);
+    return () => this.listeners.get(name)?.delete(fn);
+  }
+
+  emit(name, value) {
+    for (const fn of this.listeners.get(name) ?? []) {
+      try {
+        fn(value);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+  }
+
+  setStatus(s) {
+    if (this.status === s) return;
+    this.status = s;
+    this.emit("status", s);
+  }
+
+  isHost() {
+    return !!this.you && this.host === this.you;
+  }
+
+  // ---------- the socket ----------
+
+  open() {
+    globalThis.addEventListener?.("online", this.onOnline);
+    globalThis.document?.addEventListener?.("visibilitychange", this.onVisible);
+    this.dial();
+    this.pingTimer = setInterval(() => this.ping(), this.tune.pingMs / 2);
+  }
+
+  dial() {
+    clearTimeout(this.retryTimer);
+    this.retryTimer = null;
+    if (this.status === "closed" || this.status === "replaced") return;
+    let ws;
+    try {
+      ws = new this.WebSocket(socketUrl(this.url, this.pitch));
+    } catch {
+      this.dropped(null);
+      return;
+    }
+    this.ws = ws;
+    this.joined = false;
+    this.pinJoins = 0;
+    ws.onopen = () => {
+      if (this.ws !== ws) return;
+      this.lastHeard = this.now();
+      this.sendRaw(this.joinMessage());
+    };
+    ws.onmessage = (e) => {
+      if (this.ws !== ws) return;
+      this.lastHeard = this.now();
+      this.pingAt = 0;
+      const text = typeof e.data === "string" ? e.data : "";
+      if (text === "pong") return;
+      let m;
+      try {
+        m = JSON.parse(text);
+      } catch {
+        return;
+      }
+      if (m && typeof m === "object") {
+        // the server's clock, from its stamps, against one here that only runs on: no
+        // stamp is later than its arrival, so the largest gap is the nearest. The
+        // device's own clock may be set at any time, by the network or by hand. One that
+        // stood while the device slept makes the next gap larger, which is then the one.
+        if (Number.isFinite(m.ts))
+          this.skew = Math.max(this.skew ?? -Infinity, m.ts - this.mono());
+        this.frame(m);
+      }
+    };
+    ws.onclose = (e) => {
+      if (this.ws !== ws) return;
+      this.dropped(e?.code ?? null);
+    };
+    ws.onerror = () => {
+      // a close follows
+    };
+  }
+
+  joinMessage() {
+    const m: Record<string, any> = {
+      t: "join",
+      member: this.member,
+      role: this.role,
+      me: this.me,
+      create: this.role === "player",
+      // the app this is, for the pitch's counts of which apps a match is played and
+      // watched on (PROTOCOL.md section 5 "join", `c`; server 39)
+      c: "web",
+    };
+    m.rev = this.rev;
+    if (this.rev >= REVISION_CARDS && this.role === "player") m.matchPay = 1;
+    const emotes = this.rev >= REVISION_CARDS && this.emotesOn();
+    // a watcher's card only with emotes: a signed-in watcher sends them (the pitch
+    // reads a card on any role's join and gives a watcher no seat for it)
+    if (
+      this.rev >= REVISION_CARDS &&
+      (this.role === "player" || emotes || this.variant)
+    ) {
+      let token = null;
+      try {
+        token = this.card?.() ?? null;
+      } catch {}
+      if (typeof token === "string" && token) m.card = token;
+    }
+    if (emotes) m.emotes = 1;
+    // it can follow the others to another pitch (PROTOCOL.md section 5 "move")
+    if (this.rev >= REVISION_CARDS) m.moves = 1;
+    if (this.variant) m.variant = this.variant;
+    if (this.variant && this.knowsLanes) m.lanes = 1;
+    // a ping this often, whatever is heard (section 4 "Gone quiet")
+    m.pings = Math.round(this.pingEvery / 1000);
+    if (this.key) m.key = this.key;
+    // the PIN this player typed (PROTOCOL.md 4c): carried on every join until joined
+    if (this.rev >= REVISION_CARDS && this.pin) m.pin = this.pin;
+    if (this.ever) m.v = this.v;
+    if (this.at.n != null && !this.stateOwed) {
+      m.n = this.at.n;
+      m.seq = this.at.seq;
+    }
+    return m;
+  }
+
+  sendRaw(msg) {
+    const ws = this.ws;
+    if (!ws || ws.readyState !== 1) return false;
+    try {
+      ws.send(typeof msg === "string" ? msg : JSON.stringify(msg));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  // A message for the pitch, only once joined on this connection.
+  send(msg) {
+    return this.joined && this.sendRaw(msg);
+  }
+
+  dropped(code) {
+    this.ws = null;
+    this.joined = false;
+    this.waitState = false;
+    this.failWrites(
+      "uncertain",
+      phrase("The connection dropped before the answer."),
+    );
+    if (code === 4001) return this.replaced();
+    if (this.status === "closed" || this.status === "replaced") return;
+    this.setStatus(this.ever ? "reconnecting" : "connecting");
+    const t = this.tune;
+    const wait =
+      this.attempt === 0
+        ? Math.random() * t.firstRetryMs
+        : Math.min(t.retryMaxMs, t.retryMs * 2 ** (this.attempt - 1)) *
+          (1 - t.retryJitter + Math.random() * 2 * t.retryJitter);
+    this.attempt++;
+    this.retryTimer = setTimeout(() => this.dial(), wait);
+  }
+
+  retryNow() {
+    if (!this.retryTimer) return;
+    clearTimeout(this.retryTimer);
+    this.dial();
+  }
+
+  // The keep-alive: the literal "ping", answered "pong" without waking the pitch, on time
+  // whatever comes in (the pitch closes a connection it has not heard from). Silence
+  // past pongMs after one means a dead socket (a phone that slept, a network that
+  // changed): it is closed and dialled again.
+  ping(now = false) {
+    if (this.status !== "open" || !this.ws) return;
+    const t = this.now();
+    if (this.pingAt && t - this.pingAt > this.tune.pongMs) {
+      const ws = this.ws;
+      try {
+        ws.close();
+      } catch {}
+      if (this.ws === ws) this.dropped(null);
+      return;
+    }
+    if (this.pingAt) return;
+    const long =
+      this.hiddenAt !== null && t - this.hiddenAt >= this.tune.hiddenAfterMs;
+    const every = long ? this.tune.hiddenPingMs : this.tune.pingMs;
+    if (this.joined && every !== this.pingEvery) {
+      // told first, so no slower ping is taken for silence; and the literal one with it,
+      // the only one the pitch still knows of once it has slept
+      if (
+        this.sendRaw({ t: "ping", every: Math.round(every / 1000) }) &&
+        this.sendRaw("ping")
+      ) {
+        this.pingEvery = every;
+        this.pingAt = this.pinged = t;
+      }
+      return;
+    }
+    // on time whatever is heard: the pitch counts on it (a little early, as the timer
+    // looks twice in each)
+    if (now || t - this.pinged >= this.tune.pingMs * 0.9) {
+      if (this.sendRaw("ping")) this.pingAt = this.pinged = t;
+    }
+  }
+
+  replaced(kicked = false) {
+    if (kicked) this.kicked = true;
+    this.stop();
+    this.setStatus("replaced");
+    this.emit(
+      "error",
+      this.kicked
+        ? {
+            code: "kicked",
+            message: phrase("The host took you off this pitch."),
+          }
+        : { code: "replaced", message: phrase("Open somewhere else.") },
+    );
+    // refused before any join (kicked, coming back): `ready` says so too
+    if (!this.ever)
+      this.readyReject(
+        new PitchError(
+          "replaced",
+          this.kicked
+            ? phrase("Taken off this pitch.")
+            : phrase("Open somewhere else."),
+          { kicked: this.kicked },
+        ),
+      );
+  }
+
+  stop() {
+    clearTimeout(this.retryTimer);
+    clearTimeout(this.logTimer);
+    clearTimeout(this.actTimer);
+    clearTimeout(this.rateTimer);
+    this.actTimer = this.rateTimer = null;
+    clearInterval(this.pingTimer);
+    this.retryTimer = null;
+    globalThis.removeEventListener?.("online", this.onOnline);
+    globalThis.document?.removeEventListener?.(
+      "visibilitychange",
+      this.onVisible,
+    );
+    this.failWrites("closed", phrase("The connection is closed."));
+    const ws = this.ws;
+    this.ws = null;
+    try {
+      ws?.close();
+    } catch {}
+  }
+
+  /** Off the pitch for good (the member is forgotten), then closed. */
+  leave() {
+    this.sendRaw({ t: "leave" });
+    this.close();
+  }
+
+  /** Closed without leaving: the member stays, marked away. */
+  close() {
+    if (this.status === "closed") return;
+    this.stop();
+    this.setStatus("closed");
+  }
+
+  // ---------- frames from the pitch ----------
+
+  frame(m) {
+    switch (m.t) {
+      case "joined":
+        return this.onJoined(m);
+      case "state":
+        return this.onState(m);
+      case "ok":
+        return this.onOk(m);
+      case "no":
+        return this.onNo(m);
+      case "refused":
+        return this.onRefused(m);
+      case "cast":
+        return this.emit("cast", { from: m.m, d: m.d, ts: m.ts, s: m.s });
+      // an emote from another member (3.0, PROTOCOL.md section 5 "emote"): unstamped,
+      // and only to a join that said `emotes: 1`
+      case "emote":
+        if (!this.joined || typeof m.id !== "string" || typeof m.m !== "string")
+          return;
+        return this.emit("emote", { from: m.m, id: m.id });
+      // the host took everyone to another pitch, or everyone but this one (`to` null)
+      case "move":
+        if (!this.joined || (m.to !== null && !PITCH_CODE.test(m.to ?? "")))
+          return;
+        return this.emit("move", {
+          from: m.m,
+          to: m.to,
+          variant: typeof m.variant === "string" ? m.variant : null,
+        });
+      // the pitch's PIN set or cleared (PROTOCOL.md 4c): unstamped
+      // (every one is passed on, with who set it: a new PIN in place of an old one says
+      // true again)
+      case "pin":
+        this.pinOn = m.pin === true;
+        return this.emit("pin", { on: this.pinOn, by: m.by ?? null });
+      case "error":
+        return this.onError(m);
+      case "log":
+        return this.onLog(m);
+      case "house":
+        return this.onHouse(m);
+      case "bye":
+      case "pong":
+        return;
+    }
+    if (!STAMPED.has(m.t) || !this.joined) return;
+    if (this.waitState) return; // the state on its way covers it
+    if (!this.stamp(m.s)) return;
+    switch (m.t) {
+      case "member":
+        this.upsert(m.member);
+        this.host = m.host ?? null;
+        this.logHost();
+        this.emit("members", { members: this.members, host: this.host });
+        if (m.member?.id === this.you) this.emit("me", m.member);
+        return;
+      case "left":
+        this.members = this.members.filter((x) => x.id !== m.id);
+        this.host = m.host ?? null;
+        this.logHost();
+        this.emit("members", { members: this.members, host: this.host });
+        this.emit("left", { id: m.id });
+        return;
+      case "host":
+        this.host = m.host ?? null;
+        this.logHost();
+        this.emit("members", { members: this.members, host: this.host });
+        return;
+      case "doc":
+        this.doc = m.doc ?? null;
+        this.v = m.v;
+        this.by = m.by ?? null;
+        this.emit("doc", {
+          doc: this.doc,
+          v: this.v,
+          by: this.by,
+          mine: false,
+        });
+        return;
+      case "start":
+        this.doc = m.doc ?? null;
+        this.v = m.v;
+        this.by = m.by ?? null;
+        this.match = {
+          n: m.n,
+          seq: 0,
+          h: m.h,
+          over: false,
+          h0: m.h,
+          meta: m.meta ?? null,
+          at: m.ts ?? null,
+          lanes: laneCounts(m.lanes),
+        };
+        this.at = { n: m.n, seq: 0 };
+        this.pending = [];
+        this.left = null;
+        this.keepUnsent();
+        this.newLog(m.n, m.snap, m.h, m.meta, m.ts, m.m);
+        this.emit("start", {
+          doc: this.doc,
+          v: this.v,
+          by: this.by,
+          n: m.n,
+          h: m.h,
+          snap: m.snap,
+          meta: m.meta ?? null,
+          from: m.m,
+          ...(this.match.lanes ? { lanes: this.match.lanes } : {}),
+        });
+        return;
+      case "act":
+        return this.remoteActs([m]);
+      // a race in its lanes' own order is over, as a racer's page found it
+      case "end":
+        return this.ended(m);
+    }
+  }
+
+  // `s` of a stamped frame: true when it is the next, false when it is old (seen in a
+  // state already) or a jump (then the whole pitch is asked for).
+  // The server's clock now (ms), as its stamps tell it (a race's GO, docs/MODES.md).
+  serverNow() {
+    return Number.isFinite(this.skew) ? this.mono() + this.skew : Date.now();
+  }
+
+  // When match `n` started on the server's clock, or null: until the pitch has answered a
+  // start made here, what this client holds is still the match before it.
+  startedAt(n) {
+    if (this.at.n !== n) return null;
+    const at =
+      (this.log?.n === n ? this.log.start?.at : null) ?? this.match?.at;
+    return Number.isFinite(at) ? at : null;
+  }
+
+  stamp(s) {
+    if (!Number.isSafeInteger(s)) return true;
+    if (s === this.s + 1) {
+      this.s = s;
+      return true;
+    }
+    if (s <= this.s) return false;
+    this.resync();
+    return false;
+  }
+
+  upsert(view) {
+    if (!view?.id) return;
+    const i = this.members.findIndex((x) => x.id === view.id);
+    const list = [...this.members];
+    if (i >= 0) list[i] = view;
+    else list.push(view);
+    list.sort((a, b) => (a.joined ?? 0) - (b.joined ?? 0));
+    this.members = list;
+  }
+
+  onJoined(m) {
+    const first = !this.ever;
+    this.joined = true;
+    this.ever = true;
+    this.attempt = 0;
+    this.you = m.you ?? this.member;
+    // a game mode's pitch gives an account its own seat back on any device (section 4e):
+    // this page is that member from here on
+    if (this.variant) this.member = this.you;
+    this.cardAsks = 0;
+    this.made = Number.isSafeInteger(m.made) && m.made > 0 ? m.made : null;
+    // the member's key, kept for every later join
+    this.key = typeof m.key === "string" ? m.key : null;
+    this.identity?.save(this.member, this.key);
+    this.role = m.role ?? this.role;
+    // revision 3: whether the card was taken (PROTOCOL.md 3b)
+    this.cardStatus =
+      m.card && typeof m.card === "object" ? { ...m.card } : null;
+    if (this.cardStatus) this.emit("card", this.cardStatus);
+    this.limits = m.limits ?? this.limits;
+    this.setStatus("open");
+    // what was not answered before the drop goes again, in order and a window at a
+    // time (flushActs): an action the pitch already holds is answered `ok` with `dup`
+    for (const p of this.pending) p.sent = false;
+    if (first) this.takeUnsent(m.match);
+    this.whole(m);
+    this.keepUnsent();
+    if (first) this.readyResolve(this);
+    this.flushActs();
+  }
+
+  // ---------- actions kept on the device (src/net/unsent.ts) ----------
+
+  // The device's copy of what is not answered. The snapshot is left out (large, and made
+  // again); what is for a whole race is made again too.
+  keepUnsent() {
+    if (!this.unsent) return;
+    const list = this.pending
+      .filter((p) => !p.whole)
+      .map(
+        ({
+          id,
+          seq,
+          lane,
+          k,
+          msg,
+        }: {
+          id?: any;
+          seq?: any;
+          lane?: any;
+          k?: any;
+          msg?: any;
+        }) => ({
+          id,
+          ...(lane ? { lane, k } : { seq, h: msg.h }),
+          a: msg.a,
+        }),
+      );
+    // what the page before this one left stays until the game has looked at it
+    if (!list.length && this.left) return;
+    this.unsent.put(this.you, this.pending[0]?.n ?? null, list);
+  }
+
+  // The first join of this page: what the page before it left unanswered, where the match
+  // `mt` stands exactly as it did then: the same one, not over, with nothing taken since
+  // but the first of these (in a race's lanes, nothing in that lane): one can reach the
+  // pitch as the page goes, its answer unheard. Anything else is dropped: the pitch has
+  // it, or the match has gone on. A lane's go as they are, under their own ids; the others are
+  // the game's to play again first (`left`, Pitch.takeLeft).
+  takeUnsent(mt) {
+    const v = this.unsent?.read();
+    this.unsent?.prune();
+    if (!v || !mt || mt.over || v.n !== mt.n || v.member !== this.you) return;
+    const next: Record<string, any> = {};
+    const list = [];
+    let { seq } = mt;
+    // the last one the pitch may have of these is this one only where the hashes agree
+    const last = v.list.find((x) => x && !x.lane && x.seq === seq);
+    const had = !!last?.h && last.h === mt.h;
+    for (const x of v.list) {
+      if (!x?.a || typeof x.id !== "string") return;
+      if (x.lane && mt.lanes) {
+        const k = (next[x.lane] ??= mt.k?.[x.lane] ?? 0) + 1;
+        if (x.k !== k) continue;
+        next[x.lane] = k;
+        const { id, lane, a } = x;
+        const msg = { t: "act", id, n: mt.n, lane, k, a, c: "web" };
+        this.pending.push({ id, n: mt.n, lane, k, msg, sent: false });
+      } else if (!x.lane && !mt.lanes) {
+        if (had && x.seq <= mt.seq) continue;
+        if (x.seq !== seq + 1) return;
+        seq = x.seq;
+        list.push({ seq, a: x.a, h: x.h });
+      }
+    }
+    if (list.length) this.left = { n: mt.n, list };
+  }
+
+  /** What the page before this one left for match `n`, once. */
+  leftFor(n) {
+    const { left } = this;
+    this.left = null;
+    return left?.n === n ? left.list : [];
+  }
+
+  // A house copy that would make this player wait (PROTOCOL.md 4b "Nobody waits"):
+  // nothing was joined; the page opens `go`, the next copy, with the same name.
+  onHouse(m) {
+    if (this.joined || typeof m.go !== "string" || !PITCH_CODE.test(m.go))
+      return;
+    const err = new PitchError("house", "Another copy of this house pitch.", {
+      go: m.go,
+      why: m.why ?? null,
+    });
+    this.stop();
+    this.setStatus("closed");
+    if (!this.ever) this.readyReject(err);
+    this.emit("house", { go: m.go, why: m.why ?? null });
+  }
+
+  /** Join again on a new socket (a card renewed): the member and its state stay. */
+  rejoin() {
+    if (this.status === "closed" || this.status === "replaced") return;
+    const ws = this.ws;
+    this.ws = null;
+    this.joined = false;
+    this.waitState = false;
+    this.failWrites("uncertain", phrase("Joined again before the answer."));
+    try {
+      ws?.close();
+    } catch {}
+    this.dial();
+  }
+
+  onState(m) {
+    this.waitState = false;
+    this.whole(m);
+  }
+
+  // Whether the pitch has a PIN (a revision 3 `joined`, `state` or `pin` frame)
+  setPinOn(on, by = null) {
+    if (on === this.pinOn) return;
+    this.pinOn = on;
+    this.emit("pin", { on, by });
+  }
+
+  /** Join again with the PIN typed (after a `pin-ask`). A few joins on one socket are
+   *  `rate`, so past three the socket is dropped and dialled again, with the PIN. */
+  joinWithPin(pin) {
+    this.pin = pin;
+    if (this.joined) return;
+    if (++this.pinJoins > 3 || !this.sendRaw(this.joinMessage())) {
+      try {
+        this.ws?.close();
+      } catch {}
+    }
+  }
+
+  /** The host's PIN: four digits, or null to clear it (PROTOCOL.md 4c). */
+  setPin(pin) {
+    return this.send({ t: "pin", pin });
+  }
+
+  // joined and state: everything at once.
+  whole(m) {
+    if (this.rev >= REVISION_CARDS) this.setPinOn(m.pin === true);
+    this.s = m.s ?? this.s;
+    this.host = m.host ?? null;
+    this.hostSeen = this.host;
+    this.hostAt = this.now();
+    this.members = [...(m.members ?? [])];
+    if ("doc" in m) {
+      this.doc = m.doc ?? null;
+      this.v = m.v ?? 0;
+      this.by = m.by ?? null;
+    }
+    const mt = m.match ?? null;
+    // when this member may end a mode's match for the side it waits on (section 4e), ms on
+    // the pitch's clock, or null; gone with the next action (claimAt)
+    this.claim = Number.isFinite(mt?.claim)
+      ? { n: mt.n, seq: mt.seq, at: mt.claim }
+      : null;
+    let match = null;
+    let resumed = [];
+    clearTimeout(this.logTimer);
+    this.logPages = null;
+    if (mt && mt.full === false) {
+      // resuming: the actions after ours; our own unanswered ones among them are taken
+      const acts = [];
+      if (this.log?.n !== mt.n) this.log = null;
+      // (before an answer among them lets ours for the whole race go)
+      const ours = new Set(this.pending.map((p) => p.id));
+      if (this.match?.lanes && (mt.acts ?? []).some((a) => !ours.has(a.id)))
+        this.dropWhole();
+      for (const a of mt.acts ?? []) {
+        // in order into the log: our own as each is acknowledged, the others here
+        if (this.ack(a.id, a.n, a.seq, a.ts)) continue;
+        // a missed action: the host as of its frame is not known here (host frames
+        // are not replayed), so `hosts`, every host of the match, stands for it
+        const x = actOf(a, null, Array.isArray(mt.hosts) ? mt.hosts : null);
+        this.logAct(x);
+        acts.push(x);
+      }
+      if (acts.length) this.at = { n: mt.n, seq: acts.at(-1).seq };
+      this.match = {
+        ...(this.match?.n === mt.n ? this.match : {}),
+        n: mt.n,
+        seq: mt.seq,
+        h: mt.h,
+        over: !!mt.over,
+      };
+      match = { full: false, n: mt.n, seq: mt.seq, h: mt.h, over: !!mt.over };
+      resumed = acts;
+      // every host of the match, as the pitch says (one may have changed while away)
+      if (this.log?.n === mt.n && Array.isArray(mt.hosts))
+        this.log.start.hosts = [...mt.hosts];
+    } else if (mt) {
+      this.stateOwed = false;
+      this.match = {
+        n: mt.n,
+        seq: mt.seq,
+        h: mt.h,
+        over: !!mt.over,
+        h0: mt.h0,
+        meta: mt.meta ?? null,
+        at: mt.at ?? null,
+      };
+      if (mt.lanes) this.match.lanes = laneCounts(mt.lanes, mt.k);
+      this.at = { n: mt.n, seq: mt.seq };
+      // an action of ours the head may already hold: sent again, it is answered dup
+      // (one for a whole race was made on a head that may have moved: made again)
+      this.pending = this.pending.filter(
+        (p) => p.n === mt.n && !(mt.lanes && p.whole),
+      );
+      // revision 2: the log follows in `log` pages; null means the pitch could not
+      // send it now (its budget): asked again in a while
+      this.log = null;
+      if (Number.isSafeInteger(mt.log) && mt.log > 0)
+        this.logPages = { n: mt.n, of: mt.log, pages: [] };
+      else if (mt.log === null && !mt.over)
+        this.logTimer = setTimeout(() => this.resync(), this.tune.logRetryMs);
+      match = {
+        full: true,
+        n: mt.n,
+        seq: mt.seq,
+        h: mt.h,
+        over: !!mt.over,
+        h0: mt.h0,
+        meta: mt.meta ?? null,
+        at: mt.at ?? null,
+        snap: mt.snap,
+        ...(this.match.lanes ? { lanes: this.match.lanes } : {}),
+      };
+    } else {
+      this.stateOwed = false;
+      this.match = null;
+      this.at = { n: null, seq: 0 };
+      this.pending = [];
+      this.log = null;
+    }
+    this.emit("members", { members: this.members, host: this.host });
+    this.emit("state", { doc: this.doc, v: this.v, match });
+    // a resume's actions (others' only) come after it, as live ones do
+    // (none on top of an own action the pitch gave the place of to another's)
+    if (resumed.length && !(this.overtaken(resumed) && this.stateOwed))
+      this.emit("acts", resumed);
+    // (asked for between the join and its answer)
+    if (this.stateOwed) this.resync();
+  }
+
+  remoteActs(frames) {
+    if (this.match?.lanes) this.dropWhole();
+    const acts = [];
+    for (const f of frames) {
+      // the host as of this frame: host frames come in the same order (`s`), so this is
+      // who was host when the pitch relayed it (engine 1.5's applyFrom `ctx.host`)
+      const a = actOf(f, this.hostsNow());
+      if (this.match && this.match.n === a.n && a.seq > this.match.seq) {
+        this.match.seq = a.seq;
+        this.match.h = a.h;
+        if (a.over) this.match.over = true;
+      }
+      this.laneCount(a);
+      if (this.at.n === a.n && a.seq > this.at.seq)
+        this.at = { n: a.n, seq: a.seq };
+      this.logAct(a);
+      acts.push(a);
+    }
+    if (!acts.length || (this.overtaken(acts) && this.stateOwed)) return;
+    this.emit("acts", acts);
+  }
+
+  // Others' actions `acts` hold the place of one of ours not answered yet: the pitch
+  // refuses ours, whether its answer has come or is still on its way (or ours was never
+  // sent, made while the line was down and played for us meanwhile). Told now, as the
+  // refusal is (`seq`): what follows does not go on from ours. Returns whether so.
+  overtaken(acts) {
+    const { n, seq } = acts.at(-1);
+    const i = this.pending.findIndex((p) => p.n === n && p.seq <= seq);
+    if (i < 0) return false;
+    const [p] = this.pending.splice(i);
+    this.keepUnsent();
+    this.emit("refused", {
+      id: p.id,
+      n: p.n,
+      seq: p.seq,
+      why: "seq",
+      head: null,
+    });
+    return true;
+  }
+
+  // ---------- the log (revision 2) ----------
+
+  // A match begun: its log starts empty, with its first snapshot and its host.
+  newLog(n, snap, h0, meta, at, host) {
+    this.log = {
+      n,
+      start: {
+        snap: snap ?? null,
+        h0,
+        meta: meta ?? null,
+        at: at ?? null,
+        hosts: host ? [host] : [],
+      },
+      acts: [],
+    };
+  }
+
+  // One action of the match, in order; one out of order (a gap) leaves the log unheld
+  // until the next full resync brings it whole.
+  logAct(a) {
+    const L = this.log;
+    if (!L || L.n !== a.n) return;
+    const last = L.acts.at(-1)?.seq ?? 0;
+    if (a.seq <= last) return;
+    if (a.seq !== last + 1) {
+      this.log = null;
+      return;
+    }
+    const e: Record<string, any> = {
+      seq: a.seq,
+      id: a.id,
+      m: a.from,
+      a: a.a,
+      h: a.h,
+      ts: a.ts,
+    };
+    if (a.over) e.over = true;
+    if (a.lane) Object.assign(e, { lane: a.lane, k: a.k });
+    L.acts.push(e);
+  }
+
+  // Who hosts, for an act relayed now: the host as of its frame, and for a moment after
+  // the host changed (or this side joined) every host of the match, as the log's rebuild
+  // has it. A stand-in's throw made just before the host came back reaches the pitch just
+  // after, and the pitch keeps it: refused here, this page would be out of step for good.
+  hostsNow() {
+    const L = this.log;
+    if (!L || L.n !== this.match?.n) return this.host;
+    if (this.now() - this.hostAt > this.tune.hostLateMs) return this.host;
+    const others = L.start.hosts.filter((x) => x !== this.host);
+    return others.length ? [this.host, ...others].filter(Boolean) : this.host;
+  }
+
+  // Every member who has been host during the match (the engine's rebuild takes the
+  // computer's actions from any of them).
+  logHost() {
+    if (this.host !== this.hostSeen) this.hostAt = this.now();
+    this.hostSeen = this.host;
+    const L = this.log;
+    if (!L || !this.host || this.match?.over) return;
+    if (!L.start.hosts.includes(this.host)) L.start.hosts.push(this.host);
+  }
+
+  onLog(m) {
+    const P = this.logPages;
+    if (!P || m.n !== P.n || m.i !== P.pages.length) return;
+    P.pages.push(m);
+    if (P.pages.length < P.of) return;
+    this.logPages = null;
+    const first = P.pages[0];
+    this.log = {
+      n: P.n,
+      start: { ...first.start, hosts: [...(first.start?.hosts ?? [])] },
+      acts: P.pages.flatMap((p) => p.acts ?? []),
+    };
+    this.logHost();
+    this.emit("log", this.log);
+  }
+
+  // One of our pending actions answered (ok, or seen in a resume): true when it was ours.
+  // `ts`: the pitch's stamp of it, kept for a race's lane (its log is what the page has).
+  ack(id, n, seq, ts = null) {
+    const i = this.pending.findIndex((p) => p.id === id);
+    if (i < 0) return false;
+    const [p] = this.pending.splice(i, 1);
+    this.keepUnsent();
+    if (!p.lane) this.flushActs();
+    this.logAct({
+      id,
+      from: this.you,
+      n,
+      seq,
+      a: p.msg.a,
+      h: p.msg.h,
+      over: !!p.msg.over,
+      ts: p.lane ? ts : null,
+      ...(p.lane ? { lane: p.lane, k: p.k } : {}),
+    });
+    this.laneCount(p);
+    if (this.at.n === n && seq > this.at.seq) this.at = { n, seq };
+    if (this.match && this.match.n === n && seq > this.match.seq) {
+      this.match.seq = seq;
+      this.match.h = p.msg.h;
+      if (p.msg.over) this.match.over = true;
+    }
+    // (what is for the whole race goes as the next after this one: once it is counted)
+    if (p.lane) this.flushActs();
+    return true;
+  }
+
+  onOk(m) {
+    if (m.re === "move") return this.moved(m.id, null, m);
+    if (m.re === "act") {
+      if (!m.dup) this.stampOwn(m.s);
+      const mine = this.ack(m.id, m.n, m.seq, m.ts);
+      if (mine) this.emit("ok", { id: m.id, n: m.n, seq: m.seq, dup: !!m.dup });
+      return;
+    }
+    this.stampOwn(m.s);
+    if (m.re === "end") return this.ended(m);
+    const w = this.writes.get(m.id);
+    if (!w) return;
+    this.writes.delete(m.id);
+    clearTimeout(w.timer);
+    this.v = m.v ?? this.v;
+    this.doc = w.doc;
+    this.by = this.you;
+    if (m.re === "start") {
+      const s = w.start;
+      this.match = {
+        n: s.n,
+        seq: 0,
+        h: s.h,
+        over: false,
+        h0: s.h,
+        meta: s.meta ?? null,
+        at: m.ts ?? null,
+        lanes: laneCounts(m.lanes),
+      };
+      this.at = { n: s.n, seq: 0 };
+      this.newLog(s.n, s.snap, s.h, s.meta, m.ts, this.you);
+    }
+    this.emit("doc", { doc: this.doc, v: this.v, by: this.by, mine: true });
+    w.resolve({
+      doc: this.doc,
+      v: this.v,
+      ...(m.re === "start" && m.lanes ? { lanes: this.match.lanes } : {}),
+    });
+  }
+
+  // Our own write's `s`: the next one, or already past it in a state.
+  stampOwn(s) {
+    if (!Number.isSafeInteger(s) || this.waitState) return;
+    if (s === this.s + 1) this.s = s;
+    else if (s > this.s + 1) this.resync();
+  }
+
+  // A write that crossed another's: the document it lost to. Usually that one came as its
+  // own `doc` just before and is told only once: a host that has since begun the next
+  // match on it (its `start` still on the wire) would take it for the pitch back in the
+  // lobby.
+  onNo(m) {
+    const w = this.writes.get(m.id);
+    const known = this.doc != null && m.v === this.v;
+    if (!known) {
+      this.doc = m.doc ?? null;
+      this.v = m.v ?? this.v;
+      this.by = m.by ?? null;
+      this.emit("doc", { doc: this.doc, v: this.v, by: this.by, mine: false });
+    }
+    if (!w) return;
+    this.writes.delete(m.id);
+    clearTimeout(w.timer);
+    w.resolve(null);
+  }
+
+  onRefused(m) {
+    const i = this.pending.findIndex((p) => p.id === m.id);
+    if (i < 0) return;
+    const p = this.pending[i];
+    if (p.lane && this.laneAgain(p, m)) return;
+    // this one and every later one of ours: each follows the refused one (in a race's
+    // lanes each is judged alone, until the race is over)
+    this.pending.splice(i, p.lane && m.why !== "over" ? 1 : Infinity);
+    this.keepUnsent();
+    this.flushActs();
+    this.emit("refused", {
+      id: m.id,
+      n: m.n,
+      seq: m.seq,
+      why: m.why,
+      head: m.head ?? null,
+      ...(p.lane ? { lane: p.lane, k: p.k } : {}),
+      ...(p.whole ? { whole: p.whole } : {}),
+    });
+  }
+
+  // ---------- a race in its lanes' own order (PROTOCOL.md "A race's own order") ----------
+
+  // The last count the pitch has of a lane, moved on by an action it took.
+  laneCount({ n, lane, k }: { n?: any; lane?: any; k?: any }) {
+    const c = this.match?.n === n ? this.match.lanes : null;
+    if (c && lane && k > (c[lane] ?? 0)) c[lane] = k;
+  }
+
+  // A lane's action refused and not lost: past the pitch's budget (`full`), or its count
+  // ahead of the lane's because one of ours before it was dropped, unsaid, for its rate.
+  // All go again in order a little later. Whether so.
+  laneAgain(p, { why, head }: { why?: any; head?: any }) {
+    if (head?.k && this.match?.n === head.n && this.match.lanes)
+      this.match.lanes = laneCounts(this.match.lanes, head.k);
+    const before = this.pending.some((q) => q.lane === p.lane && q.k < p.k);
+    if (why !== "full" && !(why === "lane" && before)) return false;
+    p.tries = (p.tries ?? 0) + 1;
+    if (p.tries > LANE_TRIES) return false;
+    this.rateLimited();
+    return true;
+  }
+
+  /** A lane's next action, `k` its count in that lane from 1: the pitch gives it its
+   * place (`seq`, in the answer) whatever the other lanes sent meanwhile. */
+  actLane({
+    n,
+    lane,
+    k,
+    a,
+    c = "web",
+  }: {
+    n?: any;
+    lane?: any;
+    k?: any;
+    a?: any;
+    c?: string;
+  }) {
+    const id = this.nextId("a");
+    const msg = { t: "act", id, n, lane, k, a, c };
+    this.pending.push({ id, n, lane, k, msg, sent: false });
+    this.keepUnsent();
+    this.flushActs();
+    return id;
+  }
+
+  /** An action for the whole race (the host's close): sent once every action of ours is
+   * answered, as the next after what this page then holds. */
+  actWhole({
+    n,
+    a,
+    h,
+    snap,
+    over = true,
+    c = "web",
+  }: {
+    n?: any;
+    a?: any;
+    h?: any;
+    snap?: any;
+    over?: boolean;
+    c?: string;
+  }) {
+    const id = this.nextId("a");
+    const msg: Record<string, any> = {
+      t: "act",
+      id,
+      n,
+      seq: null,
+      a,
+      h,
+      snap,
+      c,
+    };
+    if (over) msg.over = true;
+    this.pending.push({ id, n, msg, whole: "act", sent: false });
+    this.flushActs();
+    return id;
+  }
+
+  /** The race is over with every action in, as this page has it: its end. */
+  endRace({ n, h, snap }: { n?: any; h?: any; snap?: any }) {
+    const id = this.nextId("e");
+    const msg = { t: "end", id, n, seq: null, h, snap };
+    this.pending.push({ id, n, msg, whole: "end", sent: false });
+    this.flushActs();
+    return id;
+  }
+
+  /** Take back what of ours for the whole race the pitch has not answered: another
+   * lane's action came in under it. */
+  dropWhole() {
+    this.pending = this.pending.filter((p) => !p.whole);
+  }
+
+  // The pitch has the race's end: ours taken, or another racer's first.
+  ended(m) {
+    if (m.id != null) this.pending = this.pending.filter((p) => p.id !== m.id);
+    if (this.match?.n !== m.n) return;
+    this.pending = this.pending.filter((p) => p.whole !== "end");
+    this.match.over = true;
+    if (m.h != null) this.match.h = m.h;
+    this.emit("end", { n: m.n, seq: m.seq, h: m.h ?? null });
+  }
+
+  onError(m) {
+    if (m.re === "move" && this.moved(m.id, new PitchError(m.code, m.message)))
+      return;
+    if (m.code === "replaced") return this.replaced(m.why === "kicked");
+    // another device of the account became the one in use (server 42, PROTOCOL.md
+    // section 5 "release"): a joined player stops here for good, as a replaced one
+    // does; a watcher watches on as a guest
+    if (m.code === "elsewhere" && this.joined) {
+      if (this.role !== "player") return;
+      this.elsewhere = true;
+      this.stop();
+      this.setStatus("replaced");
+      this.emit("error", { code: "elsewhere", message: m.message ?? "" });
+      return;
+    }
+    // a pitch with a PIN (PROTOCOL.md 4c): no member made; the page asks for it and
+    // joins again with joinWithPin. why: needed, wrong, or wait (retry ms)
+    if (m.code === "pin" && !this.joined) {
+      this.emit("pin-ask", {
+        why: ["needed", "wrong", "wait"].includes(m.why) ? m.why : "needed",
+        retry: Number.isFinite(m.retry) ? m.retry : null,
+        pitch: m.pitch && typeof m.pitch === "object" ? m.pitch : null,
+      });
+      return;
+    }
+    // revision 2: the member id this browser kept is someone else's on this pitch now
+    // (the pitch was wiped and made again, or another took the id first): once, a new
+    // member id of its own, joined on the same socket
+    if (m.code === "bad-key" && !this.joined && !this.renewed) {
+      this.renewed = true;
+      this.member = this.you = this.identity
+        ? this.identity.fresh()
+        : randomString(16, ID_ALPHABET);
+      this.key = null;
+      this.sendRaw(this.joinMessage());
+      return;
+    }
+    // a mode's pitch wants a card, or a newer one (section 4e): asked for, then joined
+    // again, a few times at most
+    if (
+      !this.joined &&
+      m.code === "variant" &&
+      (m.why === "card" || m.why === "expired") &&
+      this.renewCard &&
+      this.cardAsks < CARD_ASKS
+    ) {
+      const wait = this.cardAsks++ * 2000;
+      Promise.resolve(this.renewCard())
+        .catch(() => null)
+        .then(() => setTimeout(() => this.rejoin(), wait));
+      return;
+    }
+    if (!this.joined && FINAL.has(m.code)) {
+      const err = new PitchError(
+        m.code,
+        m.message || phrase("Refused."),
+        m.code === "faded" && m.pitch && typeof m.pitch === "object"
+          ? {
+              pitch: {
+                name: typeof m.pitch.name === "string" ? m.pitch.name : null,
+                scene: typeof m.pitch.scene === "string" ? m.pitch.scene : null,
+              },
+            }
+          : m.code === "variant"
+            ? { why: m.why ?? null, variant: m.variant ?? null }
+            : m.code === "update"
+              ? { why: m.why ?? null }
+              : {},
+      );
+      this.stop();
+      this.setStatus("closed");
+      if (!this.ever) this.readyReject(err);
+      this.emit("failed", err);
+      return;
+    }
+    const w = m.id != null ? this.writes.get(m.id) : null;
+    if (w && (m.re === "set" || m.re === "start")) {
+      this.writes.delete(m.id);
+      clearTimeout(w.timer);
+      w.reject(new PitchError(m.code, m.message || phrase("Refused.")));
+    }
+    if (
+      m.code === "rate" &&
+      m.re == null &&
+      (this.pending.length || this.stateOwed)
+    )
+      this.rateLimited();
+    this.emit("error", { code: m.code, message: m.message, re: m.re });
+  }
+
+  failWrites(code, message) {
+    for (const [, w] of this.writes) {
+      clearTimeout(w.timer);
+      w.reject(new PitchError(code, message));
+    }
+    this.writes.clear();
+  }
+
+  // ---------- writing ----------
+
+  nextId(prefix) {
+    this.seq++;
+    return `${prefix}${this.seq}${randomString(6, CODE_ALPHABET)}`;
+  }
+
+  // A compare-and-set lobby write (or a start) and its answer: { doc, v } (taken), null
+  // (the pitch moved on: `no`), or a PitchError (refused, or `uncertain` when the
+  // connection dropped first: the state after the reconnect says what happened).
+  write(msg, doc, start = null) {
+    return new Promise((resolve, reject) => {
+      if (!this.send(msg)) {
+        reject(new PitchError("closed", "Not connected to the pitch."));
+        return;
+      }
+      const timer = setTimeout(() => {
+        if (!this.writes.has(msg.id)) return;
+        this.writes.delete(msg.id);
+        reject(new PitchError("uncertain", "No answer from the pitch."));
+        // the socket may be dead: connect again to find out
+        const ws = this.ws;
+        try {
+          ws?.close();
+        } catch {}
+        if (ws && this.ws === ws) this.dropped(null);
+      }, this.tune.answerMs);
+      this.writes.set(msg.id, { resolve, reject, timer, doc, start });
+    });
+  }
+
+  /**
+   * The lobby document through fn, compare-and-set, tried again on the newer document
+   * when someone else wrote first. fn(doc) returns the new document, or null/undefined
+   * to write nothing. Resolves { doc, v }, or null when fn wrote nothing.
+   */
+  async update(fn, { tries = 5 }: { tries?: number } = {}) {
+    for (let i = 0; i < tries; i++) {
+      const next = fn(this.doc);
+      if (next == null) return null;
+      const r = await this.write(
+        { t: "set", id: this.nextId("w"), base: this.v, doc: next },
+        next,
+      );
+      if (r) return r;
+    }
+    throw new PitchError("busy", "The pitch kept changing.");
+  }
+
+  /**
+   * Start match n (the host): the lobby document as it is with the match begun, the
+   * hash and snapshot at its start and `meta`, what a replay needs besides the log.
+   * `lanes`: a race's lanes, each with its member (null: the computer's). The answer has
+   * `lanes` when the race is played in each lane's own order.
+   * Resolves { doc, v }, or null when the document moved first (`no`).
+   */
+  start({
+    doc,
+    n,
+    h,
+    snap,
+    meta,
+    lanes = null,
+  }: {
+    doc?: any;
+    n?: any;
+    h?: any;
+    snap?: any;
+    meta?: any;
+    lanes?: any;
+  }) {
+    const msg = {
+      t: "start",
+      id: this.nextId("s"),
+      base: this.v,
+      doc,
+      n,
+      h,
+      snap,
+      meta,
+      ...(lanes ? { lanes } : {}),
+    };
+    return this.write(msg, doc, { n, h, meta, snap });
+  }
+
+  /**
+   * Ask the pitch to read its record again (revision 3, server 32: PROTOCOL.md section
+   * 5 `record`), after the owner changed its scene. Not answered: the new scene comes
+   * as a `doc`. A pitch server before 32 answers `bad-message`, which changes nothing.
+   */
+  askRecord() {
+    if (this.rev < REVISION_CARDS || this.role !== "player") return false;
+    return this.send({ t: "record" });
+  }
+
+  /**
+   * Take a member off the pitch for good (the host, revision 2): it is closed and
+   * refused whenever it joins again. Not answered; everyone gets `left` with `kicked`.
+   */
+  kick(member) {
+    if (!this.isHost() || member === this.you) return false;
+    return this.send({ t: "kick", member });
+  }
+
+  /**
+   * Commit one action, the next after the head this client holds. Sent at once (and
+   * again after every reconnect until answered); returns its id. Nothing waits for the
+   * answer: `ok` and `refused` are events.
+   */
+  // `claim`: it ends the match for a side that has not thrown for a week (section 4e).
+  act({
+    n,
+    seq,
+    a,
+    h,
+    snap,
+    over = false,
+    claim = false,
+    c = "web",
+  }: {
+    n?: any;
+    seq?: any;
+    a?: any;
+    h?: any;
+    snap?: any;
+    over?: boolean;
+    claim?: boolean;
+    c?: string;
+  }) {
+    const id = this.nextId("a");
+    const msg: Record<string, any> = { t: "act", id, n, seq, a, h, snap, c };
+    if (over) msg.over = true;
+    if (claim) msg.claim = true;
+    this.pending.push({ id, n, seq, msg, sent: false });
+    this.keepUnsent();
+    this.flushActs();
+    return id;
+  }
+
+  // Our pending actions not yet sent on this connection go, in order, while fewer than
+  // actWindow (one) is out unanswered and at most actRate a second after a burst of
+  // actBurst; each answer lets the next go. A throw's one action never waits; play
+  // here goes on either way.
+  flushActs() {
+    if (!this.joined) return;
+    const T = this.tune;
+    const t = this.now();
+    const b = this.actBucket ?? { tokens: T.actBurst, at: t };
+    b.tokens = Math.min(T.actBurst, b.tokens + ((t - b.at) * T.actRate) / 1000);
+    b.at = t;
+    this.actBucket = b;
+    let out = this.pending.filter((p) => p.sent).length;
+    for (const p of this.pending) {
+      // (a race's lanes: nothing of another's can come before the next of one's own)
+      if (!p.lane && out >= T.actWindow) break;
+      if (p.sent) continue;
+      if (b.tokens < 1) {
+        if (!this.actTimer)
+          this.actTimer = setTimeout(() => {
+            this.actTimer = null;
+            this.flushActs();
+          }, 1000 / T.actRate);
+        break;
+      }
+      b.tokens--;
+      if (p.whole) p.msg.seq = this.at.seq + 1 - (p.whole === "end" ? 1 : 0);
+      p.sent = true;
+      out++;
+      this.sendRaw(p.msg);
+    }
+  }
+
+  // The server dropped messages for their rate: which is not said, so every action out
+  // unanswered goes again a little later (one the pitch holds is answered dup), and so
+  // does a request for the whole pitch.
+  rateLimited() {
+    if (this.rateTimer) return;
+    this.rateTimer = setTimeout(() => {
+      this.rateTimer = null;
+      for (const p of this.pending) p.sent = false;
+      this.flushActs();
+      if (this.stateOwed) {
+        this.waitState = false;
+        this.resync();
+      }
+    }, this.tune.rateRetryMs);
+  }
+
+  /** When this member may end the running match for the side it waits on, or null. */
+  claimAt() {
+    const c = this.claim;
+    const m = this.match;
+    if (!c || !m || m.over || this.pending.length) return null;
+    return m.n === c.n && m.seq === c.seq ? c.at : null;
+  }
+
+  /** The member's own fields, merged (a null value removes one). */
+  setMe(patch) {
+    for (const [k, v] of Object.entries(patch ?? {})) {
+      if (v === null) delete this.me[k];
+      else this.me[k] = v;
+    }
+    return this.send({ t: "me", me: patch });
+  }
+
+  /** The open games list: { seats, state }, or null to take it off. The host only. */
+  setOpen(info) {
+    return this.send({
+      t: "open",
+      open: info ? { seats: info.seats, state: info.state } : null,
+    });
+  }
+
+  emotesOn() {
+    try {
+      return this.emotes() === true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** One emote to everyone else on the pitch (3.0, PROTOCOL.md section 5 "emote"). */
+  sendEmote(id) {
+    if (this.rev < REVISION_CARDS || !this.emotesOn()) return false;
+    if (typeof id !== "string" || !id) return false;
+    return this.send({ t: "emote", id });
+  }
+
+  /** The host's: everyone here to the pitch `to`, in mode `variant` (null: Kubb). It
+   * resolves once the pitch has told them, and rejects with a PitchError. */
+  move(to, variant = null) {
+    return this.askMove({ to, variant });
+  }
+  /** The member ids here who could not follow to a pitch in mode `variant`. Nobody is told
+   * and nobody moves (a pitch server before this refuses the question). */
+  async whoStays(variant = null) {
+    const m = await this.askMove({ variant, ask: true });
+    return Array.isArray(m?.who) ? m.who : [];
+  }
+  askMove(ask) {
+    return new Promise<any>((resolve, reject) => {
+      const id = randomString(12, ID_ALPHABET);
+      const timer = setTimeout(
+        () => this.moved(id, new PitchError("timeout", "No answer.")),
+        pitchTune.answerMs,
+      );
+      this.moving = { id, resolve, reject, timer };
+      if (!this.send({ t: "move", id, ...ask }))
+        this.moved(id, new PitchError("closed", "Not on the pitch."));
+    });
+  }
+  moved(id, err, m = null) {
+    const asked = this.moving;
+    if (!asked || asked.id !== id) return false;
+    this.moving = null;
+    clearTimeout(asked.timer);
+    if (err) asked.reject(err);
+    else asked.resolve(m);
+    return true;
+  }
+
+  /** Aim to the other players; `all` reaches observers unthinned. A player only: the
+   * watchers' shouts went with the Holler (docs/EMOTES.md "No more Holler"). */
+  cast(d, all = false) {
+    if (this.role !== "player") return false;
+    return this.send(all ? { t: "cast", d, all: true } : { t: "cast", d });
+  }
+
+  /** The whole pitch again (a hash that disagrees, a refusal, a jump in `s`). */
+  resync() {
+    this.stateOwed = true;
+    if (this.waitState) return;
+    if (this.send({ t: "resync" })) this.waitState = true;
+  }
+}
+
+// An act frame as the game takes it: `from` the member the pitch says sent it, `host`
+// the host as of the frame (null for one replayed in a resume, with `hosts` instead).
+function actOf(f, host = null, hosts = null) {
+  return {
+    id: f.id,
+    from: f.m ?? null,
+    host,
+    hosts,
+    n: f.n,
+    seq: f.seq,
+    a: f.a,
+    h: f.h,
+    over: !!f.over,
+    ts: f.ts ?? null,
+    ...(f.lane ? { lane: f.lane, k: f.k } : {}),
+  };
+}
+
+// How many actions each of a race's lanes has, { A: 3, B: 2 }: `k` as the pitch counts
+// them, else none yet; null for a match without lanes.
+function laneCounts(lanes, k = null) {
+  if (!lanes || typeof lanes !== "object") return null;
+  return Object.fromEntries(Object.keys(lanes).map((L) => [L, k?.[L] ?? 0]));
+}

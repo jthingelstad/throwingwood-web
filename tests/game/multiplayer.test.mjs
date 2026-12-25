@@ -20,7 +20,7 @@ import {
   lobbyOptions,
 } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
-import { makePitchCode } from "../../src/net/pitch-client.js";
+import { makePitchCode } from "../../src/net/pitch-client.ts";
 
 let available = false;
 try {
@@ -902,7 +902,7 @@ browserTest(
     assert.equal(new URL(link).pathname, `/t/${firstTag.slice(1)}`);
 
     // Your games, on this device's home: a guest's games of today, both, newest first,
-    // each opening its replay (src/ui/your-games.js)
+    // each opening its replay (src/ui/your-games.ts)
     const home = await solo.context().newPage();
     await home.goto(`${env.base}/play/#games`);
     await home.waitForSelector("[data-test=games-row]");
@@ -1011,7 +1011,7 @@ browserTest("the lobby on a phone, as a guest", async () => {
   await shot(land, "lobby-guest-landscape");
   assert.ok(await land.locator("[data-test=waiting]").isVisible());
   // a phone: the two sides side by side in one box, PLAY or the wait under it; a
-  // wide screen (the LTablet board) the same, wider (src/ui/lobby.jsx)
+  // wide screen (the LTablet board) the same, wider (src/ui/lobby.tsx)
   const cols = (p) =>
     p.evaluate(() => {
       const box = (s) => document.querySelector(s).getBoundingClientRect();
