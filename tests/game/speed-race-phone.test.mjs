@@ -228,6 +228,9 @@ for (const [w, h] of [
         );
         assert.ok(a[0] >= 0 && a[2] <= W, `${a} on the screen`);
       }
+      // a notch at each end moves them right and the throw's dial left: room for both
+      if (w > 800)
+        assert.ok(Math.max(...parts.map((a) => a[2])) <= W * 0.6, `${parts}`);
       await ctx.close();
     },
   );
