@@ -5569,13 +5569,13 @@
       "fr": "Chercher par tag",
       "nl": "Zoeken op tag"
     },
-    "Find it under Following on Pick a pitch.": {
-      "sv": "Du hittar den under Följer i Välj plan.",
-      "de": "Du findest es unter „Gefolgt“ in der Spielfeldauswahl.",
-      "es": "Lo encontrarás en «Siguiendo», en «Elige un campo».",
-      "da": "Find den under Følger på Vælg en bane.",
-      "fr": "Retrouve-le sous Suivis dans Choisir un terrain.",
-      "nl": "Je vindt het onder Gevolgd bij Kies een veld."
+    "Find it under Following on Pitches.": {
+      "sv": "Du hittar den under Följer i Planer.",
+      "de": "Du findest es unter „Gefolgt“ bei „Spielfelder“.",
+      "es": "Lo encontrarás en «Siguiendo», en «Campos».",
+      "da": "Find den under Følger på Baner.",
+      "fr": "Retrouve-le sous Suivis dans Terrains.",
+      "nl": "Je vindt het onder Gevolgd bij Velden."
     },
     "Find it under Following.": {
       "sv": "Du hittar den under Följer.",
@@ -5769,13 +5769,13 @@
       "fr": "Suivis",
       "nl": "Gevolgd"
     },
-    "Following. Find it under Following on Pick a pitch.": {
-      "sv": "Du följer planen. Hitta den under Följer i Välj plan.",
-      "de": "Du folgst diesem Spielfeld. Es steht unter „Gefolgt“ in der Spielfeldauswahl.",
-      "es": "Ya sigues este campo. Lo encontrarás en «Siguiendo», en «Elige un campo».",
-      "da": "Du følger banen. Find den under Følger på Vælg en bane.",
-      "fr": "Terrain suivi. Retrouve-le sous Suivis dans Choisir un terrain.",
-      "nl": "Je volgt dit veld. Je vindt het onder Gevolgd bij Kies een veld."
+    "Following. Find it under Following on Pitches.": {
+      "sv": "Du följer planen. Hitta den under Följer i Planer.",
+      "de": "Du folgst diesem Spielfeld. Es steht unter „Gefolgt“ bei „Spielfelder“.",
+      "es": "Ya sigues este campo. Lo encontrarás en «Siguiendo», en «Campos».",
+      "da": "Du følger banen. Find den under Følger på Baner.",
+      "fr": "Terrain suivi. Retrouve-le sous Suivis dans Terrains.",
+      "nl": "Je volgt dit veld. Je vindt het onder Gevolgd bij Velden."
     },
     "Following. Notifications are blocked for this site in your browser's settings.": {
       "sv": "Du följer planen. Webbläsaren blockerar notiser för den här webbplatsen.",
@@ -16920,7 +16920,7 @@
     "followOff": "The host took you off this pitch, so you can't follow it.",
     "followOn": "Following. You'll get a notification when a player comes.",
     "followPin": "This pitch has a PIN. Play here first, then follow it.",
-    "followQuiet": "Following. Find it under Following on Pick a pitch.",
+    "followQuiet": "Following. Find it under Following on Pitches.",
     "followTooMany": "You follow 50 pitches, the most there can be. Unfollow one first.",
     "following": "FOLLOWING",
     "game": "This game",
@@ -17817,7 +17817,7 @@
     },
     "none": "This pitch was made before pitches kept a record, so there is nothing to show.",
     "notFollowing": "Follow this pitch",
-    "notFollowingNote": "Find it under Following on Pick a pitch.",
+    "notFollowingNote": "Find it under Following on Pitches.",
     "on": {
       "cases": [
         {
