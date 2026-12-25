@@ -333,7 +333,7 @@ Roll back by deploying the previous commit.
   copied from its first line, marked `unknown` and counted as "New event name" on the
   dashboard, until the job's list has it (`LOG_EVENTS` in otto-ops
   `scripts/send_cloudflare_to_cloudwatch.py`; before 2026-12-24 it was dropped). otto-ops
-  compares that list with `LOG_EVENTS` in `src/log.mjs` on `main` every hour and tells the
+  compares that list with `LOG_EVENTS` in `src/log.ts` on `main` every hour and tells the
   owner when they differ; it reads the file as text, so keep one `name: "level",` a line.
   It also tells the owner when `exception`, a failure, or a `refused` of status 426 or 503
   keeps on through an hour. A line's `pitch` is kept in the copy and
