@@ -774,6 +774,7 @@ export function makeBallpark({ reduced = false, first = () => null } = {}) {
     light: DAYLIGHT,
     paint: PAINTS.day.paint,
     clearing: null,
+    ownRough: true,
     pieces: (items) => markFirst(items, first()),
     cheer() {
       cheerAt = now();
