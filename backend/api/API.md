@@ -205,7 +205,8 @@ false`), so there is no R8 mapping to keep; one is kept with the build if that c
 
 ### game
 
-`g`: `mode` (`solo` or `watch`), `start` (the first snapshot), `actions` (at most 4000),
+`g`: `mode` (`solo`; the computer against itself, `watch`, is answered `{ "ok": true }` for
+older pages and not kept), `start` (the first snapshot), `actions` (at most 4000),
 optional `hashes` (one an action), `file`, `client`, `engine`, and `final`, the match's
 last snapshot once it is over (web 3.2.9 on; a signed-in match that has it is paid at once
 and checked after, "Badges"), and `positions` (below). Nothing in it nests more than 16 deep
@@ -275,12 +276,12 @@ The pitches stack's parameters, handed to the function as environment
 `capsFromEnv` in `checks.mjs`). Absent or 0 is no cap: so a function whose stack has
 not been applied since they came in caps nothing.
 
-| Cap                 | Default | Why that number                                                                                                                     |
-| ------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `GamesPerDay`       | 5000    | one hidden tab watching the computer records a match every few minutes all day (some hundreds); many such and every solo player fit |
-| `GameBytesPerDay`   | 256 MiB | a typical match is tens of KB as text; 5000 of them fit, and a day at the cap adds about $0.006 a month to S3 for good              |
-| `ReportsPerDay`     | 500     | a report is typed by a person; honest days are a handful                                                                            |
-| `ReportBytesPerDay` | 32 MiB  | 500 reports at the 64 KB limit                                                                                                      |
+| Cap                 | Default | Why that number                                                                                                        |
+| ------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `GamesPerDay`       | 5000    | a day of matches against the computer is some hundreds; every solo player fits                                         |
+| `GameBytesPerDay`   | 256 MiB | a typical match is tens of KB as text; 5000 of them fit, and a day at the cap adds about $0.006 a month to S3 for good |
+| `ReportsPerDay`     | 500     | a report is typed by a person; honest days are a handful                                                               |
+| `ReportBytesPerDay` | 32 MiB  | 500 reports at the 64 KB limit                                                                                         |
 
 The pitch server's pushes have a day's cap too, in the function itself (`LIMITS` in
 `checks.mjs`, so it holds from the deploy of the code with no stack change):

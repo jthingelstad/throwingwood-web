@@ -28,7 +28,6 @@ import { Engine } from "../../src/engine/index.js";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
 import { replayReport } from "../../tools/reports.mjs";
 import { paintProblem } from "../../src/net/paint.js";
-import { browserMatch, replayBrowser } from "../../tools/games.mjs";
 
 // The local api's kept records under `prefix` ("reports/", "games/browser/"), oldest
 // first and read afresh on every look: [{ key, text }] (backend/api/records.mjs keys).
@@ -1236,6 +1235,10 @@ async function watchMatches(recordGame, rooms) {
       env,
       `/p/abcdefgh?watch=1&pitchserver=${encodeURIComponent(rooms.url)}&api=${encodeURIComponent(rooms.apiUrl)}`,
     );
+    const sent = [];
+    page.on("request", (r) => {
+      if (r.url() === `${rooms.apiUrl}/game`) sent.push(r.url());
+    });
     assert.equal(await page.locator("[data-test=options]").count(), 0);
     // the calm pace: the computer stands a while before its first throw
     const pace = await page.evaluate(() => {
@@ -1333,36 +1336,7 @@ async function watchMatches(recordGame, rooms) {
     assert.equal(next.kind, "throw");
     assert.equal(next.turn, 1, "a new match");
 
-    // the finished match was sent once and kept, enough to replay it
-    await page.waitForFunction(() => window.__kubb.recorded.length === 1);
-    assert.equal(
-      await page.evaluate(() => window.__kubb.recorded[0]),
-      true,
-      "the server kept it",
-    );
-    assert.equal(recordGame.kept.length, 1);
-    assert.match(
-      recordGame.kept[0].key,
-      /^games\/browser\/\d{4}-\d{2}-\d{2}\//,
-    );
-    const kept = JSON.parse(recordGame.kept[0].text);
-    assert.equal(kept.game.mode, "watch");
-    assert.deepEqual(
-      [kept.game.options.teams.A.name, kept.game.options.teams.B.name],
-      ["North", "South"],
-    );
-    assert.equal(kept.game.end.over, true);
-    assert.match(kept.game.file, /\[Team A "North"\]/);
-    assert.ok(!recordGame.kept[0].text.includes("HeadlessChrome"));
-    const match = browserMatch(kept);
-    const r = replayBrowser(
-      await Engine.create({ sources: await bundleLua() }),
-      match,
-    );
-    assert.equal(r.same, match.actions.length, "replays here as it was played");
-    assert.equal(r.end, "same");
-
-    // the next one ends in a hidden tab: it is sent there too, once
+    // the next one ends in a hidden tab, and its winner card waits there
     await page.evaluate(() => {
       window.__kubb.watchTune.nextMs = 60000;
       Object.defineProperty(document, "hidden", {
@@ -1372,16 +1346,6 @@ async function watchMatches(recordGame, rooms) {
       document.dispatchEvent(new Event("visibilitychange"));
     });
     await resignAndSkip(page, "B");
-    await page.waitForFunction(
-      () => window.__kubb.recorded.length === 2,
-      null,
-      {
-        timeout: 15000,
-      },
-    );
-    await page.waitForTimeout(300);
-    assert.equal(recordGame.kept.length, 2);
-    assert.equal(JSON.parse(recordGame.kept[1].text).game.end.over, true);
     await page.evaluate(() => {
       delete document.hidden;
       document.dispatchEvent(new Event("visibilitychange"));
@@ -1395,64 +1359,13 @@ async function watchMatches(recordGame, rooms) {
     );
     await page.click("[data-test=sheet-back]");
     assert.equal(await page.locator("[data-test=sheet-card]").count(), 0);
-    assert.equal(recordGame.kept.length, 2, "not sent again");
+    // two matches between the bots are over, and neither was sent
+    assert.deepEqual(sent, []);
+    assert.equal(recordGame.kept.length, 0);
     assert.deepEqual(page.errors, []);
     await page.context().close();
   }
 }
-
-browserTest(
-  "a match that cannot be kept goes on as if nothing happened",
-  async () => {
-    // an api that keeps no matches answers `unavailable` (503)
-    const rooms = await startPitchServer();
-    try {
-      const page = await open(
-        env,
-        `/p/abcdefgh?watch=1&pitchserver=${encodeURIComponent(rooms.url)}&api=${encodeURIComponent(rooms.apiUrl)}`,
-      );
-      await page.route(`${rooms.apiUrl}/game`, (route) =>
-        route.fulfill({
-          status: 503,
-          contentType: "application/json",
-          body: JSON.stringify({
-            error: "unavailable",
-            message: "Matches are not kept here.",
-          }),
-        }),
-      );
-      await page.waitForFunction(() => window.__kubb.game.need?.cpu, null, {
-        timeout: 10000,
-      });
-      await page.evaluate(() => (window.__kubb.watchTune.nextMs = 1500));
-      await resignAndSkip(page, "A");
-      await page.waitForFunction(() => window.__kubb.recorded.length === 1);
-      assert.equal(
-        await page.evaluate(() => window.__kubb.recorded[0]),
-        false,
-        "not kept, and nothing else happened",
-      );
-      assert.equal(keptUnder(rooms, "games/").kept.length, 0);
-      await page.waitForSelector("[data-test=winner]", {
-        state: "detached",
-        timeout: 5000,
-      });
-      assert.equal(
-        (await page.evaluate(() => window.__kubb.game.need)).turn,
-        1,
-        "the next match started",
-      );
-      // the browser's own line for the 503 is all: nothing from the page
-      assert.deepEqual(
-        page.errors.filter((e) => !/^Failed to load resource/.test(e)),
-        [],
-      );
-      await page.context().close();
-    } finally {
-      await rooms.close();
-    }
-  },
-);
 
 browserTest(
   "the score sheet on a phone: the match so far, positions on request, copy and download",
