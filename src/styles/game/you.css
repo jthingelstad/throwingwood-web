@@ -66,6 +66,21 @@
 .you-sheet.you-tall {
   height: 100%;
 }
+/* a wide window: a card in the middle, as every other card there */
+@media (min-width: 960px) and (min-height: 600px) {
+  .you-scrim:not(.you-page-scrim) {
+    padding-block: 24px;
+  }
+  .scrim > .you-sheet:not(.you-page) {
+    margin: auto;
+    border-bottom: 3px solid var(--ink);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+  }
+  .you-sheet.you-tall:not(.you-page) {
+    max-height: 760px;
+  }
+}
 /* a page of its own (a pitch's card, who played here): the whole screen, the paper
    from edge to edge, the column no wider than a sheet; its head stays, its body
    scrolls, its foot stays */
