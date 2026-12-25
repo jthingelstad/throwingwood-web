@@ -754,8 +754,13 @@ function raising.punishmentCheck(p, ctx)
 			return false, "closer than a baton length to a stake"
 		end
 	end
+	-- (4.1.3) ctx.clear: a game mode may ask for this much room to every other kubb (m, edge to
+	-- edge), so none stands touching another. Absent in Kubb, whose rule is that they not overlap
+	if ctx.clear then r.hl, r.hw = r.hl + ctx.clear, r.hw + ctx.clear end
 	for _, o in ipairs(ctx.others or {}) do
-		if rect.overlap(r, raising.kubbRect(o.pose)) then return false, "overlaps kubb " .. o.id end
+		if rect.overlap(r, raising.kubbRect(o.pose)) then
+			return false, (ctx.clear and "touches kubb " or "overlaps kubb ") .. o.id
+		end
 	end
 	return true
 end
@@ -801,7 +806,7 @@ local function clearSpot(x, y, ctx)
 		local dx, dy = stakes[i].x - x, stakes[i].y - y
 		if dx * dx + dy * dy < r2 then return nil end
 	end
-	r = KUBB_DIAG + LYING_DIAG + 1e-6
+	r = KUBB_DIAG + LYING_DIAG + (ctx.clear or 0) * sqrt(2) + 1e-6
 	r2 = r * r
 	local others = ctx.others
 	if others then

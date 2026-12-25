@@ -21,6 +21,8 @@ const companion = {
   start: next.start,
   h0: next.h0,
   save: next.save,
+  // Baseball's rules moved on in 4.1.3 (a kubb left standing is placed by hand)
+  facts: { ...reference.facts, rev: next.rev },
   log: reference.log.map(({ a }, i) => ({ a, h: next.hashes[i] })),
 };
 
@@ -30,7 +32,7 @@ test("the 4.1 checkpoints refer to this exact Baseball sequence", () => {
     next.referenceSha256,
   );
   assert.equal(reference.engine, "4.0.18");
-  assert.equal(next.engine, "4.1.2");
+  assert.equal(next.engine, "4.1.3");
   assert.equal(next.hashes.length, reference.log.length);
   assert.equal(JSON.parse(next.start).engine.match, "4.1");
   assert.equal(JSON.parse(next.save.snap).engine.match, "4.1");
@@ -71,7 +73,12 @@ test("the field repeat, lag, bot, save and replay come from the reference engine
   );
 });
 
-async function verifyGame({ engine, start, log, facts }, other, carried) {
+async function verifyGame(
+  { engine, start, log, facts },
+  other,
+  carried,
+  otherStep,
+) {
   const verify = (actions, snapshot = start) =>
     verifyMatch({
       replay: JSON.stringify({ engine, start: snapshot, log: actions }),
@@ -97,11 +104,12 @@ async function verifyGame({ engine, start, log, facts }, other, carried) {
   // before the checker considers even the first action.
   const mismatch = await verify(other.log, other.start);
   assert.equal(mismatch.ok, false);
-  assert.equal(mismatch.step, "start");
+  // (by its rules: a revision this engine does not have yet, or one it has left behind)
+  assert.equal(mismatch.step, otherStep);
 }
 
 test("the local checker verifies 4.0 and refuses a 4.1 start on 4.0", async () => {
-  await verifyGame(reference, companion, devCarried());
+  await verifyGame(reference, companion, devCarried(), "engine");
 });
 
 // Always check the exact packaged engine. A caller may additionally compare
@@ -119,9 +127,9 @@ test("the tagged 4.1 package reproduces Baseball and verifies both minors", asyn
     assert.equal(
       bundleText(dir).sha256,
       next.bundleSha256,
-      "expected kubb-engine v4.1.2",
+      "expected kubb-engine v4.1.3",
     );
   const fresh = await baseballHand({ sources });
   assert.deepEqual(JSON.parse(JSON.stringify(fresh)), companion);
-  await verifyGame(companion, reference, installed);
+  await verifyGame(companion, reference, installed, "old");
 });

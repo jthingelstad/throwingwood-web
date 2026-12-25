@@ -85,6 +85,8 @@ export function status(view, need, name) {
   const half = halfName(view);
   if (need?.kind === "raise")
     return sentence`${half} · ${name(need.side ?? other(batting(view)))} raises`;
+  if (view.phase === "place")
+    return sentence`${half} · ${name(view.place?.side ?? batting(view))} places a kubb`;
   if (need?.kind === "punish")
     return sentence`${half} · ${name(need.side ?? other(batting(view)))} places a kubb`;
   const s = need?.setup;
@@ -95,6 +97,16 @@ export function status(view, need, name) {
   if (s?.kingShot) return sentence`${half} · ${up}, at the king`;
   if (view.strikes === 2) return sentence`${half} · ${up}, one strike to go`;
   return sentence`${half} · ${up} at bat`;
+}
+
+// While a field kubb stands on the baseline (painted red, ballpark.js): what the batter
+// must know before the throw, or "".
+export function firstLine(view, need) {
+  const n = view.first?.length ?? 0;
+  if (!n || need?.kind !== "throw" || need.setup?.kind === "toss") return "";
+  return n === 1
+    ? phrase("Hit the red kubb first")
+    : phrase("Hit the red kubbs first");
 }
 
 // The lag, once its winner has chosen: who won it and what they took.
@@ -261,7 +273,8 @@ export function halfCard(event, view, need, name) {
   const tied = events.some((e) => e.kind === "throwoff");
   const n = inningsOf(view);
   const early = events.find((e) => e.kind === "early");
-  const joined = events.find((e) => e.kind === "joined")?.kubbs?.length ?? 0;
+  // field kubbs left standing: the side that defended places them next, then throws
+  const left = view.phase === "place" ? (view.place?.left ?? 0) : 0;
   const bottom = event.side !== view.away;
   // the half just played: the bottom of an inning is over when the next one's top is on
   const inning = bottom && !tied ? view.inning - 1 : view.inning;
@@ -300,22 +313,23 @@ export function halfCard(event, view, need, name) {
       long: true,
     };
   }
-  if (joined)
+  if (left)
     rows.push({
-      mark: String(joined),
-      tone: "wood",
+      mark: String(left),
+      tone: "next",
       text:
-        joined === 1
-          ? sentence`One field kubb was left standing. It joins ${name(other(event.side))}’s baseline.`
-          : sentence`${cap(count(joined))} field kubbs were left standing. They join ${name(other(event.side))}’s baseline.`,
+        left === 1
+          ? sentence`One field kubb was left standing. ${nextUp} places it on the baseline, then bats.`
+          : sentence`${cap(count(left))} field kubbs were left standing. ${nextUp} places them on the baseline, then bats.`,
     });
-  rows.push({
-    mark: inkast ? String(inkast) : "0",
-    tone: "next",
-    text: inkast
-      ? sentence`${nextUp} inkasts ${many(inkast, "kubb")}, then bats.`
-      : sentence`Nothing to inkast. ${nextUp} bats right away.`,
-  });
+  else
+    rows.push({
+      mark: inkast ? String(inkast) : "0",
+      tone: "next",
+      text: inkast
+        ? sentence`${nextUp} inkasts ${many(inkast, "kubb")}, then bats.`
+        : sentence`Nothing to inkast. ${nextUp} bats right away.`,
+    });
   if (
     view.unlimited &&
     !bottom === (view.half === "bottom") &&
@@ -344,7 +358,7 @@ export function halfCard(event, view, need, name) {
     rows,
     go: sentence`${view.half === "bottom" ? phrase("Bottom") : phrase("Top")} of the ${ordinal(view.inning)}`,
     // a half with nothing to read is over sooner
-    long: event.runs > 0 || joined > 0 || !!early || view.inning === n,
+    long: event.runs > 0 || left > 0 || !!early || view.inning === n,
   };
 }
 

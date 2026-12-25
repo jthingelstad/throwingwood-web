@@ -211,6 +211,13 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* a field kubb stands on the baseline (words.js firstLine) */
+.bb-pill.bb-first {
+  background: #a92d26;
+}
+.bb-first[hidden] {
+  display: none;
+}
 /* a narrow phone */
 @media (max-width: 359px) {
   .bb-hud {

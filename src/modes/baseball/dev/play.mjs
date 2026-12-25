@@ -5,7 +5,7 @@
 //   node src/modes/baseball/dev/play.mjs [--no-build] [--size=portrait,wide] [--bat=last]
 //     [--fast=6] [--innings=9]
 // The account is stubbed in the page (no api is asked). A local build only, with an engine
-// that has the mode (KUBB_MODES_SOURCES=<sources.json> npm run build, docs/MODES.md).
+// that has the mode: the staged one (docs/ENGINES.md).
 // Not part of the site: nothing imports it.
 import fs from "node:fs/promises";
 import { serve, VIEWPORTS } from "../../../../tests/game/browser.mjs";
@@ -20,7 +20,10 @@ VIEWPORTS.wide = {
   viewport: { width: 1440, height: 900 },
   deviceScaleFactor: 1,
 };
-const env = await serve({ build: !process.argv.includes("--no-build") });
+const env = await serve({
+  stage4: true,
+  build: !process.argv.includes("--no-build"),
+});
 
 async function run(size) {
   const dir = `build/baseball/play/${size}`;
@@ -57,12 +60,12 @@ async function run(size) {
   await page.goto(
     `${env.base}/p/k7m2qx4p?solo=1&variant=baseball&play=1&nohowto=1`,
   );
-  await page.waitForSelector("body[data-ready='1']", { timeout: 60000 });
   // the game set up: --innings=9, or the last choice
   await page.waitForSelector("[data-test=mode-setup]");
   if (arg("innings"))
     await page.click(`[data-option=innings] [data-value="${arg("innings")}"]`);
   await page.click("[data-test=setup-go]");
+  await page.waitForFunction(() => window.__kubb?.game?.modeHost);
   await page.waitForTimeout(1200);
   // your swing: an arm sweep fed to the engine's frames, as a finger would give it
   await page.evaluate(
@@ -110,7 +113,7 @@ async function run(size) {
         choice: !!q("lag-choice"),
         final: !!q("final"),
         pill: q("half")?.innerText,
-        joined: v.events?.find((e) => e.kind === "joined")?.kubbs?.length ?? 0,
+        left: v.place?.left ?? 0,
       };
     });
     const key = JSON.stringify([s.half, s.events, s.score, s.pill, s.gphase]);
@@ -139,7 +142,7 @@ async function run(size) {
     }
     const kinds = [
       s.word && `word-${s.word.split(" / ")[0]}`,
-      s.card && `card-${s.joined ? "joined" : "plain"}-${s.half}`,
+      s.card && `card-${s.left ? "place" : "plain"}-${s.half}`,
       s.choice && "choice",
       s.final && "final",
       !s.word &&

@@ -7,6 +7,7 @@
 // then name them.
 import { phrase, sentence } from "../game/translate.js";
 import { keyNamed } from "../game/inputs.js";
+import { modePlace } from "../game/placement.js";
 import { faceImg } from "./art.js";
 import { endCard, resultWords } from "./end-card.js";
 import { bot, shownSide } from "./bot-words.js";
@@ -516,7 +517,9 @@ export class Cards {
       phase === "raise" && ar ? (ar.game ? "game" : ar.turn ? "turn" : "") : "";
     const key =
       phase === "raise" || phase === "punish"
-        ? `${phase}:${n.kubb}:${n.n}:${auto}`
+        ? game.modeHost?.holding && modePlace(n)
+          ? null // the mode's moment is still being read
+          : `${phase}:${modePlace(n)?.kubb ?? n.kubb}:${n.n}:${auto}`
         : phase === "wait"
           ? "wait"
           : null;
@@ -525,7 +528,10 @@ export class Cards {
       clear(this.panel);
       this.panelEl = null;
       if (phase === "raise") this.panelEl = raisePanel(n, game);
-      else if (phase === "punish") this.panelEl = punishPanel(n, game);
+      else if (key && phase === "punish")
+        this.panelEl = modePlace(n)
+          ? placePanel(n, game)
+          : punishPanel(n, game);
       if (this.panelEl) this.panel.append(this.panelEl);
     }
     if (phase === "punish" && this.panelEl) {
@@ -904,6 +910,36 @@ function raisePanel(n, game) {
         }),
       ],
       ends,
+    ),
+  );
+}
+
+// A game mode's kubb to place on a line (src/game/placement.js). It slides along the free
+// stretches only, so there is never a wrong spot to explain.
+function placePanel(n, game) {
+  const { left, side } = modePlace(n);
+  const team = upper(game.sideLook(side).name);
+  return h(
+    "div.panel",
+    { "data-test": "punish" },
+    h(
+      "p.kicker",
+      left > 1
+        ? sentence`${team}  ${left} KUBBS TO PLACE`
+        : sentence`${team}  ONE KUBB TO PLACE`,
+    ),
+    h(
+      "p.panel-text",
+      phrase("Drag or tap along your baseline. It can’t touch another kubb."),
+    ),
+    h("p.why", { hidden: true }),
+    slots(
+      [],
+      [
+        button(phrase("PLACE IT"), () => game.punish(), "small go", {
+          "data-test": "place",
+        }),
+      ],
     ),
   );
 }

@@ -204,6 +204,11 @@
     "de": "9 Innings",
     "es": "9 entradas"
   },
+  "A field kubb left standing is now placed on the baseline by hand, by the side that defended. The game you had going began under the old rules, so it cannot go on. A new one is a tap away.": {
+    "sv": "En fältkubb som blir stående placeras nu för hand på baslinjen av laget som försvarade. Ditt pågående spel följer de gamla reglerna och kan inte fortsätta. Tryck för att börja om.",
+    "de": "Ein stehen gebliebener Feldkubb wird jetzt von der Seite, die verteidigt hat, von Hand auf der Grundlinie platziert. Dein laufendes Spiel hat noch nach den alten Regeln begonnen und kann nicht fortgesetzt werden. Tippe für ein neues Spiel.",
+    "es": "Ahora el equipo que defendía coloca a mano en la línea de fondo cada kubb de campo que quede en pie. Tu partida empezó con las reglas anteriores y ya no puede continuar. Toca para empezar otra."
+  },
   "A Minnesota kubb loses its grip on the ice, skids off and peeks back in under a snowdrift.": {
     "sv": "En kubb från Minnesota halkar iväg på isen och kikar fram under en snödriva.",
     "de": "Ein Kubb aus Minnesota rutscht auf dem Eis davon und schaut unter einer Schneewehe hervor.",
@@ -343,11 +348,6 @@
     "sv": "En inkastad kubb firar för tidigt och studsar förskräckt förbi sidopinnen.",
     "de": "Ein eingeworfener Kubb jubelt zu früh und hüpft entsetzt am Seitenpflock vorbei.",
     "es": "Un kubb recién lanzado celebra antes de tiempo al caer y, horrorizado, rebota más allá de la estaca lateral."
-  },
-  "A field kubb left standing joins the baseline you were attacking.": {
-    "sv": "En fältkubb som står kvar flyttas till baslinjen du kastade mot.",
-    "de": "Ein stehen gebliebener Feldkubb kommt auf die Grundlinie, die du angegriffen hast.",
-    "es": "Un kubb de campo que quede en pie se suma a la línea de fondo que atacabas."
   },
   "A finished match": {
     "sv": "En avslutad match",
@@ -1204,11 +1204,6 @@
     "de": "Bloße Hände",
     "es": "Sin guantes"
   },
-  "Baseball Kubb now plays six innings or more, and an early king gives the other side a run. The game you had going began under the old rules, so it cannot go on. A new one is a tap away.": {
-    "sv": "Baseball Kubb spelas nu i minst sex omgångar. En kung som faller för tidigt ger motståndarna en poäng. Ditt pågående spel följer de gamla reglerna och kan inte fortsätta. Tryck för att börja om.",
-    "de": "Baseball Kubb dauert jetzt mindestens sechs Innings, und ein zu früh gefällter König gibt dem Gegner einen Run. Dein laufendes Spiel hat noch nach den alten Regeln begonnen und kann nicht fortgesetzt werden. Tippe für ein neues Spiel.",
-    "es": "Ahora Baseball Kubb se juega a seis entradas o más, y derribar al rey antes de tiempo le da una carrera al rival. Tu partida empezó con las reglas anteriores y ya no puede continuar. Toca para empezar otra."
-  },
   "Baseball Kubb was created by Andy Terveer.": {
     "sv": "Andy Terveer skapade Baseball Kubb.",
     "de": "Andy Terveer hat Baseball Kubb erfunden.",
@@ -1449,6 +1444,11 @@
     "de": "LÖSCHEN",
     "es": "BORRAR"
   },
+  "Clear the field kubbs first. One on the baseline is red, and is no run. A base that falls with the last one counts only if the baton hit the field kubb first.": {
+    "sv": "Fäll fältkubbarna först. En på baslinjen är röd och ger ingen poäng. En baskubb som faller med den sista räknas bara om pinnen träffade fältkubben först.",
+    "de": "Wirf zuerst die Feldkubbs um. Einer auf der Grundlinie ist rot und zählt nicht als Run. Fällt mit dem letzten auch ein Basiskubb, zählt er nur, wenn das Wurfholz zuerst den Feldkubb traf.",
+    "es": "Derriba primero los kubbs de campo. Uno en la línea de fondo es rojo y no vale carrera. Si un kubb de base cae junto con el último kubb de campo, solo cuenta si el palo golpeó primero al de campo."
+  },
   "CLOSE": {
     "sv": "STÄNG",
     "de": "SCHLIESSEN",
@@ -1683,11 +1683,6 @@
     "sv": "Fäll alla, även kungen, för att laga en spricka och skicka fler.",
     "de": "Räumst du alles ab, auch den König, schließt sich ein Riss und du schickst mehr.",
     "es": "Derriba todo, incluido el rey, para reparar una grieta y enviar más kubbs."
-  },
-  "Clear the field kubbs first. A base that falls with the last one counts only if the baton hit the field kubb first.": {
-    "sv": "Fäll fältkubbarna först. En baskubb som faller med den sista räknas bara om pinnen träffade fältkubben först.",
-    "de": "Wirf zuerst die Feldkubbs um. Fällt mit dem letzten auch ein Basiskubb, zählt er nur, wenn das Wurfholz zuerst den Feldkubb traf.",
-    "es": "Derriba primero los kubbs de campo. Si un kubb de base cae junto con el último kubb de campo, solo cuenta si el palo golpeó primero al de campo."
   },
   "Clear the field kubbs first. The base stands again": {
     "sv": "Fäll fältkubbarna först. Baskubben ställs upp igen",
@@ -2018,6 +2013,11 @@
     "sv": "LADDA NED MINA DATA",
     "de": "MEINE DATEN HERUNTERLADEN",
     "es": "DESCARGAR MIS DATOS"
+  },
+  "Drag or tap along your baseline. It can’t touch another kubb.": {
+    "sv": "Dra eller tryck längs din baslinje. Kubben får inte röra en annan.",
+    "de": "Ziehe oder tippe entlang deiner Grundlinie. Der Kubb darf keinen anderen berühren.",
+    "es": "Arrastra o toca a lo largo de tu línea de fondo. No puede tocar otro kubb."
   },
   "DRIVE": {
     "sv": "LÅGT",
@@ -2813,6 +2813,16 @@
     "sv": "HÖG",
     "de": "HOCH",
     "es": "ALTO"
+  },
+  "Hit the red kubb first": {
+    "sv": "Träffa den röda kubben först",
+    "de": "Triff zuerst den roten Kubb",
+    "es": "Dale primero al kubb rojo"
+  },
+  "Hit the red kubbs first": {
+    "sv": "Träffa de röda kubbarna först",
+    "de": "Triff zuerst die roten Kubbs",
+    "es": "Dale primero a los kubbs rojos"
   },
   "HOME": {
     "sv": "HEM",
@@ -4783,6 +4793,11 @@
     "sv": "Öppnar planen…",
     "de": "Spielfeld wird geöffnet…",
     "es": "Abriendo el campo…"
+  },
+  "The side that defended puts a field kubb left standing anywhere on its baseline.": {
+    "sv": "Laget som försvarade placerar en kvarstående fältkubb var som helst på sin baslinje.",
+    "de": "Die Seite, die verteidigt hat, platziert einen stehen gebliebenen Feldkubb beliebig auf ihrer Grundlinie.",
+    "es": "El equipo que defendía coloca un kubb de campo que quede en pie donde quiera de su línea de fondo."
   },
   "Used up for this turn": {
     "sv": "Redan använt den här omgången",
