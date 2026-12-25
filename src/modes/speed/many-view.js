@@ -271,6 +271,8 @@ const FIELD_FIRST = "Field kubbs first";
 // most first. rank 3 and up: yours to know at once; 2: worth a line; 1: only when nothing else is.
 export function callouts(was, view, me = view?.lane ?? "A") {
   if (!was?.many || !view?.many) return [];
+  // BACK in a replay: nothing new happened
+  if (view.lanes[me]?.batons < was.lanes?.[me]?.batons) return [];
   const out = [];
   const add = (rank, kind, text) => out.push({ rank, kind, text });
   const who = (L) => shortName(view.lanes[L], L);
