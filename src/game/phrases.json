@@ -2434,10 +2434,10 @@
     "de": "Nach Tag suchen",
     "es": "Buscar por etiqueta"
   },
-  "Find it under Following on Pick a pitch.": {
-    "sv": "Du hittar den under Följer i Välj plan.",
-    "de": "Du findest es unter „Gefolgt“ in der Spielfeldauswahl.",
-    "es": "Lo encontrarás en «Siguiendo», en «Elige un campo»."
+  "Find it under Following on Pitches.": {
+    "sv": "Du hittar den under Följer i Planer.",
+    "de": "Du findest es unter „Gefolgt“ bei „Spielfelder“.",
+    "es": "Lo encontrarás en «Siguiendo», en «Campos»."
   },
   "Find it under Following.": {
     "sv": "Du hittar den under Följer.",
@@ -2559,10 +2559,10 @@
     "de": "Gefolgt",
     "es": "Siguiendo"
   },
-  "Following. Find it under Following on Pick a pitch.": {
-    "sv": "Du följer planen. Hitta den under Följer i Välj plan.",
-    "de": "Du folgst diesem Spielfeld. Es steht unter „Gefolgt“ in der Spielfeldauswahl.",
-    "es": "Ya sigues este campo. Lo encontrarás en «Siguiendo», en «Elige un campo»."
+  "Following. Find it under Following on Pitches.": {
+    "sv": "Du följer planen. Hitta den under Följer i Planer.",
+    "de": "Du folgst diesem Spielfeld. Es steht unter „Gefolgt“ bei „Spielfelder“.",
+    "es": "Ya sigues este campo. Lo encontrarás en «Siguiendo», en «Campos»."
   },
   "Following. Notifications are blocked for this site in your browser's settings.": {
     "sv": "Du följer planen. Webbläsaren blockerar notiser för den här webbplatsen.",

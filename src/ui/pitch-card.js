@@ -100,7 +100,7 @@ export const PITCH_CARD_TEXT = wordTable({
   following: "Following",
   followingNote: "Find it under Following.",
   notFollowing: "Follow this pitch",
-  notFollowingNote: "Find it under Following on Pick a pitch.",
+  notFollowingNote: "Find it under Following on Pitches.",
   follow: "FOLLOW",
   unfollow: "UNFOLLOW",
   followTooMany:

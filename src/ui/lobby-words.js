@@ -116,7 +116,7 @@ export const LOBBY_TEXT = wordTable({
   follow: "FOLLOW",
   following: "FOLLOWING",
   followOn: "Following. You'll get a notification when a player comes.",
-  followQuiet: "Following. Find it under Following on Pick a pitch.",
+  followQuiet: "Following. Find it under Following on Pitches.",
   followDenied:
     "Following. Notifications are blocked for this site in your browser's settings.",
   followNoPush: "Following. This browser can't show notifications.",
