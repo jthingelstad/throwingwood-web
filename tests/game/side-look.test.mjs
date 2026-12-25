@@ -64,3 +64,32 @@ test("watching, a side with its own name keeps it", () => {
   const game = gameAt({ teams: { A: "Mossy Myrtle", B: "Bold Birch" } });
   assert.equal(game.sideLook("B").name, "Bold Birch");
 });
+
+test("a side of several on a shared pitch is Us or Them, its team name while watching", () => {
+  const several = JSON.stringify({
+    opts: {
+      teams: {
+        A: {
+          name: "Kind Driftkubbs",
+          players: [{ name: "Pine Otter" }, { name: "Club Bot", cpu: true }],
+        },
+        B: {
+          name: "Salty Teakkubbs",
+          players: [
+            { name: "Pro Bot", cpu: true, level: "pro" },
+            { name: "Maple Fox" },
+          ],
+        },
+      },
+    },
+  });
+  const teams = { A: "Kind Driftkubbs", B: "Salty Teakkubbs" };
+  const at = (mine) =>
+    Object.assign(gameAt({ mine, teams }), { trail: { start: several } });
+  assert.equal(at("A").sideLook("A").name, "Us");
+  assert.deepEqual(at("A").sideLook("B"), {
+    face: { bot: "pro" },
+    name: "Them",
+  });
+  assert.equal(at(null).sideLook("B").name, "Salty Teakkubbs");
+});

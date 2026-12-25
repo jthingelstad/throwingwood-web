@@ -177,12 +177,10 @@ export class PitchCards {
     return this.faceOf(actor);
   }
 
-  // The picture of a side's one player, for the score strip (game.js sideLook): a side of
-  // several has none.
+  // The picture of a side's first player, for the score strip (game.js sideLook).
   sideFace(X) {
     if (!this.pitches || this.mode !== "match") return null;
-    const players = this.match?.players?.[X] ?? [];
-    const p = players.length === 1 ? players[0] : null;
+    const p = this.match?.players?.[X]?.[0];
     return p ? this.faceOf(p.id, p.level ?? null) : null;
   }
 
