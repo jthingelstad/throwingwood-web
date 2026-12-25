@@ -3784,8 +3784,13 @@ export class Game {
     this.W = W;
     this.H = H;
     this.dpr = dpr;
-    this.canvas.width = Math.round(W * dpr);
-    this.canvas.height = Math.round(H * dpr);
+    // Setting a canvas's size wipes it, even to the same size. The header asks for this
+    // from an observer that runs after the frame is drawn, so the pitch went out as an
+    // empty page for a frame each time a pill came or went.
+    const w = Math.round(W * dpr);
+    const h = Math.round(H * dpr);
+    if (this.canvas.width !== w) this.canvas.width = w;
+    if (this.canvas.height !== h) this.canvas.height = h;
     const cs = getComputedStyle(document.documentElement);
     const inset = (n) => parseFloat(cs.getPropertyValue(n)) || 0;
     this.L = layoutFor(
@@ -4323,6 +4328,7 @@ export class Game {
     if (!this.L.minimap || this.scenery) return;
     const v = this.viewData || {};
     const mapPaint = this.stage.look?.mapPaint;
+    const wind = extra.wind ?? aim?.wind ?? v.minimap?.wind;
     drawMinimap(this.ctx, this.L.minimap, {
       ...(mapPaint ? { mapPaint, terrain: this.shownTerrain() } : {}),
       items: this.stage.look?.pieces?.(pieces) ?? pieces,
@@ -4332,10 +4338,11 @@ export class Game {
       landing: !!aim?.landing,
       advantageY: aim?.advY ?? v.minimap?.advY ?? null,
       kidY: aim ? kidLineOf(aim) : (v.minimap?.kidY ?? null),
-      wind: aim?.wind || v.minimap?.wind || null,
       surface: v.surface,
       marks: this.stage.look?.mapMarks,
       ...extra,
+      // turned with the pieces: watching the other side, the thrower faces us (drawAim)
+      wind: wind ? { ...wind, ...this.weatherWind } : null,
     });
   }
 
