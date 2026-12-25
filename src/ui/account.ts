@@ -26,7 +26,7 @@ import { offerPlayer } from "./new-player.tsx";
 import { AppleAccess } from "./apple-access.tsx";
 import { mount } from "./preact/bridge.ts";
 import { nameBuilder } from "./name-row.ts";
-import { typedNameField, TYPED_WORDS } from "./typed-name.ts";
+import { typedNameField } from "./typed-name.ts";
 import { socialOn } from "../net/social.ts";
 import { kingPicker, kingChoices } from "./king-picker.ts";
 import { avatarChoices, avatarName } from "./art.ts";
@@ -39,7 +39,6 @@ import {
   cityText,
   cleanCode,
   validCode,
-  validEmail,
 } from "../net/account.ts";
 import { mountTurnstile } from "../net/turnstile.ts";
 import { notePreview } from "../net/emotes.ts";

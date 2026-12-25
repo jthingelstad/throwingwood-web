@@ -24,7 +24,7 @@
 import "./net/errors-boot.ts";
 import { localeFor, phrase, sentence } from "./game/translate.ts";
 import { openingPark } from "./render/opening.ts";
-import { bot, botLevelOf, botName } from "./ui/bot-words.ts";
+import { bot, botName } from "./ui/bot-words.ts";
 import { readConfig, pitchCode, homeOf } from "./site/config.ts";
 import { Engine } from "./engine/index.ts";
 import { makeRegistry, majorMinor } from "./engine/registry.ts";
@@ -37,13 +37,7 @@ import { LocalEmotes } from "./game/local-emotes.ts";
 import { Sound } from "./game/sound.ts";
 import { prefs } from "./game/prefs.ts";
 import { nextOf, TARGET_SIZES } from "./game/hand-targets.ts";
-import {
-  Cards,
-  FIRST_MATCH,
-  SOLO_DEFAULTS,
-  soloKept,
-  soloSaved,
-} from "./ui/cards.ts";
+import { Cards, FIRST_MATCH, soloKept, soloSaved } from "./ui/cards.ts";
 import { Menu } from "./ui/menu.ts";
 import { openSettingsPage, prefsDevice } from "./ui/settings.ts";
 import { slide } from "./ui/push.ts";

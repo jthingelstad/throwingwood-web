@@ -15,7 +15,7 @@
 import { phrase, sentence } from "../../game/translate.ts";
 import { h } from "../../ui/dom.ts";
 import { kingGlyph, kubbGlyph } from "./glyphs.ts";
-import { WORDS, clock } from "./words.ts";
+import { clock } from "./words.ts";
 import { laneName } from "./race.ts";
 import { countdown } from "./countdown.ts";
 import { CRACK_SHOW } from "./race.ts";
@@ -358,7 +358,7 @@ export function makeManyHud(ctx, race) {
     const due = race.dueAt();
     // your field cracking: over full as the kubbs land, then the crack, then what is left
     const over = race.cracking(now);
-    const { crack, lands } = nextBaton(v, mine, due);
+    const { crack } = nextBaton(v, mine, due);
     const words = comingWords(v, mine, due);
     const line = mine?.out
       ? phrase("Out")

@@ -281,7 +281,7 @@ again. The tag line is one such component (`src/ui/tag-line.tsx`; its `h()` door
 `tagLine()` in `src/ui/tag-line.ts`).
 
 JSX has one setting, `JSX` in `tools/jsx.mjs`: `tools/build.mjs` bundles with it, and the
-tests run under `node --import ./tools/jsx-register.mjs`, which turns a `.jsx` module into
+tests run under `node --import ./tools/jsx-register.mjs`, which turns a `.tsx` module into
 JavaScript with esbuild as Node loads it (`tools/check.mjs` passes it; add it to run one
 test by hand). A component is tested in node like the `h()` cards, in the stand-in DOM
 (`tests/ui/fake-dom.mjs`, which has the node calls Preact makes):

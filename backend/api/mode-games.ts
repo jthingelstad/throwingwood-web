@@ -19,7 +19,7 @@
 // (mode-checks.ts); `checked` is false for one that did not play again the same. Then the
 // account's mode badges are counted again (mode-badges.ts) and the row takes the ones this
 // match brought, `badges`.
-import { ApiError, isObject } from "./checks.ts";
+import { isObject } from "./checks.ts";
 import { errorLine } from "../log.ts";
 import { snapFacts } from "../pitch-server/variants.mjs";
 import { ACCT, LEVEL_IDS, pad, seatsOfMatch } from "./game-log.ts";

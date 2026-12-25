@@ -43,7 +43,6 @@ import { linkOrigin } from "../site/config.ts";
 import { tagLine } from "./tag-line.ts";
 import { segBar } from "./seg.ts";
 import {
-  YOU_TEXT,
   agoWords,
   confirmSheet,
   openPlayer,

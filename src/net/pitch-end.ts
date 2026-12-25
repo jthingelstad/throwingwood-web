@@ -4,14 +4,14 @@
 // (src/net/pitch.ts mixes them in), so `this` is the pitch.
 import type { Pitch } from "./pitch.ts";
 import { phrase, sentence } from "../game/translate.ts";
-import { bot, botName, saysBot } from "../ui/bot-words.ts";
+import { botName, saysBot } from "../ui/bot-words.ts";
 import { PitchResult } from "./pitch-result.ts";
 import { cardOf } from "./finding.ts";
 import { optionsOf, isSeat, isReplay } from "./lobby.ts";
 import { END_TEXT } from "../ui/end-card.ts";
 import { openShareCard } from "../ui/cards.ts";
 import { profileSignedIn } from "../game/profile.ts";
-import { h } from "../ui/dom.ts";
+
 import { ReplayPlayer, problemText, replayProblem } from "../replay/player.ts";
 import { tagLink } from "./tags.ts";
 import { gameEnded } from "./history.ts";

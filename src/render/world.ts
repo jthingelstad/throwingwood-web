@@ -2258,7 +2258,7 @@ function drawSolids(
   if (!soft) ctx.fillStyle = lt.shadowFill;
   ctx.beginPath();
   for (const s of solids) {
-    const { kind, x, y, z } = s.item;
+    const { kind } = s.item;
     if (kind === "stake" || kind === "campfire") continue;
     const o = shadowOutline(s, lt, terrain);
     const p = groundPolygon(cam, o.xs, o.ys);

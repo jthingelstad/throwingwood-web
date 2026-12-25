@@ -5,7 +5,7 @@ import { localize } from "../game/messages.ts";
 // PIN (src/ui/pin.ts; PROTOCOL.md 4c), joining, watching or switching, a join refused, a
 // pitch open elsewhere or gone, and a shared match that is sealed or expired. Methods of
 // Pitch (src/net/pitch.ts mixes them in), so `this` is the pitch.
-import { botName, botLevelOf } from "../ui/bot-words.ts";
+import { botLevelOf } from "../ui/bot-words.ts";
 import { PitchError } from "./pitch-client.ts";
 import { ACTIVE_TEXT } from "../ui/active-words.ts";
 import { findingApi, houseNames } from "./finding.ts";

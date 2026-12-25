@@ -765,7 +765,8 @@ export function createSocial({
         },
         { guard: openGate(id) },
       );
-    await indexed(code, { ...(was ?? {}), ...fields });
+    const placed = { ...(was ?? {}), ...fields };
+    await indexed(code, placed, await tagOfPitch(code, placed));
     did("pitch-place", { listed: msg.listed, first: !was?.maker });
     return json(200, {
       place: placeAnswer(code, { ...(was ?? {}), ...fields }, true),

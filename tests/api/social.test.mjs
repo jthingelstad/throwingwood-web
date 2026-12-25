@@ -254,6 +254,25 @@ const product = (lines, action) =>
   lines.filter((l) => l.event === "product" && l.action === action);
 
 for (const kind of ["memory", "dynamo"]) {
+  test(`${kind}: a place changed keeps the pitch's tag on the open list`, async () => {
+    const s = setup({ kind });
+    const a = await s.signIn("maker@example.com");
+    await s.opened();
+    assert.equal((await s.place(a.cookie, { listed: true })).status, 200);
+    // the tag is the pitch's own row; its place does not name it
+    const tag = "#ABCDEFGH";
+    await s.store.put({ pk: `pitch#${CODE}`, sk: "tag", tag });
+    assert.equal(
+      (await s.place(a.cookie, { listed: true, scene: "night" })).status,
+      200,
+    );
+    const row = await s.store.get("list#open", `pitch#${CODE}`);
+    assert.equal(row.scene, "night");
+    assert.equal(row.tag, tag);
+  });
+}
+
+for (const kind of ["memory", "dynamo"]) {
   test(`${kind}: a pitch's place: the maker's proof, the checks, who may change it`, async () => {
     const s = setup({ kind });
     const a = await s.signIn("maker@example.com");

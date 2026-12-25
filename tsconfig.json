@@ -17,6 +17,13 @@
     "jsxImportSource": "preact",
     "skipLibCheck": true,
     "strict": false,
+    "strictBindCallApply": true,
+    "strictFunctionTypes": true,
+    "noImplicitThis": true,
+    "noUnusedLocals": true,
+    "noFallthroughCasesInSwitch": true,
+    "allowUnreachableCode": false,
+    "allowUnusedLabels": false,
     "types": ["node"]
   },
   "include": ["src", "backend", "types"],
