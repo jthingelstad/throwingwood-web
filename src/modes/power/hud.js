@@ -834,9 +834,17 @@ function makePanel({ ctx, fx, me, taught }) {
       tray.classList.toggle("long", tray.scrollHeight > most);
       tray.style.maxHeight = `${most}px`;
     }
-    if (pick)
+    if (pick) {
+      // under the header's own lines, however many the turn takes
+      const said = document
+        .querySelector(".strip-label")
+        ?.getBoundingClientRect();
+      const under = said?.height ? local(said).y + said.height + 8 : 0;
       pick.ask.style.top =
-        now === "tall" ? "236px" : now === "low" ? "112px" : "110px";
+        now === "tall"
+          ? "236px"
+          : `${Math.max(now === "low" ? 112 : 110, under)}px`;
+    }
   }
 
   function drawArmed() {
