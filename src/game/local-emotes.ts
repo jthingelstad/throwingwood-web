@@ -105,7 +105,7 @@ export class LocalEmotes {
     this.mine = null; // the account's emotes answer (the picker's favorites)
     this.ask = 0;
     this.was = null; // signed in at the last tick
-    this.playing = false; // in a match or practice at the last tick
+    this.playing = null; // the match or practice on the screen at the last tick (its trail)
     this.kept = null; // { start, list }: this match's emotes for its replay
     this.acts = 0; // the match's actions at the last tick, and when that changed
     this.actAt = now();
@@ -176,8 +176,9 @@ export class LocalEmotes {
       }
     }
     // the favorites are the account's: a match starting takes what another device chose
-    const playing = !!this.when();
-    if (playing && !this.playing) this.again();
+    // (PLAY AGAIN never leaves the match on the screen: each one has a trail of its own)
+    const playing = this.when() ? (this.game?.trail ?? true) : null;
+    if (playing && playing !== this.playing) this.again();
     this.playing = playing;
     const may = this.may();
     this.bar.show(may);
