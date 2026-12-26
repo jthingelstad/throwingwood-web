@@ -1,6 +1,6 @@
 // What a player sees when something goes wrong round a game: an error in the middle of
-// one, a mode whose code does not come the first time, a game open in two tabs, and a race
-// that ends while it is held.
+// one, a mode whose code does not come the first time, a game open in two tabs, a race
+// that ends while it is held, and a game resigned before its opening throw.
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -18,7 +18,7 @@ const browserTest = available ? test : test.skip;
 let local, site;
 before(async () => {
   if (!available) return;
-  local = await startPitchServer({ modes: ["power", "speed"] });
+  local = await startPitchServer({ modes: ["baseball", "power", "speed"] });
   site = await serve({ api: local.httpUrl });
 });
 after(async () => {
@@ -149,6 +149,29 @@ browserTest(
     await page.evaluate(() => window.__kubb.game.resign("A"));
     await page.locator(".sp-end-title").waitFor({ timeout: 15000 });
     await paused.waitFor({ state: "hidden", timeout: 5000 });
+    await ctx.close();
+  },
+);
+
+browserTest(
+  "Baseball resigned before the opening throw ends at once",
+  async () => {
+    const { ctx, page } = await player();
+    await page.goto(link("&variant=baseball"));
+    await page.locator("[data-test=setup-go]").click();
+    await playing(page);
+    assert.equal(
+      await page.evaluate(() => window.__kubb.game.need.kind),
+      "togo",
+    );
+    await page.keyboard.press("Escape");
+    await page.locator("[data-test=menu-resign]").click();
+    await page.locator("[data-test=resign-yes]").click();
+    await page.waitForFunction(
+      () => window.__kubb.game.need.kind === "over",
+      null,
+      { timeout: 10000 },
+    );
     await ctx.close();
   },
 );

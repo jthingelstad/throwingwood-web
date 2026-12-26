@@ -1839,7 +1839,10 @@ async function boot() {
     howto: () => howto(),
     home,
     resign: () => {
-      const r = game.resign(game.localSide || "A");
+      // a mode's opening throw: at once, as in the apps, not when the throw is made
+      const now =
+        !!mod && game.need?.kind === "togo" && game.engine.has("resignNow");
+      const r = game.resign(game.localSide || "A", { now });
       if (r?.ok !== false) count.action("match_resigned");
       return r;
     },
