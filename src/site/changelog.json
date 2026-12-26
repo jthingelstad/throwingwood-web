@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "4.0.14",
+    "date": "2026-12-25",
+    "engine": "4.1.6",
+    "notes": [
+      "King Race and Kubb 99 on a phone held sideways: the end page stands clear of the camera, and scrolls to its last row."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.13",
     "date": "2026-12-25",
     "engine": "4.1.6",
