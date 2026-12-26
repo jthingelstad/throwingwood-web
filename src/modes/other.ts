@@ -197,7 +197,7 @@ export function openOther(
           g.art ? h("img", { src: g.art, alt: "" }) : null,
           h(
             "span",
-            h("b", g.name, g.beta ? " · " + phrase("Beta") : ""),
+            h("b", g.name, g.beta ? " · " + phrase("Preview") : ""),
             g.line ? h("span", g.line) : null,
           ),
         ),

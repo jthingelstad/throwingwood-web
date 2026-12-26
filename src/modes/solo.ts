@@ -158,7 +158,7 @@ const beforeCard = (
   h(
     "div.card.mode-games-card",
     { "data-test": test, role: "dialog", "aria-label": title },
-    h("p.kicker", mod.name, mod.beta ? " · " + phrase("Beta") : ""),
+    h("p.kicker", mod.name, mod.beta ? " · " + phrase("Preview") : ""),
     h("h2.display", title),
     ...rows,
     h("div.mode-games-foot", foot),

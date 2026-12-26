@@ -3777,14 +3777,6 @@
       "fr": "Les meilleurs amis",
       "nl": "Beste vrienden"
     },
-    "Beta": {
-      "sv": "Beta",
-      "de": "Beta",
-      "es": "Beta",
-      "da": "Beta",
-      "fr": "Bêta",
-      "nl": "Bèta"
-    },
     "Big Stretch": {
       "sv": "Stor sträckning",
       "de": "Großes Strecken",
@@ -9384,6 +9376,14 @@
       "da": "Åbner banen…",
       "fr": "Ouverture du terrain…",
       "nl": "Veld wordt geopend…"
+    },
+    "Preview": {
+      "sv": "Förhandsversion",
+      "de": "Vorschau",
+      "es": "Vista previa",
+      "da": "Forhåndsversion",
+      "fr": "Aperçu",
+      "nl": "Preview"
     },
     "Pro computers": {
       "sv": "Proffsdatorer",

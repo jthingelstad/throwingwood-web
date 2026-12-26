@@ -95,7 +95,7 @@ test("a watcher moved to an empty pitch tries again, a set number of times", () 
   assert.equal(movedAgain("https://x.test/p/k7m2qx4p?moved=x"), null);
 });
 
-test("the card marks a mode in Beta, and no other", async () => {
+test("the card marks a mode in Preview, and no other", async () => {
   const { body: root } = fakeDom();
   openOther(
     root,
@@ -107,7 +107,7 @@ test("the card marks a mode in Beta, and no other", async () => {
     { move: async () => "", href: () => "" },
   );
   const named = (id) => root.querySelector(`[data-test=other-${id}]`);
-  assert.match(named("two").textContent, /^Two Kubb · Beta/);
+  assert.match(named("two").textContent, /^Two Kubb · Preview/);
   assert.equal(named("one").textContent, "One Kubb");
   assert.equal(named("kubb").textContent, "KubbThe game");
 });

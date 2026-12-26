@@ -107,7 +107,7 @@ test("a first match unlocks Home", () => {
   store.set("throwsMade", 1);
   assert.equal(now.returning(), true);
 });
-test("the release Beta label is present before a network answer, including setup after a reload", () => {
+test("the release Preview label is present before a network answer, including setup after a reload", () => {
   const mod = { id: "power", betaOnRelease: true };
   const make = (stage4) =>
     availability({ stage4, store: new Map(), base: () => null });

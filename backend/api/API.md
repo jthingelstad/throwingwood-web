@@ -1351,7 +1351,7 @@ offline, from the first start. It takes away only the modes the last good answer
 `disabled`, which it keeps on the device and asks for again when back online. No answer, an
 error or a server without this call hides nothing. It never reads an account's `modes` or
 `modesEnded` to decide what to offer: those are for clients from before 4.0.
-The Beta label describes Power's rules and balance, independent of access.
+The Preview label (`beta` in this answer) describes Power's rules and balance, independent of access.
 
 Clients on 4.1 send `x-throwing-wood-modes: 4.1` on sign-in and account calls, including
 card requests. The service then answers with every public mode, whatever
@@ -1487,7 +1487,7 @@ no match yet is in `account/pitches?variant=<id>`, which also lists the ones the
 played on. `replay?pitch=<code>&n=<n>&variant=<id>` (or `any`) gives the replay, with
 `variant` in the answer and each line of `games`; without `variant` it answers as for a pitch
 with nothing kept. Past the replay window its `result` still says how it ended. The link's preview page (`backend/pages`) names a mode's pitch by its mode
-("Power Kubb (Beta)") and who made it, and nothing of its match. The export lists them as `modeGames`, absent when there are none.
+("Power Kubb (Preview)") and who made it, and nothing of its match. The export lists them as `modeGames`, absent when there are none.
 
 **A game in lanes** (Kubb 99, `game: "many"`; PROTOCOL.md section 4e). One to eight people play
 at once, computers in the other lanes, and everything kept by side is kept by lane, `A` to `H`: the

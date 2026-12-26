@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "4.0.20",
+    "date": "2026-12-26",
+    "engine": "4.1.6",
+    "notes": [
+      "Power Kubb is now marked Preview instead of Beta. It plays the same, and its moves and prices may still change."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.19",
     "date": "2026-12-25",
     "engine": "4.1.6",

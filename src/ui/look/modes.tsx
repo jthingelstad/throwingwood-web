@@ -288,7 +288,7 @@ export function ModePicker({
               {m.locked
                 ? MODES_TEXT.locked
                 : m.beta
-                  ? phrase("Beta")
+                  ? phrase("Preview")
                   : m.id === mode
                     ? MODES_TEXT.now
                     : ""}
@@ -349,7 +349,7 @@ export function ModeCard({
   const home = mode.home ?? {};
   return (
     <section class="lk-backyard" data-test="mode-card">
-      {mode.beta ? <span class="lk-mode-tag">{phrase("Beta")}</span> : null}
+      {mode.beta ? <span class="lk-mode-tag">{phrase("Preview")}</span> : null}
       <div class="lk-backyard-head">
         <img
           class="lk-backyard-bot lk-mode-place"

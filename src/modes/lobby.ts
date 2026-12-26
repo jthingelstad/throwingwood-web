@@ -95,7 +95,7 @@ export class ModeLobby {
     this.el = h(
       "div.card.notice-card.mode-lobby",
       { "data-test": "mode-lobby" },
-      h("p.kicker", mod.name, mod.beta ? " · " + phrase("Beta") : ""),
+      h("p.kicker", mod.name, mod.beta ? " · " + phrase("Preview") : ""),
       mod.beta ? h("p", phrase("Moves and balance may change.")) : null,
       this.title,
       this.line,

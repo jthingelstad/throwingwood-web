@@ -81,7 +81,7 @@ test("arrows go round the modes; a mode has its card and Games, Kubb its Backyar
   ]);
 });
 
-test("every mode's card says its own chip games left, and Beta only where it is", () => {
+test("every mode's card says its own chip games left, and Preview only where it is", () => {
   const shell = home();
   shell.set({
     modes: [KUBB_MODE, A, { ...B, beta: true }],
@@ -99,7 +99,7 @@ test("every mode's card says its own chip games left, and Beta only where it is"
   assert.equal(tag().length, 0, "a mode that is not in beta has no label");
   shell.set({ mode: "two" });
   assert.equal(said("mode-card"), null, "a mode with no limit says nothing");
-  assert.equal(tag()[0].textContent, "Beta");
+  assert.equal(tag()[0].textContent, "Preview");
   shell.set({ who: { state: "out" }, mode: "one" });
   assert.equal(said("mode-card"), "Sign in to earn chips and badges");
 });
