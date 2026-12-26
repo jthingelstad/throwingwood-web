@@ -584,7 +584,7 @@ button.lb-row {
   font: 900 22px var(--display);
 }
 .check-meter canvas {
-  height: min(300px, 44vh);
+  height: min(260px, 44vh);
   width: auto;
 }
 

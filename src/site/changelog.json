@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "4.0.22",
+    "date": "2026-12-26",
+    "engine": "4.1.6",
+    "notes": [
+      "The throwing hand is now drawn in every game, also in one you began before 4.0 or play with someone on an older version. The controller check shows it too."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.21",
     "date": "2026-12-26",
     "engine": "4.1.6",

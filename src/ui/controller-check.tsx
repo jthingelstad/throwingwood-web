@@ -2,7 +2,7 @@ import { phrase } from "../game/translate.ts";
 import { element } from "./preact/bridge.ts";
 import { latencyCheck } from "../game/latency.ts";
 import { prefs } from "../game/prefs.ts";
-import { drawThrowHud } from "../render/throw-hud.ts";
+import { drawThrowHand, handTune } from "../render/throw-hand.ts";
 
 // The meter, the pad and the check share one clock and one animation loop.
 // A check started in Settings covers the sheet that opened it until dismissed.
@@ -39,7 +39,7 @@ function Check({
         {stage === "measure" ? (
           <>
             <div class="check-meter">
-              <canvas width="200" height="600" aria-hidden="true" />
+              <canvas width="520" height="520" aria-hidden="true" />
               <output />
             </div>
             <div class="row">
@@ -152,18 +152,18 @@ export function showCheck(onDismiss: any = null) {
     const meter = view.el.querySelector("canvas");
     const ctx = meter.getContext("2d");
     ctx.setTransform(2, 0, 0, 2, 0, 0);
-    ctx.clearRect(0, 0, 100, 300);
-    drawThrowHud(
+    ctx.clearRect(0, 0, 260, 260);
+    const { tip, gap, band } = handTune;
+    drawThrowHand(
       ctx,
-      { chanX: 0, chanW: 100, y0: 210, scale: 1 },
+      { x: 130, y: 130, k: 124 / (tip + gap + band) },
       {
         phase: "swinging",
         arm: arm ?? -60,
         releaseLo: 58,
         releaseHi: 62,
-        powerHi: 40,
+        live: true,
       },
-      { railTop: 180 },
     );
     const status = view.el.querySelector("output");
     const text = `${pass + 1} / 8 · ${clicks} ${phrase(clicks === 1 ? "tap" : "taps")}`;

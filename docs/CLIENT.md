@@ -510,6 +510,11 @@ twice as loose, finds power as hard as the release (about half their taps at 4 m
 most at 8 m fall outside the stripes), and drops to the low end of PLAY.md's base range.
 The close drive is the same either way: at 1 m the bar is wide and a hard tap only adds pace.
 
+**The hand is the only picture of it on a 4.0 page** (Jamie, 2026-12-26: "make sure the
+new throwing hand visual is used always"): a game kept from 3.2 or 3.3, or shared with a
+player on one, is drawn with the hand too (`Game.handLook`) and still timed by its own
+engine (`Game.hand4` false). The bar described below is the build before 4.0's.
+
 **One throw** (the owner, 2026-12-03 and 12-04, after he and Tyler played it: the timed
 release everywhere; Settings has no Clock, Linear or Direct). `src/game/timed.ts` turns
 THROW, POWER and RELEASE into the engine's ordinary touch samples (`timedSamples`, at the

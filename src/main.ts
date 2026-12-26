@@ -1789,7 +1789,7 @@ async function boot() {
   guardLeave(() => inPlay(game));
   attachInput!(game);
   const howto = (onDone?: any) => {
-    if (!game.hand4) return showHowto(ui, game, onDone);
+    if (!game.handLook) return showHowto(ui, game, onDone);
     if (lessonPage) reload();
     else window.open(lessonHref(variant), "_blank", "noopener");
     onDone?.();
@@ -2139,7 +2139,7 @@ async function boot() {
   // shared pitch mid-match must not put the guide over its turn
   const welcomed = mode === "pitch" && firstVisit(prefs);
   if (
-    !game.hand4 &&
+    !game.handLook &&
     shouldShowHowto() &&
     firstVisit(prefs) &&
     !params.has("nohowto") &&
@@ -2253,7 +2253,7 @@ function startPractice(game: any, cards: any, asked: string | null) {
       { "data-test": "reset" },
     ),
   );
-  if (game.hand4) tray.classList.add("hand-tray");
+  if (game.handLook) tray.classList.add("hand-tray");
   else if (game.throwHand) tray.append(handTrial(game));
   document.getElementById("ui")!.append(tray);
   game.setHeader("practice");
