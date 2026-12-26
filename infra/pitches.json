@@ -981,7 +981,7 @@
             "Weight": 100
           }
         ],
-        "ScalingConfig": { "MaxEnvironments": 4 },
+        "ScalingConfig": { "MaxEnvironments": 8 },
         "ThrottleConfig": { "RateLimit": 100 }
       }
     },
