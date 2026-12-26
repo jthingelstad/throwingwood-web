@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "4.0.16",
+    "date": "2026-12-25",
+    "engine": "4.1.6",
+    "notes": [
+      "Power Kubb with a controller: X opens your moves, the stick and A pick one, and B backs out. The moves stay shut while you swing."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.15",
     "date": "2026-12-25",
     "engine": "4.1.6",

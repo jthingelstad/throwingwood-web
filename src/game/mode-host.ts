@@ -122,6 +122,8 @@ export class ModeHost {
       // whether this device acts now, the side it plays ("A", "B", or null watching) and
       // a side's { name, face } as the score strip has them
       mayAct: () => game.mayAct() && !host.holding,
+      // the hand is up: the next press is POWER's or RELEASE's
+      swinging: () => !!game.timedSwing,
       mySide: () => game.mySide(),
       side: (X: string) => game.sideLook(X),
       // the mode's own action: act({ act: "choose", bat: "last" }) -> { ok, why? }
@@ -189,6 +191,17 @@ export class ModeHost {
       return true;
     }
     return !!this.parts.hud?.back?.();
+  }
+
+  // The mode has something of its own open on the pitch: a controller's stick and D-pad
+  // move about in it, and A picks.
+  choosing() {
+    return !this.parts.how && !!this.parts.hud?.choosing?.();
+  }
+
+  // A controller's press on the pitch, before the game's: whether the mode took it.
+  pad(action: string | undefined) {
+    return !!this.parts.hud?.pad?.(action);
   }
 
   // What tells one action's events from the next: how many actions the match has had. A

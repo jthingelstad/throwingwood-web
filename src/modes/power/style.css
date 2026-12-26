@@ -328,6 +328,21 @@
 :root[data-input="keys"] .pw-key:not(:empty) {
   display: grid;
 }
+/* a controller's: the button that opens the tray, and the one that buys the lit move */
+:root[data-input]:not([data-input="keys"])
+  :is(.pw-spend, .pw-row.held)
+  .pw-key {
+  display: grid;
+  border-radius: 50%;
+  font-size: 0;
+}
+:root[data-input]:not([data-input="keys"]) .pw-key::before {
+  content: var(--key-moves);
+  font-size: 12px;
+}
+:root[data-input]:not([data-input="keys"]) .pw-row .pw-key::before {
+  content: var(--key-throw);
+}
 .pw-row {
   position: relative;
   appearance: none;
