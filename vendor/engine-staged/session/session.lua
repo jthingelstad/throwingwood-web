@@ -403,6 +403,9 @@ local function matchOptions(o)
 	-- (3.3.0) Kubb Stacking (core/rules "Kubb Stacking"): kept only when on, so a match
 	-- without it has the snapshot and the hashes a match always had
 	if o.stacking == true or o.stacking == "on" then out.stacking = true end
+	-- (4.1.7) teammates take turns throwing the kubbs in: kept only when on, so a match
+	-- recorded without it replays as it was played
+	if o.drillTurns == true then out.drillTurns = true end
 	local w = o.wind or "off"
 	if not wind.levels[w] then w = "off" end
 	out.wind = scenes.get(o.scene).still and "off" or w
@@ -673,7 +676,7 @@ function session.new(o)
 	end
 	s.m = cmatch.new { scene = s.opts.scene, start = s.opts.start, surface = SURFACES[s.opts.surface], opening = s.opts.opening,
 		teams = teams, first = s.opts.first, mode = mode, cpu = s.opts.cpu, rules = s.opts.rules,
-		stacking = s.opts.stacking, variant = s.opts.variant, game = s.opts.game, variantOptions = copyTable(s.opts.variantOptions) }
+		stacking = s.opts.stacking, drillTurns = s.opts.drillTurns, variant = s.opts.variant, game = s.opts.game, variantOptions = copyTable(s.opts.variantOptions) }
 	s.m.ground = s.ground
 	s.m.game:setObstacles(s.m.ground and s.m.ground.obstacles)
 	s.byHand = s.opts.raising == "hand"

@@ -1,6 +1,24 @@
 [
   {
     "part": "web",
+    "version": "4.0.24",
+    "date": "2026-12-26",
+    "engine": "4.1.7",
+    "notes": [
+      "On a team of two or more people, you now take turns throwing the kubbs in. Until now the first player on the team always did it."
+    ]
+  },
+  {
+    "part": "engine",
+    "version": "4.1.7",
+    "date": "2026-12-26",
+    "throws": "same",
+    "notes": [
+      "People who share a team take turns throwing the kubbs in, turn by turn."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.23",
     "date": "2026-12-26",
     "engine": "4.1.6",

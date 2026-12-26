@@ -1361,6 +1361,14 @@ function lobby.matchOptions(doc, lu, seed, start)
 	local st = settingsOf(l.settings)
 	for _, k in ipairs(OWN_KEYS) do o[k] = st and st[k] or nil end
 	o.stacking = l.stacking
+	-- (4.1.7) people who share a team take turns throwing the kubbs in (core/order rotateInk;
+	-- Jamie, 2026-12-26). Only a team of two or more people asks: a team with a computer
+	-- player always did, and every other match starts as it always has
+	for _, s in ipairs { "A", "B" } do
+		local ps, people = o.teams[s].players, true
+		for _, p in ipairs(ps) do if p.cpu then people = false end end
+		if #ps > 1 and people then o.drillTurns = true end
+	end
 	if l.variant then
 		-- (4.0.0) a game mode's match: its own options and scene, at the revision this engine plays
 		local why = tw.modes.versionRefusal(l.variant, { game = l.game })

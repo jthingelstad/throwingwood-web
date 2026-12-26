@@ -125,6 +125,8 @@ function match.new(opts)
 	for _, side in ipairs { "A", "B" } do
 		for _, e in ipairs(m.lineup[side]) do
 			if e.cpu then m.order[side].rotateInk = true end
+			-- (4.1.7) and a team of people, in a match that says so
+			if opts.drillTurns and #m.lineup[side] > 1 then m.order[side].rotateInk = true end
 		end
 	end
 	return m
