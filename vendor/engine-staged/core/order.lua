@@ -32,7 +32,7 @@
 --   o.deal     player id per baton of that turn
 --   o.inkaster player id who throws that turn's kubbs
 --   o.A.rotateInk, o.A.ink   (0.17.0) the kubbs go round the team (a team with a
---              computer player), and the index of the last turn's inkaster
+--              computer player; since 4.1.7 any team, with match.new's `drillTurns`), and the index of the last turn's inkaster
 import "core/tw"
 import "core/rules"
 
