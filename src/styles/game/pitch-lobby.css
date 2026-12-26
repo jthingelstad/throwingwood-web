@@ -574,6 +574,8 @@ button.lb-row {
 }
 .check-meter {
   display: flex;
+  flex-direction: column;
+  padding-block-end: 10px;
   align-items: center;
   justify-content: center;
   background: #275e40;
