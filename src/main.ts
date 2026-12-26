@@ -993,7 +993,11 @@ async function bootHome() {
           emote = null,
         }: { onClose?: any; shop?: boolean; emote?: any },
       ) => {
-        const eng = await engineReady.catch(() => null);
+        // the served list too: the first 100 players' badge and its like are only there
+        const [eng] = await Promise.all([
+          engineReady.catch(() => null),
+          loadBadgeList(),
+        ]);
         let defs: any = null;
         try {
           const r = eng?.call("badges.list", {}) ?? null;
