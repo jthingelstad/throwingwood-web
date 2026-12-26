@@ -247,7 +247,14 @@ browserTest(
 browserTest(
   "Pick a pitch's field: the whole code read out, or a pasted link, opens the pitch",
   async () => {
-    const code = makePitchCode();
+    // made as the game makes one, so the api knows it before anybody has its code
+    const made = await fetch(`${rooms.apiUrl}/pitches`, {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: env.base },
+      body: JSON.stringify({ quick: true, name: "Acorn Green", scene: "snow" }),
+    });
+    assert.equal(made.status, 201);
+    const { code } = (await made.json()).pitch;
     const host = await arrive(code, {
       name: "Cheerful Cedar",
       throwsMade: 4,
