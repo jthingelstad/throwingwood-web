@@ -113,8 +113,8 @@ A tap opens a card (`src/ui/look/parts.tsx` `Card`, centred, never a sheet from 
 bottom), one at a time, over the lobby; Escape, its × or a tap outside closes it.
 
 - **An open seat** (LSeatOpen): "Fill this seat" over the side; **SIT HERE** (not on
-  your own side), **INVITE BY LINK** (the share), "Or tell them the tag #K2M8QXRT" on a
-  lasting pitch, and for the host "Or add a bot" over Beginner, Club and Pro: one tap
+  your own side), **INVITE BY LINK** (the share), "Or tell them the tag #K2M8QXRT" on an
+  Open or Open nearby pitch (an Invite pitch's tag lets nobody in), and for the host "Or add a bot" over Beginner, Club and Pro: one tap
   seats that bot and closes.
 - **A person** (LSeatPerson): the face, the name, "<Scene> king · <city> · #TAG · Easy
   throw · with us"; a guest's says `guest` and "No profile yet."; **VIEW PROFILE** (not a

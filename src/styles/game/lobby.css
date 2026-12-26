@@ -359,6 +359,8 @@
 }
 
 .lobby .lobby-status {
+  /* on the ink pill, where the red cannot be read; the apps' colour too */
+  color: inherit;
   font-size: 15px;
 }
 

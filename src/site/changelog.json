@@ -5,7 +5,9 @@
     "date": "2026-12-25",
     "engine": "4.1.6",
     "notes": [
-      "Signing in: the boxes for the code are ready to type in at once, with no tap first."
+      "Signing in: the boxes for the code are ready to type in at once, with no tap first.",
+      "An Invite pitch’s lobby no longer says to tell friends its tag, which lets nobody in there. Send them the link.",
+      "“Connecting…” at the top of a pitch’s lobby can be read."
     ]
   },
   {

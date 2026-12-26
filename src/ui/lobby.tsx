@@ -453,7 +453,9 @@ function OpenSeatCard({ side, v, act }: { side?: any; v?: any; act?: any }) {
   const room = v.counts[side] < TEAM_MAX;
   const sit = v.open && room && v.mySide !== side;
   const bots = v.isHost && v.open && room;
-  const tag = !v.quick && !v.houseOn ? v.pitchTag : null;
+  // only where the tag lets a friend in: an Invite pitch's page has no JOIN (API.md)
+  const found = v.mode === "open" || v.mode === "nearby";
+  const tag = found && !v.quick && !v.houseOn ? v.pitchTag : null;
   return (
     <Card
       title={L.fillTitle}
