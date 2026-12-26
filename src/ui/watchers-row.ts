@@ -122,8 +122,8 @@ export class WatchersRow {
   // Under the header, at its left, a little below its lowest part (its pills wrap to a
   // second row for a watcher, and a phone held upright has its own), and under whatever
   // else stands there on a narrow screen: the throw's steps, the watch view's button,
-  // the advantage line, the pitch's line. With no header drawn, where the stylesheet
-  // puts it.
+  // the advantage line, the pitch's line, a verdict, a turn's card, the throw's words.
+  // With no header drawn, where the stylesheet puts it.
   place() {
     const root = this.el.parentNode;
     const box = this.under?.();
@@ -156,6 +156,14 @@ export class WatchersRow {
       top += this.stepsRoom;
     const others = [
       ...root.querySelectorAll(":scope > :is(.tray, .adv, .net):not([hidden])"),
+      // the verdict over a phone held upright, and the turn's card
+      ...root.querySelectorAll(
+        ":scope > .center > :is(.flag, .verdicts, .rest), .cue > .cue-card",
+      ),
+      // what the throw is told, and an open slider's line
+      ...root.querySelectorAll(
+        ":scope > :is(.hand-cue, .plan-caption):not([hidden])",
+      ),
     ]
       .map((e) => e.getBoundingClientRect())
       .filter((b) => b.height && beside(b))
