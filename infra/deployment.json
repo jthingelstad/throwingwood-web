@@ -57,7 +57,7 @@
     "webFunctionName": "throwing-wood-web-api",
     "webDomain": "7d6rzzhny2bym8by.btq.lambda-web.us-east-1.on.aws",
     "webRoleArn": "arn:aws:iam::999153317627:role/throwing-wood-pitches-WebApiRole-o4SuENbtBdiQ",
-    "codeKey": "api/027fcc08365747a9b809db738d7321a7324f1f7a79b407bccfea546f569092b7.zip",
-    "webCodeKey": "api-web/742663b08374b2a31b15eab8247cf7e86e43ddb53c51b49f85fec007e199d6ef.zip"
+    "codeKey": "api/086e5217700dc8fa9c1677daedaf0de120f1fb6278af14edc4e39a2bace53f8b.zip",
+    "webCodeKey": "api-web/8b6d33b52ad2048918c0560d3d2c45a297fd7f820035474dc30fc245f0a51477.zip"
   }
 }
