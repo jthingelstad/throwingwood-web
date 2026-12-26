@@ -758,11 +758,12 @@ test("the site api Web Function keeps the site api function's limits", () => {
     rev.Properties.BuildConfig.RuntimeConfig.Runtime,
     R.SiteApiFunction.Properties.Runtime,
   );
-  // signed by CloudFront only, two environments at most, 100 requests a second
+  // signed by CloudFront only, four environments at most (at two, a page's burst of calls
+  // was refused while the second one started), 100 requests a second
   const ep = R.WebApiEndpoint.Properties;
   assert.equal(ep.AuthType, "IamAuth");
   assert.equal(ep.EndpointName, "live");
-  assert.deepEqual(ep.ScalingConfig, { MaxEnvironments: 2 });
+  assert.deepEqual(ep.ScalingConfig, { MaxEnvironments: 4 });
   assert.deepEqual(ep.ThrottleConfig, { RateLimit: 100 });
   const [grant] = R.WebApiAccess.Properties.PolicyDocument.Statement;
   assert.deepEqual(grant.Principal, { Service: "cloudfront.amazonaws.com" });
