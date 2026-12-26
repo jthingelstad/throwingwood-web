@@ -1003,7 +1003,7 @@ finds the pitch; with a PIN, someone new needs the link and the PIN to play or w
   computer types), JOIN (lit when all four are in) and JUST WATCH quiet. JOIN joins again
   on the same socket with the PIN (`joinWithPin`; past three on one socket, a new socket).
   Wrong: the boxes shake (still under reduced motion) and "That is not it." shows, the
-  digits staying. Five wrong from one place: "Too many tries. Try again in 10 minutes.",
+  digits staying: DELETE corrects them, a number typed starts over. Five wrong from one place: "Too many tries. Try again in 10 minutes.",
   JOIN off until then. JUST WATCH is the observer link, which asks for the PIN too. A
   member already on the pitch is never asked.
 - **A link that skips the PIN** (the Join board's "The owner shares"):

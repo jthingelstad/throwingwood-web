@@ -772,7 +772,7 @@
 .bb-six {
   gap: 6px;
 }
-.bb-six .bb-lights i {
+.bb-six .bb-lights i.on {
   border-color: #16130f;
 }
 .bb-last {
