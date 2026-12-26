@@ -126,6 +126,8 @@ export function hud(ctx: ModeContext, fx: any) {
     },
     event: (e: any) => panel?.event(e),
     back: () => !!panel?.back(), // the shell's Escape: true when this took it
+    choosing: () => !!panel?.choosing(),
+    pad: (action: any) => !!panel?.pad(action),
     destroy() {
       panel?.destroy();
       panel = null;
@@ -284,6 +286,7 @@ function makePanel({
     el.append(tray);
     fillTray();
     place();
+    if (padInUse()) stepRow(1); // a controller has no pointer: a row is lit from the start
   }
   let previewed: any = null,
     picked: any = null; // the move a number named: the same number again buys it
@@ -434,8 +437,8 @@ function makePanel({
     dock.classList.add("away");
     unname();
     place();
-    // from the keyboard there is a pick to move from the start
-    if (document.documentElement.dataset.input === "keys") nudge(null);
+    // from the keyboard or a controller there is a pick to move from the start
+    if (document.documentElement.dataset.input) nudge(null);
   }
   // The click that follows the tap which placed a move would land on what was under the
   // pick: the meter, or THROW.
@@ -525,11 +528,7 @@ function makePanel({
     if (trayOpen && !took) {
       const down = keyIs("down", e);
       if (down || keyIs("up", e)) {
-        const rows = [...tray.querySelectorAll("button:not([disabled])")];
-        const i = rows.indexOf(document.activeElement);
-        const n = rows.length;
-        const to = down ? i + 1 : (i < 0 ? n : i) - 1;
-        rows[(to + n) % (n || 1)]?.focus();
+        stepRow(down ? 1 : -1);
         took = true;
       } else if (!keyIs("focus", e)) {
         e.stopPropagation(); // Enter and Space press the focused row
@@ -539,6 +538,43 @@ function makePanel({
     if (!took) return;
     e.preventDefault();
     e.stopPropagation();
+  }
+  // The next row that can be bought, round the end.
+  function stepRow(by: number) {
+    const rows = [...tray.querySelectorAll("button:not([disabled])")];
+    const i = rows.indexOf(document.activeElement);
+    const n = rows.length;
+    const row = rows[((i < 0 && by < 0 ? n : i) + by + n) % (n || 1)];
+    row?.focus();
+    row?.scrollIntoView?.({ block: "nearest" });
+  }
+
+  // ---------- a controller ----------
+  // INPUTS.md: X opens and closes the tray as P does, the left stick or the D-pad moves in
+  // it and on the pitch, A picks, B backs out (`back`). True: the game does not see it.
+  const padInUse = () => {
+    const input = document.documentElement.dataset.input;
+    return !!input && input !== "keys";
+  };
+  const choosing = () => trayOpen || !!aiming;
+  function pad(action: any) {
+    endLook();
+    if (!view || over || me == null) return false;
+    if (action === "moves") {
+      if (canBuy || choosing()) toggle();
+      return true;
+    }
+    if (!choosing()) return false;
+    const way = ({ previous: "left", next: "right" } as any)[action] ?? action;
+    if (["up", "down", "left", "right"].includes(way)) {
+      if (aiming) nudge(way);
+      else stepRow(way === "down" || way === "right" ? 1 : -1);
+    } else if (action === "select") {
+      if (aiming) choose(fx.targets?.at);
+      else if (tray.contains(document.activeElement))
+        (document.activeElement as HTMLElement).click();
+    }
+    return true;
   }
   function number(n: number) {
     const m = trayOrder(view.moves)[n];
@@ -980,7 +1016,8 @@ function makePanel({
       release(events, ctx.items());
     }
     const could = canBuy;
-    canBuy = me != null && !over && !fx.thrown && ctx.mayAct();
+    canBuy =
+      me != null && !over && !fx.thrown && ctx.mayAct() && !ctx.swinging();
     step(clock());
     drawMeter(dt);
     drawArmed();
@@ -1045,6 +1082,8 @@ function makePanel({
     take,
     event,
     back,
+    choosing,
+    pad,
     destroy() {
       cancelAnimationFrame(raf);
       sized.disconnect();

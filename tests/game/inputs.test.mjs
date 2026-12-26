@@ -43,6 +43,7 @@ test("standard positions, edges, neutral sticks and menu repeat", () => {
   for (const [button, pitch, menu] of [
     [0, "throw", "select"],
     [1, "back", "back"],
+    [2, "moves", null],
     [3, "view", null],
     [4, "targetLeft", "previous"],
     [5, "targetRight", "next"],
@@ -94,18 +95,32 @@ test("standard positions, edges, neutral sticks and menu repeat", () => {
   );
 });
 
+test("X closes a mode's tray, and the sticks and A move about in it", () => {
+  const { pad, read } = device();
+  pad.buttons[2].pressed = true;
+  assert.deepEqual(read("moves").actions, ["moves"]);
+  assert.equal(read("moves"), null, "held, it does not close and open again");
+  pad.buttons[2].pressed = false;
+  read("moves");
+  pad.axes = [0, 1, 0, 0];
+  assert.deepEqual(read("moves").actions, ["down"]);
+  pad.axes = [];
+  pad.buttons[0].pressed = true;
+  assert.deepEqual(read("moves").actions, ["select"]);
+});
+
 test("positions keep their own legends", () => {
-  for (const [name, a, b, y] of [
-    ["Xbox One", "A", "B", "Y"],
-    ["DualSense", "×", "○", "△"],
-    ["054c:0ce6", "×", "○", "△"],
-    ["Switch Pro", "B", "A", "X"],
-    ["Other", "●", "▶", "▲"],
+  for (const [name, a, b, y, x] of [
+    ["Xbox One", "A", "B", "Y", "X"],
+    ["DualSense", "×", "○", "△", "□"],
+    ["054c:0ce6", "×", "○", "△", "□"],
+    ["Switch Pro", "B", "A", "X", "Y"],
+    ["Other", "●", "▶", "▲", "■"],
   ]) {
     const family = familyOf(name);
     assert.deepEqual(
-      ["select", "back", "view"].map((k) => glyph(family, k)),
-      [a, b, y],
+      ["select", "back", "view", "moves"].map((k) => glyph(family, k)),
+      [a, b, y, x],
     );
   }
   assert.equal(menuKeys.PageUp, "previous");

@@ -44,6 +44,7 @@ export function gameInput(ui: Record<string, any>) {
       for (const action of [
         "throw",
         "view",
+        "moves",
         "menu",
         "aim",
         "stand",
@@ -269,6 +270,11 @@ export function gameInput(ui: Record<string, any>) {
     if (root.dataset.plan !== plan) root.dataset.plan = plan;
   }
 
+  // A mode's own part of the pitch (Power Kubb's moves): whether it took the press.
+  const modeTook = (action: any) =>
+    !(game.modal || game.driver || game.scenery || game.frozen) &&
+    !!game.modeHost?.pad(action);
+
   function movePunishment({ dx, dy }: { dx?: any; dy?: any }) {
     const p = game.punishAt ?? game.need.cursor;
     game.punishMove(p.x + 0.05 * dx, p.y + 0.05 * dy, true);
@@ -307,6 +313,7 @@ export function gameInput(ui: Record<string, any>) {
       return;
     }
     if (!layer) {
+      if (modeTook(action)) return;
       if (document.activeElement!.matches("button,a,[role=slider]"))
         (document.activeElement as HTMLElement).blur();
       return onPitch(sample);
@@ -336,7 +343,11 @@ export function gameInput(ui: Record<string, any>) {
       layer = focusLayer(ui, game);
       return layer?.matches(".panel") && game.phase === "punish"
         ? "punish"
-        : !!layer;
+        : layer
+          ? true
+          : game?.modeHost?.choosing()
+            ? "moves"
+            : false;
     }, inactive || handoff);
     handoff = false;
     if (sample) dispatch(sample, layer);

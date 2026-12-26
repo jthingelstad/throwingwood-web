@@ -5,6 +5,8 @@ export const controls = [
   // button, pitch, menu, Xbox, PlayStation, Switch, plain
   [0, "throw", "select", "A", "×", "B", "●"],
   [1, "back", "back", "B", "○", "A", "▶"],
+  // Power Kubb's moves, open or closed (src/modes/power/hud.ts); nothing anywhere else
+  [2, "moves", null, "X", "□", "Y", "■"],
   [3, "view", null, "Y", "△", "X", "▲"],
   [4, "targetLeft", "previous", "LB", "L1", "L", "L"],
   [5, "targetRight", "next", "RB", "R1", "R", "R"],
@@ -137,6 +139,7 @@ export function glyph(family: string, action: string) {
       back: "Esc",
       menu: "Esc",
       view: "V",
+      moves: "P",
       aim: "↔",
       stand: "WASD",
       next: "PgDn",
@@ -216,6 +219,8 @@ export function controllerReader(
       };
       for (const [button, play, focus] of controls) {
         let action = menu ? focus : play;
+        // the button that opened a mode's own tray closes it too
+        if (menu === "moves" && play === "moves") action = play;
         if (typeof button === "string") {
           const axes = stick(pad.axes, button === "leftStick" ? 0 : 2);
           if (!axes) continue;

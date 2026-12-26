@@ -356,3 +356,37 @@ test("4.1 controller, keyboard and mouse complete one guided hand without duplic
   );
   assert.deepEqual(errors, []);
 });
+
+test("Power Kubb: X opens the moves, B and X close them, and A never throws under them", async (t) => {
+  const page = await pageAt(
+    "/p/k7m2qx4pz9ab?solo=1&variant=power&play=1&nohowto=1",
+    { controllerOffered: true },
+  );
+  t.after(() => page.context().close());
+  await page.waitForFunction(
+    () => {
+      const g = window.__kubb?.game;
+      return g?.need?.variant && g.out?.aim != null && g.mayAct();
+    },
+    null,
+    { timeout: 60000 },
+  );
+  const tray = page.locator("[data-test=power-tray]");
+  await press(page, 2);
+  await tray.waitFor();
+  await press(page, 0);
+  assert.equal(
+    await page.evaluate(() => !!window.__kubb.game.timedSwing),
+    false,
+  );
+  await press(page, 1);
+  await tray.waitFor({ state: "detached" });
+  await press(page, 2);
+  await tray.waitFor();
+  await press(page, 2);
+  await tray.waitFor({ state: "detached" });
+  await press(page, 0);
+  await page.waitForFunction(() => window.__kubb.game.timedSwing);
+  await press(page, 2);
+  assert.equal(await tray.count(), 0, "the moves stay shut in a swing");
+});
