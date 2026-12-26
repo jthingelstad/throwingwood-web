@@ -3369,7 +3369,7 @@ too-big` before the api reads it, with its `request` line (`route` `other`); eac
 
 Settings (`infra/pitches.json`): `MaxConcurrencyPerEnvironment` 16 (the api waits on
 DynamoDB, S3, Secrets Manager, the reel function and Haiku far more than it computes; the
-pages function, which draws images, takes 8), `MaxEnvironments` 4, `RateLimit` 100 a
+pages function, which draws images, takes 8), `MaxEnvironments` 8, `RateLimit` 100 a
 second (the least above none). Each environment has 2 vCPUs and 2 GB.
 
 The 16 is only an upper bound: Lambda sets its own limit below it, and in the first 11 days
@@ -3414,8 +3414,8 @@ To go back before step 6: `"apiWebFunction": false` and `npm run infra:apply -- 
 runs, idle time between requests included, plus its active CPU and $0.30 a million
 requests. The bill says the memory counted is what the api uses (about 240 MB), not the
 environment's whole 2 GB: about 4 cents a day from December 21 to 24, CPU and requests
-included, some $1.30 a month. Four environments instead of two could at most double that.
-The Lambda function cost a few cents a month.
+included, some $1.30 a month. That was with a ceiling of two; eight environments could at
+most make it four times as much, some $5.20. The Lambda function cost a few cents a month.
 
 ## Android
 
