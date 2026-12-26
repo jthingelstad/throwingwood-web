@@ -9,6 +9,28 @@ own, 4.0, vendored and pinned by itself (`vendor/engine-modes/`), which only a p
 a mode loads. It is none of the engines below, no Kubb game or pitch is ever played on it,
 and adding, retiring or dropping one of Kubb's engines does not touch it.
 
+## The rule: App Store versions only
+
+(Jamie, 2026-12-26: "only app store versions", and "make the version rule official with 4.0".)
+In force from the day 4.0 is in the App Store. Until then the site plays 3.3 and 3.2 as
+"Engines 3.2 and 3.3 together" says.
+
+- **An app carries one engine, its own.** Playing the computer and practice work on any
+  version for good.
+- **Playing online needs the current App Store version.** Each platform's `onlinePlay`
+  follows its `appStore` once the new version is in the store: an older app then shows
+  "update to play online" (docs/VERSIONS.md).
+- **The web alone may keep one older engine, and only on evidence**: when somebody played
+  online on it in the 14 days before a store release (`./tw played --days 14` in the
+  workstream), it stays for replays (`retire`) for 28 days, then goes (`drop`). With no
+  such play it goes on release day. No new match starts on it in either case.
+- **A new engine minor comes with a store release**, since each one splits who can play
+  with whom. Between releases, patches only.
+- Betas are never kept working for their own sake.
+
+**With 4.0, both 3.3 and 3.2 go** (Jamie, 2026-12-26), with no 28 days: a replay of a game
+on them says it was made on an older version.
+
 ## Play the 4.0 client locally
 
 The shared pitch tests also connect a 4.1 player to a browser advertising only
@@ -72,7 +94,7 @@ deployed play bundle through these steps. After the coordinated promotion the
 production build selects the same engines as the local 4.x candidate, still with
 the private preview reader. Public mode grants are a separate decision.
 
-## Engines 3.2 and 3.3 together (since 2026-12-20)
+## Engines 3.2 and 3.3 together (from 2026-12-20 until 4.0 is in the App Store)
 
 **The 4.0 apps carry 4.1 alone** (Jamie, 2026-12-26: "Drop both, then upload"). The iPhone,
 iPad, Mac, Apple TV, Android and desktop builds from then on leave 3.3 and 3.2 out, so they
@@ -127,9 +149,8 @@ The rules, in every client:
   checked in CI, and runs in its own Lua state (a wasmoon state each here, a separate
   `lua_State` on Apple and Kotlin), so the two never share anything mutable. An older
   engine is loaded only when a game needs it.
-- **When 3.2 is dropped is Jamie's call.** Nothing here retires it on a date: 3.2 stays
-  `live` until Jamie decides, and then follows "Retire" and "Drop" below (`onlinePlay`
-  raised first, docs/VERSIONS.md).
+- **3.2 and 3.3 go when 4.0 is in the App Store** ("The rule" above), `onlinePlay` raised
+  first (docs/VERSIONS.md).
 
 ### Adding an engine beside the newest
 
@@ -145,7 +166,9 @@ own pull request with its tests:
 A patch of either carried engine moves only that engine (`--tag v3.2.1` on the web moves
 3.2 and keeps 3.3).
 
-## Overlap procedure (in force again from 3.3)
+## Overlap procedure
+
+How an older engine is kept, retired and dropped. When: "The rule" above.
 
 - **Sync** a new minor with `--keep` (`npm run vendor:sync -- --tag vX.Y.0 --keep --repo
 ../kubb-engine`). The engine it replaces moves to `vendor/engines/<mm>/`, pinned in

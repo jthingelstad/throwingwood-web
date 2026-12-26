@@ -458,8 +458,8 @@ calls over the same JSON bridge as the session (`kubbCall`). The engine's `docs/
 is their API; its 8,851 recorded vector steps cover the rules. There is no second
 JavaScript implementation. `useRoomEngine` reads the newest engine's constants once
 during boot; tools that use these wrappers initialize it too. A page carries older
-engines beside it (`docs/ENGINES.md`): the engine a new minor replaces stays live until
-Jamie retires it, and each live older engine, once loaded, is registered with the room's
+engines beside it (`docs/ENGINES.md`): how long the engine a new minor replaces
+stays is "The rule" there, and each live older engine, once loaded, is registered with the room's
 logic too (`useOlderEngine`), so its calls name its major.minor. The page carries the
 newest, 3.3, and 3.2 beside it for the 3.2.0 apps. A pitch plays
 on the room's engine, the newest every player and the host carry: with an App Store
@@ -1259,8 +1259,8 @@ keep these the same, or the two disagree on screen:
   else that a player does, and nobody is named as at fault.
 - The engines a client announces (docs/ENGINES.md, the owner, 2026-12-08): its newest
   and each older engine it keeps live, newest first, spoken down to the room's engine;
-  a pitch plays the newest every player and the host carry. So an app that takes a new
-  minor keeps the one before live too, until `onlinePlay` moves past it.
+  a pitch plays the newest every player and the host carry. From 4.0 an app announces its own
+  engine alone, and plays online while it is the App Store's version.
 - Reconnects: first try at a random wait under 300 ms, then 1 s doubling to 10 s with a
   quarter of jitter; `ping` after 20 s idle, 10 s to answer. (The web pings every 20 s
   whatever it hears and says so in its join, `pings: 20`: only a client that does may.)
