@@ -46,6 +46,7 @@ export class LocalEmotes {
   declare ask: number;
   declare was: boolean | null;
   declare kept: any;
+  declare playing: any;
   declare acts: any;
   declare actAt: any;
   declare botKey: string | null;
@@ -104,6 +105,7 @@ export class LocalEmotes {
     this.mine = null; // the account's emotes answer (the picker's favorites)
     this.ask = 0;
     this.was = null; // signed in at the last tick
+    this.playing = false; // in a match or practice at the last tick
     this.kept = null; // { start, list }: this match's emotes for its replay
     this.acts = 0; // the match's actions at the last tick, and when that changed
     this.actAt = now();
@@ -124,10 +126,19 @@ export class LocalEmotes {
         else this.load();
       }),
       onEmotesFavSaved((mine) => {
-        if (mine && this.on()) this.mine = mine;
+        if (!mine || !this.on()) return;
+        this.ask++; // a read still out began before this save
+        this.mine = mine;
       }),
       onEmotesBought(() => this.load()),
     ];
+    const back = () => {
+      if (document.visibilityState === "visible") this.again();
+    };
+    document.addEventListener?.("visibilitychange", back);
+    this.stops.push(() =>
+      document.removeEventListener?.("visibilitychange", back),
+    );
   }
 
   start() {
@@ -164,6 +175,10 @@ export class LocalEmotes {
         else this.load();
       }
     }
+    // the favorites are the account's: a match starting takes what another device chose
+    const playing = !!this.when();
+    if (playing && !this.playing) this.again();
+    this.playing = playing;
     const may = this.may();
     this.bar.show(may);
     // a card over the pitch, a sheet, the menu or a replay: no button (the end card
@@ -246,6 +261,11 @@ export class LocalEmotes {
       this.acts = n;
       this.actAt = this.now();
     }
+  }
+
+  // Asked again, once there is an answer to replace: the old one stays until it comes
+  again() {
+    if (this.mine) this.load();
   }
 
   // The account's emotes: the favorites for the picker, the quick eight fetched ahead

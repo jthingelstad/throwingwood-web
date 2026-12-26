@@ -5,7 +5,8 @@
     "date": "2026-12-26",
     "engine": "4.1.6",
     "notes": [
-      "Power Kubb is now marked Preview instead of Beta. It plays the same, and its moves and prices may still change."
+      "Power Kubb is now marked Preview instead of Beta. It plays the same, and its moves and prices may still change.",
+      "Favorite emotes you change on another device now show in the picker at your next match, or when you come back to the page. They used to wait for a reload."
     ]
   },
   {
