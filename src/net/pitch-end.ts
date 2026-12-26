@@ -282,6 +282,14 @@ export class PitchEnd {
             : null,
         });
       });
+      // the bot that took a side nobody sat on is in the match's `cpu` alone
+      if (!ps.length && m?.cpu === side)
+        out[side].push({
+          name: this.botName(),
+          short: null,
+          face: { bot: this.botLevel() ?? "club" },
+          open: null,
+        });
       out.names[side] =
         m?.cpu === side ? this.botName() : this.sideName(m, side);
     }
