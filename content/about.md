@@ -3,7 +3,7 @@ path: /about/
 tab: About
 title: About Throwing Wood
 description: Who makes Throwing Wood, who created its game modes, who taught its bots, whose rules it plays and where its code is.
-lede: { { creditsLede } }
+credits: en
 ---
 
 {{credits}}
