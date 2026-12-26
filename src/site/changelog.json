@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "4.0.15",
+    "date": "2026-12-25",
+    "engine": "4.1.6",
+    "notes": [
+      "Signing in: the boxes for the code are ready to type in at once, with no tap first."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.14",
     "date": "2026-12-25",
     "engine": "4.1.6",

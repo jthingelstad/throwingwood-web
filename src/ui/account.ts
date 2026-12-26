@@ -434,6 +434,8 @@ export function openSignIn(
         enter,
       ),
     );
+    // ready to type at once, as the email field was
+    code.focus({ preventScroll: true });
     paint();
     let busy = false;
     async function go() {

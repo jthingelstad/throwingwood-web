@@ -246,6 +246,11 @@ browserTest(
     await send.click();
 
     await page.waitForSelector("[data-test=signin-code]");
+    // ready to type: the boxes have the focus the email field had
+    assert.equal(
+      await page.evaluate(() => document.activeElement?.dataset.test),
+      "signin-code",
+    );
     const start = api.state.calls.find(
       (c) => c.key === "POST /api/account/start",
     );
