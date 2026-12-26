@@ -96,6 +96,40 @@ for (const minor of ["3.2", "3.3"])
     assert.deepEqual(at.actions, saved.soloMatch.actions);
     assert.equal(at.scene, "beach");
     assert.equal(at.hand, false, "the throw it began with");
+
+    // drawn as the hand, on every step (Jamie, 2026-12-26), and thrown by its own engine
+    // (the kubbs are stood up and the bot's turn is over first)
+    await page.waitForFunction(
+      () => {
+        document.querySelector("[data-test=raise-auto-all]")?.click();
+        document
+          .querySelector("[data-test=skip], [data-test=cpu-skip]")
+          ?.click();
+        const { game } = window.__kubb;
+        return game.phase === "aim" && game.mayAct() && !game.modal;
+      },
+      null,
+      { polling: 200, timeout: 30000 },
+    );
+    const pressed = () =>
+      page.evaluate(() => {
+        const { game } = window.__kubb;
+        const n = performance.now() / 1000;
+        game.throwButton(n);
+        return new Promise((done) =>
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() =>
+              done({
+                shown: game.meterShown?.hand === true && !game.meterShown.hud,
+                step: document.querySelector("[data-hand]")?.dataset.hand,
+              }),
+            ),
+          ),
+        );
+      });
+    assert.deepEqual(await pressed(), { shown: true, step: "power" });
+    await page.waitForTimeout(600);
+    assert.deepEqual(await pressed(), { shown: true, step: "release" });
     const after = await holds("resumed");
     assert.equal(after.soloMatch.id, saved.soloMatch.id);
     assert.equal(after.soloMatch.engine, minor);
