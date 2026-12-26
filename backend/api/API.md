@@ -3369,9 +3369,16 @@ too-big` before the api reads it, with its `request` line (`route` `other`); eac
 
 Settings (`infra/pitches.json`): `MaxConcurrencyPerEnvironment` 16 (the api waits on
 DynamoDB, S3, Secrets Manager, the reel function and Haiku far more than it computes; the
-pages function, which draws images, takes 8), `MaxEnvironments` 2 (the least an endpoint
-takes: 32 calls at once, where the function had 5), `RateLimit` 100 a second (the least
-above none). Each environment has 2 vCPUs and 2 GB.
+pages function, which draws images, takes 8), `MaxEnvironments` 4, `RateLimit` 100 a
+second (the least above none). Each environment has 2 vCPUs and 2 GB.
+
+The 16 is only an upper bound: Lambda sets its own limit below it, and in the first 11 days
+no environment had more than 2 calls in flight (`platform.invokeSummary`
+`concurrentRequests`). So two environments, the first ceiling, had room for about 4 calls at once,
+not 32, and a page that opens with about 24 calls had some answered 429 with no code
+(`EndpointActiveEnvironmentThrottles`, 8 of 24 at 3:57pm Central on 2026-12-25). The
+client asks again (`src/net/api.ts`), so the page only waited. Below the ceiling Lambda holds
+a call while an environment starts; at the ceiling it refuses at once.
 
 **Code.** The package is `tools/api-bundle.mjs` `bundleWebApi`: `index.js` with the AWS
 SDK inside (the Web Functions runtime has none) and `package.json`, named
@@ -3405,11 +3412,10 @@ To go back before step 6: `"apiWebFunction": false` and `npm run infra:apply -- 
 
 **Cost.** A Web Function is billed for the memory an environment holds for as long as it
 runs, idle time between requests included, plus its active CPU and $0.30 a million
-requests. At the site api's volume (about 5,000 calls and 800 environment starts a month,
-each running about ten minutes) that is about $0.40 a month if the memory counted is what
-the api uses (about 200 MB), and about $3.70 if it is the environment's whole 2 GB; CPU
-and requests add a few cents. The Lambda function cost a few cents. The first month's bill
-says which.
+requests. The bill says the memory counted is what the api uses (about 240 MB), not the
+environment's whole 2 GB: about 4 cents a day from December 21 to 24, CPU and requests
+included, some $1.30 a month. Four environments instead of two could at most double that.
+The Lambda function cost a few cents a month.
 
 ## Android
 
