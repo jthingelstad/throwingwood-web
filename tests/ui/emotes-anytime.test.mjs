@@ -9,6 +9,7 @@ import { fakeDom, byTest } from "./fake-dom.mjs";
 import { EmoteBar, coveredByCard, placePicker } from "../../src/ui/emotes.ts";
 import { LocalEmotes } from "../../src/game/local-emotes.ts";
 import { startSocial, resetSocial } from "../../src/net/social.ts";
+import { emotesFavSaved } from "../../src/net/emotes.ts";
 
 fakeDom();
 
@@ -180,6 +181,39 @@ function describeLocal() {
     local.tick();
     return { local, ui, game, asked, later: (ms) => (t += ms) };
   };
+
+  test("favorites chosen on another device reach the picker at the next match and when the page is back", async () => {
+    let fav = ["ready"];
+    let playing = false;
+    const wait = () => new Promise((r) => setTimeout(r, 5));
+    const { local } = make({
+      when: () => playing,
+      fetch: async () =>
+        new Response(JSON.stringify({ owned: ids, fav }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        }),
+    });
+    await wait();
+    assert.deepEqual(local.mine.fav, ["ready"]);
+    fav = ["gg", "oops"];
+    playing = true;
+    local.tick();
+    assert.deepEqual(
+      local.mine.fav,
+      ["ready"],
+      "the old ones until it answers",
+    );
+    await wait();
+    assert.deepEqual(local.mine.fav, ["gg", "oops"]);
+    fav = ["timber"];
+    local.again(); // what the page back in front asks for
+    // a save made here meanwhile is newer than that read
+    emotesFavSaved({ owned: ids, fav: ["nice"] });
+    await wait();
+    assert.deepEqual(local.mine.fav, ["nice"]);
+    local.destroy();
+  });
 
   test("off a pitch: a signed-in player's emote plays here and goes nowhere", async () => {
     const { local, ui, game, asked, later } = make();

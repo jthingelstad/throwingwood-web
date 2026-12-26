@@ -744,12 +744,12 @@ browserTest(
     );
     assert.equal(
       (await p.locator(".lk-mode-tag").innerText()).toLowerCase(),
-      "beta",
+      "vorschau",
     );
     await p.click("[data-test=mode-play]");
     const setup = p.locator("[data-test=mode-setup]");
     await setup.waitFor();
-    assert.match((await setup.innerText()).toLowerCase(), /beta/);
+    assert.match((await setup.innerText()).toLowerCase(), /vorschau/);
     assert.match(await setup.innerText(), /ändern/);
     settings = { ...settings, disabled: ["power"] };
     await p.click("[data-test=setup-go]");

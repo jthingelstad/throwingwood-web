@@ -96,7 +96,7 @@ test("every mode's card says its own chip games left, and Preview only where it 
   const tag = () => byTest(shell.el, "mode-card").all(".lk-mode-tag");
   assert.equal(said("mode-card"), "3 more chip games today");
   assert.equal(said("look-backyard"), "No more chip games today");
-  assert.equal(tag().length, 0, "a mode that is not in beta has no label");
+  assert.equal(tag().length, 0, "a mode that is not in preview has no label");
   shell.set({ mode: "two" });
   assert.equal(said("mode-card"), null, "a mode with no limit says nothing");
   assert.equal(tag()[0].textContent, "Preview");
