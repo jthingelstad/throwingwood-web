@@ -455,9 +455,9 @@ export const MODE_TILES = [
   ],
   [
     "modes/power/art.svg",
-    "Power Kubb (Beta)",
+    "Power Kubb (Preview)",
     "Earn power as you play. Spend it on moves.",
-    "power-kubb-beta",
+    "power-kubb-preview",
   ],
 ];
 function modesSection() {
@@ -702,7 +702,7 @@ function ios({ tinylytics, config = {} }: { tinylytics?: any; config?: any }) {
     <li><h3>Play a bot</h3><p>Play a full match against a bot. Stop partway and pick it up later.</p></li>
     ${
       modesInApp()
-        ? `<li><h3>Game modes</h3><p>Baseball Kubb, Speed Kubb and Power Kubb (Beta) beside Kubb. <a href="/modes/">How each plays</a>.</p></li>
+        ? `<li><h3>Game modes</h3><p>Baseball Kubb, Speed Kubb and Power Kubb (Preview) beside Kubb. <a href="/modes/">How each plays</a>.</p></li>
     `
         : ""
     }<li><h3>Practice</h3><p>Pick a scene, tap a kubb and throw. Nothing counts.</p></li>

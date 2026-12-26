@@ -291,10 +291,10 @@ export const SCENE_WORDS = {
 };
 
 // The game modes by their ids (src/modes/, backend/pitch-server/variants.ts), and the
-// ones in Beta (mode-policy.ts), as a link's preview names them; tests/pages holds both.
+// ones in Preview (mode-policy.ts), as a link's preview names them; tests/pages holds both.
 export const MODE_NAMES = {
   baseball: "Baseball Kubb",
-  power: "Power Kubb (Beta)",
+  power: "Power Kubb (Preview)",
   speed: "Speed Kubb",
 };
 

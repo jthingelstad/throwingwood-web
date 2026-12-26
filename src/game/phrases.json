@@ -1314,11 +1314,6 @@
     "de": "Beste Freunde",
     "es": "Grandes amigos"
   },
-  "Beta": {
-    "sv": "Beta",
-    "de": "Beta",
-    "es": "Beta"
-  },
   "Big Stretch": {
     "sv": "Stor sträckning",
     "de": "Großes Strecken",
@@ -4818,6 +4813,11 @@
     "sv": "Öppnar planen…",
     "de": "Spielfeld wird geöffnet…",
     "es": "Abriendo el campo…"
+  },
+  "Preview": {
+    "sv": "Förhandsversion",
+    "de": "Vorschau",
+    "es": "Vista previa"
   },
   "Pro computers": {
     "sv": "Proffsdatorer",

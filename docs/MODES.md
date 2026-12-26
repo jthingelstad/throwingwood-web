@@ -9,7 +9,7 @@ In code, on the wire and in storage a mode's key is `variant`; Kubb is its absen
 see the word "mode".
 
 On the 4.0 client every player has every mode. The 3.x preview is for accounts whose
-`modes` lists the game. A module's `betaOnRelease` keeps its Beta label visible
+`modes` lists the game. A module's `betaOnRelease` keeps its Preview label visible
 on the picker, Home card and setup, even before a network answer.
 
 A mode the site is not ready to open is named in `NOT_OPEN` (`src/modes/index.ts`): the

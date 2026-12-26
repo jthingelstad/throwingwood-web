@@ -1,6 +1,6 @@
 {
   "name": "throwingwood-web",
-  "version": "4.0.19",
+  "version": "4.0.20",
   "private": true,
   "type": "module",
   "description": "Kubb: Throwing Wood on the web, the multiplayer game at throwingwood.com.",

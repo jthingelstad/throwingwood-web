@@ -969,7 +969,7 @@ test("a game mode's pitch previews by its mode, never its match", async () => {
       modeIds().map(async (id) => [
         id,
         (await loadMode(id)).name +
-          (MODE_POLICY.client.beta.includes(id) ? " (Beta)" : ""),
+          (MODE_POLICY.client.beta.includes(id) ? " (Preview)" : ""),
       ]),
     ),
   );
@@ -993,7 +993,7 @@ test("a game mode's pitch previews by its mode, never its match", async () => {
   ]) {
     const s = await read(items);
     assert.deepEqual(previewOf(s), {
-      title: "Power Kubb (Beta) · Kubb: Throwing Wood",
+      title: "Power Kubb (Preview) · Kubb: Throwing Wood",
       description: "Open the link to play with a friend.",
     });
     assert.deepEqual(
@@ -1020,7 +1020,7 @@ test("a game mode's pitch previews by its mode, never its match", async () => {
 </head><body></body></html>`;
   const s = await read({ open: { ...open, variant } });
   const html = injectPreview(base, { code, s, path: `/p/${code}` });
-  assert.match(html, /og:title" content="Power Kubb \(Beta\) · /);
+  assert.match(html, /og:title" content="Power Kubb \(Preview\) · /);
   assert.match(html, /og:description" content="Brave Birch invites you/);
   assert.equal(html.match(/site\.png/g).length, 2);
   assert.doesNotMatch(html, /undefined|og:url|apple-itunes-app/);

@@ -12,7 +12,7 @@ Kubb: Throwing Wood is the lawn game kubb with real physics, free in your browse
 
 ## In a paragraph
 
-Kubb is the lawn game from Sweden where two teams throw wooden batons at each other's kubbs, then at the king. Kubb: Throwing Wood plays it by the U.S. National Kubb Championship rules, with physics that works out every flight, bounce and tumble of the wood. Play a Beginner, Club or Pro bot, start a pitch and send friends the link, up to six a side, or just throw on the practice pitch. Three more modes change the rules: Baseball Kubb, Speed Kubb and Power Kubb (Beta). A phone and a browser can share one match. It is free to play, with an optional account and no ads.
+Kubb is the lawn game from Sweden where two teams throw wooden batons at each other's kubbs, then at the king. Kubb: Throwing Wood plays it by the U.S. National Kubb Championship rules, with physics that works out every flight, bounce and tumble of the wood. Play a Beginner, Club or Pro bot, start a pitch and send friends the link, up to six a side, or just throw on the practice pitch. Three more modes change the rules: Baseball Kubb, Speed Kubb and Power Kubb (Preview). A phone and a browser can share one match. It is free to play, with an optional account and no ads.
 
 ## Facts
 
@@ -23,7 +23,7 @@ Kubb is the lawn game from Sweden where two teams throw wooden batons at each ot
 | Plays on   | web, iPhone, iPad, Android (preview), Apple TV, Apple Vision Pro and Playdate    |
 | Price      | Free; an account is optional; no ads                                             |
 | Rules      | U.S. National Kubb Championship, 2-4-6 opening                                   |
-| Modes      | Kubb, Baseball Kubb, Speed Kubb and Power Kubb (Beta)                            |
+| Modes      | Kubb, Baseball Kubb, Speed Kubb and Power Kubb (Preview)                         |
 | Languages  | English, Swedish, German, Spanish, Danish, French and Dutch                      |
 | Players    | One player against a bot, or up to six a side online                             |
 | Bot levels | Beginner, Club and Pro                                                           |

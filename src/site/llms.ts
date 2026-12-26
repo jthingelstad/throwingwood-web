@@ -41,7 +41,7 @@ ${
   GAME_READY
     ? `## Play
 
-- [Play in your browser](${play}): a full match against a bot at Beginner, Club or Pro, in nine scenes; a pitch with friends on a link, up to six a side, where a bot can fill an empty side; the practice pitch, where nothing counts; or the computer playing itself. The other modes, Baseball Kubb, Speed Kubb and Power Kubb (Beta), are one against one, against a bot or a friend.
+- [Play in your browser](${play}): a full match against a bot at Beginner, Club or Pro, in nine scenes; a pitch with friends on a link, up to six a side, where a bot can fill an empty side; the practice pitch, where nothing counts; or the computer playing itself. The other modes, Baseball Kubb, Speed Kubb and Power Kubb (Preview), are one against one, against a bot or a friend.
 - [The practice pitch](${gameOrigin}/practice/): throw batons, no match around it.
 - A pitch is shared by its link, at ${gameOrigin}/p/<code>. Those pages are one group's game and are not indexed.
 - The throw in the browser: tap ${throwSequence(stage4)} On a keyboard press Space for each step.

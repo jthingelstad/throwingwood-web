@@ -2,7 +2,7 @@
 path: /modes/
 tab: Game modes
 title: Game modes
-description: How to play Kubb, Baseball Kubb, Speed Kubb and Power Kubb (Beta), the four modes of Kubb: Throwing Wood.
+description: How to play Kubb, Baseball Kubb, Speed Kubb and Power Kubb (Preview), the four modes of Kubb: Throwing Wood.
 lede: Four games with the same wood and the same throw. Kubb is the lawn game. The other three change the rules.
 ---
 
@@ -11,7 +11,7 @@ If you are new here, the game's home shows Kubb first. Finish a game or the thro
 - **[Kubb](/modes/#kubb).** The lawn game. Knock down their kubbs, then the king.
 - **[Baseball Kubb](/modes/#baseball-kubb).** Six innings. Each baseline kubb is a run.
 - **[Speed Kubb](/modes/#speed-kubb).** A race. Everyone throws at once, each on their own pitch.
-- **[Power Kubb (Beta)](/modes/#power-kubb-beta).** Kubb where your throws earn power, and power buys a move for your throws.
+- **[Power Kubb (Preview)](/modes/#power-kubb-preview).** Kubb where your throws earn power, and power buys a move for your throws.
 
 ## Kubb
 
@@ -62,9 +62,9 @@ Eight players, each on their own pitch, all at once. The last one in wins. Play 
 
 Knock your king over too early and you are out. If the game reaches ten minutes, the fewest cracks wins.
 
-## Power Kubb (Beta)
+## Power Kubb (Preview)
 
-One player against another at the Forge. It is Kubb with all of its rules, and what you do on the pitch fills your power meter. This mode is in beta, so its moves and prices may change.
+One player against another at the Forge. It is Kubb with all of its rules, and what you do on the pitch fills your power meter. This mode is a preview, so its moves and prices may change.
 
 You both start with no power and can hold up to 600. You earn it in the game. You can't buy it with chips.
 

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "words": "616c18d51096130f86d99e0db7bc1176d52f30e3b207b576e2cf8976607aa54e",
+  "words": "867f83785dbc98f9fac679e1b455c263dd3c63f788168f2a5f5f662b799d2157",
   "conformance": {
     "act-refused-seq-then-resync.json": "c2c4bb6244cd6357ddd13d7c2ce81c1cecb51e49dff8dabd62f98d27835540ae",
     "act-resend-after-reconnect.json": "a8c24bb00615135ff0f5c7d80b0cd811f3a1e59efe378ded7fe61716d739624e",
@@ -19,7 +19,7 @@
     "throw-locked.json": "f7f7b3cfb48cc00d46d1cf63182c4306bfcf0d0ddba4064d8f72c5d18f6ddc42"
   },
   "references": {
-    "backend/api/API.md": "4135068fc76424b0cfa81d3dfbee01f0ca700c8f399e9b58c964e8d74a48a6f7",
+    "backend/api/API.md": "5078b3dbd84c0431d0bb69461c48e3609ab79ea3cec3608a1086b7ec1edda891",
     "backend/pitch-server/PROTOCOL.md": "20236f7e4f0eca600999b726c305650b36f083ec3874562feeca65d92308686a",
     "contract/api-exchanges.json": "f86adb48159621e4db39874499382f094bcadbcd62e53342cd3571ef094dfc69",
     "tests/fixtures/baseball-hand.json": "87cca0d7d664d7526ce6516d9e42b3a2632582dda8627a658a0d2c1fe13198d7",
