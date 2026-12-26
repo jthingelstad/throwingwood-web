@@ -2304,4 +2304,7 @@ test("the about page says who created Baseball Kubb", () => {
     html.replace(/<[^>]+>/g, ""),
     /Baseball Kubb was created by Andy Terveer\./,
   );
+  assert.match(html, /<p class="lede">Throwing Wood is a hobby project by <a /);
+  assert.match(html, /github\.com\/jthingelstad\/kubb-engine/);
+  assert.doesNotMatch(html, /\{\{|\]\(/);
 });

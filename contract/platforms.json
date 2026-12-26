@@ -21,6 +21,7 @@
   "references": {
     "backend/api/API.md": "5078b3dbd84c0431d0bb69461c48e3609ab79ea3cec3608a1086b7ec1edda891",
     "backend/pitch-server/PROTOCOL.md": "20236f7e4f0eca600999b726c305650b36f083ec3874562feeca65d92308686a",
+    "contract/about.json": "db243f3ef80c971ef80401d807e4208dadf0365947e52fbb608ab8ab5cbf232a",
     "contract/api-exchanges.json": "f86adb48159621e4db39874499382f094bcadbcd62e53342cd3571ef094dfc69",
     "tests/fixtures/baseball-hand.json": "87cca0d7d664d7526ce6516d9e42b3a2632582dda8627a658a0d2c1fe13198d7",
     "tests/fixtures/pitch-transition.json": "871090bc8d116c7fe51a79daa76eb3fecf4941023781d2a2c9bb5fe6005f830c",

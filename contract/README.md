@@ -49,6 +49,16 @@ modules, so each client can test its copy against them.
 - Nothing in the game reads it, and it changes nothing a player sees: a pull request that
   only writes it needs no version bump.
 
+## About
+
+`contract/about.json` is what every app's About says, in every language: the website's
+credits (`content/credits/<language>.md`, the English ones on /about/) as blocks. A block is
+a `kind` (`lede`, `heading`, `text` or `item`) and its `parts`, each a `text` with an `href`
+when it is a link. An app draws the blocks in order and adds only its version. A client that
+cannot open a web page (Apple TV) draws the text without the links. Names, links and wording
+change in `content/credits/`, in all languages at once, and the same write command makes the
+file. The words are Jamie's (2026-12-26).
+
 ## Platform checks
 
 The same write and check commands produce `contract/platforms.json`. It records
