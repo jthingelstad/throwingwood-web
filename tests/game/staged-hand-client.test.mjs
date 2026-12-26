@@ -354,7 +354,7 @@ browserTest(
           JSON.parse(localStorage.getItem("kubb:throw4")),
         ];
       }),
-      ["hard", false, null, "easy"],
+      ["hard", true, null, "easy"],
     );
   },
 );
