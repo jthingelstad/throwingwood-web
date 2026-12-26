@@ -8,6 +8,8 @@ import { message, messages } from "../../src/game/messages.ts";
 import { LANGUAGES } from "../../src/languages/index.ts";
 import { handWords } from "../../src/game/hand.ts";
 import {
+  ABOUT_FILE,
+  about,
   API_DEVICE_PLATFORMS,
   API_FRONTS,
   CONTRACT_FILE,
@@ -22,6 +24,30 @@ const TRANSLATED = LANGUAGES.filter((code) => code !== "en");
 test("contract/words.json is the web's words (node tools/contract.mjs write)", () => {
   assert.equal(readFileSync(MANIFEST, "utf8"), manifest());
   assert.equal(readFileSync(CONTRACT_FILE, "utf8"), contract());
+});
+
+test("About credits the same people with the same links in every language", () => {
+  assert.equal(readFileSync(ABOUT_FILE, "utf8"), about());
+  const { languages } = JSON.parse(readFileSync(ABOUT_FILE, "utf8"));
+  assert.deepEqual(Object.keys(languages), LANGUAGES);
+  const kinds = (blocks) => blocks.map((b) => b.kind);
+  const links = (blocks) =>
+    blocks.map((b) => b.parts.flatMap((p) => p.href ?? []));
+  const text = (blocks) =>
+    blocks.flatMap((b) => b.parts.map((p) => p.text)).join("");
+  for (const tag of LANGUAGES) {
+    assert.deepEqual(kinds(languages[tag]), kinds(languages.en), tag);
+    assert.deepEqual(links(languages[tag]), links(languages.en), tag);
+    assert.doesNotMatch(text(languages[tag]), /[[\]{}]|\]\(/, tag);
+    for (const name of [
+      "Andy Terveer",
+      "Quinn Chrest",
+      "Tom Keekley",
+      "Jim Bernard",
+      "Sören Wallin",
+    ])
+      assert.ok(text(languages[tag]).includes(name), `${tag}: ${name}`);
+  }
 });
 
 // The api's names, as the contract writes them, are the ones the api takes: the fronts

@@ -80,6 +80,7 @@ test("content: every file has its front matter, and each page is in the site", (
       ...(f.path === "/throw/"
         ? ["content/throw-hand.md", "content/throw-meter.md"]
         : []),
+      ...(f.path === "/about/" ? ["content/credits/en.md"] : []),
     ]);
   }
   assert.throws(() => parse("no fences"), /front matter/);

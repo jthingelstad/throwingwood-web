@@ -108,11 +108,14 @@ function definitions(block: string[]) {
   return `<dl>\n${out.join("\n")}\n</dl>`;
 }
 
-export function render(body: string, words: any = {}) {
-  const text = body.replace(/\{\{(\w+)\}\}/g, (_: string, key: string) => {
+const fill = (text: string, words: any) =>
+  text.replace(/\{\{(\w+)\}\}/g, (_: string, key: string) => {
     if (!(key in words)) throw new Error(`no value for {{${key}}}`);
     return words[key];
   });
+
+export function render(body: string, words: any = {}) {
+  const text = fill(body, words);
   // blocks are separated by blank lines; a definition list's terms are joined into one
   const blocks = text
     .trim()
@@ -165,10 +168,54 @@ export const throwSequence = (stage4: boolean | undefined) =>
     ? "THROW, tap at the white stripes for POWER and tap at the gold mark for RELEASE."
     : "THROW, tap in the stripes for POWER and tap on the solid mark for RELEASE.";
 
+// About's credits, in every language (content/credits/). /about/ prints the English ones; the
+// apps' About draws contract/about.json, made here by tools/contract.mjs, so one edit
+// reaches every client. Each block is a kind and its parts, a part with an href a link.
+export const CREDITS = "credits/";
+const credits = (language: string) => read(`${CREDITS}${language}.md`);
+
+export type CreditPart = { text: string; href?: string };
+export type CreditBlock = {
+  kind: "lede" | "heading" | "text" | "item";
+  parts: CreditPart[];
+};
+
+const parts = (text: string): CreditPart[] =>
+  text
+    .split(/(\[[^\]]+\]\([^)\s]+\))/)
+    .filter(Boolean)
+    .map((piece) => {
+      const link = piece.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
+      return link ? { text: link[1], href: link[2] } : { text: piece };
+    });
+
+export function creditBlocks(language: string): CreditBlock[] {
+  const { meta, body } = credits(language);
+  return [
+    { kind: "lede", parts: parts(meta.lede) },
+    ...body
+      .trim()
+      .split(/\n+/)
+      .map((line): CreditBlock => {
+        if (line.startsWith("## "))
+          return { kind: "heading", parts: parts(line.slice(3)) };
+        if (line.startsWith("- "))
+          return { kind: "item", parts: parts(line.slice(2)) };
+        return { kind: "text", parts: parts(line) };
+      }),
+  ];
+}
+
 // The words a page's {{...}} take, from the build's config.
 export const wordsFor = (config: any = {}) => ({
   play: config.gameBase ? `${config.gameBase}/` : "/#play",
   throwSequence: throwSequence(config.stage4),
+  get credits() {
+    return credits("en").body.trim();
+  },
+  get creditsLede() {
+    return credits("en").meta.lede;
+  },
   get throwSteps() {
     return read(config.stage4 ? "throw-hand.md" : "throw-meter.md").body.trim();
   },
@@ -192,6 +239,7 @@ function markdownPage(file: string) {
       ...(body.includes("{{throwSteps}}")
         ? ["content/throw-hand.md", "content/throw-meter.md"]
         : []),
+      ...(body.includes("{{credits}}") ? [`content/${CREDITS}en.md`] : []),
     ],
     // the words are read again at each build, so `npm run dev` shows an edit at once
     render: ({
@@ -208,7 +256,7 @@ function markdownPage(file: string) {
         description: meta.description,
         body: `<section class="frame intro">
   <h1 class="display">${inline(meta.title)}</h1>
-  <p class="lede">${inline(meta.lede)}</p>
+  <p class="lede">${inline(fill(meta.lede, wordsFor(config)))}</p>
 </section>
 <section class="frame prose article">
 ${render(body, wordsFor(config))}

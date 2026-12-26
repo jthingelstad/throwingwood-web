@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "4.0.23",
+    "date": "2026-12-26",
+    "engine": "4.1.6",
+    "notes": [
+      "The About page now thanks the playtesters and the players whose articles and videos taught our bots, with links to them and to the code."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.22",
     "date": "2026-12-26",
     "engine": "4.1.6",

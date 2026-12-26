@@ -1,0 +1,2626 @@
+{
+  "schema": 1,
+  "languages": {
+    "en": [
+      {
+        "kind": "lede",
+        "parts": [
+          {
+            "text": "Throwing Wood is a hobby project by "
+          },
+          {
+            "text": "Jamie Thingelstad",
+            "href": "https://www.thingelstad.com"
+          },
+          {
+            "text": " and coded by Claude (Opus 5.5, Opus 5.6, Fable 5.2) and Codex (GPT-6.2 Astra, GPT-6.3 Astra)."
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "Game modes"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Baseball Kubb was created by Andy Terveer. "
+          },
+          {
+            "text": "Watch his videos",
+            "href": "https://www.youtube.com/playlist?list=PLeqH7gfCa66ptEKuilFX_wlmpeFYbcvJO"
+          },
+          {
+            "text": ". Andy also provided input on the Throwing Wood implementation!"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Power Kubb was designed with "
+          },
+          {
+            "text": "Tyler Thingelstad",
+            "href": "https://tyler.thingelstad.com"
+          },
+          {
+            "text": " and Jamie Thingelstad."
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "Playtesting"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "parts": [
+          {
+            "text": "Tyler Thingelstad, Quinn Chrest, Tom Keekley, Jim Bernard, and Andy Terveer."
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "Throwing Wood is amazing because…"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Chris Hodges: "
+          },
+          {
+            "text": "raising",
+            "href": "https://kubbon.com/2013/03/07/fence-building-101-or-occupybatons/"
+          },
+          {
+            "text": ", "
+          },
+          {
+            "text": "penalty kubbs",
+            "href": "https://kubbon.com/2011/04/22/on-punishment-kubbs/"
+          },
+          {
+            "text": " and "
+          },
+          {
+            "text": "what a turn is worth",
+            "href": "https://kubbon.com/2014/04/27/advantage-efficiency-and-game-theory-part-1-of-3/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Josh Feathers: "
+          },
+          {
+            "text": "doubles",
+            "href": "https://kubbon.com/2012/05/11/facing-your-fears-of-doubles-and-triples/"
+          },
+          {
+            "text": ", "
+          },
+          {
+            "text": "kubb rescue",
+            "href": "https://kubbon.com/2012/03/16/kubb-rescue-squad/"
+          },
+          {
+            "text": " and "
+          },
+          {
+            "text": "the king",
+            "href": "https://kubbon.com/2012/02/22/attacking-the-king/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Kyle Weakland: "
+          },
+          {
+            "text": "blasting",
+            "href": "https://kubbon.com/2017/04/07/blasting-finesse-style/"
+          },
+          {
+            "text": " and "
+          },
+          {
+            "text": "practice",
+            "href": "https://kubbon.com/2018/07/23/how-i-practice-kyle-weakland/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Phil Dickinson: "
+          },
+          {
+            "text": "practice",
+            "href": "https://kubbon.com/2017/05/16/how-i-practice-phil-dickinson/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Christopher Jones: "
+          },
+          {
+            "text": "team roles",
+            "href": "https://kubbon.com/2017/06/28/new-kubb-team-roles/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Garrick van Buren: "
+          },
+          {
+            "text": "drilling",
+            "href": "https://planetkubb.com/post/drilling/"
+          },
+          {
+            "text": " and "
+          },
+          {
+            "text": "the words of the game",
+            "href": "https://planetkubb.com/post/category/glossary/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Eric Anderson: "
+          },
+          {
+            "text": "throwing",
+            "href": "https://www.youtube.com/watch?v=Rl8PNnjDidQ"
+          },
+          {
+            "text": " and "
+          },
+          {
+            "text": "drilling",
+            "href": "https://www.youtube.com/watch?v=Io-rxbSB3Ns"
+          },
+          {
+            "text": " lessons"
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "The Drill Interviews"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "parts": [
+          {
+            "text": "Fifteen inkastare told Kubbnation Magazine how they drill, in "
+          },
+          {
+            "text": "The Drill Interviews",
+            "href": "https://web.archive.org/web/20130508204306/http://www.wisconsinkubb.com/resources/The%20Drill%20Interviews.pdf"
+          },
+          {
+            "text": " (2012):"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "parts": [
+          {
+            "text": "Niklas Ahlgren, Josef Björklund, Joakim Ekelöf, Terry Ekelöf, Josh Feathers, Scott Forster, Eric Goplin, Björn Görlitz, Marcus Hansson, Jens Haraldsson, Samuel Hufschmid, Johan Lundin, Paul Mullen, Simon Pettersson and Sören Wallin."
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "Thanks to"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "parts": [
+          {
+            "text": "Kubb On",
+            "href": "https://kubbon.com/"
+          },
+          {
+            "text": ", "
+          },
+          {
+            "text": "Planet Kubb",
+            "href": "https://planetkubb.com/"
+          },
+          {
+            "text": ", Kubbnation Magazine, "
+          },
+          {
+            "text": "Tyr’s Tre",
+            "href": "https://www.youtube.com/@TyrsTre"
+          },
+          {
+            "text": " and the "
+          },
+          {
+            "text": "U.S. National Kubb Championship",
+            "href": "https://www.usakubb.org"
+          },
+          {
+            "text": ", whose rules we play by. "
+          },
+          {
+            "text": "Planet Kubb",
+            "href": "https://planetkubb.com"
+          },
+          {
+            "text": " for scoring the "
+          },
+          {
+            "text": "150 tournament games",
+            "href": "https://github.com/Planet-Kubb/pk-kubb-score"
+          },
+          {
+            "text": " we measure the bots against."
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "The code"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "parts": [
+          {
+            "text": "Throwing Wood is open source, under the MIT license."
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Kubb Engine",
+            "href": "https://github.com/jthingelstad/kubb-engine"
+          },
+          {
+            "text": ": the rules, the physics and the bots, in Lua"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Web game, website and servers",
+            "href": "https://github.com/jthingelstad/throwingwood-web"
+          },
+          {
+            "text": ", in TypeScript"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "iPhone, iPad, Mac and Apple TV",
+            "href": "https://github.com/jthingelstad/throwingwood-apple"
+          },
+          {
+            "text": ", in Swift"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Android, Windows and Linux",
+            "href": "https://github.com/jthingelstad/throwingwood-kotlin"
+          },
+          {
+            "text": ", in Kotlin"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Playdate",
+            "href": "https://github.com/jthingelstad/throwingwood-playdate"
+          },
+          {
+            "text": ", in Lua"
+          }
+        ]
+      }
+    ],
+    "sv": [
+      {
+        "kind": "lede",
+        "parts": [
+          {
+            "text": "Throwing Wood är ett hobbyprojekt av "
+          },
+          {
+            "text": "Jamie Thingelstad",
+            "href": "https://www.thingelstad.com"
+          },
+          {
+            "text": ", kodat av Claude (Opus 5.5, Opus 5.6, Fable 5.2) och Codex (GPT-6.2 Astra, GPT-6.3 Astra)."
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "Spellägen"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Andy Terveer skapade Baseball Kubb. "
+          },
+          {
+            "text": "Se hans videor",
+            "href": "https://www.youtube.com/playlist?list=PLeqH7gfCa66ptEKuilFX_wlmpeFYbcvJO"
+          },
+          {
+            "text": ". Andy har också gett synpunkter på hur det blev i Throwing Wood!"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Power Kubb är utformat av "
+          },
+          {
+            "text": "Tyler Thingelstad",
+            "href": "https://tyler.thingelstad.com"
+          },
+          {
+            "text": " och Jamie Thingelstad."
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "Provspelning"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "parts": [
+          {
+            "text": "Tyler Thingelstad, Quinn Chrest, Tom Keekley, Jim Bernard och Andy Terveer."
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "Throwing Wood är fantastiskt tack vare…"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Chris Hodges: "
+          },
+          {
+            "text": "att resa kubbar",
+            "href": "https://kubbon.com/2013/03/07/fence-building-101-or-occupybatons/"
+          },
+          {
+            "text": ", "
+          },
+          {
+            "text": "straffkubbar",
+            "href": "https://kubbon.com/2011/04/22/on-punishment-kubbs/"
+          },
+          {
+            "text": " och "
+          },
+          {
+            "text": "vad en omgång är värd",
+            "href": "https://kubbon.com/2014/04/27/advantage-efficiency-and-game-theory-part-1-of-3/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Josh Feathers: "
+          },
+          {
+            "text": "dubblar",
+            "href": "https://kubbon.com/2012/05/11/facing-your-fears-of-doubles-and-triples/"
+          },
+          {
+            "text": ", "
+          },
+          {
+            "text": "att rädda kubbar",
+            "href": "https://kubbon.com/2012/03/16/kubb-rescue-squad/"
+          },
+          {
+            "text": " och "
+          },
+          {
+            "text": "kungen",
+            "href": "https://kubbon.com/2012/02/22/attacking-the-king/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Kyle Weakland: "
+          },
+          {
+            "text": "att spränga grupper",
+            "href": "https://kubbon.com/2017/04/07/blasting-finesse-style/"
+          },
+          {
+            "text": " och "
+          },
+          {
+            "text": "träning",
+            "href": "https://kubbon.com/2018/07/23/how-i-practice-kyle-weakland/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Phil Dickinson: "
+          },
+          {
+            "text": "träning",
+            "href": "https://kubbon.com/2017/05/16/how-i-practice-phil-dickinson/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Christopher Jones: "
+          },
+          {
+            "text": "roller i laget",
+            "href": "https://kubbon.com/2017/06/28/new-kubb-team-roles/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Garrick van Buren: "
+          },
+          {
+            "text": "inkast",
+            "href": "https://planetkubb.com/post/drilling/"
+          },
+          {
+            "text": " och "
+          },
+          {
+            "text": "spelets ord",
+            "href": "https://planetkubb.com/post/category/glossary/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Eric Anderson: lektioner i "
+          },
+          {
+            "text": "kast",
+            "href": "https://www.youtube.com/watch?v=Rl8PNnjDidQ"
+          },
+          {
+            "text": " och "
+          },
+          {
+            "text": "inkast",
+            "href": "https://www.youtube.com/watch?v=Io-rxbSB3Ns"
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "The Drill Interviews"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "parts": [
+          {
+            "text": "Femton inkastare berättade för Kubbnation Magazine hur de kastar in, i "
+          },
+          {
+            "text": "The Drill Interviews",
+            "href": "https://web.archive.org/web/20130508204306/http://www.wisconsinkubb.com/resources/The%20Drill%20Interviews.pdf"
+          },
+          {
+            "text": " (2012):"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "parts": [
+          {
+            "text": "Niklas Ahlgren, Josef Björklund, Joakim Ekelöf, Terry Ekelöf, Josh Feathers, Scott Forster, Eric Goplin, Björn Görlitz, Marcus Hansson, Jens Haraldsson, Samuel Hufschmid, Johan Lundin, Paul Mullen, Simon Pettersson och Sören Wallin."
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "Tack till"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "parts": [
+          {
+            "text": "Kubb On",
+            "href": "https://kubbon.com/"
+          },
+          {
+            "text": ", "
+          },
+          {
+            "text": "Planet Kubb",
+            "href": "https://planetkubb.com/"
+          },
+          {
+            "text": ", Kubbnation Magazine, "
+          },
+          {
+            "text": "Tyr’s Tre",
+            "href": "https://www.youtube.com/@TyrsTre"
+          },
+          {
+            "text": " och "
+          },
+          {
+            "text": "U.S. National Kubb Championship",
+            "href": "https://www.usakubb.org"
+          },
+          {
+            "text": ", vars regler vi spelar efter. "
+          },
+          {
+            "text": "Planet Kubb",
+            "href": "https://planetkubb.com"
+          },
+          {
+            "text": " för protokollen från de "
+          },
+          {
+            "text": "150 turneringsmatcher",
+            "href": "https://github.com/Planet-Kubb/pk-kubb-score"
+          },
+          {
+            "text": " som vi jämför bottarna med."
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "Koden"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "parts": [
+          {
+            "text": "Throwing Wood har öppen källkod under MIT-licensen."
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Kubb Engine",
+            "href": "https://github.com/jthingelstad/kubb-engine"
+          },
+          {
+            "text": ": reglerna, fysiken och bottarna, i Lua"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Webbspelet, webbplatsen och servrarna",
+            "href": "https://github.com/jthingelstad/throwingwood-web"
+          },
+          {
+            "text": ", i TypeScript"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "iPhone, iPad, Mac och Apple TV",
+            "href": "https://github.com/jthingelstad/throwingwood-apple"
+          },
+          {
+            "text": ", i Swift"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Android, Windows och Linux",
+            "href": "https://github.com/jthingelstad/throwingwood-kotlin"
+          },
+          {
+            "text": ", i Kotlin"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Playdate",
+            "href": "https://github.com/jthingelstad/throwingwood-playdate"
+          },
+          {
+            "text": ", i Lua"
+          }
+        ]
+      }
+    ],
+    "de": [
+      {
+        "kind": "lede",
+        "parts": [
+          {
+            "text": "Throwing Wood ist ein Hobbyprojekt von "
+          },
+          {
+            "text": "Jamie Thingelstad",
+            "href": "https://www.thingelstad.com"
+          },
+          {
+            "text": ", programmiert von Claude (Opus 5.5, Opus 5.6, Fable 5.2) und Codex (GPT-6.2 Astra, GPT-6.3 Astra)."
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "Spielmodi"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Andy Terveer hat Baseball Kubb erfunden. "
+          },
+          {
+            "text": "Sieh dir seine Videos an",
+            "href": "https://www.youtube.com/playlist?list=PLeqH7gfCa66ptEKuilFX_wlmpeFYbcvJO"
+          },
+          {
+            "text": ". Andy hat auch Ideen zur Umsetzung in Throwing Wood beigetragen!"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Power Kubb wurde von "
+          },
+          {
+            "text": "Tyler Thingelstad",
+            "href": "https://tyler.thingelstad.com"
+          },
+          {
+            "text": " und Jamie Thingelstad entworfen."
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "Testspieler"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "parts": [
+          {
+            "text": "Tyler Thingelstad, Quinn Chrest, Tom Keekley, Jim Bernard und Andy Terveer."
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "Throwing Wood ist großartig dank…"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Chris Hodges: "
+          },
+          {
+            "text": "Aufstellen",
+            "href": "https://kubbon.com/2013/03/07/fence-building-101-or-occupybatons/"
+          },
+          {
+            "text": ", "
+          },
+          {
+            "text": "Strafkubbs",
+            "href": "https://kubbon.com/2011/04/22/on-punishment-kubbs/"
+          },
+          {
+            "text": " und "
+          },
+          {
+            "text": "was ein Zug wert ist",
+            "href": "https://kubbon.com/2014/04/27/advantage-efficiency-and-game-theory-part-1-of-3/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Josh Feathers: "
+          },
+          {
+            "text": "Doppel",
+            "href": "https://kubbon.com/2012/05/11/facing-your-fears-of-doubles-and-triples/"
+          },
+          {
+            "text": ", "
+          },
+          {
+            "text": "Kubbs retten",
+            "href": "https://kubbon.com/2012/03/16/kubb-rescue-squad/"
+          },
+          {
+            "text": " und "
+          },
+          {
+            "text": "der König",
+            "href": "https://kubbon.com/2012/02/22/attacking-the-king/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Kyle Weakland: "
+          },
+          {
+            "text": "Gruppen sprengen",
+            "href": "https://kubbon.com/2017/04/07/blasting-finesse-style/"
+          },
+          {
+            "text": " und "
+          },
+          {
+            "text": "Training",
+            "href": "https://kubbon.com/2018/07/23/how-i-practice-kyle-weakland/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Phil Dickinson: "
+          },
+          {
+            "text": "Training",
+            "href": "https://kubbon.com/2017/05/16/how-i-practice-phil-dickinson/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Christopher Jones: "
+          },
+          {
+            "text": "Rollen im Team",
+            "href": "https://kubbon.com/2017/06/28/new-kubb-team-roles/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Garrick van Buren: "
+          },
+          {
+            "text": "Einwerfen",
+            "href": "https://planetkubb.com/post/drilling/"
+          },
+          {
+            "text": " und "
+          },
+          {
+            "text": "die Wörter des Spiels",
+            "href": "https://planetkubb.com/post/category/glossary/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Eric Anderson: Lektionen zum "
+          },
+          {
+            "text": "Werfen",
+            "href": "https://www.youtube.com/watch?v=Rl8PNnjDidQ"
+          },
+          {
+            "text": " und "
+          },
+          {
+            "text": "Einwerfen",
+            "href": "https://www.youtube.com/watch?v=Io-rxbSB3Ns"
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "The Drill Interviews"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "parts": [
+          {
+            "text": "Fünfzehn Inkastare haben dem Kubbnation Magazine erzählt, wie sie einwerfen, in "
+          },
+          {
+            "text": "The Drill Interviews",
+            "href": "https://web.archive.org/web/20130508204306/http://www.wisconsinkubb.com/resources/The%20Drill%20Interviews.pdf"
+          },
+          {
+            "text": " (2012):"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "parts": [
+          {
+            "text": "Niklas Ahlgren, Josef Björklund, Joakim Ekelöf, Terry Ekelöf, Josh Feathers, Scott Forster, Eric Goplin, Björn Görlitz, Marcus Hansson, Jens Haraldsson, Samuel Hufschmid, Johan Lundin, Paul Mullen, Simon Pettersson und Sören Wallin."
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "Danke an"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "parts": [
+          {
+            "text": "Kubb On",
+            "href": "https://kubbon.com/"
+          },
+          {
+            "text": ", "
+          },
+          {
+            "text": "Planet Kubb",
+            "href": "https://planetkubb.com/"
+          },
+          {
+            "text": ", Kubbnation Magazine, "
+          },
+          {
+            "text": "Tyr’s Tre",
+            "href": "https://www.youtube.com/@TyrsTre"
+          },
+          {
+            "text": " und die "
+          },
+          {
+            "text": "U.S. National Kubb Championship",
+            "href": "https://www.usakubb.org"
+          },
+          {
+            "text": ", nach deren Regeln wir spielen. "
+          },
+          {
+            "text": "Planet Kubb",
+            "href": "https://planetkubb.com"
+          },
+          {
+            "text": " für die Spielberichte der "
+          },
+          {
+            "text": "150 Turnierspiele",
+            "href": "https://github.com/Planet-Kubb/pk-kubb-score"
+          },
+          {
+            "text": ", an denen wir die Bots messen."
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "Der Code"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "parts": [
+          {
+            "text": "Throwing Wood ist Open Source unter der MIT-Lizenz."
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Kubb Engine",
+            "href": "https://github.com/jthingelstad/kubb-engine"
+          },
+          {
+            "text": ": die Regeln, die Physik und die Bots, in Lua"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Webspiel, Website und Server",
+            "href": "https://github.com/jthingelstad/throwingwood-web"
+          },
+          {
+            "text": ", in TypeScript"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "iPhone, iPad, Mac und Apple TV",
+            "href": "https://github.com/jthingelstad/throwingwood-apple"
+          },
+          {
+            "text": ", in Swift"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Android, Windows und Linux",
+            "href": "https://github.com/jthingelstad/throwingwood-kotlin"
+          },
+          {
+            "text": ", in Kotlin"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Playdate",
+            "href": "https://github.com/jthingelstad/throwingwood-playdate"
+          },
+          {
+            "text": ", in Lua"
+          }
+        ]
+      }
+    ],
+    "es": [
+      {
+        "kind": "lede",
+        "parts": [
+          {
+            "text": "Throwing Wood es un proyecto personal de "
+          },
+          {
+            "text": "Jamie Thingelstad",
+            "href": "https://www.thingelstad.com"
+          },
+          {
+            "text": ", programado por Claude (Opus 5.5, Opus 5.6, Fable 5.2) y Codex (GPT-6.2 Astra, GPT-6.3 Astra)."
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "Modos de juego"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Andy Terveer creó Baseball Kubb. "
+          },
+          {
+            "text": "Mira sus videos",
+            "href": "https://www.youtube.com/playlist?list=PLeqH7gfCa66ptEKuilFX_wlmpeFYbcvJO"
+          },
+          {
+            "text": ". ¡Andy también aportó ideas para la versión de Throwing Wood!"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Power Kubb fue diseñado por "
+          },
+          {
+            "text": "Tyler Thingelstad",
+            "href": "https://tyler.thingelstad.com"
+          },
+          {
+            "text": " y Jamie Thingelstad."
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "Pruebas de juego"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "parts": [
+          {
+            "text": "Tyler Thingelstad, Quinn Chrest, Tom Keekley, Jim Bernard y Andy Terveer."
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "Throwing Wood es increíble gracias a…"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Chris Hodges: "
+          },
+          {
+            "text": "poner kubbs de pie",
+            "href": "https://kubbon.com/2013/03/07/fence-building-101-or-occupybatons/"
+          },
+          {
+            "text": ", "
+          },
+          {
+            "text": "kubbs de castigo",
+            "href": "https://kubbon.com/2011/04/22/on-punishment-kubbs/"
+          },
+          {
+            "text": " y "
+          },
+          {
+            "text": "cuánto vale un turno",
+            "href": "https://kubbon.com/2014/04/27/advantage-efficiency-and-game-theory-part-1-of-3/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Josh Feathers: "
+          },
+          {
+            "text": "dobles",
+            "href": "https://kubbon.com/2012/05/11/facing-your-fears-of-doubles-and-triples/"
+          },
+          {
+            "text": ", "
+          },
+          {
+            "text": "rescate de kubbs",
+            "href": "https://kubbon.com/2012/03/16/kubb-rescue-squad/"
+          },
+          {
+            "text": " y "
+          },
+          {
+            "text": "el rey",
+            "href": "https://kubbon.com/2012/02/22/attacking-the-king/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Kyle Weakland: "
+          },
+          {
+            "text": "romper grupos",
+            "href": "https://kubbon.com/2017/04/07/blasting-finesse-style/"
+          },
+          {
+            "text": " y "
+          },
+          {
+            "text": "práctica",
+            "href": "https://kubbon.com/2018/07/23/how-i-practice-kyle-weakland/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Phil Dickinson: "
+          },
+          {
+            "text": "práctica",
+            "href": "https://kubbon.com/2017/05/16/how-i-practice-phil-dickinson/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Christopher Jones: "
+          },
+          {
+            "text": "funciones en el equipo",
+            "href": "https://kubbon.com/2017/06/28/new-kubb-team-roles/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Garrick van Buren: "
+          },
+          {
+            "text": "lanzar los kubbs",
+            "href": "https://planetkubb.com/post/drilling/"
+          },
+          {
+            "text": " y "
+          },
+          {
+            "text": "las palabras del juego",
+            "href": "https://planetkubb.com/post/category/glossary/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Eric Anderson: lecciones para "
+          },
+          {
+            "text": "lanzar palos",
+            "href": "https://www.youtube.com/watch?v=Rl8PNnjDidQ"
+          },
+          {
+            "text": " y "
+          },
+          {
+            "text": "lanzar kubbs",
+            "href": "https://www.youtube.com/watch?v=Io-rxbSB3Ns"
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "The Drill Interviews"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "parts": [
+          {
+            "text": "Quince inkastare le contaron a Kubbnation Magazine cómo lanzan los kubbs, en "
+          },
+          {
+            "text": "The Drill Interviews",
+            "href": "https://web.archive.org/web/20130508204306/http://www.wisconsinkubb.com/resources/The%20Drill%20Interviews.pdf"
+          },
+          {
+            "text": " (2012):"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "parts": [
+          {
+            "text": "Niklas Ahlgren, Josef Björklund, Joakim Ekelöf, Terry Ekelöf, Josh Feathers, Scott Forster, Eric Goplin, Björn Görlitz, Marcus Hansson, Jens Haraldsson, Samuel Hufschmid, Johan Lundin, Paul Mullen, Simon Pettersson y Sören Wallin."
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "Gracias a"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "parts": [
+          {
+            "text": "Kubb On",
+            "href": "https://kubbon.com/"
+          },
+          {
+            "text": ", "
+          },
+          {
+            "text": "Planet Kubb",
+            "href": "https://planetkubb.com/"
+          },
+          {
+            "text": ", Kubbnation Magazine, "
+          },
+          {
+            "text": "Tyr’s Tre",
+            "href": "https://www.youtube.com/@TyrsTre"
+          },
+          {
+            "text": " y el "
+          },
+          {
+            "text": "U.S. National Kubb Championship",
+            "href": "https://www.usakubb.org"
+          },
+          {
+            "text": ", cuyas reglas seguimos. A "
+          },
+          {
+            "text": "Planet Kubb",
+            "href": "https://planetkubb.com"
+          },
+          {
+            "text": " por anotar las "
+          },
+          {
+            "text": "150 partidas de torneo",
+            "href": "https://github.com/Planet-Kubb/pk-kubb-score"
+          },
+          {
+            "text": " con las que comparamos a los bots."
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "El código"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "parts": [
+          {
+            "text": "Throwing Wood es de código abierto, con la licencia MIT."
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Kubb Engine",
+            "href": "https://github.com/jthingelstad/kubb-engine"
+          },
+          {
+            "text": ": las reglas, la física y los bots, en Lua"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Juego web, sitio web y servidores",
+            "href": "https://github.com/jthingelstad/throwingwood-web"
+          },
+          {
+            "text": ", en TypeScript"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "iPhone, iPad, Mac y Apple TV",
+            "href": "https://github.com/jthingelstad/throwingwood-apple"
+          },
+          {
+            "text": ", en Swift"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Android, Windows y Linux",
+            "href": "https://github.com/jthingelstad/throwingwood-kotlin"
+          },
+          {
+            "text": ", en Kotlin"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Playdate",
+            "href": "https://github.com/jthingelstad/throwingwood-playdate"
+          },
+          {
+            "text": ", en Lua"
+          }
+        ]
+      }
+    ],
+    "da": [
+      {
+        "kind": "lede",
+        "parts": [
+          {
+            "text": "Throwing Wood er et hobbyprojekt af "
+          },
+          {
+            "text": "Jamie Thingelstad",
+            "href": "https://www.thingelstad.com"
+          },
+          {
+            "text": ", kodet af Claude (Opus 5.5, Opus 5.6, Fable 5.2) og Codex (GPT-6.2 Astra, GPT-6.3 Astra)."
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "Spiltyper"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Baseball Kubb er skabt af Andy Terveer. "
+          },
+          {
+            "text": "Se hans videoer",
+            "href": "https://www.youtube.com/playlist?list=PLeqH7gfCa66ptEKuilFX_wlmpeFYbcvJO"
+          },
+          {
+            "text": ". Andy kom også med input til udgaven i Throwing Wood!"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Power Kubb er designet af "
+          },
+          {
+            "text": "Tyler Thingelstad",
+            "href": "https://tyler.thingelstad.com"
+          },
+          {
+            "text": " og Jamie Thingelstad."
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "Prøvespil"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "parts": [
+          {
+            "text": "Tyler Thingelstad, Quinn Chrest, Tom Keekley, Jim Bernard og Andy Terveer."
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "Throwing Wood er fantastisk takket være…"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Chris Hodges: "
+          },
+          {
+            "text": "at rejse kubber",
+            "href": "https://kubbon.com/2013/03/07/fence-building-101-or-occupybatons/"
+          },
+          {
+            "text": ", "
+          },
+          {
+            "text": "strafkubber",
+            "href": "https://kubbon.com/2011/04/22/on-punishment-kubbs/"
+          },
+          {
+            "text": " og "
+          },
+          {
+            "text": "hvad en tur er værd",
+            "href": "https://kubbon.com/2014/04/27/advantage-efficiency-and-game-theory-part-1-of-3/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Josh Feathers: "
+          },
+          {
+            "text": "doubler",
+            "href": "https://kubbon.com/2012/05/11/facing-your-fears-of-doubles-and-triples/"
+          },
+          {
+            "text": ", "
+          },
+          {
+            "text": "at redde kubber",
+            "href": "https://kubbon.com/2012/03/16/kubb-rescue-squad/"
+          },
+          {
+            "text": " og "
+          },
+          {
+            "text": "kongen",
+            "href": "https://kubbon.com/2012/02/22/attacking-the-king/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Kyle Weakland: "
+          },
+          {
+            "text": "at sprænge grupper",
+            "href": "https://kubbon.com/2017/04/07/blasting-finesse-style/"
+          },
+          {
+            "text": " og "
+          },
+          {
+            "text": "træning",
+            "href": "https://kubbon.com/2018/07/23/how-i-practice-kyle-weakland/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Phil Dickinson: "
+          },
+          {
+            "text": "træning",
+            "href": "https://kubbon.com/2017/05/16/how-i-practice-phil-dickinson/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Christopher Jones: "
+          },
+          {
+            "text": "roller på holdet",
+            "href": "https://kubbon.com/2017/06/28/new-kubb-team-roles/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Garrick van Buren: "
+          },
+          {
+            "text": "indkast",
+            "href": "https://planetkubb.com/post/drilling/"
+          },
+          {
+            "text": " og "
+          },
+          {
+            "text": "spillets ord",
+            "href": "https://planetkubb.com/post/category/glossary/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Eric Anderson: lektioner i "
+          },
+          {
+            "text": "kast",
+            "href": "https://www.youtube.com/watch?v=Rl8PNnjDidQ"
+          },
+          {
+            "text": " og "
+          },
+          {
+            "text": "indkast",
+            "href": "https://www.youtube.com/watch?v=Io-rxbSB3Ns"
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "The Drill Interviews"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "parts": [
+          {
+            "text": "Femten inkastare fortalte Kubbnation Magazine, hvordan de kaster ind, i "
+          },
+          {
+            "text": "The Drill Interviews",
+            "href": "https://web.archive.org/web/20130508204306/http://www.wisconsinkubb.com/resources/The%20Drill%20Interviews.pdf"
+          },
+          {
+            "text": " (2012):"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "parts": [
+          {
+            "text": "Niklas Ahlgren, Josef Björklund, Joakim Ekelöf, Terry Ekelöf, Josh Feathers, Scott Forster, Eric Goplin, Björn Görlitz, Marcus Hansson, Jens Haraldsson, Samuel Hufschmid, Johan Lundin, Paul Mullen, Simon Pettersson og Sören Wallin."
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "Tak til"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "parts": [
+          {
+            "text": "Kubb On",
+            "href": "https://kubbon.com/"
+          },
+          {
+            "text": ", "
+          },
+          {
+            "text": "Planet Kubb",
+            "href": "https://planetkubb.com/"
+          },
+          {
+            "text": ", Kubbnation Magazine, "
+          },
+          {
+            "text": "Tyr’s Tre",
+            "href": "https://www.youtube.com/@TyrsTre"
+          },
+          {
+            "text": " og "
+          },
+          {
+            "text": "U.S. National Kubb Championship",
+            "href": "https://www.usakubb.org"
+          },
+          {
+            "text": ", hvis regler vi spiller efter. "
+          },
+          {
+            "text": "Planet Kubb",
+            "href": "https://planetkubb.com"
+          },
+          {
+            "text": " for at føre regnskab over de "
+          },
+          {
+            "text": "150 turneringskampe",
+            "href": "https://github.com/Planet-Kubb/pk-kubb-score"
+          },
+          {
+            "text": ", vi måler botterne op imod."
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "Koden"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "parts": [
+          {
+            "text": "Throwing Wood er open source under MIT-licensen."
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Kubb Engine",
+            "href": "https://github.com/jthingelstad/kubb-engine"
+          },
+          {
+            "text": ": reglerne, fysikken og botterne, i Lua"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Webspil, hjemmeside og servere",
+            "href": "https://github.com/jthingelstad/throwingwood-web"
+          },
+          {
+            "text": ", i TypeScript"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "iPhone, iPad, Mac og Apple TV",
+            "href": "https://github.com/jthingelstad/throwingwood-apple"
+          },
+          {
+            "text": ", i Swift"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Android, Windows og Linux",
+            "href": "https://github.com/jthingelstad/throwingwood-kotlin"
+          },
+          {
+            "text": ", i Kotlin"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Playdate",
+            "href": "https://github.com/jthingelstad/throwingwood-playdate"
+          },
+          {
+            "text": ", i Lua"
+          }
+        ]
+      }
+    ],
+    "fr": [
+      {
+        "kind": "lede",
+        "parts": [
+          {
+            "text": "Throwing Wood est un projet personnel de "
+          },
+          {
+            "text": "Jamie Thingelstad",
+            "href": "https://www.thingelstad.com"
+          },
+          {
+            "text": ", codé par Claude (Opus 5.5, Opus 5.6, Fable 5.2) et Codex (GPT-6.2 Astra, GPT-6.3 Astra)."
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "Modes de jeu"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Baseball Kubb a été créé par Andy Terveer. "
+          },
+          {
+            "text": "Regarde ses vidéos",
+            "href": "https://www.youtube.com/playlist?list=PLeqH7gfCa66ptEKuilFX_wlmpeFYbcvJO"
+          },
+          {
+            "text": ". Andy a aussi donné son avis sur la version de Throwing Wood !"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Power Kubb a été conçu par "
+          },
+          {
+            "text": "Tyler Thingelstad",
+            "href": "https://tyler.thingelstad.com"
+          },
+          {
+            "text": " et Jamie Thingelstad."
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "Tests du jeu"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "parts": [
+          {
+            "text": "Tyler Thingelstad, Quinn Chrest, Tom Keekley, Jim Bernard et Andy Terveer."
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "Throwing Wood est génial grâce à…"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Chris Hodges: "
+          },
+          {
+            "text": "redresser les kubbs",
+            "href": "https://kubbon.com/2013/03/07/fence-building-101-or-occupybatons/"
+          },
+          {
+            "text": ", "
+          },
+          {
+            "text": "les kubbs de pénalité",
+            "href": "https://kubbon.com/2011/04/22/on-punishment-kubbs/"
+          },
+          {
+            "text": " et "
+          },
+          {
+            "text": "ce que vaut un tour",
+            "href": "https://kubbon.com/2014/04/27/advantage-efficiency-and-game-theory-part-1-of-3/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Josh Feathers: "
+          },
+          {
+            "text": "les doublés",
+            "href": "https://kubbon.com/2012/05/11/facing-your-fears-of-doubles-and-triples/"
+          },
+          {
+            "text": ", "
+          },
+          {
+            "text": "le sauvetage de kubbs",
+            "href": "https://kubbon.com/2012/03/16/kubb-rescue-squad/"
+          },
+          {
+            "text": " et "
+          },
+          {
+            "text": "le roi",
+            "href": "https://kubbon.com/2012/02/22/attacking-the-king/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Kyle Weakland: "
+          },
+          {
+            "text": "faire éclater les groupes",
+            "href": "https://kubbon.com/2017/04/07/blasting-finesse-style/"
+          },
+          {
+            "text": " et "
+          },
+          {
+            "text": "l’entraînement",
+            "href": "https://kubbon.com/2018/07/23/how-i-practice-kyle-weakland/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Phil Dickinson: "
+          },
+          {
+            "text": "l’entraînement",
+            "href": "https://kubbon.com/2017/05/16/how-i-practice-phil-dickinson/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Christopher Jones: "
+          },
+          {
+            "text": "les rôles dans l’équipe",
+            "href": "https://kubbon.com/2017/06/28/new-kubb-team-roles/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Garrick van Buren: "
+          },
+          {
+            "text": "relancer les kubbs",
+            "href": "https://planetkubb.com/post/drilling/"
+          },
+          {
+            "text": " et "
+          },
+          {
+            "text": "les mots du jeu",
+            "href": "https://planetkubb.com/post/category/glossary/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Eric Anderson: des leçons pour "
+          },
+          {
+            "text": "lancer",
+            "href": "https://www.youtube.com/watch?v=Rl8PNnjDidQ"
+          },
+          {
+            "text": " et "
+          },
+          {
+            "text": "relancer les kubbs",
+            "href": "https://www.youtube.com/watch?v=Io-rxbSB3Ns"
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "The Drill Interviews"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "parts": [
+          {
+            "text": "Quinze inkastare ont raconté à Kubbnation Magazine comment ils relancent les kubbs, dans "
+          },
+          {
+            "text": "The Drill Interviews",
+            "href": "https://web.archive.org/web/20130508204306/http://www.wisconsinkubb.com/resources/The%20Drill%20Interviews.pdf"
+          },
+          {
+            "text": " (2012) :"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "parts": [
+          {
+            "text": "Niklas Ahlgren, Josef Björklund, Joakim Ekelöf, Terry Ekelöf, Josh Feathers, Scott Forster, Eric Goplin, Björn Görlitz, Marcus Hansson, Jens Haraldsson, Samuel Hufschmid, Johan Lundin, Paul Mullen, Simon Pettersson et Sören Wallin."
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "Merci à"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "parts": [
+          {
+            "text": "Kubb On",
+            "href": "https://kubbon.com/"
+          },
+          {
+            "text": ", "
+          },
+          {
+            "text": "Planet Kubb",
+            "href": "https://planetkubb.com/"
+          },
+          {
+            "text": ", Kubbnation Magazine, "
+          },
+          {
+            "text": "Tyr’s Tre",
+            "href": "https://www.youtube.com/@TyrsTre"
+          },
+          {
+            "text": " et l’"
+          },
+          {
+            "text": "U.S. National Kubb Championship",
+            "href": "https://www.usakubb.org"
+          },
+          {
+            "text": ", dont nous suivons les règles. "
+          },
+          {
+            "text": "Planet Kubb",
+            "href": "https://planetkubb.com"
+          },
+          {
+            "text": " pour avoir noté les "
+          },
+          {
+            "text": "150 parties de tournoi",
+            "href": "https://github.com/Planet-Kubb/pk-kubb-score"
+          },
+          {
+            "text": " auxquelles nous comparons les bots."
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "Le code"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "parts": [
+          {
+            "text": "Throwing Wood est open source, sous licence MIT."
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Kubb Engine",
+            "href": "https://github.com/jthingelstad/kubb-engine"
+          },
+          {
+            "text": ": les règles, la physique et les bots, en Lua"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Jeu web, site web et serveurs",
+            "href": "https://github.com/jthingelstad/throwingwood-web"
+          },
+          {
+            "text": ", en TypeScript"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "iPhone, iPad, Mac et Apple TV",
+            "href": "https://github.com/jthingelstad/throwingwood-apple"
+          },
+          {
+            "text": ", en Swift"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Android, Windows et Linux",
+            "href": "https://github.com/jthingelstad/throwingwood-kotlin"
+          },
+          {
+            "text": ", en Kotlin"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Playdate",
+            "href": "https://github.com/jthingelstad/throwingwood-playdate"
+          },
+          {
+            "text": ", en Lua"
+          }
+        ]
+      }
+    ],
+    "nl": [
+      {
+        "kind": "lede",
+        "parts": [
+          {
+            "text": "Throwing Wood is een hobbyproject van "
+          },
+          {
+            "text": "Jamie Thingelstad",
+            "href": "https://www.thingelstad.com"
+          },
+          {
+            "text": ", geprogrammeerd door Claude (Opus 5.5, Opus 5.6, Fable 5.2) en Codex (GPT-6.2 Astra, GPT-6.3 Astra)."
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "Spelvormen"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Baseball Kubb is bedacht door Andy Terveer. "
+          },
+          {
+            "text": "Bekijk zijn video’s",
+            "href": "https://www.youtube.com/playlist?list=PLeqH7gfCa66ptEKuilFX_wlmpeFYbcvJO"
+          },
+          {
+            "text": ". Andy dacht ook mee over de uitvoering in Throwing Wood!"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Power Kubb is ontworpen door "
+          },
+          {
+            "text": "Tyler Thingelstad",
+            "href": "https://tyler.thingelstad.com"
+          },
+          {
+            "text": " en Jamie Thingelstad."
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "Testspelers"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "parts": [
+          {
+            "text": "Tyler Thingelstad, Quinn Chrest, Tom Keekley, Jim Bernard en Andy Terveer."
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "Throwing Wood is geweldig dankzij…"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Chris Hodges: "
+          },
+          {
+            "text": "rechtzetten",
+            "href": "https://kubbon.com/2013/03/07/fence-building-101-or-occupybatons/"
+          },
+          {
+            "text": ", "
+          },
+          {
+            "text": "strafkubbs",
+            "href": "https://kubbon.com/2011/04/22/on-punishment-kubbs/"
+          },
+          {
+            "text": " en "
+          },
+          {
+            "text": "wat een beurt waard is",
+            "href": "https://kubbon.com/2014/04/27/advantage-efficiency-and-game-theory-part-1-of-3/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Josh Feathers: "
+          },
+          {
+            "text": "dubbels",
+            "href": "https://kubbon.com/2012/05/11/facing-your-fears-of-doubles-and-triples/"
+          },
+          {
+            "text": ", "
+          },
+          {
+            "text": "kubbs redden",
+            "href": "https://kubbon.com/2012/03/16/kubb-rescue-squad/"
+          },
+          {
+            "text": " en "
+          },
+          {
+            "text": "de koning",
+            "href": "https://kubbon.com/2012/02/22/attacking-the-king/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Kyle Weakland: "
+          },
+          {
+            "text": "groepen uiteenslaan",
+            "href": "https://kubbon.com/2017/04/07/blasting-finesse-style/"
+          },
+          {
+            "text": " en "
+          },
+          {
+            "text": "oefenen",
+            "href": "https://kubbon.com/2018/07/23/how-i-practice-kyle-weakland/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Phil Dickinson: "
+          },
+          {
+            "text": "oefenen",
+            "href": "https://kubbon.com/2017/05/16/how-i-practice-phil-dickinson/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Christopher Jones: "
+          },
+          {
+            "text": "rollen in het team",
+            "href": "https://kubbon.com/2017/06/28/new-kubb-team-roles/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Garrick van Buren: "
+          },
+          {
+            "text": "terugwerpen",
+            "href": "https://planetkubb.com/post/drilling/"
+          },
+          {
+            "text": " en "
+          },
+          {
+            "text": "de woorden van het spel",
+            "href": "https://planetkubb.com/post/category/glossary/"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Eric Anderson: lessen in "
+          },
+          {
+            "text": "werpen",
+            "href": "https://www.youtube.com/watch?v=Rl8PNnjDidQ"
+          },
+          {
+            "text": " en "
+          },
+          {
+            "text": "terugwerpen",
+            "href": "https://www.youtube.com/watch?v=Io-rxbSB3Ns"
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "The Drill Interviews"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "parts": [
+          {
+            "text": "Vijftien inkastare vertelden Kubbnation Magazine hoe ze terugwerpen, in "
+          },
+          {
+            "text": "The Drill Interviews",
+            "href": "https://web.archive.org/web/20130508204306/http://www.wisconsinkubb.com/resources/The%20Drill%20Interviews.pdf"
+          },
+          {
+            "text": " (2012):"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "parts": [
+          {
+            "text": "Niklas Ahlgren, Josef Björklund, Joakim Ekelöf, Terry Ekelöf, Josh Feathers, Scott Forster, Eric Goplin, Björn Görlitz, Marcus Hansson, Jens Haraldsson, Samuel Hufschmid, Johan Lundin, Paul Mullen, Simon Pettersson en Sören Wallin."
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "Met dank aan"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "parts": [
+          {
+            "text": "Kubb On",
+            "href": "https://kubbon.com/"
+          },
+          {
+            "text": ", "
+          },
+          {
+            "text": "Planet Kubb",
+            "href": "https://planetkubb.com/"
+          },
+          {
+            "text": ", Kubbnation Magazine, "
+          },
+          {
+            "text": "Tyr’s Tre",
+            "href": "https://www.youtube.com/@TyrsTre"
+          },
+          {
+            "text": " en het "
+          },
+          {
+            "text": "U.S. National Kubb Championship",
+            "href": "https://www.usakubb.org"
+          },
+          {
+            "text": ", volgens wiens regels we spelen. "
+          },
+          {
+            "text": "Planet Kubb",
+            "href": "https://planetkubb.com"
+          },
+          {
+            "text": " voor het bijhouden van de "
+          },
+          {
+            "text": "150 toernooipartijen",
+            "href": "https://github.com/Planet-Kubb/pk-kubb-score"
+          },
+          {
+            "text": " waar we de bots aan meten."
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "parts": [
+          {
+            "text": "De code"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "parts": [
+          {
+            "text": "Throwing Wood is open source, onder de MIT-licentie."
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Kubb Engine",
+            "href": "https://github.com/jthingelstad/kubb-engine"
+          },
+          {
+            "text": ": de regels, de natuurkunde en de bots, in Lua"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Webspel, website en servers",
+            "href": "https://github.com/jthingelstad/throwingwood-web"
+          },
+          {
+            "text": ", in TypeScript"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "iPhone, iPad, Mac en Apple TV",
+            "href": "https://github.com/jthingelstad/throwingwood-apple"
+          },
+          {
+            "text": ", in Swift"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Android, Windows en Linux",
+            "href": "https://github.com/jthingelstad/throwingwood-kotlin"
+          },
+          {
+            "text": ", in Kotlin"
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "parts": [
+          {
+            "text": "Playdate",
+            "href": "https://github.com/jthingelstad/throwingwood-playdate"
+          },
+          {
+            "text": ", in Lua"
+          }
+        ]
+      }
+    ]
+  }
+}
