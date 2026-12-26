@@ -186,7 +186,7 @@ function describeLocal() {
     let fav = ["ready"];
     let playing = false;
     const wait = () => new Promise((r) => setTimeout(r, 5));
-    const { local } = make({
+    const { local, game } = make({
       when: () => playing,
       fetch: async () =>
         new Response(JSON.stringify({ owned: ids, fav }), {
@@ -206,6 +206,19 @@ function describeLocal() {
     );
     await wait();
     assert.deepEqual(local.mine.fav, ["gg", "oops"]);
+    // PLAY AGAIN: the next match on the same screen
+    fav = ["wave"];
+    local.tick();
+    await wait();
+    assert.deepEqual(
+      local.mine.fav,
+      ["gg", "oops"],
+      "the same match asks once",
+    );
+    game.trail = { kind: "match", start: "s2", actions: [] };
+    local.tick();
+    await wait();
+    assert.deepEqual(local.mine.fav, ["wave"]);
     fav = ["timber"];
     local.again(); // what the page back in front asks for
     // a save made here meanwhile is newer than that read
