@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "4.0.21",
+    "date": "2026-12-26",
+    "engine": "4.1.6",
+    "notes": [
+      "Kubb 99 with friends: the lobby names its computers in your language."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.20",
     "date": "2026-12-26",
     "engine": "4.1.6",
