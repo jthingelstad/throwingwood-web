@@ -20,6 +20,7 @@ import {
 import { Watch, WATCH } from "../../src/modes/speed/many-watch.ts";
 import { Race } from "../../src/modes/speed/race.ts";
 import { sidesIn } from "../../src/net/sides.ts";
+import { language } from "../../src/game/language.ts";
 import fixtures from "../../src/modes/speed/fixtures.ts";
 
 const calm = () =>
@@ -97,6 +98,37 @@ test("the lobby is one list of eight; the host starts it with whoever is here", 
   assert.equal(lobby.title.textContent, "Waiting for ann to start");
   draw("cy", two);
   assert.equal(lobby.title.textContent, "You are watching");
+});
+
+test("the lobby names its computers in the player's language", () => {
+  language.deviceChanged(["de"]);
+  const lobby = new HallLobby(
+    { show() {} },
+    { name: "Speed Kubb" },
+    {
+      hall: () => ({ seats: 1, lanes: 3 }),
+      gameName: () => "Kubb 99",
+      lineup: () => ({
+        players: {
+          B: [
+            { id: "cpu:1", name: "Beginner Bot", level: "beginner", cpu: true },
+          ],
+          C: [{ id: "cpu:2", name: "Club Bot 2", level: "club", cpu: true }],
+        },
+      }),
+    },
+  );
+  lobby.update({
+    you: "ann",
+    host: "ann",
+    status: "open",
+    nameOf: (id) => id,
+    members: [{ id: "ann", connected: true }],
+    doc: doc(["ann"], []),
+  });
+  const rows = lobby.places.children.map((li) => li.textContent);
+  language.deviceChanged(["en-US"]);
+  assert.deepEqual(rows.slice(1), ["Anfängerbot", "Vereinsbot 2"]);
 });
 
 test("the engine says which games are played in lanes, and their options", () => {

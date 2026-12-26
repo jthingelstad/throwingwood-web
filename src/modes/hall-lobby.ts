@@ -4,6 +4,7 @@
 // play and presses START, with one person here or eight; the others read who it waits for.
 import { sentence, wordTable } from "../game/translate.ts";
 import { faceImg } from "../ui/art.ts";
+import { seatLabel } from "../ui/bot-words.ts";
 import { h, clear } from "../ui/dom.ts";
 import { lobbyOf } from "../net/lobby.ts";
 import { LOBBY_WORDS, ModeLobby } from "./lobby.ts";
@@ -102,7 +103,7 @@ export class HallLobby extends ModeLobby {
           "li.open",
           { "data-place": "computer" },
           faceImg({ bot: p.level }, 28),
-          h("span", p.name),
+          h("span", seatLabel(p.name)),
         ),
       );
     this.showShut();
