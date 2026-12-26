@@ -38,6 +38,8 @@ import { ERROR_OSES } from "../src/net/errors.ts";
 import { registerJsx } from "./jsx.mjs";
 import { baseballHand } from "./baseball-hand.mjs";
 import { recordExchanges } from "./api-exchanges.mjs";
+import { creditBlocks } from "../src/site/markdown.ts";
+import { LANGUAGES } from "../src/languages/index.ts";
 
 // The cards' words come from modules that load .jsx parts: Node loads those once the
 // hook is in (tools/jsx.mjs), so they are imported after it.
@@ -56,6 +58,19 @@ export const BASEBALL_HAND = path.join(
 export const CONTRACT_FILE = path.join(here, "contract", "words.json");
 // the api's exchanges (tools/api-exchanges.mjs, contract/README.md "Api exchanges")
 export const EXCHANGES_FILE = path.join(here, "contract", "api-exchanges.json");
+// About's credits for the apps, from content/credits/ (contract/README.md "About")
+export const ABOUT_FILE = path.join(here, "contract", "about.json");
+export const about = () =>
+  JSON.stringify(
+    {
+      schema: 1,
+      languages: Object.fromEntries(
+        LANGUAGES.map((tag) => [tag, creditBlocks(tag)]),
+      ),
+    },
+    null,
+    2,
+  ) + "\n";
 export const exchanges = async () =>
   JSON.stringify(await recordExchanges(), null, 2) + "\n";
 
@@ -358,6 +373,7 @@ export function manifest() {
         ),
         references: hashes("", [
           "backend/api/API.md",
+          "contract/about.json",
           "contract/api-exchanges.json",
           "backend/pitch-server/PROTOCOL.md",
           "tests/fixtures/social-contract.json",
@@ -415,10 +431,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     fs.writeFileSync(CONTRACT_FILE, made);
     // before the manifest, which hashes it
     fs.writeFileSync(EXCHANGES_FILE, recorded);
+    fs.writeFileSync(ABOUT_FILE, about());
     fs.writeFileSync(BASEBALL_HAND, example);
     fs.writeFileSync(MANIFEST, manifest());
     console.log(`wrote ${path.relative(here, CONTRACT_FILE)}`);
     console.log(`wrote ${path.relative(here, EXCHANGES_FILE)}`);
+    console.log(`wrote ${path.relative(here, ABOUT_FILE)}`);
     console.log(`wrote ${path.relative(here, BASEBALL_HAND)}`);
   } else if (mode === "check") {
     const kept = fs.existsSync(CONTRACT_FILE)
@@ -432,11 +450,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       fs.readFileSync(BASEBALL_HAND, "utf8") !== example ||
       kept !== made ||
       keptExchanges !== recorded ||
+      !fs.existsSync(ABOUT_FILE) ||
+      fs.readFileSync(ABOUT_FILE, "utf8") !== about() ||
       !fs.existsSync(MANIFEST) ||
       fs.readFileSync(MANIFEST, "utf8") !== manifest()
     ) {
       console.error(
-        "platform, Baseball, words or api exchanges contract is stale: run node tools/contract.mjs write",
+        "platform, Baseball, words, About or api exchanges contract is stale: run node tools/contract.mjs write",
       );
       process.exit(1);
     }
