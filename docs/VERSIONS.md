@@ -207,7 +207,8 @@ most every few hours).
 1. **A new App Store version is out**: set `appStore` to it, the day Apple releases it,
    never before (a build in review is not in the store). Every older build from 1.2.0 on
    shows "A new version is out" with UPDATE.
-2. **Old builds should update to play online**: set `onlinePlay` to the oldest version that
+2. **Old builds should update to play online**: with every store release, once the new
+   version is in the store (docs/ENGINES.md "The rule"): set `onlinePlay` to the oldest version that
    still shares an engine with the web, typically once the App Store has a version on the
    web's newest engine; then retire the older engine those builds play (`node
 tools/vendor.mjs retire <mm>`, docs/ENGINES.md), in the same pull request or after it,

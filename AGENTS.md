@@ -33,8 +33,8 @@ citing `AGENTS.md` "<section>" for a section not here means the same heading the
 - **Two engines, 3.3 and 3.2, from 3.3 on** (Jamie, 2026-12-20; the December 17
   newest-only rule is over). New games play the newest; a pitch plays the newest every
   seated player carries; saves, replays and links play on their own engine from 3.2.0 on.
-  Add a minor with `--keep`. Dropping 3.2 is Jamie's call. See docs/ENGINES.md and
-  docs/VERSIONS.md.
+  Both go when 4.0 is in the App Store; from then on only App Store versions play online
+  (Jamie, 2026-12-26): docs/ENGINES.md "The rule", docs/VERSIONS.md.
 - **`src/` and `backend/` are TypeScript** (the pitch server, the service worker, tests and
   tools are JavaScript). `npm run types` checks them and the required check runs it.
   Imports name the `.ts` file; types only, nothing Node cannot strip. See docs/TYPES.md.
