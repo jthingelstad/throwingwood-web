@@ -151,8 +151,7 @@ export const PICK_WORDS = Object.freeze(
     seatsFree: (n: number) =>
       n === 1 ? phrase("1 seat free") : sentence`${n} seats free`,
     noMatch: (q: string) => sentence`No pitch called "${q}".`,
-    noMatchMore:
-      "A pitch with a PIN opens from its link. Ask its maker.",
+    noMatchMore: "A pitch with a PIN opens from its link. Ask its maker.",
     // a whole code with no pitch of that name: the pitch it opens (JOIN_WORDS.found)
     found: (code: string) => sentence`Pitch ${code.toUpperCase()}`,
     // JOIN_WORDS.wrong: the code typed names no pitch
