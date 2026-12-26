@@ -112,3 +112,36 @@ test("the end card's badge levels carry their order for the stagger", () => {
   );
   assert.deepEqual(order, ["0", "1", "2", "3", "4", "5", "5"]);
 });
+
+test("Baseball's big word stands over the king and never leaves the screen", async () => {
+  const { flashEl } = await import("../../src/modes/baseball/moments.ts");
+  const [w, ht] = [globalThis.innerWidth, globalThis.innerHeight];
+  Object.assign(globalThis, { innerWidth: 1600, innerHeight: 900 });
+  try {
+    let set;
+    const { createElement } = document;
+    const at = (x) => {
+      document.createElement = (...a) => {
+        const el = createElement.apply(document, a);
+        el.style.setProperty = (name, value) => {
+          if (name === "--bb-x") set = value;
+        };
+        return el;
+      };
+      try {
+        const screenOf = () => (x === null ? null : { x, y: 300 });
+        flashEl({ screenOf }, { word: "Strike 1", sub: "Two left", ms: 900 });
+      } finally {
+        document.createElement = createElement;
+      }
+      return set;
+    };
+    assert.equal(at(940), "140px");
+    // a close view: the king far to a side, or out of the picture
+    assert.equal(at(1550), "0px");
+    assert.equal(at(-600), "0px");
+    assert.equal(at(null), "0px");
+  } finally {
+    Object.assign(globalThis, { innerWidth: w, innerHeight: ht });
+  }
+});

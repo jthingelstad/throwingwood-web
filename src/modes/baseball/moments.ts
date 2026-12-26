@@ -19,7 +19,10 @@ export function flashEl(
 ) {
   const mid = ctx.screenOf?.({ x: 0, y: 4 });
   const wide = innerWidth > innerHeight;
-  const off = wide && mid ? Math.round(mid.x - innerWidth / 2) : 0;
+  const king = wide && mid ? Math.round(mid.x - innerWidth / 2) : 0;
+  // a close view has the king far to a side or out of the picture: the word stays in the
+  // middle then, not half off the screen with it
+  const off = Math.abs(king) <= innerWidth / 4 ? king : 0;
   const el = h(
     "div.bb-flash",
     {
