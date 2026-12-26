@@ -36,6 +36,13 @@ export function readCode(text: string) {
   return PITCH_CODE.test(raw) ? raw : null;
 }
 
+// The list names one copy of each house, the one a newcomer should open: any copy is the
+// house's twelve letters, and two more past the first (backend/pitch-server/src/house.ts).
+export const sameHouse = (listed: unknown, code: string) =>
+  typeof listed === "string" &&
+  (code.length === 12 || code.length === 14) &&
+  listed.slice(0, 12) === code.slice(0, 12);
+
 // A code as the api makes them, twelve letters and digits: what the list offers to open as
 // it is typed. "Sunny Bay" could be a code by readCode's rule and is far likelier a name.
 export function madeCode(text: string) {

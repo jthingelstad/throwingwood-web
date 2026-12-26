@@ -50,6 +50,7 @@ import {
   rowLine,
   rowTitle,
   searchText,
+  sameHouse,
 } from "../net/pitch-list.ts";
 
 const SEARCH_MS = 300;
@@ -498,12 +499,13 @@ export function mountPickPitch(
       try {
         await ask<"GET /pitch/{code}">(`pitch/${code}`, { variant: "any" });
       } catch (err) {
-        // a house has no record
+        // a house has no record, nor has a pitch from before 3.0, which its link opens
         if (err?.status === 404)
           known = await ask<"GET /pitches/list">("pitches/list", {
             filter: "house",
           }).then(
-            (a) => readList(a).pitches.some((p: any) => p?.code === code),
+            (a) =>
+              readList(a).pitches.some((p: any) => sameHouse(p?.code, code)),
             () => true,
           );
       }

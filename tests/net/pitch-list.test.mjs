@@ -17,6 +17,7 @@ import {
   rowTitle,
   searchText,
   whenWords,
+  sameHouse,
 } from "../../src/net/pitch-list.ts";
 import { homeScreen } from "../../src/site/landing.ts";
 import { sceneName as nameOf } from "../../src/render/scenes.ts";
@@ -348,4 +349,13 @@ test("a wide screen's card: the badge while someone is on, and the facts the lin
   // the open row's line already has the games and the last game: nothing more
   assert.deepEqual(card({ games: 12, last: day(2) }).facts, []);
   assert.deepEqual(card({}).facts, []);
+});
+
+test("a typed code is a house's whichever of its copies the list names", () => {
+  assert.ok(sameHouse("kubbhaus2beg", "kubbhaus2beg"));
+  assert.ok(sameHouse("kubbhaus2beg24", "kubbhaus2beg"));
+  assert.ok(sameHouse("kubbhaus2beg", "kubbhaus2beg25"));
+  assert.ok(!sameHouse("kubbhaus2cub", "kubbhaus2beg"));
+  assert.ok(!sameHouse("kubbhaus2beg", "kubbhaus2beg2"));
+  assert.ok(!sameHouse(null, "kubbhaus2beg"));
 });
