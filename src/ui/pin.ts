@@ -113,6 +113,7 @@ export function pinGate(
   }: { pitch?: any; onJoin?: any; onWatch?: any; onCancel?: any; game?: any },
 ) {
   let digits = "";
+  let refused = ""; // the four a wrong answer left in the boxes
   const host = pitch?.host || null;
   const scene = typeof pitch?.scene === "string" ? pitch.scene : "day";
   const boxes = [0, 1, 2, 3].map(() =>
@@ -218,7 +219,11 @@ export function pinGate(
   }
   function press(k: string) {
     if (k === "back") digits = digits.slice(0, -1);
-    else if (/^\d$/.test(k) && digits.length < 4) digits += k;
+    else if (/^\d$/.test(k)) {
+      // DELETE corrects a PIN that was wrong; a number starts it over
+      if (refused && digits === refused) digits = "";
+      if (digits.length < 4) digits += k;
+    }
     draw();
   }
   function go() {
@@ -251,6 +256,7 @@ export function pinGate(
     // the pitch's answer to a join: needed (first), wrong (the digits stay), wait
     ask(why: string, retry: any = null) {
       if (why === "wrong") {
+        refused = digits;
         said.textContent = W.wrong(host);
         said.hidden = false;
         hasLine.hidden = true;

@@ -2665,13 +2665,13 @@
       "fr": "Un terrain avec code PIN",
       "nl": "Een veld met een pincode"
     },
-    "A pitch with a PIN opens from its link or #tag. Ask its maker.": {
-      "sv": "Öppna en plan med PIN-kod via länken eller #taggen. Fråga den som skapat planen.",
-      "de": "Öffne ein Spielfeld mit PIN über den Link oder das #Tag. Frag den Ersteller.",
-      "es": "Un campo con PIN se abre con su enlace o #etiqueta. Pide los datos a quien lo creó.",
-      "da": "En bane med pinkode åbnes med sit link eller #tag. Spørg den, der lavede den.",
-      "fr": "Un terrain avec code PIN s’ouvre par son lien ou son #tag. Demande-le à qui l’a créé.",
-      "nl": "Een veld met een pincode open je via de link of #tag. Vraag die aan de maker."
+    "A pitch with a PIN opens from its link. Ask its maker.": {
+      "sv": "Öppna en plan med PIN-kod via länken. Fråga den som skapat planen.",
+      "de": "Öffne ein Spielfeld mit PIN über den Link. Frag den Ersteller.",
+      "es": "Un campo con PIN se abre con su enlace. Pídeselo a quien lo creó.",
+      "da": "En bane med pinkode åbnes med sit link. Spørg den, der lavede den.",
+      "fr": "Un terrain avec code PIN s’ouvre par son lien. Demande-le à qui l’a créé.",
+      "nl": "Een veld met een pincode open je via de link. Vraag die aan de maker."
     },
     "A pitch with friends needs the internet. You can still play a bot or practice.": {
       "sv": "Du behöver internet för att spela med vänner. Du kan fortfarande spela mot en bot eller träna.",

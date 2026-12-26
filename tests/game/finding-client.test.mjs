@@ -1258,8 +1258,12 @@ browserTest(
       );
       // the right one, typed in the boxes: in, and the lobby
       await guest.focus("[data-test=pin-boxes]");
-      for (let i = 0; i < 4; i++) await guest.keyboard.press("Backspace");
+      await guest.keyboard.press("Backspace");
+      assert.equal(await guest.textContent("[data-test=pin-boxes]"), "111");
+      await guest.keyboard.press("1");
+      // (a number typed over a PIN that was wrong starts it over)
       await guest.keyboard.type("4071");
+      assert.equal(await guest.textContent("[data-test=pin-boxes]"), "4071");
       await guest.keyboard.press("Enter");
       await guest.waitForFunction(
         () => window.__kubb.pitch?.state().status === "open",

@@ -1,6 +1,17 @@
 [
   {
     "part": "web",
+    "version": "4.0.18",
+    "date": "2026-12-25",
+    "engine": "4.1.6",
+    "notes": [
+      "Baseball Kubb’s rules: a baton or strike that is not lit keeps its light outline.",
+      "A pitch’s PIN: after a wrong one, just type the right one. DELETE still corrects a single number.",
+      "Pitches says that a pitch with a PIN opens from its link: its #tag alone does not let anyone in."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.17",
     "date": "2026-12-25",
     "engine": "4.1.6",
