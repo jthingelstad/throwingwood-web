@@ -120,12 +120,12 @@ export const PLAYDATE_REPO =
   "https://github.com/jthingelstad/throwingwood-playdate";
 
 // Pin the APK and its installation instructions to the same GitHub prerelease.
-const androidBuild = "3.2.0-preview.3";
+const androidBuild = "4.0.0-preview.4";
 export const ANDROID_PREVIEW = {
   label: `${androidBuild.split(".").slice(0, 2).join(".")} PREVIEW`,
   apk: `${ANDROID_REPO}/releases/download/v${androidBuild}/Throwing-Wood-${androidBuild}.apk`,
   instructions: `${ANDROID_REPO}/releases/tag/v${androidBuild}`,
-  size: "35 MB",
+  size: "40 MB",
 };
 
 // The iPhone app's public TestFlight link (Jamie, 2026-11-20). With the app in

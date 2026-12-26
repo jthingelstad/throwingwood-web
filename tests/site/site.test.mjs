@@ -1013,7 +1013,7 @@ test("the landing site: / is the game and its web game, each nav entry a page", 
     footNav().map((n) => n.label),
     [
       `${appList()}, TV and Vision Pro`,
-      "Android 3.2 PREVIEW",
+      "Android 4.0 PREVIEW",
       "Playdate",
       "What is kubb",
       "Rules",
@@ -2040,19 +2040,19 @@ test("/: chips, emotes and badges, numbers from the game's own files", async () 
 test("/: the Android preview links to the published APK and its install steps", () => {
   const home = PAGES.find((p) => p.path === "/").render({ config: {} });
   const hero = home.slice(0, home.indexOf("</section>"));
-  assert.match(hero, /href="#on-android">Android <span>3\.2 PREVIEW<\/span>/);
+  assert.match(hero, /href="#on-android">Android <span>4\.0 PREVIEW<\/span>/);
   const android = home.match(/id="on-android">([\s\S]+?)<\/li>/)[1];
-  assert.match(android, /Android <span class="platform__tag">3\.2 PREVIEW</);
+  assert.match(android, /Android <span class="platform__tag">4\.0 PREVIEW</);
   assert.match(android, /64-bit device running Android 10 or newer/);
   const releases =
     "https://github.com/jthingelstad/throwingwood-kotlin/releases";
   assert.ok(
     android.includes(
-      `href="${releases}/download/v3.2.0-preview.3/Throwing-Wood-3.2.0-preview.3.apk"`,
+      `href="${releases}/download/v4.0.0-preview.4/Throwing-Wood-4.0.0-preview.4.apk"`,
     ),
   );
-  assert.ok(android.includes(`href="${releases}/tag/v3.2.0-preview.3"`));
-  assert.match(android, /Download APK \(35 MB\)/);
+  assert.ok(android.includes(`href="${releases}/tag/v4.0.0-preview.4"`));
+  assert.match(android, /Download APK \(40 MB\)/);
   assert.ok(footer().includes('href="/#on-android"'));
 });
 

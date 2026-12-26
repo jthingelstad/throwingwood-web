@@ -93,6 +93,6 @@ Knock over the king too early and you lose, even if a move did it.
 
 You can play every mode against a Beginner, Club or Pro bot, or with friends on a pitch you share by its link. You don't need an account for either. Baseball Kubb, King Race and Power Kubb are one against one. Kubb 99 is for up to eight.
 
-Baseball, Speed and Power play in your browser and in version 4.0 or newer of the app. The Android preview, Apple Vision Pro and Playdate have Kubb alone.
+Baseball, Speed and Power play in your browser, in version 4.0 or newer of the app and in the Android preview. Apple Vision Pro and Playdate have Kubb alone.
 
 [Play now]({{play}}).

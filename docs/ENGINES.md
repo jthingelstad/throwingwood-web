@@ -74,6 +74,11 @@ the private preview reader. Public mode grants are a separate decision.
 
 ## Engines 3.2 and 3.3 together (since 2026-12-20)
 
+**The 4.0 apps carry 4.1 alone** (Jamie, 2026-12-26: "Drop both, then upload"). The iPhone,
+iPad, Mac, Apple TV, Android and desktop builds from then on leave 3.3 and 3.2 out, so they
+share no pitch with the App Store's 3.3 app. The web keeps both for those players until 4.0
+is in the App Store, then drops them. What follows is the rule for the builds before.
+
 **Every client but the Playdate carries two engines again** (Jamie, 2026-12-20: "we need
 to go back to supporting multiple versions of the engine at the same time. So bundle the
 3.2 engine as well as the 3.3 engine in all these releases."). The newest-only rule of
@@ -85,9 +90,9 @@ new build carries 3.2 beside 3.3 and plays with them.
 | ----------------------------------------------------------------------------------------------------------------- | -------------------------------- |
 | Web 3.2.35 and later                                                                                              | 3.3, 3.2                         |
 | App Store iPhone, iPad and Apple TV 3.2.0 (908); Vision Pro 3.2.0                                                 | 3.2                              |
-| Android 3.2.0 Preview 3                                                                                           | 3.2                              |
+| Android 3.2.0 Preview 3 (replaced by Preview 4)                                                                   | 3.2                              |
 | TestFlight iPhone, iPad, Apple TV and Vision Pro 3.3.0 (962), at Beta App Review; Mac 3.3.0 (962), Internal group | 3.3, 3.2                         |
-| The next Kotlin builds: Android and the Steam images (`OLDER = ["v3.2.0"]`)                                       | 3.3, 3.2                         |
+| Android 4.0.0 Preview 4 (`v4.0.0-preview.4`, 2026-12-26) and the 4.0 Steam images (`OLDER = []`)                  | 4.1                              |
 | Playdate                                                                                                          | its own core; it shares no match |
 
 The rules, in every client:
