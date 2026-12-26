@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "4.0.12",
+    "date": "2026-12-25",
+    "engine": "4.1.6",
+    "notes": [
+      "Baseball: resigning before the first throw ends the game at once, instead of saying RESIGNING until you threw."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.11",
     "date": "2026-12-25",
     "engine": "4.1.6",
