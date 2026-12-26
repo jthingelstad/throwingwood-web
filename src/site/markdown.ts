@@ -108,14 +108,11 @@ function definitions(block: string[]) {
   return `<dl>\n${out.join("\n")}\n</dl>`;
 }
 
-const fill = (text: string, words: any) =>
-  text.replace(/\{\{(\w+)\}\}/g, (_: string, key: string) => {
+export function render(body: string, words: any = {}) {
+  const text = body.replace(/\{\{(\w+)\}\}/g, (_: string, key: string) => {
     if (!(key in words)) throw new Error(`no value for {{${key}}}`);
     return words[key];
   });
-
-export function render(body: string, words: any = {}) {
-  const text = fill(body, words);
   // blocks are separated by blank lines; a definition list's terms are joined into one
   const blocks = text
     .trim()
@@ -155,8 +152,12 @@ export function render(body: string, words: any = {}) {
     .join("\n");
 }
 
-const read = (file: string) =>
-  parse(fs.readFileSync(new URL(file, CONTENT), "utf8"));
+// A page with `credits: <language>` opens with that credits file's own first line.
+const read = (file: string) => {
+  const { meta, body } = parse(fs.readFileSync(new URL(file, CONTENT), "utf8"));
+  if (meta.credits) meta.lede = credits(meta.credits).meta.lede;
+  return { meta, body };
+};
 export const CONTENT_FILES = fs
   .readdirSync(CONTENT)
   .filter((f) => f.endsWith(".md"))
@@ -171,8 +172,10 @@ export const throwSequence = (stage4: boolean | undefined) =>
 // About's credits, in every language (content/credits/). /about/ prints the English ones; the
 // apps' About draws contract/about.json, made here by tools/contract.mjs, so one edit
 // reaches every client. Each block is a kind and its parts, a part with an href a link.
-export const CREDITS = "credits/";
-const credits = (language: string) => read(`${CREDITS}${language}.md`);
+const CREDITS = "credits/";
+function credits(language: string) {
+  return read(`${CREDITS}${language}.md`);
+}
 
 export type CreditPart = { text: string; href?: string };
 export type CreditBlock = {
@@ -212,9 +215,6 @@ export const wordsFor = (config: any = {}) => ({
   throwSequence: throwSequence(config.stage4),
   get credits() {
     return credits("en").body.trim();
-  },
-  get creditsLede() {
-    return credits("en").meta.lede;
   },
   get throwSteps() {
     return read(config.stage4 ? "throw-hand.md" : "throw-meter.md").body.trim();
@@ -256,7 +256,7 @@ function markdownPage(file: string) {
         description: meta.description,
         body: `<section class="frame intro">
   <h1 class="display">${inline(meta.title)}</h1>
-  <p class="lede">${inline(fill(meta.lede, wordsFor(config)))}</p>
+  <p class="lede">${inline(meta.lede)}</p>
 </section>
 <section class="frame prose article">
 ${render(body, wordsFor(config))}
