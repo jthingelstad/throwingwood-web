@@ -1704,10 +1704,11 @@ not read. An `id` may not begin with `srv-`.
   any, `last`, `landing`, `nextAt`, `events`. An app plays no other lane.
 - `refused` as in section 5, with these `why` besides:
 
-| `why`      | What it means                                          | What to do                                                         |
-| ---------- | ------------------------------------------------------ | ------------------------------------------------------------------ |
-| `computer` | it is a computer's turn, and the server throws for it  | drop it                                                            |
-| `engine`   | the engine did not take it; `because` is its own words | turns: `resync`. A race: take the `lane` and `state` it comes with |
+| `why`      | What it means                                            | What to do                                                         |
+| ---------- | -------------------------------------------------------- | ------------------------------------------------------------------ |
+| `computer` | it is a computer's turn, and the server throws for it    | drop it                                                            |
+| `dial`     | a throw no hand on the dial could make; `because` is why | as `engine`                                                        |
+| `engine`   | the engine did not take it; `because` is its own words   | turns: `resync`. A race: take the `lane` and `state` it comes with |
 
 A `seq` out of turn is refused `seq`, except for a resignation and a baton to go, which are nobody
 else's to come before. So while one of its own is on its way an app

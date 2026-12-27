@@ -1,5 +1,5 @@
 // The Lua the pitch server's Worker carries: vendor/engine-served/ as one module map
-// (tools/lua-bundle.mjs), written to backend/pitch-server/build/engine.json, which
+// (tools/lua-bundle.mjs), written to backend/pitch-server/build/engine.txt, which
 // src/engine.ts imports. Never in git: `npm run dev`, `npm run test:do` and the publish
 // write it first.
 //
@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { bundleText, servedEngine } from "./lua-bundle.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-export const OUT = path.join(root, "backend/pitch-server/build/engine.json");
+export const OUT = path.join(root, "backend/pitch-server/build/engine.txt");
 
 export function writePitchEngine(out = OUT) {
   const served = servedEngine();

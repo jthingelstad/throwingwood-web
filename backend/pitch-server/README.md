@@ -379,7 +379,7 @@ was removed with its signing key, its bearer key and the api's `dev` scope.)
 ## The engine it plays with
 
 `src/engine.ts` imports the engine in `vendor/engine-served/` (docs/ENGINES.md "The pitch server's
-engine"). Its Lua is packed into `build/engine.json` by `npm run engine`, which `dev`, `test:do` and
+engine"). Its Lua is packed into `build/engine.txt` by `npm run engine`, which `dev`, `test:do` and
 the publish step run first. `game-error` in the log is an engine that failed: `at` says where, and the
 match goes on from its last action.
 
