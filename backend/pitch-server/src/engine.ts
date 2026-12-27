@@ -6,9 +6,10 @@ import {
   createLua,
   ENGINE,
 } from "../../../vendor/engine-served/native/web/runtime.mjs";
-// written by tools/pitch-engine.mjs before a dev server, a test run or a publish
+// written by tools/pitch-engine.mjs before a dev server, a test run or a publish. As text,
+// so starting the Worker does not read it: a relayed pitch never needs it.
 // @ts-ignore: not there until then
-import sources from "../build/engine.json";
+import sources from "../build/engine.txt";
 import { bootEngine, sharedGames } from "../engines.ts";
 
 // The release, by name: this file is one of the sources VERSION answers for
@@ -19,5 +20,5 @@ if (ENGINE !== SERVES)
   throw new Error(`the Worker has engine ${ENGINE}, not ${SERVES}`);
 
 export const games = sharedGames(SERVES, () =>
-  bootEngine(createLua(module), sources),
+  bootEngine(createLua(module), JSON.parse(sources)),
 );
