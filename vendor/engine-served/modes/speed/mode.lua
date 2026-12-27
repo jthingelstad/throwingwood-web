@@ -123,6 +123,8 @@ for _, k in ipairs { "progress", "open", "left", "standingIds", "downIds", "down
 	MANY[k] = KR[k]
 end
 
+KR.pitch = { lanes = race.MAX_LANES, fill = 2, choices = MANY.pitch.choices }
+
 -- ---------- the definition ----------
 
 local function begin(g, opts)
@@ -132,22 +134,25 @@ end
 
 local def = tw.modes.define {
 	id = "speed", name = "Speed Kubb", preview = true, rev = 2, pressHand = "standard",
-	games = { { id = "kingrace", name = "King Race", play = "race", race = KR_RACE },
+	games = { { id = "kingrace", name = "King Race", play = "race", race = KR_RACE,
+			-- (4.3.0) a shared pitch races up to twelve; one person alone has a computer beside them
+			seats = 6, pitch = KR.pitch },
 		{ id = "many", name = MANY.name, play = "race", race = raceOf(MANY),
 			-- (4.0.9) its lanes have a field: kubbs beside a pitch's ten
 			spareKubbs = MANY.spareKubbs,
-			seats = 4, pitch = MANY.pitch,
+			seats = 6, pitch = MANY.pitch,
 			-- and its rules a number of their own (docs/notes/races.md "Kubb 99")
 			rules = MANY.rules,
 			begin = function(g, opts) begin(g, opts); g.variant.rules = MANY.rules; MANY.addSpares(g) end } },
 	-- one throw level for everybody, so a race is the same for both (Jamie, 12-21); the
 	-- computer keeps its three skills
 	throwLevels = { "standard" },
-	words = { kingrace = true, many = true, C = true, D = true, E = true, F = true, G = true, H = true },
+	words = { kingrace = true, many = true, C = true, D = true, E = true, F = true, G = true, H = true,
+		I = true, J = true, K = true, L = true },
 	scenes = { { id = "speedway", name = "The Speedway", surfaces = { "grass" }, sets = { "classic" },
 		ground = { patch = 0 } } },
 	Game = Lane,
-	-- { game = "kingrace", players? = [{ name, level?, cpu?, key? }] (3 to 8 lanes; absent:
+	-- { game = "kingrace", players? = [{ name, level?, cpu?, key? }] (3 to 12 lanes; absent:
 	-- the two sides' players), lane? (a lane's own options, made by the race) }
 	options = function(o)
 		local game = o.game or "kingrace"

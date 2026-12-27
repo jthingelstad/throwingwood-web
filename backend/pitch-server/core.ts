@@ -1,4 +1,4 @@
-import { matchView, relayAct } from "./match-view.ts";
+import { matchView, relayAct, togoView } from "./match-view.ts";
 import { lacksEngine, lobbyOnly, waitingFrame, waits } from "./old-apps.ts";
 import {
   AWAY_SLACK_MS,
@@ -8,7 +8,7 @@ import {
   maySend,
   seatsOf,
 } from "./senders.ts";
-import { BadStart, Game, servable } from "./game.ts";
+import { BadStart, Game, PACE, servable, TOGO } from "./game.ts";
 import type { Played } from "./game.ts";
 export { matchView };
 // The pitch core: everything a live pitch decides, as pure logic. The wire protocol is
@@ -57,6 +57,8 @@ import type {
   KeptEmote,
   Seats,
   Turn,
+  HeldAct,
+  Togo,
   Act,
   Bucket,
   BudgetName,
@@ -111,12 +113,12 @@ export const ROLES = Object.freeze(["player", "observer"]);
 export const OPEN_STATES = Object.freeze(["waiting", "playing", "over"]);
 
 export const LIMITS = Object.freeze({
-  players: 16, // members who join as players: 12 seats (6 v 6) and 4 more in the lobby
+  players: 16, // members who join as players: 12 seats in every mode and 4 more in the lobby
   observers: 20, // members who join as observers (OPTION: the owner's call, 20 or 100)
-  messageBytes: 128 * 1024, // one incoming message, UTF-8
+  messageBytes: 192 * 1024, // one incoming message, UTF-8
   docBytes: 64 * 1024, // the lobby document, as JSON
   metaBytes: 16 * 1024, // a match's opaque start info (`meta`), as JSON
-  snapBytes: 64 * 1024, // one snapshot (opaque text)
+  snapBytes: 128 * 1024, // one snapshot (opaque text): a race of twelve is at most about 90 KB
   actionBytes: 4 * 1024, // one action (`a`), as JSON
   hashChars: 128, // a hash given as text
   // How deep a client's JSON may nest (the lobby document, a start's `meta`, an action,
@@ -135,7 +137,7 @@ export const LIMITS = Object.freeze({
   // asks for the whole pitch on a gap, a hash that differs or a refusal; sends `me` when
   // its seat, the host or the members change; joins once a socket (twice after
   // `bad-key`); and writes the lobby when a person taps.
-  resyncRate: 1, // `state` frames a second (a `state` is up to about 130 KB) ...
+  resyncRate: 1, // `state` frames a second (a `state` is up to about 200 KB) ...
   resyncBurst: 3, // ... after a burst of this many; a resync past it waits, never dropped
   meRate: 2, // `member` frames a second from one connection's `me` (each goes to all) ...
   meBurst: 4, // ... after a burst of this many; a `me` past it is kept and told later
@@ -170,8 +172,8 @@ export const LIMITS = Object.freeze({
   // commits under 40 actions a minute, and a reconnect's backlog is one turn's worth.
   actsPerMinute: 120, // stored actions a minute, for the whole pitch ...
   actsBurst: 240, // ... after a burst of this many
-  // A race of lanes (PROTOCOL.md section 5b) has its own, apart from those: eight racers
-  // throwing every 3.6 s make about 135 a minute, before the computer's and the marks.
+  // A race of lanes (PROTOCOL.md section 5b) has its own, apart from those: twelve racers
+  // throwing every 3.6 s make about 200 a minute, before the computer's and the marks.
   lanesMax: 16, // lanes a race may have
   laneActsPerMinute: 360,
   laneActsBurst: 480,
@@ -2839,7 +2841,7 @@ const gameOf = (st: PitchState) =>
   modeGame(variantOf(st), st.record?.game ?? null);
 
 // The seats a match's lists have here: the two sides, or on a pitch whose game is played in
-// lanes a lane a player, A to H (variants.ts laneGame), those that are named.
+// lanes a lane a player, A to L (variants.ts laneGame), those that are named.
 const seatKeys = (st: PitchState, lists: any) =>
   laneGame(variantOf(st), gameOf(st)) && isObject(lists)
     ? sidesIn(lists)
@@ -3546,6 +3548,7 @@ function onStart(cx: Context, conn: string, who: Who, msg: Message) {
     st.match.served = true;
     st.match.due = first.game.due;
     st.game = { n, game: first.game, gone: new Set() };
+    st.match.togo = togoOf(first.game, now + TOGO.first);
   }
   if (lanes) {
     st.match.lanes = lanes;
@@ -4042,6 +4045,7 @@ function withGame<T>(cx: Context, at: string, play: (game: Game) => T) {
       if (!e) throw new Error("the server has no engine for it");
       try {
         const game = new Game(e, { snap: M.snap!, at: M.at, due: M.due, now });
+        for (const x of M.togo?.held ?? []) game.again(x.a);
         st.game = { n: M.n, game, gone };
       } catch (error) {
         e.close();
@@ -4059,23 +4063,131 @@ function withGame<T>(cx: Context, at: string, play: (game: Game) => T) {
   }
 }
 
+// The throw to go both sides swing at once, if one is on in the game: its next count
+// starts at `ready` at the soonest.
+function togoOf(game: Game, ready: number): Togo | null {
+  const t = game.togo();
+  return t
+    ? {
+        round: t.round,
+        sides: t.owe,
+        count: t.count,
+        ready,
+        at: null,
+        since: null,
+        without: false,
+        held: [],
+      }
+    : null;
+}
+
+// A baton to go, taken: kept from everyone until every side's is in, then all of them go
+// into the log and out at once. Returns the acts, or null while it is held.
+function holdBaton(cx: Context, game: Game, x: Omit<HeldAct, "h">) {
+  const M = cx.st.match!;
+  const T = M.togo!;
+  T.held.push({ ...x, h: game.position().h });
+  cx.dirty.head = true;
+  if (T.held.length < T.sides.length) {
+    tellTogo(cx);
+    return null;
+  }
+  return commitPlayed(cx, game, []);
+}
+
+function tellTogo(cx: Context) {
+  const M = cx.st.match!;
+  sendMatch(cx, joinedConns(cx.st), {
+    t: "togo",
+    n: M.n,
+    ...togoView(M.togo!),
+    ...stamp(cx),
+  });
+}
+
+// The sides of it with nobody here and no baton in.
+const togoAway = (st: PitchState, T: Togo) =>
+  T.sides.filter(
+    (side) =>
+      !T.held.some((x) => x.a.side === side) &&
+      !st.match!.seats?.[side]?.some((id) => id && st.members.get(id)?.conn),
+  );
+
+// The count of a throw to go. It starts once every side that throws is here, stops if one
+// goes before the swings, and is not waited for longer than laneAwayMs by who is here: a
+// side nobody comes back to misses, which costs it the first turn and nothing more.
+function watchTogo(cx: Context) {
+  const { st, now } = cx;
+  const T = running(st) && st.match.served ? st.match.togo : null;
+  if (!T) return;
+  const away = togoAway(st, T);
+  const { at, since } = T;
+  if (at === null) {
+    T.since =
+      away.length && away.length < T.sides.length ? (since ?? now) : null;
+    T.without = away.length > 0;
+    if (!away.length || now >= (togoWaits(st, T) ?? Infinity))
+      T.at = Math.max(T.ready, now) + T.count;
+  } else if (now < at && away.length && !T.without) {
+    T.at = null;
+    T.since = away.length < T.sides.length ? now : null;
+  }
+  if (T.at !== at) tellTogo(cx);
+  if (T.at !== at || T.since !== since) cx.dirty.head = true;
+}
+const togoWaits = (st: PitchState, T: Togo) =>
+  T.since === null
+    ? null
+    : Math.max(T.ready, T.since) + st.opts.limits.laneAwayMs;
+// When the server next does something about it by itself, or null.
+const togoDue = (st: PitchState, T: Togo) =>
+  T.at === null ? togoWaits(st, T) : T.at + TOGO.late;
+
+// The swings are long over: whoever sent nothing let it go by.
+function missTogo(cx: Context) {
+  const M = cx.st.match!;
+  const T = M.togo!;
+  withGame(cx, "togo", (game) => {
+    for (const side of T.sides) {
+      if (T.held.some((x) => x.a.side === side)) continue;
+      const m = M.hosts.at(-1)!;
+      const a = game.miss(side, T.round, m, cx.now);
+      const id = `${SRV_ID}${M.n}-togo-${T.round}-${side}`;
+      holdBaton(cx, game, { id, m, a, srv: true });
+    }
+  });
+}
+
 // What the engine has just played, into the log and out to everyone. `by`: the person whose
-// action the last of them is, or null when all are the server's own.
+// action the last of them is, or null when all are the server's own. Batons to go that were
+// held go first, once the round is over. While it is on (all that was played is a resignation
+// that waits for its side's turn, or nothing) they stay held, and the count goes on: what
+// was played is played on the match without them, and they after it.
 function commitPlayed(
   cx: Context,
   game: Game,
-  played: Played[],
+  more: Played[],
   by: { id: string; m: string; conn: string; c?: string } | null = null,
 ) {
   const { st } = cx;
   const M = st.match!;
   M.due = game.due;
+  const T = M.togo;
+  const on = !!T && game.togo()?.round === T.round;
+  const held = (!on && T?.held) || [];
+  const played: Played[] = [...held.map(({ a }) => ({ a })), ...more];
   if (!played.length) return null;
+  if (on && T.held.length)
+    game.rewind(
+      M.snap!,
+      more.map((p) => p.a),
+    );
   const { h, snap } = game.position();
   let last: Act | null = null;
   played.forEach((p, i) => {
     const end = i === played.length - 1;
-    const own = end ? by : null;
+    const kept = held[i];
+    const own = kept ?? (end ? by : null);
     const t = stamp(cx);
     const m = own ? own.m : M.hosts.at(-1)!;
     const seq = M.seq + 1;
@@ -4094,20 +4206,29 @@ function commitPlayed(
       r.lane = p.lane;
       r.k = M.k![p.lane];
     }
-    if (r.lane === undefined || r.over) r.h = h;
+    if (r.lane === undefined || r.over) r.h = kept ? kept.h : h;
     if (own?.c) r.c = own.c;
-    if (!own) r.srv = true;
+    if (!own || kept?.srv) r.srv = true;
     M.ids.set(r.id, M.acts.length);
     M.acts.push(r);
     M.seq = seq;
     cx.acts.push({ n: M.n, ...r });
-    // in a race its sender is told what came of it as everyone is
-    const to = joinedConns(st, { except: own && !M.lanes ? own.conn : null });
+    // in a race its sender is told what came of it as everyone is, and of a baton to go
+    // that was held
+    const except = end && !kept && by && !M.lanes ? by.conn : null;
+    const to = joinedConns(st, { except });
     sendMatch(cx, to, { ...relayAct(M.n, r), ...p.told });
     last = r;
   });
   M.h = h;
   M.snap = snap;
+  if (on)
+    for (const x of T.held) {
+      game.again(x.a);
+      x.h = game.position().h;
+    }
+  else if (T)
+    M.togo = game.over ? null : togoOf(game, cx.now + game.flight + PACE.rest);
   noteWatchers(cx);
   if (game.over) {
     M.over = true;
@@ -4176,6 +4297,17 @@ function onServedAct(cx: Context, conn: string, who: Who, msg: Message) {
     const r = M.acts[known];
     return done(r, { s: r.s, ts: r.ts, dup: true });
   }
+  const holds = (more: Fields = {}) =>
+    send(cx, conn, {
+      t: "ok",
+      re: "act",
+      id: msg.id,
+      n: M!.n,
+      held: true,
+      ...more,
+    });
+  if (M && msg.n === M.n && M.togo?.held.some((x) => x.id === msg.id))
+    return holds({ dup: true });
   const refuse = (why: string, more: Fields = {}) =>
     send(cx, conn, {
       t: "refused",
@@ -4234,13 +4366,20 @@ function onServedAct(cx: Context, conn: string, who: Who, msg: Message) {
       players: st.doc.value?.match?.players,
       now,
     });
-    const by = { id: msg.id, m: from, conn, ...(msg.c ? { c: msg.c } : {}) };
+    const c = msg.c ? { c: msg.c } : {};
+    if (answer.ok && M!.togo && String(msg.a.type).startsWith("togo")) {
+      const x = { id: msg.id, m: from, a: msg.a, ...c };
+      if (!holdBaton(cx, game, x)) return { answer, r: null, held: true };
+      return { answer, r: M!.acts[M!.ids.get(msg.id)!], held: false };
+    }
+    const by = { id: msg.id, m: from, conn, ...c };
     // (whole, what came before it too: any of it may be the match's last)
     const last = commitPlayed(cx, game, answer.acts, answer.ok ? by : null);
-    return { answer, r: answer.ok ? last : null };
+    return { answer, r: answer.ok ? last : null, held: false };
   });
   if (!out) return refuse("engine");
   const { answer, r } = out;
+  if (out.held) return holds();
   if (!r)
     return refuse(answer.refused ?? "engine", {
       ...(answer.why ? { because: answer.why } : {}),
@@ -4270,6 +4409,8 @@ function servedDue(st: PitchState) {
   if (!running(st) || !st.match.served) return null;
   const due = lanesGoing(st).map((x) => x.at);
   if (typeof st.match.due === "number") due.push(st.match.due);
+  const togo = st.match.togo ? togoDue(st, st.match.togo) : null;
+  if (togo !== null) due.push(togo);
   return due.length ? Math.max(Math.min(...due), st.serveAfter) : null;
 }
 
@@ -4277,8 +4418,14 @@ function servedDue(st: PitchState) {
 function serveDue(cx: Context) {
   const { st, now } = cx;
   for (let i = 0; i < SERVE_MAX; i++) {
+    watchTogo(cx);
     const at = servedDue(st);
     if (at === null || at > now) return;
+    const T = st.match!.togo;
+    if (T && typeof T.at === "number" && now >= T.at + TOGO.late) {
+      missTogo(cx);
+      continue;
+    }
     const going = lanesGoing(st).find((x) => x.at <= now);
     withGame(cx, "serve", (game) => {
       if (!going) return commitPlayed(cx, game, game.serve(now));
@@ -4346,12 +4493,14 @@ function onLaneAct(cx: Context, conn: string, who: Who, msg: Message) {
     throw new PitchError("bad-message", "`lane` must be a lane's name.");
   const owner =
     M?.lanes && Object.hasOwn(M.lanes, lane) ? M.lanes[lane] : undefined;
-  // the host puts out a player who has been away too long (a game in lanes alone)
+  // the host puts out a player who has been away too long (a game in lanes alone; a King
+  // Race only where the server plays it, as no engine before 4.3 has it leave)
+  const inLanes = laneGame(variantOf(st), gameOf(st));
   const puts =
     typeof owner === "string" &&
     who.id === st.host &&
     who.id !== owner &&
-    Boolean(laneGame(variantOf(st), gameOf(st))) &&
+    Boolean(inLanes && (!inLanes.two || M?.served)) &&
     msg.a.type === "variant" &&
     msg.a.act === "leave";
   const why = !M
@@ -5316,6 +5465,7 @@ function headRecord(m: Match) {
     over: m.over,
     ...(m.turn ? { turn: m.turn } : {}),
     ...(m.served ? { due: m.due ?? null } : {}),
+    ...(m.togo ? { togo: m.togo } : {}),
   };
 }
 
@@ -5342,6 +5492,7 @@ function readMatch(stored: Stored): Match | null {
     seats: isObject(match.seats) ? match.seats : null,
     ...(match.removed === true ? { removed: true } : {}),
     ...(match.served === true ? { served: true, due: head.due ?? null } : {}),
+    ...(isObject(head.togo) ? { togo: head.togo } : {}),
     ...(isObject(match.lanes)
       ? { lanes: match.lanes, k: laneCounts(match.lanes, acts) }
       : {}),

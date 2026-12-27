@@ -49,11 +49,11 @@
 --             a game that chooses nothing keeps the snapshot it always had. Each option is a
 --             feature a client announces, so a game that uses one starts only among clients
 --             that have it (pitch/lobby startCheck). A game of `games` may have its own
---   pitch     (4.1.4) a race whose shared pitch has a place for more than two: { lanes, choices? }.
+--   pitch     (4.1.4) a race whose shared pitch has a place for more than two: { lanes, fill?, choices? }.
 --             People are seated `seats` a side in the lobby and race in lanes A, B, C, ..., and
---             computers fill the rest to `lanes` (pitch/lobby). `choices`, of the same form as
+--             computers fill the rest to `fill` (4.3.0; absent, `lanes`), so there are `fill` to `lanes` of them (pitch/lobby). `choices`, of the same form as
 --             above, are the pitch's own (the computers' `level`): the document keeps them, and
---             no match does. `modes` reports it as `pitch` { seats, lanes, options }
+--             no match does. `modes` reports it as `pitch` { seats, lanes, fill, options }
 --   words     a set of every fixed string the mode writes into the saved game (its state's
 --             values, a `how`, a ruling m.text): session/namecheck allows these and no others
 --   Game      a table of rules.Game methods the mode overrides (it inherits the rest)
@@ -172,6 +172,10 @@ local function fill(def, what, over)
 	if shared then
 		if def.play ~= "race" or math.tointeger(shared.lanes) == nil or shared.lanes < 3 or shared.lanes > 2 * def.seats then
 			fail(what .. "'s pitch is a race's, with lanes for its seats")
+		end
+		shared.fill = shared.fill or shared.lanes
+		if math.tointeger(shared.fill) == nil or shared.fill < 2 or shared.fill > shared.lanes then
+			fail(what .. "'s pitch fills two lanes or more, and no more than it has")
 		end
 		if shared.choices then checkChoices(shared.choices, what .. "'s pitch") end
 	end
@@ -338,7 +342,7 @@ function modes.offered()
 				own[j] = { id = e.id, name = e.name, play = x.play, seats = x.seats, rules = x.rules,
 					version = modes.version(x),
 					options = choicesOf(x.choices),
-					pitch = x.pitch and { seats = x.seats, lanes = x.pitch.lanes, options = choicesOf(x.pitch.choices) } or nil }
+					pitch = x.pitch and { seats = x.seats, lanes = x.pitch.lanes, fill = x.pitch.fill, options = choicesOf(x.pitch.choices) } or nil }
 			end
 		end
 		out[i] = { id = id, name = d.name, rev = d.rev, version = modes.version(modes.get(id)), preview = d.preview, play = modes.get(id).play,

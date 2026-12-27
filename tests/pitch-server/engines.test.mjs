@@ -8,7 +8,7 @@ import { sharedGames } from "../../backend/pitch-server/engines.ts";
 function pool(max = 2) {
   const made = [];
   const games = sharedGames(
-    "4.2.0",
+    "4.3.0",
     () => {
       const lua = {
         total: 1,
@@ -37,18 +37,18 @@ test("the Worker's engine is the pinned one", () => {
 
 test("a match's minor alone says whether it is carried", () => {
   const { games, made } = pool();
-  assert.equal(games.carries("4.2.7"), true);
-  for (const v of ["4.1.8", "4.3.0", "3.2.0"])
+  assert.equal(games.carries("4.3.7"), true);
+  for (const v of ["4.1.8", "4.2.0", "3.2.0"])
     assert.equal(games.carries(v), false);
   assert.equal(made.length, 0, "no engine starts until a match asks");
 });
 
 test("a third pitch is given the engine used longest ago; its owner is told", () => {
   const { games, made } = pool();
-  const a = games.open("4.2.0");
-  const b = games.open("4.2.0");
+  const a = games.open("4.3.0");
+  const b = games.open("4.3.0");
   a.call("need");
-  const c = games.open("4.2.0");
+  const c = games.open("4.3.0");
   assert.equal(made.length, 2);
   assert.deepEqual([a.lost, b.lost, c.lost], [false, true, false]);
   assert.throws(() => b.call("need"), /another pitch/);
@@ -58,16 +58,16 @@ test("a third pitch is given the engine used longest ago; its owner is told", ()
 
 test("an engine given back is used again, one that failed or grew too big is not", () => {
   const { games, made } = pool();
-  games.open("4.2.0").close();
-  const a = games.open("4.2.0");
+  games.open("4.3.0").close();
+  const a = games.open("4.3.0");
   assert.equal(made.length, 1);
   assert.throws(() => a.call("bad"), /bad: no/);
   assert.equal(a.lost, true);
   assert.equal(made[0].closed, true);
-  const b = games.open("4.2.0");
+  const b = games.open("4.3.0");
   assert.equal(b.call("need").n, 1);
   made[1].total = 41 * 1024 * 1024;
   b.close();
-  assert.equal(games.open("4.2.0").call("need").n, 2);
+  assert.equal(games.open("4.3.0").call("need").n, 2);
   assert.equal(made[1].closed, true);
 });

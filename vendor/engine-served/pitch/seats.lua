@@ -8,7 +8,7 @@
 --   host:      memberId                          the pitch's host now
 --   connected: [memberId, ...]                   the members connected now (a Set in JS)
 -- }
--- (4.1.4) A race of more than two lanes (Kubb 99) has its players by lane, A to H, one each.
+-- (4.1.4) A race of more than two lanes (Kubb 99) has its players by lane, A to L, one each.
 -- There everybody acts for their own lane alone, away or not: no one stands in for a person,
 -- the host neither, who throws only for the computers.
 --
@@ -34,7 +34,7 @@ local truthy, same, get, includes = js.truthy, js.same, js.get, js.includes
 local seats = {}
 
 -- The keys the match's players are under, and whether they are a race's lanes past two.
-local LANES = { "C", "D", "E", "F", "G", "H" }
+local LANES = { "C", "D", "E", "F", "G", "H", "I", "J", "K", "L" }
 local function sidesOf(ctx)
 	local out, players = { "A", "B" }, get(ctx, "players")
 	for _, L in ipairs(LANES) do

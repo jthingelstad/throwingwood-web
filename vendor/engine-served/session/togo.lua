@@ -200,7 +200,12 @@ local function install(session, Session, shared)
 		local tg = self.togo
 		local lasts, e, res = {}, {}, {}
 		local view = session.viewSide or self:togoSide()
+		local missed = { A = tg.acts.A.missed, B = tg.acts.B.missed }
 		for _, side in ipairs { "A", "B" } do
+			if missed[side] then
+				e[side], res[side] = { missed = true }, { missed = true, toppled = false }
+				goto next
+			end
 			local ts, rec, gap, toppled, b = self:togoFire(tg.acts[side])
 			lasts[side] = ts.last
 			e[side] = { gap = gap, toppled = toppled }
@@ -214,6 +219,7 @@ local function install(session, Session, shared)
 				r.restX, r.restY = F(x), F(y)
 			end
 			res[side] = r
+			::next::
 		end
 		local v = togo.decide(e)
 		local rounds = tg.round
@@ -221,6 +227,20 @@ local function install(session, Session, shared)
 		local kingFrom = (e.A.toppled and "A") or (e.B.toppled and "B") or v.first or "A"
 		local result = { togo = true, A = res.A, B = res.B, first = v.first, how = v.how, why = v.why, round = rounds }
 		result.text = togo.text(e, v, rounds)
+		-- (4.3.0) neither swung: nothing to show
+		if missed.A and missed.B then
+			self.togoLast = result
+			-- the match does not wait for ever on two people who do nothing: A goes first
+			if rounds >= togo.tune.misses then
+				result.first, result.how, result.why = "A", "missed", nil
+				self:togoDecided("A", result.text)
+				return nil
+			end
+			self.togo = { round = rounds + 1, acts = {} }
+			self:togoBegin()
+			return nil
+		end
+		if missed[kingFrom] then kingFrom = kingFrom == "A" and "B" or "A" end
 		local rec = throw.togoRecording(lasts, view, kingFrom, result)
 		-- the camera it is shown through: at the viewer's end, the king and both batons in it
 		-- (1.4.1: from a person's eyes on the viewer's baseline, a point 2 m out stands for
@@ -297,6 +317,13 @@ local function install(session, Session, shared)
 		keep.at = stamp
 		tg.acts[side] = json.decode(json.encode(keep))
 		if stamp then self.finish = stamp end
+		return self:togoTaken(side)
+	end
+
+	-- `side`'s baton (or its miss) is in: the round is thrown once every person's is.
+	function Session:togoTaken(side)
+		local tg = self.togo
+		if self.togoHeld and self.togoHeld.side == side then self.togoHeld = nil end
 		if self.togoReveals then self.togoReveals[side] = nil end
 		if #self:togoPending() > 0 then
 			-- a new baton only when this client's changes (the side it threw is in): the other
@@ -309,6 +336,22 @@ local function install(session, Session, shared)
 		end
 		local rec = self:togoResolve()
 		return { ok = true, recording = rec, need = self:need() }
+	end
+
+	-- (4.3.0) { type = "togoMiss", side, round }: in a throw to go together, `side`'s thrower let the
+	-- swing go by. Its people say so, or the server for them. Returns as applyTogo.
+	function Session:applyTogoMiss(a)
+		local tg = self.togo
+		local function no(why) return { ok = false, why = why, need = self:need() } end
+		if self.kind ~= "match" or self.phase ~= "togo" or not tg then return no("no throw to go") end
+		if not self.opts.togoTogether then return no("not a throw to go together") end
+		if type(a) ~= "table" or I(a.round) ~= tg.round then return no("not this round") end
+		local side = a.side
+		if side ~= "A" and side ~= "B" then return no("no such side") end
+		if tg.acts[side] then return no("thrown") end
+		if self:togoCpu(side) then return no("the computer's") end
+		tg.acts[side] = { type = "togo", side = side, round = tg.round, missed = true }
+		return self:togoTaken(side)
 	end
 
 	-- ---------- the blind throw to go (1.5.0; docs/SESSION.md "The blind throw to go") ----------
@@ -496,6 +539,7 @@ local function install(session, Session, shared)
 		end
 		return {
 			blind = blind, reveal = reveal,
+			together = self.opts.togoTogether and { count = togo.tune.count, held = self.togoHeld and self.togoHeld.side or nil } or nil,
 			kind = "togo", round = tg.round, owe = self:togoOwed(), side = self.togoAt, setup = ps,
 			thrown = { A = tg.acts.A ~= nil, B = tg.acts.B ~= nil },
 			throwers = thrower,

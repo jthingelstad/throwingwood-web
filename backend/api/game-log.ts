@@ -66,7 +66,7 @@ export function seatsOfMatch(
 
 // The seats of a match whose players each have a lane of their own, { A: [seat], ..., H: [seat] },
 // or null for any other: its mode's own options list them in lane order.
-const LANES = "ABCDEFGH";
+const LANES = "ABCDEFGHIJKL";
 export function seatsByLane(
   meta: any,
   accounts: Sides<any> | null,

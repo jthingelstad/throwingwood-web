@@ -235,7 +235,7 @@ byte for byte, never edited by hand. The supported set is written in that one fi
 
 `vendor/engine-served/` (`served` in `vendor/engine.json`) is the engine the pitch server plays
 matches with ([SERVER-GAMES.md](SERVER-GAMES.md)). No page is built with it.
-`node tools/vendor.mjs sync --served --tag v4.2.0` moves it; then change `SERVES` in
+`node tools/vendor.mjs sync --served --tag v4.3.0` moves it; then change `SERVES` in
 `backend/pitch-server/src/engine.ts` and raise the server's VERSION. A match is served only on
 this engine's major.minor, so it moves to a new minor before any app does.
 

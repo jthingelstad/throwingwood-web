@@ -109,14 +109,23 @@ const answer = (h, conn, msg) => {
 };
 
 test("which games are played in lanes, and who plays them", () => {
-  assert.deepEqual(laneGame("speed", "many"), { most: 8, seats: 4 });
-  assert.equal(laneGame("speed", "kingrace"), null);
+  assert.deepEqual(laneGame("speed", "many"), { most: 12, seats: 6 });
+  assert.deepEqual(laneGame("speed", "kingrace"), {
+    most: 12,
+    seats: 6,
+    two: true,
+  });
   assert.equal(laneGame("power", "many"), null);
   assert.equal(modeGame("speed"), "kingrace");
   assert.equal(modeGame("baseball"), null);
   assert.equal(playsLanes(FEATURES, "speed", "many"), true);
   assert.equal(playsLanes(["variant:speed:2"], "speed", "many"), false);
-  assert.deepEqual(sidesIn({ D: [], A: [], Z: [], x: [] }), ["A", "B", "D"]);
+  assert.equal(
+    playsLanes(["variant:speed:2:many:pitch:12"], "speed", "many"),
+    true,
+  );
+  assert.equal(playsLanes(undefined, "speed", "kingrace"), true);
+  assert.deepEqual(sidesIn({ L: [], A: [], M: [], x: [] }), ["A", "B", "L"]);
 });
 
 test("one person starts it against seven computers, at each level", () => {
@@ -264,7 +273,7 @@ test("one who left the pitch is out after as long; the host's own lane goes to t
   assert.equal(answer(h, "bert", leave("A", 1)).t, "ok");
 });
 
-test("in a King Race nobody puts a racer out", () => {
+test("in a King Race the pitch only relays nobody puts a racer out", () => {
   const h = pitch(null);
   for (const n of ["anna", "bert"]) enter(h, n);
   h.send(

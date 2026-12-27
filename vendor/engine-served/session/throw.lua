@@ -2179,16 +2179,18 @@ function throw.reportItems(rec, source)
 		items[#items + 1] = { id = it.id, kind = it.kind, team = it.team, x = x, y = y, z = z,
 			qw = qw, qx = qx, qy = qy, qz = qz, toppled = b.toppled }
 	end
-	local own = source
+	local own, turn = source, false
 	if rec.kind == "togo" then
+		-- (4.3.0) who let the swing go by has no throw: the other's, turned
 		own = source.lasts[source.side]
+		if not own then own, turn = source.lasts[source.side == "A" and "B" or "A"], true end
 		for _, it in ipairs(rec.bodies) do
 			add(it, source.lasts[it.by], it.by ~= source.side)
 			seen[it.id] = true
 		end
 	end
 	for _, it in ipairs(rec.items) do
-		if not seen[it.id] then add(it, own, false) end
+		if not seen[it.id] then add(it, own, turn) end
 	end
 	return items
 end

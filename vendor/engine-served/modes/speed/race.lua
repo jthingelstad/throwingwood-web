@@ -29,7 +29,7 @@ local json, autothrow = tw.web.json, tw.autothrow
 local floor, max, min, tointeger = math.floor, math.max, math.min, math.tointeger
 
 local race = {}
-race.LETTERS = { "A", "B", "C", "D", "E", "F", "G", "H" }
+race.LETTERS = { "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L" }
 race.MAX_LANES = #race.LETTERS
 race.PACE_PURPOSE = 7 -- mix(seed, 7, lane * 4096 + throws): the computer's time to aim and swing
 race.LANE_PURPOSE = 8 -- mix(seed, 8, lane): a lane's own seed
@@ -1275,7 +1275,7 @@ function Race:snapshotTable()
 end
 
 -- (4.0.12) A computer's lane changes only by its own action, so its text is kept between them: a
--- hash after one lane's throw writes that lane, not all eight.
+-- hash after one lane's throw writes that lane, not all of them.
 function Race:snapshot()
 	local lanes = {}
 	self._text = self._text or {}

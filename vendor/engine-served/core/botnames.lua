@@ -18,10 +18,10 @@ local botnames = {}
 botnames.LEVELS = { "beginner", "club", "pro" }
 botnames.WORDS = { beginner = "Beginner", club = "Club", pro = "Pro" }
 botnames.WORD = "Bot"
--- The highest number: a race's most computers (4.0.8: eight lanes, one a person's, so 7;
+-- The highest number: a race's most computers (4.3.0: twelve lanes, one a person's, so 11;
 -- modes/speed/race MAX_LANES - 1, which tests hold equal), more than a side's most players
 -- (pitch/lobby TEAM_MAX, 6). The first bot of a level has no number; the second is 2.
-botnames.MAX = 7
+botnames.MAX = 11
 
 local LEVEL_OF = {}
 for level, word in pairs(botnames.WORDS) do LEVEL_OF[word] = level end
@@ -46,9 +46,9 @@ function botnames.parse(text)
 	local level = word and LEVEL_OF[word]
 	if not level then return nil end
 	if rest == "" then return level, 1 end
-	local d = rest:match("^ ([2-9])$")
+	local d = rest:match("^ ([1-9]%d?)$")
 	local n = d and tonumber(d)
-	if not n or n > botnames.MAX then return nil end
+	if not n or n < 2 or n > botnames.MAX then return nil end
 	return level, n
 end
 

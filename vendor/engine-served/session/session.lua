@@ -375,7 +375,7 @@ local function modeOptions(o)
 	local first = def.scenes[1]
 	if first then checkScene(o.scene, def.id) end
 	c.scene, c.surface, c.set = scenes.resolve(first and (o.scene or first.id) or scenes.DEFAULT, surfaceOf(o.surface), o.set)
-	if def.togo then c.togo = true else c.togo, c.togoBlind = nil, nil end
+	if def.togo then c.togo = true else c.togo, c.togoBlind, c.togoTogether = nil, nil, nil end
 	-- (4.1.4: a race of lanes lists its players itself; `seats` is its pitch's)
 	local seats = def.pitch and 1 or def.seats
 	for _, side in ipairs { "A", "B" } do
@@ -557,6 +557,8 @@ local function matchOptions(o)
 	-- commits to its baton, then reveals it. Kept only with the throw to go on and asked
 	-- for (a shared pitch's host asks), so every other match has the start it always had
 	if out.togo and o.togoBlind == true then out.togoBlind = true end
+	-- (4.3.0) both sides swing at once, after a count (docs/SESSION.md "The throw to go together")
+	if out.togo and o.togoTogether == true then out.togoTogether, out.togoBlind = true, nil end
 	return out
 end
 -- (session/namecheck reads a replay's setup through it, on a copy: matchOptions fills in
@@ -1820,7 +1822,13 @@ function Session:frame(inp)
 		if at then action.at = at end
 		-- the actor runs the action exactly as every other browser will: through JSON
 		action = json.decode(json.encode(action))
-		if togoPhase and self.opts.togoBlind then
+		if togoPhase and self.opts.togoTogether then
+			-- (4.3.0) the action is the client's to send, or with nobody to send it to, to apply: it
+			-- counts once it comes back, so no side sees the other's early
+			self.togoHeld = action
+			out.action = action
+			self:togoPrepare()
+		elseif togoPhase and self.opts.togoBlind then
 			-- (1.5.0) a blind throw to go: the baton is held, not sent; togoSeal { salt }
 			-- makes its commitment (the action to send) and its reveal
 			self.togoHeld = action
@@ -1964,6 +1972,7 @@ end
 
 function Session:applyOther(a, t)
 	if t == "togo" then return self:applyTogo(a) end
+	if t == "togoMiss" then return self:applyTogoMiss(a) end
 	if t == "togoCommit" then return self:applyTogoCommit(a) end
 	if t == "togoReveal" then return self:applyTogoReveal(a) end
 	if t == "togoRetract" then return self:applyTogoRetract(a) end

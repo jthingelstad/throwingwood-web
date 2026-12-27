@@ -67,6 +67,8 @@ function R.setAccess(a) return lobby.setAccess(a.doc, a.open) end
 -- the pitch's own fields (since 3.0)
 function R.pitchOf(a) return lobby.pitchOf(a.doc) end
 function R.setPitch(a) return lobby.setPitch(a.doc, a.pitch) end
+-- what is played next on it (since 4.3)
+function R.setGame(a) return lobby.setGame(a.doc, a.game) end
 function R.openListing(a) return lobby.openListing(a.doc, a.members, a.over) end
 function R.pruneTeams(a) return lobby.pruneTeams(a.doc, a.present) end
 function R.lineup(a) return lobby.lineup(a.doc, a.members, a.engine, a.botNames) end

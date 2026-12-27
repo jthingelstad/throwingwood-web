@@ -1,6 +1,6 @@
 // An action as it is relayed: never the snapshot.
 
-import type { Frame, Act, PitchState } from "./types.ts";
+import type { Frame, Act, PitchState, Togo } from "./types.ts";
 export const relayAct = (n: number, r: Act) => {
   const f: Frame = {
     t: "act",
@@ -22,6 +22,13 @@ export const relayAct = (n: number, r: Act) => {
   return f;
 };
 
+// What a client is told of a throw to go both sides swing at once.
+export const togoView = (T: Togo) => ({
+  round: T.round,
+  at: T.at,
+  held: T.held.map((x) => String(x.a.side)),
+});
+
 // The match as a joining or resuming client needs it. With the client's own `n` and
 // `seq`, and that match still in play here, close enough behind: the actions it missed
 // (`full: false`). Otherwise the whole state (`full: true`): the start info, the hash
@@ -40,6 +47,7 @@ export function matchView(
     h: M.h,
     over: M.over,
     ...(M.served ? { served: true } : {}),
+    ...(M.togo ? { togo: togoView(M.togo) } : {}),
     // a race of lanes: whose each is, and how many actions each has
     ...(M.lanes ? { lanes: M.lanes, k: { ...M.k } } : {}),
   };

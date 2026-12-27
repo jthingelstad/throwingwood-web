@@ -180,6 +180,27 @@ export type Match = {
   // played by the server (game.ts), and when it next has something to do by itself
   served?: boolean;
   due?: number | null;
+  // a throw to go both sides swing at once, while it is on (core.ts "watchTogo")
+  togo?: Togo | null;
+};
+// A baton to go the server has taken and told nobody of: `h` is the hash after it.
+export type HeldAct = {
+  id: string;
+  m: string;
+  a: GameAction;
+  h: Hash;
+  c?: string;
+  srv?: boolean;
+};
+export type Togo = {
+  round: number;
+  sides: string[]; // whose people throw in it
+  count: number; // ms
+  ready: number; // the count starts no sooner
+  at: number | null; // both swings start; null while someone is awaited
+  since: number | null; // awaited from
+  without: boolean; // counted for a side nobody came back to
+  held: HeldAct[];
 };
 
 export type Pin = { salt: string; hash: string };
