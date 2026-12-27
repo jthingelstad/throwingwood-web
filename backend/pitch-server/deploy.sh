@@ -71,6 +71,8 @@ take() {
     eval "$1=\$value"
     value=
   fi
+  # $1 is the variable's name
+  # shellcheck disable=SC2163
   export "$1"
 }
 

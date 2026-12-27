@@ -36,6 +36,9 @@ single part runs every file: see "CI" below.
   in a callback); the void-return half of `no-misused-promises` (an async event handler is
   how this code listens); `unbound-method` (our stores and services are closures); and
   the rules that prefer one spelling over another.
+- **The script linters** (`npm run lint:scripts`, in CI's `static`): ruff over the Python and
+  shellcheck over the shell, for mistakes and nothing about style. Both are pinned in
+  `tools/lint-scripts.sh` and fetched by `pipx`; the Python rules are `ruff.toml`.
 - **The golden corpus** (`tests/engine/golden.test.mjs`) plays only when something it
   depends on changed (`GOLDEN_INPUTS` in `tools/golden-due.mjs`: `vendor/`, `src/engine/`,
   the Lua bundle, wasmoon, `.nvmrc`); in doubt it plays. Force it with `npm run golden` or

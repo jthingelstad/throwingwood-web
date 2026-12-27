@@ -1,0 +1,7 @@
+# Python mistakes: names that do not exist, code nothing uses, traps of the language.
+# Nothing about layout or style. Run by tools/lint-scripts.sh.
+target-version = "py311"
+
+[lint]
+select = ["F", "E9", "B", "PLE"]
+ignore = ["B905"]  # zip() without strict=: a choice here, not a mistake
