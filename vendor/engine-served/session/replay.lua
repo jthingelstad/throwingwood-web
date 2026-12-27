@@ -289,7 +289,7 @@ end
 -- "The full match"), built by the pitch's own reducers: the teams joined, the options set, START
 -- with the first snapshot, then (in step) every action committed with the snapshot and
 -- hash after it, over on the one that ends the match. new's `document` = true or { ids =
--- { A = { ... }, B = { ... } }, host } (a race of lanes: A to H): the members' ids in throwing order (default each
+-- { A = { ... }, B = { ... } }, host } (a race of lanes: A to L): the members' ids in throwing order (default each
 -- player's key, else the side and number, "A1") and the host (default the first person).
 function startDoc(r, o)
 	o = type(o) == "table" and o or {}

@@ -29,10 +29,15 @@ const RECORD = {
 const FEATURES = {
   baseball: ["variant:baseball:1"],
   power: ["variant:power:1"],
-  speed: ["variant:speed:2", "variant:speed:2:many:pitch"],
+  speed: [
+    "variant:speed:2",
+    "variant:speed:2:many:pitch",
+    "variant:speed:2:many:pitch:12",
+    "variant:speed:2:kingrace:pitch:12",
+  ],
 };
 const KEY = "test-card-key-not-a-secret";
-const LANES = "ABCDEFGH";
+const LANES = "ABCDEFGHIJKL";
 const engines = [];
 after(() => engines.forEach((e) => e.close()));
 const engine = () => {
@@ -87,7 +92,7 @@ const bot = (n) => ({
 });
 
 // `people` on a pitch, the host first, and their match started. In a game of turns the
-// first is side A and the second B; a side with nobody is the computer's.
+// first is side A, the second B, the third A again; a side with nobody is the computer's.
 function begin({
   variant,
   game,
@@ -102,9 +107,11 @@ function begin({
   const seats = lanes ? [...LANES].slice(0, lanes) : ["A", "B"];
   const player = (n) =>
     n ? { name: n, key: id(n) } : { name: "Club Bot", level: "club" };
+  const side = (i) =>
+    people[i] && !lanes ? people.filter((_, k) => k % 2 === i) : [people[i]];
   const team = (i) => ({
-    name: people[i] ?? "Club Bot",
-    players: [player(people[i])],
+    name: people.length > 2 ? `Team ${i + 1}` : (people[i] ?? "Club Bot"),
+    players: side(i).map(player),
   });
   const made = {
     mode: "match",
@@ -132,11 +139,13 @@ function begin({
   const players = Object.fromEntries(
     seats.map((s, i) => [
       s,
-      [
-        people[i]
-          ? { id: id(people[i]) }
-          : { id: `cpu:${i}`, ...bot(i + 1 - people.length) },
-      ],
+      people[i] && !lanes
+        ? side(i).map((n) => ({ id: id(n) }))
+        : [
+            people[i]
+              ? { id: id(people[i]) }
+              : { id: `cpu:${i}`, ...bot(i + 1 - people.length) },
+          ],
     ]),
   );
   h.send(
@@ -197,6 +206,7 @@ class Phone {
           },
     );
     this.hand = null;
+    this.togo = m.togo ?? null;
   }
   collect(now) {
     for (const f of this.h.take(this.name))
@@ -210,7 +220,20 @@ class Phone {
     this.waits = msg.id;
   }
   hear(f) {
+    if (f.t === "togo") {
+      assert.equal("a" in f, false);
+      this.togo = f;
+      return;
+    }
+    if (f.t === "ok" && f.held) {
+      assert.equal(f.seq, undefined);
+      this.waits = null;
+      this.held = true;
+      return;
+    }
     if (f.t === "act") {
+      if (this.waits === f.id) this.waits = null;
+      this.held = false;
       assert.equal(f.seq, this.seq + 1, `${this.name} missed an action`);
       this.seq = f.seq;
       this.over ||= f.over;
@@ -265,6 +288,12 @@ class Phone {
       return this.say(now, a);
     }
     if (need.cpu || need.side !== this.side || now < this.next) return;
+    if (!this.mine(need)) return;
+    if (need.together) {
+      // the swing starts by itself, once a round
+      if (this.held || this.asleep || !this.togo?.at) return;
+      if (this.togo.round !== need.round || now < this.togo.at + 1500) return;
+    }
     this.next = now + 1500;
     if (now > this.quits)
       return this.make(now, { type: "resign", side: this.side, now: true });
@@ -298,6 +327,13 @@ class Phone {
       return this.say(now, sealed.action);
     }
     assert.fail(`${this.name} could not throw (${need.kind})`);
+  }
+  // on a team the one whose throw it is throws, and its first player does the rest
+  mine(need) {
+    const team = this.h.state.match.meta.players[this.side];
+    if (team.length < 2) return true;
+    const who = need.setup?.thrower?.key ?? team[0].id;
+    return who === this.me;
   }
   make(now, a) {
     const r = this.e.call("apply", a);
@@ -435,6 +471,24 @@ test("King race: a person and the server's computer", () => {
   play({ ...g, phones });
   ends(g.h, phones);
 });
+
+// (whole races of twelve take minutes of engines here: 2026-12-27 both ran to their end)
+for (const game of ["many", "kingrace"])
+  test(`${game}: twelve people on one pitch all throw at once`, () => {
+    const people = Array.from({ length: 12 }, (_, i) => `pal${i}`);
+    const g = begin({ variant: "speed", game, people, lanes: 12 });
+    assert.equal(g.start?.served, true, JSON.stringify(g.got));
+    const phones = people.map(
+      (n, i) => new Phone(g.h, n, { late: 40 + 30 * i }),
+    );
+    play({ ...g, phones, ms: 100, stop: (t) => t > 15_000 });
+    const { acts } = g.h.state.match;
+    const threw = new Set(
+      acts.filter((r) => r.a.type === "throw").map((r) => r.m),
+    );
+    assert.equal(threw.size, 12);
+    assert.equal(g.h.state.match.over, false);
+  });
 
 // ---------- what is refused ----------
 const answer = (h, conn, msg) => {
@@ -704,4 +758,179 @@ test("the opening throw, sealed: both at once, each on a slow phone", () => {
     "togoReveal",
     "togoReveal",
   ]);
+});
+
+// ---------- the throw to go, both sides at once ----------
+const TOGETHER = { first: undefined, togo: true, togoTogether: true };
+const kinds = (h) =>
+  h.state.match.acts.map((r) => `${r.a.type}${r.srv ? " srv" : ""}`);
+const run = (h, ms) => {
+  for (const to = h.now + ms; h.now < to;) {
+    h.now += 100;
+    if (h.alarm !== null && h.alarm <= h.now) h.tick();
+  }
+};
+
+// (Power opens with no throw to go, and a race with its own count)
+for (const variant of [undefined, "baseball"])
+  test(`${variant ?? "Kubb"}: the throw to go, one count for both, to the end`, () => {
+    const g = begin({
+      variant,
+      people: ["anna", "bert"],
+      opts: { ...TOGETHER, maxTurns: variant ? undefined : 2 },
+    });
+    assert.equal(g.start?.served, true, JSON.stringify(g.got));
+    const phones = ["anna", "bert"].map(
+      (n, i) => new Phone(g.h, n, { late: 60 + 400 * i }),
+    );
+    if (variant) phones[0].quits = g.h.now + 60_000;
+    play({ ...g, phones, ms: 100 });
+    ends(g.h, phones);
+    assert.deepEqual(kinds(g.h).slice(0, 2), ["togo", "togo"]);
+  });
+
+test("the throw to go: nobody sees the first baton before the second, through a sleep", () => {
+  const { h } = begin({ people: ["anna", "bert"], opts: TOGETHER });
+  const M = h.state.match;
+  const [anna, bert] = ["anna", "bert"].map((n) => new Phone(h, n));
+  const go = h.box("bert").findLast((f) => f.t === "togo");
+  assert.deepEqual([go.round, go.at, go.held], [1, h.now + 5000, []]);
+  for (const p of [anna, bert]) p.open({ ...M, togo: go });
+  h.now = go.at + 1600;
+  const snap = M.snap;
+  anna.turn(h.now);
+  const first = anna.up.shift().msg;
+  h.take("bert");
+  assert.equal(answer(h, "anna", first).held, true);
+  assert.equal(answer(h, "anna", first).dup, true, "sent again");
+  assert.equal(h.state.match.seq, 0);
+  assert.equal(h.state.match.snap, snap);
+  const told = JSON.stringify(h.take("bert"));
+  assert.ok(told.includes('"held":["A"]') && !told.includes("launch"), told);
+  h.send("bert", { t: "resync" });
+  assert.ok(!JSON.stringify(h.take("bert")).includes("launch"));
+  // a throw of the other side's that is refused shows nothing of it, and moves nothing
+  const { at } = h.state.match.togo;
+  const wrong = { type: "togoMiss", side: "B", round: 2 };
+  h.send("bert", { t: "act", id: "wrong-1", n: M.n, seq: 1, a: wrong });
+  const no = h.take("bert");
+  assert.equal(no.at(-1).t, "refused", JSON.stringify(no));
+  assert.ok(!JSON.stringify(no).includes("launch"));
+  assert.ok(!h.take("anna").some((f) => f.t === "act"));
+  assert.deepEqual(
+    [h.state.match.seq, h.state.match.togo.at, h.state.match.togo.held.length],
+    [0, at, 1],
+  );
+  // the pitch sleeps with the baton in its hand
+  h.wake();
+  const other = bert.turn(h.now) ?? bert.up.shift().msg;
+  h.take("anna");
+  h.take("bert");
+  h.send("bert", other);
+  assert.deepEqual(kinds(h), ["togo", "togo"]);
+  for (const p of [anna, bert]) {
+    p.waits = null;
+    const acts = h.take(p.name).filter((f) => f.t === "act");
+    assert.deepEqual(
+      acts.map((f) => f.seq),
+      [1, 2],
+      "its own comes back to each",
+    );
+    p.open({ ...h.state.match, snap });
+    p.seq = 0;
+    for (const f of acts) p.hear(f);
+  }
+});
+
+test("the throw to go: a resignation that waits for its turn shows nobody the baton in hand", () => {
+  const { h } = begin({ people: ["anna", "bert"], opts: TOGETHER });
+  const M = () => h.state.match;
+  const send = (name, id, a) => {
+    h.send(name, { t: "act", id, n: M().n, seq: M().seq + 1, a });
+    return h.take(name).at(-1);
+  };
+  h.now = M().togo.at + 1000;
+  const { at } = M().togo;
+  const miss = (side) => ({ type: "togoMiss", side, round: 1 });
+  assert.equal(send("anna", "anna-miss-1", miss("A")).held, true);
+  h.take("bert");
+  const ok = send("anna", "anna-resign", { type: "resign", side: "A" });
+  assert.deepEqual([ok.t, ok.seq, ok.h], ["ok", 1, M().h]);
+  assert.deepEqual(kinds(h), ["resign"]);
+  assert.ok(!JSON.stringify(h.take("bert")).includes("togoMiss"));
+  assert.deepEqual([M().togo.at, M().togo.held.length], [at, 1]);
+  // through a sleep, and then both, after it
+  h.wake();
+  send("bert", "bert-miss-1", miss("B"));
+  assert.deepEqual(kinds(h), ["resign", "togoMiss", "togoMiss"]);
+  const e = appEngine();
+  e.call("restore", { snap: M().snap });
+  assert.equal(e.call("hash").hash, M().h);
+  e.close();
+  assert.equal(M().togo.round, 2);
+});
+
+test("the throw to go: a silent side misses, two silent ones end it at the third round", () => {
+  const one = begin({ people: ["anna", "bert"], opts: TOGETHER });
+  const phones = ["anna", "bert"].map((n) => new Phone(one.h, n));
+  phones[1].asleep = true;
+  play({
+    ...one,
+    phones,
+    ms: 100,
+    stop: () => one.h.state.match.seq >= 2,
+  });
+  assert.deepEqual(kinds(one.h), ["togo", "togoMiss srv"]);
+  assert.equal(
+    JSON.parse(one.h.state.match.snap).save.game.attacker,
+    "A",
+    "who threw goes first",
+  );
+
+  const { h } = begin({ people: ["anna", "bert"], opts: TOGETHER });
+  run(h, 60_000);
+  assert.deepEqual(kinds(h), Array(6).fill("togoMiss srv"));
+  assert.equal(h.state.match.togo, null);
+  assert.deepEqual(failures(h), []);
+});
+
+test("the throw to go: the count waits for a side that is away, and not for ever", () => {
+  const { h } = begin({ people: ["anna", "bert"], opts: TOGETHER });
+  h.now += 3000;
+  h.close("bert");
+  assert.equal(h.state.match.togo.at, null, "stopped before the swings");
+  run(h, 10_000);
+  assert.equal(h.state.match.togo.at, null);
+  enter(h, "bert");
+  assert.equal(h.state.match.togo.at, h.now + 3000);
+  h.close("bert");
+  run(h, 34_000);
+  assert.ok(h.state.match.togo.at, "30 s is long enough");
+  run(h, 12_000);
+  assert.deepEqual(kinds(h).slice(0, 2), ["togoMiss srv", "togoMiss srv"]);
+  // with nobody here nothing is counted
+  h.close("anna");
+  const { seq } = h.state.match;
+  run(h, 120_000);
+  assert.equal(h.state.match.seq, seq);
+});
+
+test("Power Kubb: teams of two and of six, every throw its own player's", () => {
+  for (const n of [4, 12]) {
+    const people = Array.from({ length: n }, (_, i) => `pal${i}`);
+    const g = begin({ variant: "power", people });
+    assert.equal(g.start?.served, true, JSON.stringify(g.got));
+    const phones = people.map((name) => new Phone(g.h, name));
+    phones[0].quits = g.h.now + 300_000;
+    play({ ...g, phones, ms: 100 });
+    ends(g.h, phones);
+    const threw = new Set(
+      g.h.state.match.acts.filter((r) => r.a.type === "throw").map((r) => r.m),
+    );
+    // the match was won before two of side B had a turn: all of A threw, in turn
+    assert.equal(g.h.state.match.over, true);
+    for (let i = 0; i < n; i += 2)
+      assert.ok(threw.has(phones[i].id ?? `pal${i}-member-id`), `pal${i}`);
+    assert.ok(threw.size >= Math.min(n, 10), `${threw.size}`);
+  }
 });

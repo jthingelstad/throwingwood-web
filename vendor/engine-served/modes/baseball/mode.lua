@@ -8,7 +8,7 @@ import "modes/baseball/rules"
 local baseball, debris, frame, pitch = tw.baseball, tw.debris, tw.frame, tw.pitch
 local other = tw.pitch.other
 
-local def = { id = "baseball", name = "Baseball Kubb", preview = true, rev = 4, pressHand = "level", seats = 1,
+local def = { id = "baseball", name = "Baseball Kubb", preview = true, rev = 4, pressHand = "level", seats = 6,
 	batons = 6, togo = true, Game = baseball.Game,
 	choices = { { id = "innings", name = "Innings", default = baseball.INNINGS, choices = {} } },
 	scenes = { { id = "ballpark", name = "Ballpark", surfaces = { "grass" }, sets = { "classic" } } } }

@@ -55,7 +55,7 @@ card is asked for and what a card says of modes is not read; only a paused mode 
 watch").
 
 **A game in lanes** (server 74, 2026-12-25): Kubb 99, Speed Kubb's second game, for one to
-eight people on one pitch (section 4e "A game in lanes", 5b "Away in a race").
+twelve people on one pitch (section 4e "A game in lanes", 5b "Away in a race").
 
 The pitch knows no Kubb. It keeps who is on the pitch, the host, one lobby document,
 the current match's head and its action log, and relays casts. It never runs the
@@ -760,19 +760,21 @@ client may meet one while the services are being published.
   the mode's games, the document starts with that `game`, and it is the pitch's for good
   (server 74): a write that names another, or drops it, is refused `fixed`. No `game` is the
   mode's first. Another game is another pitch (`move`).
-- **A game in lanes** (server 74; `lanes` in `variants.ts`): Speed Kubb's `many`, Kubb 99.
-  Each player has a lane, `A` to `H`, and there is no side.
+- **A game in lanes** (server 74; `lanes` in `variants.ts`): Speed Kubb's `many`, Kubb 99, and
+  since server 76 its `kingrace`, King Race. Each player has a lane, `A` to `L` (`A` to `H`
+  before server 76), and there is no side.
   - A join, to play or to watch, needs `me.features` to name the game on a pitch,
-    `variant:speed:<rev>:many:pitch` (the engine's `pitch.memberFeatures`, 4.1.4), else it is
-    refused `update` with `why: "variant"` and a `message` to show. A `start` asks the same of
+    `variant:speed:<rev>:many:pitch` (the engine's `pitch.memberFeatures`, 4.1.4; from 4.3 also
+    `…:pitch:12`, the lanes it can play), else it is refused `update` with `why: "variant"` and
+    a `message` to show. King Race asks nothing at a join: apps before 4.3 play it one against one. A `start` asks the same of
     everybody in it, as of every feature.
-  - The lobby document has `teams.A` and `teams.B` as ever, up to four on each: whoever comes
+  - The lobby document has `teams.A` and `teams.B` as ever, up to six on each: whoever comes
     goes on the one with fewer, A when level. The lanes are A1, B1, A2, B2 and so on. No
     computer is in the document; `variantOptions.level` is how well they play.
-  - `match.players` has a key for each lane, `A` to `H`, one player in each, the computers'
+  - `match.players` has a key for each lane, `A` to `L`, one player in each, the computers'
     marked `cpu: true`. So have the match's `accounts` and `seatIds` in the pushes, and a kept
     emote's `by` is a lane. The winner in a snapshot is any lane.
-  - It is a race of lanes (section 5b). The match budget there is for eight.
+  - It is a race of lanes (section 5b). The match budget there is for twelve.
 - **A scene belongs to one mode** (server 51). The document's `settings.scene` is the
   record's, one of the mode's own (its first when the record named none), and a write that
   moves it is refused `fixed`. A mode's scene is refused `fixed` the same way on every pitch
@@ -1035,7 +1037,7 @@ such a pitch and plays it on 1.13 as ever, and offers no Kid itself (docs/MULTIP
 - `id`: the action's own id, unique within the match. Resend freely after a drop.
 - `n`, `seq`: the match and its next sequence (the head's plus one).
 - `a`: the action, a JSON object (at most 4 KB). `h`: the hash after it (a string of at
-  most 128 characters, or a number). `snap`: the snapshot after it (at most 64 KB),
+  most 128 characters, or a number). `snap`: the snapshot after it (at most 128 KB),
   kept as the head and never relayed. Engine 1.9 can use its compact score sheet
   in a snapshot sent here. It expands to the same canonical state on the match's
   engine. The snapshot and message size limits apply to the bytes sent.
@@ -1714,6 +1716,31 @@ A `seq` out of turn is refused `seq`, except for a resignation and a baton to go
 else's to come before. So while one of its own is on its way an app
 does not compare `h`: the server's game has not got it yet.
 
+**The throw to go, both at once (server 76).** A match whose options have `togo` and `togoTogether`
+(engine 4.3) opens with one count for both sides, and nothing is sealed. The server says when, and
+holds each baton until every side's is in:
+
+- `togo` (to everyone, stamped): `{ round, at, held }`. `at` is when both swings start on the pitch's
+  clock, 3 seconds of count before it, or null while someone is awaited; `held` is the sides whose
+  baton is in. It comes when any of it changes. The `match` of `joined` and `state` has the same as
+  `togo` while the throw to go is on.
+- The count starts once each side has a player here, and stops if one leaves before `at`. After
+  `laneAwayMs` (30 s) it goes on without them. The first count leaves 2 s to see what it is; a later
+  round's comes after the last throws have been seen.
+- An app starts its thrower's swing at `at` by itself. The baton is an `act` of type `togo` as any
+  other. While the other side's is not in, its `ok` is `{ id, n, held: true }` with no `seq` or `h`,
+  and nobody is told more than `held`. Once all are in, every one of them comes as an `act` with
+  its own `seq` and `h` to everyone, **the players who sent them too**, unless a sender's own was the
+  last in: it gets its `ok` with `seq` and `h`, after the others' `act`.
+- A swing let go by is `{ type: "togoMiss", side, round }`, sent as the baton would be. `8 s` after
+  `at` the server sends it for a side that sent nothing (`srv: true`). A miss loses to a baton that
+  left the king standing. When neither side threw, both go again, and after the third round side A
+  goes first.
+- `head`, `snap` and `seq` say nothing of a held baton. An app that comes back while its own is held
+  sees its side in `held` and waits.
+- A resignation that waits for its side's turn (sent without `now`) comes out at once, before any held
+  baton, and the count goes on. One that ends the match brings the held batons out before it.
+
 **What no app sends.** A computer's throw, the close of a race, a landing, a `leave` for someone
 who has gone: the server does each, on its own clock. `end` ends nothing here but by the
 rule for a player who has left (section 4a). The host throws for another only while a side has nobody here.
@@ -1736,6 +1763,7 @@ whole: a missed `act` is not sent again.
 | `start`   | everyone but the host                       | `m, v, by, doc, n, h, snap, meta, s, ts`                                                              |
 | `act`     | everyone but the actor                      | `m, s, ts, id, n, seq, a, h, over?`                                                                   |
 | `end`     | everyone but the sender                     | `m, n, seq, h, s, ts` (a race of lanes: section 5b)                                                   |
+| `togo`    | everyone                                    | `n, round, at, held, s, ts` (section 5c "The throw to go, both at once")                              |
 | `cast`    | other players; observers thinned            | `m, s, ts, d`                                                                                         |
 | `ok`      | the writer                                  | `re: "set"`: `id, v, s, ts`. `re: "start"`: `id, v, n, s, ts`. `re: "act"`: `id, n, seq, s, ts, dup?` |
 | `no`      | the writer                                  | `re, id, v, by, sid, doc`: the current document                                                       |
@@ -1950,7 +1978,7 @@ many):
 - `acts` are the match's actions in order, each `{ seq, id, m, a, h, ts, over? }`: `m`
   the member that sent it, as relayed (`rebuild`'s `from`).
 - Paged, not compressed: each page is at most `logPageBytes` (96 KB) of JSON (a start
-  holds at most a 64 KB snapshot and 16 KB of `meta`, an action at most 4 KB), so no frame
+  holds at most a 128 KB snapshot and 16 KB of `meta`, an action at most 4 KB), so no frame
   comes near the iPhone's 256 KB `maximumMessageSize` and a full `joined`'s size is what
   it was. A real match's log (40 to 80 actions) is one page; the cap of 3000 actions of
   4 KB would be about 130.
@@ -1981,7 +2009,7 @@ one per 100 ms, gave 7.5 Hz from 15 Hz input.) `all: true` passes regardless.
 | players / observers                      | 16 / 20 (option)                                                                                          |
 | one message                              | 128 KB (UTF-8)                                                                                            |
 | lobby document                           | 64 KB as JSON                                                                                             |
-| snapshot                                 | 64 KB                                                                                                     |
+| snapshot                                 | 128 KB                                                                                                    |
 | action                                   | 4 KB as JSON                                                                                              |
 | `meta`                                   | 16 KB as JSON                                                                                             |
 | `me`                                     | 512 B as JSON                                                                                             |

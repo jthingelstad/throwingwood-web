@@ -208,10 +208,11 @@ local function opts(o)
 		end
 	end
 	if not tbl(o.start) then return "the options have no start" end
-	for _, k in ipairs { "togo", "togoBlind" } do
+	for _, k in ipairs { "togo", "togoBlind", "togoTogether" } do
 		if o[k] ~= nil and o[k] ~= true then return "the option " .. k .. " is not true or absent" end
 	end
 	if o.togoBlind and not o.togo then return "a blind throw to go with no throw to go" end
+	if o.togoTogether and (not o.togo or o.togoBlind) then return "a throw to go together that is none, or a blind one" end
 	return nil
 end
 
@@ -315,6 +316,9 @@ function shape.snapshot(d, strict)
 			local a = t[side]
 			if a ~= nil and (not tbl(a) or a.type ~= "togo" or a.side ~= side) then
 				return "the throw to go holds a baton that is not side " .. side .. "'s"
+			end
+			if a ~= nil and a.missed ~= nil and (a.missed ~= true or not d.opts.togoTogether) then
+				return "a missed baton to go that is not one"
 			end
 		end
 		if t.commits ~= nil then

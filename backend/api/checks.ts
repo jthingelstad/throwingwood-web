@@ -38,7 +38,7 @@ export const LIMITS = Object.freeze({
   // a kept replay, as ASCII JSON (without its final snapshot): a Kubb 99 of eight people
   // is 300 to 500 KB. Gzipped it is under half, and a record holds 400 KB
   replayBytes: 640 * 1024,
-  snapBytes: 64 * 1024, // one snapshot pushed by a pitch (the pitch server's own limit)
+  snapBytes: 128 * 1024, // one snapshot pushed by a pitch (the pitch server's own limit)
   metaBytes: 16 * 1024, // a match's start info pushed by a pitch (the same)
   logMax: 10_000, // actions a kept replay may carry (the pitch server's own limit)
   pushBytes: 6 * 1024 * 1024, // a whole push (a Lambda function URL takes 6 MB)

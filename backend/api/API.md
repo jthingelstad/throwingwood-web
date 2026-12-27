@@ -1489,8 +1489,8 @@ played on. `replay?pitch=<code>&n=<n>&variant=<id>` (or `any`) gives the replay,
 with nothing kept. Past the replay window its `result` still says how it ended. The link's preview page (`backend/pages`) names a mode's pitch by its mode
 ("Power Kubb (Preview)") and who made it, and nothing of its match. The export lists them as `modeGames`, absent when there are none.
 
-**A game in lanes** (Kubb 99, `game: "many"`; PROTOCOL.md section 4e). One to eight people play
-at once, computers in the other lanes, and everything kept by side is kept by lane, `A` to `H`: the
+**A game in lanes** (Kubb 99, `game: "many"`; PROTOCOL.md section 4e). One to twelve people play
+at once, computers in the other lanes, and everything kept by side is kept by lane, `A` to `L`: the
 row's `side`, the export's `seats`, the check's `seats`. `vs` is everybody else, the accounts, then
 the guests, then the computers. `won` is the first place. It pays by Speed Kubb's numbers and day
 limit: with somebody else in it, it is a game against people for each of them, whatever computers

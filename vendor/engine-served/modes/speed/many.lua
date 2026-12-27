@@ -1,5 +1,5 @@
 -- Speed Kubb's second game (4.0.8, its rules made again in 4.0.9; docs/notes/races.md
--- "Kubb 99"): up to eight lanes race at once, and the kubbs a lane knocks down land on its
+-- "Kubb 99"): up to twelve lanes race at once, and the kubbs a lane knocks down land on its
 -- rivals. The id is `many`; the name the players see is MANY.name, here only ("Kubb 99" is a
 -- working title).
 --
@@ -733,10 +733,10 @@ end
 -- standingIds, downIds, downList, pace, clockText, countdown, closeWait, knownGrace, kubbs).
 MANY.id, MANY.name, MANY.title, MANY.limit = "many", "Kubb 99", "Kubb 99", RULES.limit
 MANY.RULES = RULES
--- (4.1.4) Its shared pitch: up to four people a side in the lobby, a lane each, and computers in
--- the rest of the eight, all at the level the host picks. The level is the pitch's: a race
+-- (4.1.4) Its shared pitch: up to six people a side in the lobby (4.3.0; four before), a lane
+-- each up to twelve, and computers in the rest of the first eight, all at the level the host picks. The level is the pitch's: a race
 -- names each racer's own.
-MANY.pitch = { lanes = 8, choices = {
+MANY.pitch = { lanes = 12, fill = 8, choices = {
 	{ id = "level", name = "Computers", default = "beginner", choices = {
 		{ value = "beginner", label = "Beginner", text = "Beginner computers" },
 		{ value = "club", label = "Club", text = "Club computers" },

@@ -122,7 +122,7 @@ function trust.sender(s, a, from, ctx)
 		if mine[need.side] or hosts[from] then return nil end
 		return "a " .. (t == "raise" and "raise" or "punishment kubb") .. " for the other side"
 	end
-	if t == "togo" or t == "togoCommit" or t == "togoReveal" then
+	if t == "togo" or t == "togoMiss" or t == "togoCommit" or t == "togoReveal" then
 		if need.kind ~= "togo" then return "no throw to go now" end
 		local side = a.side
 		if side ~= "A" and side ~= "B" or s:togoCpu(side) then return nil end -- the engine refuses these

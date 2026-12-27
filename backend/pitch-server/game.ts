@@ -38,6 +38,10 @@ export function servable(engine: unknown) {
 // How long a computer takes, ms: the pitch rests after a throw, then it thinks and swings
 // (the web's src/game/pacing.ts `restAfterThrow`, and its `cpuThink` and `cpuSwingTime`).
 export const PACE = Object.freeze({ rest: 800, think: 900, swing: 600 });
+// The throw to go both sides swing at once (PROTOCOL.md section 5c), ms: before the first
+// count, for people to see what it is; and from the swings' start to the last moment a
+// baton is waited for (the slowest swing takes about 5 s, and it has to get here).
+export const TOGO = Object.freeze({ first: 2000, late: 8000 });
 // What a computer does that is no throw (it raises kubbs, or makes a mode's choice).
 const CHOICE_MS = 700;
 // A race's GO is this long after its start, ms (the engine's modes/speed/mode.lua).
@@ -74,6 +78,8 @@ export class Game {
   over = false;
   // when the server next has something to do by itself, ms on its clock, or null
   due: number | null = null;
+  // how long what was last done takes to be seen, ms
+  flight = 0;
   private readonly engine: Engine;
   private readonly go: number;
 
@@ -134,6 +140,41 @@ export class Game {
     return need?.cpu === true && need.kind !== "over" && need.kind !== "togo";
   }
 
+  // The throw to go both sides swing at once, while it is on: its round, whose baton is
+  // still to come, and how long to count.
+  togo() {
+    const need = this.need();
+    if (need?.kind !== "togo" || !need.together) return null;
+    return {
+      round: need.round as number,
+      owe: need.owe as string[],
+      count: need.together.count as number,
+    };
+  }
+
+  // A baton to go taken before the pitch slept, played again.
+  again(a: GameAction) {
+    if (this.engine.call("apply", a).ok === false)
+      throw new Error("a held baton to go was not taken again");
+  }
+
+  // Back to `snap`, with `acts` played on it: these came out before the batons in hand.
+  rewind(snap: string, acts: GameAction[]) {
+    this.engine.call("restore", { snap });
+    this.engine.call("setControl", { sides: [], cpu: true });
+    for (const a of acts)
+      if (this.engine.call("apply", a).ok === false)
+        throw new Error("what was played was not taken again");
+  }
+
+  // Nobody swung for `side` in time: `host` is who the log says it came from.
+  miss(side: string, round: number, host: string, now: number): GameAction {
+    const a = { type: "togoMiss", side, round };
+    const r = this.act({ a, from: host, host, players: undefined, now });
+    if (!r.ok) throw new Error(`togoMiss: ${r.why}`);
+    return a;
+  }
+
   private wait(seconds: unknown) {
     const kind = this.need()?.kind;
     const flight = typeof seconds === "number" ? seconds * 1000 : 0;
@@ -147,6 +188,7 @@ export class Game {
   // After an action in a match of turns: is it over, and when does the computer go?
   private moved(now: number, seconds: unknown) {
     this.over = this.need()?.kind === "over";
+    this.flight = typeof seconds === "number" ? Math.ceil(seconds * 1000) : 0;
     this.due = !this.over && this.computers() ? now + this.wait(seconds) : null;
   }
 

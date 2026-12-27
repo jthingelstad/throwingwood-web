@@ -30,7 +30,8 @@
 --   * the pitch and the game (since 3.0): a pitch's scene, who can join and its name are
 --     the pitch's, set when it is made and never changed (setPitch, pitchOf); setOptions
 --     no longer takes a scene. They stay where engine 1.13 reads them (settings.scene,
---     open, pitchName), so a 2.0 app sees the same pitch.
+--     open, pitchName), so a 2.0 app sees the same pitch. (4.3.0) The scene is the game's
+--     again, with the mode: setGame.
 --   * a pitch's tag (since 3.0.2): `pitchTag`, a top-level key setPitch writes once and
 --     pitchOf reads; 1.13, 2.1 and 3.0.0/3.0.1 keep it as an unknown key.
 --   * no Kid (since 2.1; Kid mode was removed from the engine in 2.1.1): Kid is not on the
@@ -62,7 +63,7 @@ lobby.SEATS = 2 * lobby.TEAM_MAX
 lobby.SIDES = { "A", "B" }
 -- (4.1.4) a race's lanes: what a lineup's and a match's players are under in a game whose
 -- pitch seats more than two (core/modes `pitch`; Kubb 99)
-lobby.LANES = { "A", "B", "C", "D", "E", "F", "G", "H" }
+lobby.LANES = { "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L" }
 -- A member's longest name, in UTF-16 units: 16 to 3.0.0; 24 since 3.0.1, a typed name's
 -- longest (core/typednames.MAX), so a typed name is never cut.
 lobby.NAME_MAX = 24
@@ -175,11 +176,11 @@ end
 
 -- ---------- a game mode's pitch (4.0.0; core/modes, docs/MODES.md) ----------
 --
--- A pitch is one mode's for life: the document's top-level `variant`, the mode's id, written
--- once when the pitch is made (setPitch) and kept as it stands after, by an engine that does
--- not know it too. Absent: Kubb. The mode decides what the pitch may hold: its own scenes,
--- its players a side, and nothing of Kubb's options. It is always invite only. The mode's own
--- options are the host's (setOptions' `variantOptions`), kept beside it, and so is which of
+-- A pitch is where people play, and any mode may be played on it (4.3.0; before, a pitch was one
+-- mode's for life). The document's top-level `variant` is the mode being played there now, its id:
+-- setPitch writes the first and setGame changes it between matches; an engine that does not know
+-- the key keeps it. Absent: Kubb. The mode decides what the document may hold while it is played:
+-- its own scenes, its players a side, and none of Kubb's options. The mode's own options are the host's (setOptions' `variantOptions`), kept beside it, and so is which of
 -- its games is played (`game`), for a mode of several.
 lobby.VARIANT_KEY = "variant"
 
@@ -203,9 +204,17 @@ end
 -- (4.1.4) how many lanes the pitch's game has, for one whose players race a lane each (its
 -- document seats them on two sides, its match by lane); nil for every other game
 local function lanesOf(def) return def and def.pitch and def.pitch.lanes or nil end
+-- the fewest it races in: computers take the lanes nobody has up to this (4.3.0)
+local function fillOf(def) return def and def.pitch and def.pitch.fill or nil end
+-- how many lanes a lineup's players take, from A on with no gap
+local function lanesIn(players)
+	local n = 0
+	while js.isTable(get(players, lobby.LANES[n + 1])) do n = n + 1 end
+	return n
+end
 -- the keys a lineup's players are under
-local function placesOf(def)
-	local n = lanesOf(def)
+local function placesOf(def, players)
+	local n = lanesOf(def) and math.min(lanesIn(players), lanesOf(def))
 	return n and { table.unpack(lobby.LANES, 1, n) } or lobby.SIDES
 end
 
@@ -230,9 +239,9 @@ local function optionFeature(def, id) return modeFeature(def) .. ":" .. id end
 -- "variant:speed:1:many:rules:3".
 local function rulesFeature(def) return modeFeature(def) .. ":" .. def.game .. ":rules:" .. def.rules end
 
--- (4.1.4) And that its game `many` can be played on a shared pitch, which an engine from before
--- would start as two lanes: "variant:speed:2:many:pitch".
-local function pitchFeature(def) return modeFeature(def) .. ":" .. def.game .. ":pitch" end
+-- (4.1.4) And that its game `many` can be played on a shared pitch, and in how many lanes
+-- (4.3.0): "variant:speed:2:many:pitch:12". An engine from before would refuse the ninth racer.
+local function pitchFeature(def) return modeFeature(def) .. ":" .. def.game .. ":pitch:" .. def.pitch.lanes end
 
 -- What this engine announces: lobby.FEATURES, each mode it carries, each option of those and
 -- the rules number of each game that has its own.
@@ -312,7 +321,7 @@ function lobby.startCheck(players, members, host, lenient, doc)
 	end
 	local differ, unknown = {}, {}
 	local def = modeOf(doc)
-	local places = placesOf(def)
+	local places = placesOf(def, players)
 	for _, s in ipairs(places) do
 		local list = get(players, s)
 		if js.isTable(list) then
@@ -360,7 +369,7 @@ function lobby.startCheck(players, members, host, lenient, doc)
 		differ = differ, unknown = unknown }
 	-- the lineup itself (since 0.17), as the session would take it: refused with `why` and
 	-- `text`, which a client can show; fields there only on such a refusal
-	local why, text = lobby.lineupProblem(players, teamMax(doc), lanesOf(def))
+	local why, text = lobby.lineupProblem(players, teamMax(doc), lanesOf(def), fillOf(def))
 	if why then out.ok, out.why, out.text = false, why, text end
 	local unavailable = scenes.unavailable(get(get(doc, "settings"), "scene"))
 	if unavailable then out.ok, out.why, out.text = false, "scene", unavailable end
@@ -381,24 +390,31 @@ end
 --             fine, with people on the other team)
 -- and the sentence to show.
 -- `most`: the players a team may have (TEAM_MAX; a game mode's own number).
--- `lanes` (4.1.4): the players are a race's, one in each of so many lanes and none past them.
-local function lanesProblem(players, lanes)
+-- `lanes` (4.1.4): the players are a race's, one in each of its first lanes, `fill` of them
+-- at least and `lanes` at most.
+local function lanesProblem(players, lanes, fill)
 	local people, seen = 0, {}
 	for k in pairs(js.isTable(players) and players or {}) do
 		local known = false
 		for i = 1, lanes do if lobby.LANES[i] == k then known = true end end
 		if not known then return "size", "This game has at most " .. lanes .. " players." end
 	end
-	for i = 1, lanes do
+	local n = math.max(lanesIn(players), fill or lanes)
+	for k in pairs(js.isTable(players) and players or {}) do
+		for i = n + 1, lanes do
+			if lobby.LANES[i] == k then return "size", "This game leaves no lane empty between two players." end
+		end
+	end
+	for i = 1, n do
 		local list = get(players, lobby.LANES[i])
 		local p = js.isTable(list) and #list == 1 and list[1] or nil
 		local id, name = get(p, "id"), get(p, "name")
 		if type(id) ~= "string" or id == "" or seen[id] or type(name) ~= "string" or name == "" then
-			return "size", "This game has one player in each of its " .. lanes .. " lanes."
+			return "size", "This game has one player in each of its " .. n .. " lanes."
 		end
 		seen[id] = true
 		if (get(p, "cpu") == true) ~= lobby.isSeat(id) then
-			return "size", "This game has one player in each of its " .. lanes .. " lanes."
+			return "size", "This game has one player in each of its " .. n .. " lanes."
 		end
 		if lobby.isSeat(id) then
 			if not includes(lobby.SEAT_LEVELS, get(p, "level")) then
@@ -412,8 +428,8 @@ local function lanesProblem(players, lanes)
 	return nil
 end
 
-function lobby.lineupProblem(players, most, lanes)
-	if lanes then return lanesProblem(players, lanes) end
+function lobby.lineupProblem(players, most, lanes, fill)
+	if lanes then return lanesProblem(players, lanes, fill) end
 	local people = 0
 	most = most or lobby.TEAM_MAX
 	for _, s in ipairs(lobby.SIDES) do
@@ -661,7 +677,6 @@ function lobby.lobbyOf(doc)
 	if l.variant then
 		local vo = get(d, "variantOptions")
 		l.variantOptions = js.isObject(vo) and vo or nil
-		l.open = false
 		-- (4.1.4) a pitch of lanes fills its own empty ones: no computer has a seat in its lobby
 		if lanesOf(modeOf(l)) and l.computers then
 			for _, s in ipairs(lobby.SIDES) do
@@ -903,7 +918,6 @@ end
 -- takes a 2.0 host's switch (engine 1.13's setAccess) until 2.0 is gone.
 function lobby.setAccess(doc, open)
 	local l = lobby.lobbyOf(doc)
-	if l.variant then return nil end -- (4.0.0) a game mode's pitch is invite only
 	if truthy(doc) and l.open == truthy(open) then return nil end
 	l.open = truthy(open)
 	return l
@@ -963,6 +977,67 @@ function lobby.pitchOf(doc)
 	}
 end
 
+-- `l`'s scene set, with the surface, the set and the wind it holds to its own (difference 10):
+-- one the engine lists for the mode being played and has not retired. True when it changed.
+local function setScene(l, scene)
+	if not scenes.known(scene, l.variant) or scenes.unavailable(scene) then return false end
+	local changed = false
+	if get(l.settings, "scene") ~= scene then
+		local st = object {}
+		for k, v in pairs(l.settings or {}) do st[k] = v end
+		st.scene = scene
+		l.settings, changed = st, true
+	end
+	local o = l.options
+	local _, surface, set = scenes.resolve(scene, o.surface, o.set)
+	local wind = scenes.get(scene).still and "off" or o.wind
+	if surface ~= o.surface or set ~= o.set or wind ~= o.wind then
+		o.surface, o.set, o.wind, changed = surface, set, wind, true
+	end
+	return changed
+end
+
+-- (4.3.0) What is played next on the pitch, the host's choice between matches: `game`
+-- { variant?, game?, scene? }. variant: a mode's id, or "kubb"; absent, the mode as it is.
+-- game: one of that mode's games (absent, its first when the mode changes); scene: one of
+-- its scenes. Everyone keeps their seat and the pitch its name, tag and who may join; the
+-- bots leave a race's lobby, as it fills its own lanes. A mode's options start as it has
+-- them; Kubb's own are kept while another mode is played. A series ends with a change of
+-- mode or game. Nothing while a match runs, for a mode, game or scene this engine does not
+-- have, or when nothing would change.
+lobby.KUBB = "kubb"
+function lobby.setGame(doc, game)
+	local l = lobby.lobbyOf(doc)
+	if l.started or not js.isObject(game) then return nil end
+	local id, pick, scene = get(game, "variant"), get(game, "game"), get(game, "scene")
+	if not truthy(id) then id = l.variant or lobby.KUBB end
+	if not truthy(pick) then pick = nil end
+	local to = id ~= lobby.KUBB and id or nil
+	local def = nil
+	if to then
+		if type(to) ~= "string" or tw.modes.versionRefusal(to) then return nil end
+		if not pick and to == l.variant then pick = l.game end
+		def = tw.modes.get(to, pick)
+		if not def or (pick and def.game ~= pick) then return nil end
+	elseif pick then
+		return nil
+	end
+	if truthy(scene) and (not scenes.known(scene, to) or scenes.unavailable(scene)) then return nil end
+	local max, changed = def and def.seats or lobby.TEAM_MAX, false
+	if #l.teams.A > max or #l.teams.B > max then return nil end
+	local was = modeOf(l)
+	if to ~= l.variant or (def and was and def.game ~= was.game) then
+		l.variant, l.game, l.variantOptions, l.series, changed = to, def and pick or nil, nil, nil, true
+		if get(l.settings, "scene") ~= nil and not scenes.known(l.settings.scene, to) then
+			local st = object {}
+			for k, v in pairs(l.settings) do if k ~= "scene" then st[k] = v end end
+			l.settings = next(st) ~= nil and st or nil
+		end
+	end
+	if truthy(scene) and setScene(l, scene) then changed = true end
+	return changed and lobby.lobbyOf(l) or nil
+end
+
 -- The pitch's fields written: `pitch` { scene?, open?, name?, tag? }, from the pitch record
 -- when the pitch server opens the pitch, or the maker's client on the document's first
 -- write. Each field is taken only when valid (a scene the engine lists and has not retired,
@@ -975,30 +1050,17 @@ end
 function lobby.setPitch(doc, pitch)
 	local l = lobby.lobbyOf(doc)
 	local changed = false
-	-- (4.0.0) the game mode, once, before anything is played: only one this engine carries
+	-- (4.0.0) the first game mode, before anything is played: only one this engine carries
+	-- (setGame changes it)
 	local variant = get(pitch, "variant")
 	if l.variant == nil and tw.modes.versionRefusal(variant) == nil and l.n == 0 and not l.started
 		and #l.teams.A <= tw.modes.get(variant).seats and #l.teams.B <= tw.modes.get(variant).seats then
-		l.variant, l.open, l.series, changed = variant, false, nil, true
+		l.variant, l.series, changed = variant, nil, true
 		if not scenes.known(get(l.settings, "scene"), variant) then l.settings = nil end
 	end
-	local scene = get(pitch, "scene")
-	if scenes.known(scene, l.variant) and not scenes.unavailable(scene) then
-		if get(l.settings, "scene") ~= scene then
-			local st = object {}
-			for k, v in pairs(l.settings or {}) do st[k] = v end
-			st.scene = scene
-			l.settings, changed = st, true
-		end
-		local o = l.options
-		local _, surface, set = scenes.resolve(scene, o.surface, o.set)
-		local wind = scenes.get(scene).still and "off" or o.wind
-		if surface ~= o.surface or set ~= o.set or wind ~= o.wind then
-			o.surface, o.set, o.wind, changed = surface, set, wind, true
-		end
-	end
+	if setScene(l, get(pitch, "scene")) then changed = true end
 	local open = get(pitch, "open")
-	if type(open) == "boolean" and open ~= l.open and not l.variant then l.open, changed = open, true end
+	if type(open) == "boolean" and open ~= l.open then l.open, changed = open, true end
 	local name = get(pitch, "name")
 	if pitchName(name) and l[lobby.PITCH_NAME_KEY] ~= name then
 		l[lobby.PITCH_NAME_KEY], changed = name, true
@@ -1020,7 +1082,7 @@ function lobby.openListing(doc, members, over)
 	local here = 0
 	for _, m in ipairs(members or {}) do if get(m, "connected") ~= false then here = here + 1 end end
 	-- (since 0.17) a computer seat is a place no one can take
-	local seats = lobby.SEATS
+	local seats = 2 * teamMax(l)
 	for _ in pairs(l.computers or {}) do seats = seats - 1 end
 	return object {
 		players = math.min(here, seats),
@@ -1233,8 +1295,8 @@ local function personOf(m, id, n)
 end
 
 -- (4.1.4) The lineup of a pitch of lanes (core/modes `pitch`): people in the order A1, B1, A2,
--- B2, ... take lanes A, B, C, ... with no gap, and computers at the pitch's level the rest,
--- "cpu:1" on, named by it. `players` is by lane, one in each; `cpu` null. Nil with no person.
+-- B2, ... take lanes A, B, C, ... with no gap, and computers at the pitch's level the
+-- rest of its first `fill`, "cpu:1" on, named by it. `players` is by lane, one in each; `cpu` null. Nil with no person.
 local function laneLineup(l, def, byId)
 	local players, n, seen, unnamed = object {}, 0, {}, 0
 	for i = 1, def.seats do
@@ -1252,7 +1314,7 @@ local function laneLineup(l, def, byId)
 	if n == 0 then return nil end
 	local level = get(l.variantOptions, "level")
 	if not includes(lobby.SEAT_LEVELS, level) then level = "beginner" end
-	for k = 1, def.pitch.lanes - n do
+	for k = 1, def.pitch.fill - n do
 		players[lobby.LANES[n + k]] = { object { id = "cpu:" .. k, name = tw.botnames.name(level, k), level = level, cpu = true } }
 	end
 	return object { players = players, cpu = NULL }
@@ -1269,7 +1331,7 @@ end
 -- (seatNames), which 3.0.0 to 3.0.2 take. `botNames` (optional): true or false decides
 -- it instead of the members. `engine` (optional): the engine the match will run on
 -- (pitch.engineFor's); one before 3.0 names such a seat "Computer", as those did.
--- (4.1.4) In a game of lanes `players` is by lane, always full (laneLineup).
+-- (4.1.4) In a game of lanes `players` is by lane, with no gap (laneLineup).
 function lobby.lineup(doc, members, engine, botNames)
 	local l = lobby.lobbyOf(doc)
 	local byId = {}
@@ -1321,7 +1383,7 @@ function lobby.matchOptions(doc, lu, seed, start)
 	if unavailable then error(unavailable, 0) end
 	local players, cpu = get(lu, "players"), get(lu, "cpu")
 	if lanesOf(modeOf(l)) then
-		local why, text = lobby.lineupProblem(players, nil, lanesOf(modeOf(l)))
+		local why, text = lobby.lineupProblem(players, nil, lanesOf(modeOf(l)), fillOf(modeOf(l)))
 		if why then error(text, 0) end
 	end
 	local function team(s)
@@ -1377,13 +1439,13 @@ function lobby.matchOptions(doc, lu, seed, start)
 		o.variant, o.variantRev, o.game, o.variantOptions = l.variant, def.rev, def.game, l.variantOptions
 		o.variantRules = def.rules
 		o.stacking, o.togo, o.computer, o.wind = nil, nil, nil, "off"
-		o.opening, o.raising = l.options.opening, l.options.raising
+		o.opening, o.raising = lobby.OPTION_DEFAULTS.opening, lobby.OPTION_DEFAULTS.raising
 		o.scene = sceneOf(l, o.scene)
 		if lanesOf(def) then
 			-- (4.1.4) a race of lanes lists its racers in its own options, in lane order; the
 			-- pitch's own choices stay in its document (each racer has a level)
 			local list = {}
-			for i, L in ipairs(placesOf(def)) do list[i] = team(L).players[1] end
+			for i, L in ipairs(placesOf(def, players)) do list[i] = team(L).players[1] end
 			o.variantOptions = object { players = list }
 		end
 	end
@@ -1403,7 +1465,7 @@ function lobby.startMatch(doc, a)
 	-- (4.0.0) the match is the pitch's mode, or Kubb on a pitch of none
 	if truthy(a.setup) and not same(get(a.setup, "variant"), l.variant) then return nil end
 	if l.variant and truthy(a.setup) and modeOf(l) and not same(get(a.setup, "game"), modeOf(l).game) then return nil end
-	local places = placesOf(modeOf(l))
+	local places = placesOf(modeOf(l), a.players)
 	if not lobby.startCheck(a.players, a.members, a.host, a.lenient, l).ok then return nil end
 	if lanesOf(modeOf(l)) and truthy(a.setup) then
 		-- (4.1.4) the racers the match is made from are the lineup's, lane by lane
