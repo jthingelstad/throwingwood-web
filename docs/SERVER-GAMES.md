@@ -1,8 +1,8 @@
 # Games that run on the pitch server
 
-The design for engine 4.2 and later. Being built since 2026-12-27; until it is live,
-[PROTOCOL.md](../backend/pitch-server/PROTOCOL.md) says what the pitch does today (it relays
-throws and runs no engine).
+The design for engine 4.2 and later. Being built since 2026-12-27. The pitch server can do it from
+server 75; no app asks for it until it carries engine 4.2. Matches on older engines are relayed as
+before.
 
 Jamie, 2026-12-27: "The intent is that games running in the server are actually running there.
 Something like Kubb 99 with eight players is one game running in the server with 8 apps
@@ -11,12 +11,12 @@ Anything multiplayer runs with a server side Kubb engine."
 
 ## The rule
 
-| | Who runs the game |
-| --- | --- |
-| A shared pitch, any mode, engine 4.2 or later | the pitch server |
-| A shared pitch on an older engine (a 4.0 app is seated) | the phones, as today, while those apps are in use |
-| One person against bots, practice, two people passing one device | the device |
-| Playdate | the device |
+|                                                                  | Who runs the game                                 |
+| ---------------------------------------------------------------- | ------------------------------------------------- |
+| A shared pitch, any mode, engine 4.2 or later                    | the pitch server                                  |
+| A shared pitch on an older engine (a 4.0 app is seated)          | the phones, as today, while those apps are in use |
+| One person against bots, practice, two people passing one device | the device                                        |
+| Playdate                                                         | the device                                        |
 
 Which one a match is follows from its engine alone, fixed at `start`. There is no mixed match:
 an app that lacks the match's engine waits in the lobby, as it does today.
@@ -41,17 +41,11 @@ An app never works out another lane of a race. It gets that lane's new state, sm
 In a game of turns it plays the other side's throw from the action, one at a time, because
 it has to draw the flight.
 
-## Frames (PROTOCOL.md gets these when they are built)
+## Frames
 
-| Frame | Turn games | Races |
-| --- | --- | --- |
-| app: `act` | `n, seq, a` | `n, lane, k, a` |
-| server: `act` to everyone | `seq, a, h` | `seq, lane, k, a`, with `rec`, the lane as it is now |
-| server: `state` / `joined` | a snapshot, not a log | a snapshot, not a log |
-| server: `refused` | why, and the app takes a fresh snapshot | the same |
-
-An app sends no hash and no snapshot. `end`, and the host's `close` and `leave`, are gone from these
-matches: the server does all three.
+In [PROTOCOL.md, section 5c](../backend/pitch-server/PROTOCOL.md). In short: an app sends its action
+and nothing about the result; the server's `act` goes to everyone with what came of it; a joiner is
+given the server's snapshot. `end`, and the host's `close` and `leave`, are gone from these matches.
 
 ## Kubb 99: kubbs land on the clock (rules 5)
 
@@ -73,9 +67,19 @@ goes out after about 170 s; under rules 4, 99% of such games ran to the 10-minut
 
 ## The Durable Object
 
-- The engine starts at the match's `start` and is dropped when the match ends. A lobby has none.
-- Saved: the start, every action, and the engine's snapshot after each result that changes the
-  result or every few seconds. A wake restores the last snapshot and plays the actions after it.
+- `core.ts` stays pure: it decides who may send what, and keeps the log. `game.ts` says what the
+  engine makes of it. The engine is handed in (`games`), the Worker's own by `src/engine.ts`.
+- The engine starts at the match's `start` and is given back when the match ends. A lobby has none.
+- Two engines at most in one process (`engines.ts`), shared by all its pitches: they share 128 MB.
+  When both are taken, the one used longest ago changes hands, and its match opens again from its
+  head when next something happens in it.
+- Saved after every action: the log, and the engine's snapshot. A wake goes on from the snapshot
+  and plays nothing again.
+- Anything due within 6 seconds waits on a timer in memory, since an alarm can be late. The alarm
+  stays set behind it, for a server that restarts.
+- An engine that fails changes nothing: the match stands at its last action, the pitch logs
+  `game-error`, and it is tried again 5 seconds later.
+- A computer throws after the last throw's flight, 0.8 s of rest and 1.5 s of its own, as in the apps.
 - Measured on Cloudflare's local runtime, a whole eight-lane Kubb 99: 27 ms of work for each second
   played, 85 ms at worst, 32 of 128 MB, 68 ms to wake. Not yet measured on Cloudflare itself.
 - The engine and its WASM are in the Worker: 0.85 MB gzipped.

@@ -63,6 +63,15 @@ export function stagedEngine(vendorDir = path.join(root, "vendor")) {
   return { mm: majorMinor(version), version, dir };
 }
 
+// The engine the pitch server plays shared matches with (docs/SERVER-GAMES.md), in none
+// of the lists here: { mm, version, dir }, or null while none is vendored.
+export function servedEngine(vendorDir = path.join(root, "vendor")) {
+  const dir = path.join(vendorDir, "engine-served");
+  if (!fs.existsSync(dir)) return null;
+  const version = engineVersion(dir);
+  return { mm: majorMinor(version), version, dir };
+}
+
 export function clientEngines(vendorDir, { stage4 = false } = {}) {
   const live = carriedEngines(vendorDir);
   if (!stage4) return live;

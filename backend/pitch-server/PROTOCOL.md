@@ -1683,6 +1683,45 @@ leaves the api its `start` alone.
 - **Making one's own lane first** when a page is given the whole race, so a player who
   reloads can throw before the other lanes are made.
 
+## 5c. A match the server plays (server 75)
+
+A match whose `start` names engine 4.2 or later in `meta.engine`, when the server carries that
+major.minor, is played by the server (docs/SERVER-GAMES.md). Its `ok`, the relayed `start` and the
+`match` of every `joined` and `state` say `served: true`. Any other match is relayed by sections 5
+and 5b. It is fixed at the `start`.
+
+**start.** As in section 5. `snap` must be what the engine makes of a match's options, or it is
+`error bad-message`. A race still names its `lanes` (section 5b).
+
+**act.** `{ t, id, n, seq, a, c? }`, with no `seq` in a race. `h`, `snap`, `over`, `lane` and `k` are
+not read. An `id` may not begin with `srv-`.
+
+- `ok` has `s, ts, seq, h`. In a race it has `seq, lane, k`, and its sender also gets the
+  `act` everyone gets.
+- `act`, to everyone else: `m, s, ts, id, n, seq, a, h`, and `srv: true` when the server did it
+  itself (a computer's throw). In a race every `act` goes to everyone, in the order of `seq`, with
+  `lane, k, a` and what the engine's `take` asks for: `state` (the lane after it) and, when there is
+  any, `last`, `landing`, `nextAt`, `events`. An app plays no other lane.
+- `refused` as in section 5, with these `why` besides:
+
+| `why`      | What it means                                          | What to do                                                         |
+| ---------- | ------------------------------------------------------ | ------------------------------------------------------------------ |
+| `computer` | it is a computer's turn, and the server throws for it  | drop it                                                            |
+| `engine`   | the engine did not take it; `because` is its own words | turns: `resync`. A race: take the `lane` and `state` it comes with |
+
+A `seq` out of turn is refused `seq`, except for a resignation and a baton to go, which are nobody
+else's to come before. So while one of its own is on its way an app
+does not compare `h`: the server's game has not got it yet.
+
+**What no app sends.** A computer's throw, the close of a race, a landing, a `leave` for someone
+who has gone: the server does each, on its own clock. `end` ends nothing here but by the
+rule for a player who has left (section 4a). The host throws for another only while a side has nobody here.
+
+**joined and state.** `match` has the server's own `snap` and `h` at `seq`. A race is always sent
+whole: a missed `act` is not sent again.
+
+**Kept and pushed.** Of a race only the last `act` is pushed; the `keep` has its whole log.
+
 ## 6. Pitch to client
 
 | `t`       | To                                          | Fields                                                                                                |
@@ -2176,7 +2215,7 @@ replay, built by the pitch from its own log (no client uploads it): `{ ...meta, 
 is the engine's replay when `meta` carries the match's `setup` and `engine`. It has no
 member ids. `accounts` (revision 3, section 3b) is each seat's account, signed with the
 push like everything in it; the api keeps it beside the match and never serves it. A `keep` whose replay, measured as the receiver measures it (`replayBytes`:
-ASCII JSON), is over `keepBytes` (256 KB, the receiver's own limit) is not pushed: the
+ASCII JSON), is over `keepBytes` (640 KB, the receiver's own limit) is not pushed: the
 receiver would not keep it. The pitch logs `keep-too-long` instead.
 
 The outbox holds at most `outboxMax` (500) pushes and `outboxBytes` (8 MB) in memory and

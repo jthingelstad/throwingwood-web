@@ -103,6 +103,7 @@ import { MODES_SK } from "../backend/api/modes-flag.ts";
 import { giftsProblems } from "../backend/api/gifts.ts";
 import { fakePlaces } from "../backend/api/accounts-services.ts";
 import { NAMES } from "../backend/pitch-server/names.ts";
+import { servedGames } from "./pitch-games.mjs";
 import { SOCIAL } from "../src/site/versions.ts";
 
 // Not a secret: the key this machine's pitch server and api sign and check pushes with.
@@ -170,6 +171,8 @@ export async function startPitchServer({
   env = {},
   log = () => {},
 } = {}) {
+  // the matches it plays itself, as the Worker does (docs/SERVER-GAMES.md)
+  const games = servedGames();
   const store = memoryStore();
   const records = memoryRecords();
   let checkShare = null;
@@ -392,6 +395,7 @@ export async function startPitchServer({
           house: houseLevel(env, code),
           houseNext: houseNext(env, code),
           playingNow: playingNowOn(env),
+          games,
           ...options,
         },
       });

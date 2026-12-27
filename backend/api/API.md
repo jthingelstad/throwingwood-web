@@ -3038,7 +3038,7 @@ it):
   is in its recorded push and nothing else. Accounts that are not that shape are dropped
   and the push is taken. A backup that
   fails fails the push (`500 failed`), and the pitch sends it again.
-  A replay over 256 KB is answered `200 { ok: true, kept: false, why: "too-long" }`, so
+  A replay over 640 KB is answered `200 { ok: true, kept: false, why: "too-long" }`, so
   the pitch stops sending it. The first time a keep is kept, its pitch's place counts it
   ("Watch a pitch", "Regulars").
   From Throwing Wood 3.0 a keep may carry `emotes`, the emotes sent during the match,

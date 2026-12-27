@@ -1,0 +1,238 @@
+// The match a pitch plays itself (docs/SERVER-GAMES.md): the engine on the server, one
+// session a match, which checks and plays every person's action and throws for the
+// computers. The core (core.ts) decides who may send what and when, and keeps the log; this
+// says what the engine makes of it. No network, no timers and no storage: `now` is passed in.
+//
+// The engine itself is handed in through the pitch's options (`games`), so that the core
+// stays pure and its tests can play with any: the Worker's is src/engine.ts.
+
+import { isRace } from "./variants.ts";
+import type { Fields, GameAction, Hash } from "./types.ts";
+
+// An engine with one session in it.
+export type Engine = {
+  call(method: string, arg?: unknown): any;
+  close(): void;
+  // another pitch was given it (engines.ts)
+  readonly lost?: boolean;
+};
+export type Games = {
+  // whether the server has the engine a match names (its `meta.engine`)
+  carries(engine: unknown): boolean;
+  open(engine: string): Engine;
+};
+
+// The first engine that can play a match on a server.
+const SERVED_FROM = [4, 2];
+export const majorMinor = (v: unknown) =>
+  typeof v === "string" ? (/^\d+\.\d+/.exec(v)?.[0] ?? null) : null;
+export function servable(engine: unknown) {
+  const mm = majorMinor(engine)?.split(".").map(Number);
+  if (!mm) return false;
+  return (
+    mm[0] > SERVED_FROM[0] ||
+    (mm[0] === SERVED_FROM[0] && mm[1] >= SERVED_FROM[1])
+  );
+}
+
+// How long a computer takes, ms: the pitch rests after a throw, then it thinks and swings
+// (the web's src/game/pacing.ts `restAfterThrow`, and its `cpuThink` and `cpuSwingTime`).
+export const PACE = Object.freeze({ rest: 800, think: 900, swing: 600 });
+// What a computer does that is no throw (it raises kubbs, or makes a mode's choice).
+const CHOICE_MS = 700;
+// A race's GO is this long after its start, ms (the engine's modes/speed/mode.lua).
+const RACE_COUNTDOWN = 3000;
+
+// An id no member has (a member's has eight characters or more): in a race nobody but a
+// lane's own person throws in it, the host too.
+const NOBODY = "-";
+
+export type Played = {
+  a: GameAction;
+  // a race's: the lane it is in, and that lane after it, for the apps alone
+  lane?: string;
+  told?: Fields;
+};
+export type Answer = {
+  ok: boolean;
+  why?: string;
+  refused?: string;
+  acts: Played[];
+  // a refusal in a race: the lane as it stands, for its sender alone
+  lane?: string;
+  state?: string;
+};
+export type Position = { h: Hash; snap: string };
+
+const told = (x: Fields): Played => {
+  const { a, lane, ...rest } = x;
+  return lane === undefined ? { a } : { a, lane, told: rest };
+};
+
+export class Game {
+  readonly race: boolean;
+  over = false;
+  // when the server next has something to do by itself, ms on its clock, or null
+  due: number | null = null;
+  private readonly engine: Engine;
+  private readonly go: number;
+
+  // `snap`: the start, or the head it goes on from (a pitch that slept). `at`: when the
+  // match started. `due`: what was due when it was last kept.
+  constructor(
+    engine: Engine,
+    {
+      snap,
+      at,
+      due = null,
+      now,
+      first = false,
+    }: {
+      snap: string;
+      at: number;
+      due?: number | null;
+      now: number;
+      first?: boolean;
+    },
+  ) {
+    this.engine = engine;
+    // only what the engine itself makes of a match's options starts one
+    if (first && engine.call("checkStart", { start: snap })?.ok !== true)
+      throw new BadStart("not a match's start");
+    engine.call("restore", { snap });
+    const { variant } = JSON.parse(snap).opts ?? {};
+    this.race = isRace(variant);
+    const need = engine.call("need");
+    this.go =
+      at + (this.race ? (need.variant?.countdown ?? RACE_COUNTDOWN) : 0);
+    this.over = need.kind === "over";
+    if (this.race) {
+      engine.call("setControl", { server: true });
+      this.due = this.over ? null : now;
+    } else {
+      engine.call("setControl", { sides: [], cpu: true });
+      this.due = this.computers() ? (due ?? now + this.wait(0)) : null;
+    }
+  }
+
+  get lost() {
+    return this.engine.lost === true;
+  }
+
+  // The match as it stands, for whoever joins, and to be kept.
+  position(): Position {
+    const { hash, snap } = this.engine.call("snapshotWithHash");
+    return { h: hash, snap };
+  }
+
+  need(): Fields {
+    return this.engine.call("need");
+  }
+
+  private computers() {
+    const need = this.need();
+    return need?.cpu === true && need.kind !== "over" && need.kind !== "togo";
+  }
+
+  private wait(seconds: unknown) {
+    const kind = this.need()?.kind;
+    const flight = typeof seconds === "number" ? seconds * 1000 : 0;
+    return Math.ceil(
+      flight +
+        PACE.rest +
+        (kind === "throw" ? PACE.think + PACE.swing : CHOICE_MS),
+    );
+  }
+
+  // After an action in a match of turns: is it over, and when does the computer go?
+  private moved(now: number, seconds: unknown) {
+    this.over = this.need()?.kind === "over";
+    this.due = !this.over && this.computers() ? now + this.wait(seconds) : null;
+  }
+
+  private raced(out: Fields, more: Fields = {}): Answer {
+    this.over = out.over === true;
+    this.due =
+      this.over || typeof out.next !== "number"
+        ? null
+        : Math.ceil(this.go + out.next);
+    return {
+      ok: out.ok !== false,
+      acts: (out.acts ?? []).map(told),
+      ...(out.why ? { why: out.why } : {}),
+      ...(out.refused ? { refused: out.refused } : {}),
+      ...more,
+    };
+  }
+
+  // A person's action, from member `from`. `hosts`: who may throw for someone who has gone.
+  act({
+    a,
+    from,
+    host,
+    players,
+    now,
+  }: {
+    a: GameAction;
+    from: string;
+    host: string | null;
+    players: unknown;
+    now: number;
+  }): Answer {
+    if (this.race) {
+      const out = this.engine.call("serveAct", {
+        a,
+        from,
+        ctx: { host: NOBODY },
+        now: now - this.go,
+      });
+      return this.raced(
+        out,
+        out.ok ? {} : { lane: out.lane, state: out.state },
+      );
+    }
+    if (a.type !== "resign" && this.computers())
+      return {
+        ok: false,
+        refused: "computer",
+        why: "the server throws for the computer",
+        acts: [],
+      };
+    const r = this.engine.call("applyFrom", {
+      a,
+      from,
+      ctx: { host: host ?? NOBODY, players: players ?? undefined },
+      check: true,
+      recording: false,
+    });
+    if (r.ok === false)
+      return { ok: false, refused: r.refused, why: r.why, acts: [] };
+    this.moved(now, r.seconds);
+    return { ok: true, acts: [{ a }] };
+  }
+
+  // What is due by itself: the computer's next throw, or all a race has had happen in it.
+  serve(now: number): Played[] {
+    if (this.over || this.due === null || now < this.due) return [];
+    if (this.race)
+      return this.raced(this.engine.call("serve", { now: now - this.go })).acts;
+    const { steps } = this.engine.call("cpuPlay", {
+      most: 1,
+      recordings: false,
+    });
+    this.moved(now, steps?.[0]?.seconds);
+    return (steps ?? []).map((s: Fields) => ({ a: s.a }));
+  }
+
+  // The person of a race's lane has been away too long: they are out.
+  gone(lane: string, now: number): Played[] {
+    const out = this.engine.call("serveGone", { lane, now: now - this.go });
+    return this.raced(out).acts;
+  }
+
+  close() {
+    this.engine.close();
+  }
+}
+
+export class BadStart extends Error {}

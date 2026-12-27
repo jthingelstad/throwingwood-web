@@ -18,6 +18,7 @@ export const relayAct = (n: number, r: Act) => {
     f.k = r.k;
   }
   if (r.over) f.over = true;
+  if (r.srv) f.srv = true;
   return f;
 };
 
@@ -38,11 +39,14 @@ export function matchView(
     seq: M.seq,
     h: M.h,
     over: M.over,
+    ...(M.served ? { served: true } : {}),
     // a race of lanes: whose each is, and how many actions each has
     ...(M.lanes ? { lanes: M.lanes, k: { ...M.k } } : {}),
   };
   if (
     !forceFull &&
+    // a race the server plays: what its actions did is not kept, the race as it is now is
+    !(M.served && M.lanes) &&
     n === M.n &&
     Number.isSafeInteger(seq) &&
     seq >= 0 &&

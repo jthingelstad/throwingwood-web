@@ -31,6 +31,7 @@ test("a failure is always written; the rest only when LOG is on", () => {
       ["warn", "record-failed"],
       ["warn", "lobby-failed"],
       ["error", "alarm-failed"],
+      ["error", "game-error"],
       ["error", "exception"],
     ],
   );

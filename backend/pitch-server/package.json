@@ -4,8 +4,9 @@
   "type": "module",
   "description": "Kubb: Throwing Wood's live pitch server on Cloudflare Durable Objects: the Worker, PitchDO and LobbyDO over the pitch core.",
   "scripts": {
-    "dev": "wrangler dev --ip 127.0.0.1 --port 8797",
-    "test:do": "vitest run",
+    "engine": "node ../../tools/pitch-engine.mjs",
+    "dev": "npm run engine && wrangler dev --ip 127.0.0.1 --port 8797",
+    "test:do": "npm run engine && vitest run",
     "drive": "node driver/driver.mjs"
   },
   "devDependencies": {

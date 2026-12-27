@@ -13,6 +13,9 @@ Since 2026-11-21 the pitch checks every name it can see against the engine's wor
 (`backend/pitch-server/names.ts`, PROTOCOL.md section 6a; the engine's docs/NAMES.md
 section 6): a member's typed name is dropped, a write or start naming one is refused.
 
+Since server 75 it can play a match itself, for apps with engine 4.2:
+[SERVER-GAMES.md](SERVER-GAMES.md).
+
 This is a working document. It holds what was decided, what was measured and what is
 still open, so the build can start on any machine without the conversation that led to
 it.

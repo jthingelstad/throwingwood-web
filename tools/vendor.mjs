@@ -20,6 +20,10 @@
 //       --drop removes it. Without either it stops.
 //   node tools/vendor.mjs sync --staged --tag vX.Y.Z [--repo ../kubb-engine]
 //       pin an opt-in development engine for Kubb and the modes together
+//   node tools/vendor.mjs sync --served --tag vX.Y.Z [--repo ../kubb-engine]
+//       the engine the pitch server plays shared matches with (vendor/engine-served/,
+//       pinned as `served`; docs/SERVER-GAMES.md). Newer than every other, or the same
+//       release as the staged one
 //   node tools/vendor.mjs sync --modes --tag vX.Y.Z [--repo ../kubb-engine]
 //       the game modes' engine alone (vendor/engine-modes/, pinned as `modes`;
 //       docs/MODES.md "The engine"): none of the engines above moves
@@ -82,6 +86,8 @@ export function vendorPaths(root = here) {
     // the game modes' engine (docs/MODES.md "The engine"): no Kubb game plays on it
     modes: path.join(vendor, "engine-modes"),
     staged: path.join(vendor, "engine-staged"),
+    // the pitch server's own (docs/SERVER-GAMES.md)
+    served: path.join(vendor, "engine-served"),
     pin: path.join(vendor, "engine.json"),
   };
 }
@@ -209,6 +215,7 @@ export function sync({
   drop = false,
   modes = false,
   staged = false,
+  served = false,
   today = new Date(),
 } = {}) {
   repo = path.resolve(repo);
@@ -220,20 +227,22 @@ export function sync({
       `vendored kubb-engine ${entry.tag} (${entry.commit.slice(0, 7)}) into ${path.relative(root, dest)}: ${luaFiles} Lua files`,
     );
   if (keep && drop) throw new Error("--keep or --drop, not both");
-  if (modes && staged) throw new Error("--modes or --staged, not both");
+  if ([modes, staged, served].filter(Boolean).length > 1)
+    throw new Error("--modes, --staged or --served, not both");
   if (tag && !/^v\d+\.\d+\.\d+$/.test(tag))
     throw new Error(`a release tag like v0.2.0, not ${tag}`);
   if (
     tag &&
     !staged &&
+    !served &&
     pin.staged &&
     compareMinor(minorOfTag(tag), minorOfTag(pin.staged.tag)) >= 0
   )
     throw new Error(
       "the staged engine must have a newer minor than Kubb and the preview",
     );
-  if (modes || staged) {
-    const lane = staged ? "staged" : "modes";
+  if (modes || staged || served) {
+    const lane = served ? "served" : staged ? "staged" : "modes";
     if (keep || drop) throw new Error(`--${lane} takes no --keep or --drop`);
     const to = tag ?? pin[lane]?.tag;
     if (!to)
@@ -247,6 +256,8 @@ export function sync({
       throw new Error(
         "the staged engine must have a newer minor than Kubb and the preview",
       );
+    if (served && staleServed(pin, to))
+      throw new Error("the served engine must be the newest carried");
     const made = extract(repo, to, paths[lane]);
     pin[lane] = made.entry;
     did(paths[lane], made);
@@ -264,7 +275,7 @@ export function sync({
       pin.older[mm] = withDate(old.entry, pin.older[mm]);
       did(paths.older(mm), old);
     }
-    for (const lane of ["modes", "staged"]) {
+    for (const lane of ["modes", "staged", "served"]) {
       if (!pin[lane]) continue;
       const made = extract(repo, pin[lane].tag, paths[lane]);
       pin[lane] = made.entry;
@@ -341,6 +352,13 @@ export function sync({
   writePin(root, pin);
   return said;
 }
+
+// The server's engine is the newest there is here: a minor of its own, or the staged
+// one at the very same tag.
+const staleServed = (pin, tag) =>
+  [pin.tag, pin.modes?.tag, pin.staged?.tag].some(
+    (t) => t && t !== tag && compareMinor(minorOfTag(tag), minorOfTag(t)) <= 0,
+  );
 
 const noOlder = (pin, mm) =>
   new Error(
@@ -447,7 +465,12 @@ export function check({ root = here, today = new Date() } = {}) {
       .map((mm) => [`vendor/engines/${mm}`, paths.older(mm), pin.older[mm]]),
     ...(pin.modes ? [["vendor/engine-modes", paths.modes, pin.modes]] : []),
     ...(pin.staged ? [["vendor/engine-staged", paths.staged, pin.staged]] : []),
+    ...(pin.served ? [["vendor/engine-served", paths.served, pin.served]] : []),
   ];
+  if (!pin.served && fs.existsSync(paths.served))
+    problems.push("vendor/engine-served is not pinned in vendor/engine.json");
+  if (pin.served && staleServed(pin, pin.served.tag ?? ""))
+    problems.push("the served engine must be the newest carried");
   if (!pin.staged && fs.existsSync(paths.staged))
     problems.push("vendor/engine-staged is not pinned in vendor/engine.json");
   if (
@@ -533,6 +556,7 @@ function main(argv) {
         drop: flag("drop"),
         modes: flag("modes"),
         staged: flag("staged"),
+        served: flag("served"),
       }))
         console.log(line);
       // Refresh the two native JS consumers of data from the newest engine.
@@ -553,7 +577,7 @@ function main(argv) {
     } else if (mode !== "check") {
       console.error(
         "usage: node tools/vendor.mjs sync [--tag vX.Y.Z [--keep | --drop]] [--repo <path>]\n" +
-          "       node tools/vendor.mjs sync (--modes | --staged) [--tag vX.Y.Z] [--repo <path>]\n" +
+          "       node tools/vendor.mjs sync (--modes | --staged | --served) [--tag vX.Y.Z] [--repo <path>]\n" +
           "       node tools/vendor.mjs retire <major.minor>\n" +
           "       node tools/vendor.mjs drop <major.minor>\n" +
           "       node tools/vendor.mjs check",

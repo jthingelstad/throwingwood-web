@@ -36,7 +36,7 @@ test("the budgets are well above honest play", () => {
   assert.equal(LIMITS.actsMax, 3000);
   assert.equal(LIMITS.startsPerHour, 30);
   assert.equal(LIMITS.startsBurst, 10);
-  assert.equal(LIMITS.keepBytes, 256 * 1024);
+  assert.equal(LIMITS.keepBytes, 640 * 1024);
 });
 
 test("a long honest match at a throw every 2 s is never refused", () => {

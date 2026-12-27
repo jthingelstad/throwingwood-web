@@ -34,6 +34,7 @@ import {
   step,
 } from "../core.ts";
 import { effectRunner } from "../effects.ts";
+import { games } from "./engine.ts";
 import { houseLevel, houseNext, playingNowOn } from "./house.ts";
 import { allowed, placeHash } from "./http.ts";
 import { caught, say, short } from "./log.ts";
@@ -115,7 +116,8 @@ export const objectLimit = (env: Env, name: EnvName, fallback: number) =>
 
 // The owner's open calls, from the Worker's environment (README.md "Configuration").
 export function pitchOptions(env: Env, code: string) {
-  const o: Record<string, any> = {};
+  // the matches the server plays itself (docs/SERVER-GAMES.md)
+  const o: Record<string, any> = { games };
   const wf = env.DEV_WRITE_FIRST_PREFIX;
   if (wf && code.startsWith(wf)) o.commitOrder = "write-first";
   else if (env.COMMIT_ORDER) o.commitOrder = env.COMMIT_ORDER;
@@ -147,6 +149,9 @@ export function pitchOptions(env: Env, code: string) {
   return o;
 }
 
+// How near a served match's deadline is for a timer to ring for it, ms.
+const SOON_MS = 6000;
+
 const ALPHA = "abcdefghijklmnopqrstuvwxyz0123456789";
 const newConn = () =>
   Array.from(
@@ -175,6 +180,8 @@ export class PitchDO extends DurableObject {
   declare alarmSet: number | null;
   declare listSeq: number;
   declare listPending: EffectOf<"listing"> | null;
+  declare soon: ReturnType<typeof setTimeout> | null;
+  declare soonAt: number | null;
   declare listTimer: ReturnType<typeof setTimeout> | null;
   declare listLast: number;
   declare listSent: number;
@@ -205,6 +212,8 @@ export class PitchDO extends DurableObject {
     this.inflight = new Set(); // push k being sent now
     this.coreAlarm = null; // what the core asked for
     this.alarmSet = null; // what is scheduled
+    this.soon = null; // the timer beside it (syncSoon)
+    this.soonAt = null;
     this.listSeq = 0;
     this.listPending = null; // the newest listing waiting for its turn
     this.listTimer = null;
@@ -561,12 +570,7 @@ export class PitchDO extends DurableObject {
     if (!this.state) return;
     // The alarm is shared by the core's deadlines and the push retries; a tick the core
     // did not need changes nothing.
-    const heard: Record<string, any> = {};
-    for (const [conn, ws] of this.sockets) {
-      const at = this.pinged(ws);
-      if (at !== null) heard[conn] = at;
-    }
-    this.handle({ type: "tick", heard });
+    this.tick();
     if (this.wiping) return; // the tick wiped the pitch
     const now = this.clock();
     for (const r of this.sql
@@ -582,6 +586,15 @@ export class PitchDO extends DurableObject {
         body: JSON.parse(r.body),
       });
     this.syncAlarm();
+  }
+
+  tick() {
+    const heard: Record<string, any> = {};
+    for (const [conn, ws] of this.sockets) {
+      const at = this.pinged(ws);
+      if (at !== null) heard[conn] = at;
+    }
+    this.handle({ type: "tick", heard });
   }
 
   handle(event: Untimed<PitchEvent>) {
@@ -842,6 +855,7 @@ export class PitchDO extends DurableObject {
     if (this.pushConfigured())
       for (const [k, r] of this.retry)
         if (!this.inflight.has(k) && (at === null || r.due < at)) at = r.due;
+    this.syncSoon();
     if (at === this.alarmSet) return;
     this.alarmSet = at;
     const p =
@@ -850,6 +864,36 @@ export class PitchDO extends DurableObject {
         : this.ctx.storage.setAlarm(at);
     p?.catch?.((err: unknown) =>
       say(this.env, "alarm-failed", { pitch: this.code, message: short(err) }),
+    );
+  }
+
+  // A match the server plays has something due every second or so, and an alarm may ring
+  // late: a timer rings for what is due within SOON_MS, on time, as long as the object is
+  // awake (it is, while a timer is pending). The alarm stays set behind it, for an object
+  // that was not. What the timer has done, the alarm finds done.
+  syncSoon() {
+    const at = this.coreAlarm;
+    if (this.soonAt === at) return;
+    if (this.soon) clearTimeout(this.soon);
+    this.soon = null;
+    this.soonAt = null;
+    if (at === null || !this.state?.match?.served || this.state.match.over)
+      return;
+    const wait = at - this.clock();
+    if (wait > SOON_MS) return;
+    this.soonAt = at;
+    this.soon = setTimeout(
+      () => {
+        this.soon = null;
+        this.soonAt = null;
+        void this.caught("timer", () => {
+          if (this.wiping || !this.state) return;
+          this.tick();
+          // (one that rang a moment early finds the same deadline, not yet due)
+          this.syncSoon();
+        });
+      },
+      Math.max(1, wait),
     );
   }
 

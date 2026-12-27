@@ -1,6 +1,15 @@
 import { matchView, relayAct } from "./match-view.ts";
 import { lacksEngine, lobbyOnly, waitingFrame, waits } from "./old-apps.ts";
-import { byOf, keepsSeats, laneIn, maySend, seatsOf } from "./senders.ts";
+import {
+  AWAY_SLACK_MS,
+  byOf,
+  keepsSeats,
+  laneIn,
+  maySend,
+  seatsOf,
+} from "./senders.ts";
+import { BadStart, Game, servable } from "./game.ts";
+import type { Played } from "./game.ts";
 export { matchView };
 // The pitch core: everything a live pitch decides, as pure logic. The wire protocol is
 // PROTOCOL.md beside this file; the design is docs/PITCH-SERVER.md.
@@ -190,7 +199,7 @@ export const LIMITS = Object.freeze({
   // The biggest kept replay the receiver keeps (backend/api/checks.ts replayBytes,
   // measured as it measures it). A longer match's `keep` is not pushed: the receiver
   // would answer it `kept: false`, or refuse it whole.
-  keepBytes: 256 * 1024,
+  keepBytes: 640 * 1024,
   // Revision 2's log (PROTOCOL.md "The log"): the match's start and actions after a
   // full `joined` or `state`, in pages of at most this many bytes of JSON each, so no
   // frame comes near the iPhone's 256 KB (a page holds the start's snapshot, 64 KB, and
@@ -294,6 +303,9 @@ export const OPTIONS = Object.freeze({
   // player coming to the lobby is a `lobby` effect, which the object sends on to the
   // api for Watch a pitch (PROTOCOL.md "Watch a pitch"). Off until release day.
   watchPush: false,
+  // The engines the server plays a match with (game.ts Games; docs/SERVER-GAMES.md).
+  // Null: it plays none, and every match is played by its apps and relayed.
+  games: null,
 });
 
 // The house pitches' levels, the engine's seat levels (its lobby.SEAT_LEVELS).
@@ -357,6 +369,7 @@ export function resolveOptions(options: Fields = {}) {
     watchPush,
     cardCity,
     pin,
+    games: options.games ?? OPTIONS.games,
   });
 }
 
@@ -444,6 +457,8 @@ function blank(code: string, now: number, opts: PitchOptions): PitchState {
     members: new Map(), // id -> { joined, since, role, me, conn }
     conns: new Map(), // conn -> { member, msg, cast, msgWarned, castWarned }
     doc: { v: 0, by: null, sid: null, value: null },
+    game: null,
+    serveAfter: 0,
     match: null, // { n, meta, h0, at, seq, h, snap, over, acts, ids }
     open: null, // { made, seats, state }
     listing: { entry: null, at: null },
@@ -978,7 +993,11 @@ function sendWhole(cx: Context, conn: string, frame: Frame) {
   // a resume (`full: false`) carries every host of the match instead: one may have
   // changed while this client was away, and its `host` frames are not replayed
   if (frame.match?.full === false) frame.match.hosts = [...cx.st.match!.hosts];
-  const pages = frame.match?.full === true ? logPages(cx) : undefined;
+  // (no log of a match the server plays: its own word is taken for it)
+  const pages =
+    frame.match?.full === true && !frame.match.served
+      ? logPages(cx)
+      : undefined;
   if (pages !== undefined) frame.match.log = pages ? pages.length : null;
   send(cx, conn, frame);
   for (const p of pages ?? []) send(cx, conn, p);
@@ -1213,7 +1232,9 @@ function matchAwaySince(st: PitchState) {
     );
   const M = st.match;
   let since = M.at;
-  const last = M.acts.at(-1);
+  // (the computers play on in an empty pitch: what they do keeps no match alive, unless
+  // somebody watches)
+  const last = anyoneOn(st) ? M.acts.at(-1) : M.acts.findLast((r) => !r.srv);
   if (last && last.ts > since) since = last.ts;
   // one of them who left, was taken off or gave up their place is no longer a member
   // to read `since` from: the time is kept apart (`dropMember`)
@@ -1252,6 +1273,7 @@ function abandonIfDue(cx: Context) {
   // it keeps no replay: its emotes are counted in the tally
   foldEmotes(cx);
   M.over = true;
+  closeGame(st);
   readAfterMatch(cx);
   cx.dirty.head = true;
   cx.notes.push({ what: "abandoned", n: M.n, seq: M.seq });
@@ -2957,7 +2979,7 @@ function claimAt(st: PitchState, id: string | null) {
   const { turn, badge, acts } = st.match;
   const seatIds = (side: string) => badge?.seatIds?.[side] ?? [];
   if (!seatIds(turn.side === "A" ? "B" : "A").includes(id)) return null;
-  const last = acts.findLast((r) => seatIds(turn.side).includes(r.m));
+  const last = acts.findLast((r) => !r.srv && seatIds(turn.side).includes(r.m));
   return Math.max(turn.at, last?.ts ?? 0) + st.opts.limits.claimAfterMs;
 }
 const withClaim = (st: PitchState, id: string | null, view: Fields | null) => {
@@ -2969,19 +2991,20 @@ const withClaim = (st: PitchState, id: string | null, view: Fields | null) => {
 // resignation and nothing else, the match won by the other side.
 function claimed(st: PitchState, id: string, msg: Message, now: number) {
   const at = claimAt(st, id);
-  if (at === null || now < at || msg.over !== true) return false;
+  const served = st.match?.served === true;
+  if (at === null || now < at || (!served && msg.over !== true)) return false;
   const { side } = st.match!.turn!;
   // (`now`: in the opening throw, or while kubbs are raised, a resignation waits for its
   // side's turn unless it says it counts at once)
   const { type, side: whose, at: _stamp, now: atOnce, ...more } = msg.a;
-  const { winner, how } = snapFacts(msg.snap);
+  const { winner, how } = snapFacts(served ? null : msg.snap);
   return (
     type === "resign" &&
     whose === side &&
     (atOnce === undefined || atOnce === true) &&
     !Object.keys(more).length &&
-    how === "resigned" &&
-    winner === (side === "A" ? "B" : "A")
+    // (the server's engine says how it ended)
+    (served || (how === "resigned" && winner === (side === "A" ? "B" : "A")))
   );
 }
 
@@ -3480,16 +3503,24 @@ function onStart(cx: Context, conn: string, who: Who, msg: Message) {
       "Too many matches started on this pitch. Wait a few minutes.",
     );
 
+  const served =
+    st.opts.games !== null &&
+    servable(meta.engine) &&
+    st.opts.games.carries(meta.engine);
+  const first = served ? firstOf(cx, meta.engine, msg.snap) : null;
+
   writeDoc(cx, who, msg);
   // a match replaced while it ran keeps no replay: its emotes are counted all the same
   if (running(st)) foldEmotes(cx);
+  closeGame(st);
+  const h0 = first ? first.h : msg.h;
   st.match = {
     n,
     meta,
-    h0: msg.h,
+    h0,
     at: now,
     seq: 0,
-    h: msg.h,
+    h: h0,
     snap: msg.snap,
     over: false,
     acts: [],
@@ -3504,7 +3535,18 @@ function onStart(cx: Context, conn: string, who: Who, msg: Message) {
     watchers: {}, // everyone who watched it at some point (noteWatchers)
   };
   // a race of lanes (section 5b), when everyone in it and here knows the rule
-  const lanes = asked && lanesKnown(st) ? asked : null;
+  const lanes = first
+    ? first.game.race
+      ? lanesOf(st.match.seats)
+      : null
+    : asked && lanesKnown(st)
+      ? asked
+      : null;
+  if (first) {
+    st.match.served = true;
+    st.match.due = first.game.due;
+    st.game = { n, game: first.game, gone: new Set() };
+  }
   if (lanes) {
     st.match.lanes = lanes;
     st.match.k = laneCounts(lanes, []);
@@ -3528,9 +3570,10 @@ function onStart(cx: Context, conn: string, who: Who, msg: Message) {
     by: who.id,
     doc: st.doc.value,
     n,
-    h: msg.h,
+    h: h0,
     snap: msg.snap,
     meta,
+    ...(first ? { served: true } : {}),
     ...(lanes ? { lanes } : {}),
     ...t,
   });
@@ -3540,6 +3583,7 @@ function onStart(cx: Context, conn: string, who: Who, msg: Message) {
     id: msg.id ?? null,
     v: st.doc.v,
     n,
+    ...(first ? { served: true } : {}),
     ...(lanes ? { lanes } : {}),
     ...t,
   });
@@ -3551,7 +3595,7 @@ function onStart(cx: Context, conn: string, who: Who, msg: Message) {
     v: st.doc.v,
     doc: st.doc.value,
     meta,
-    h0: msg.h,
+    h0,
     snap: msg.snap,
     ...(st.match.accounts ? { accounts: st.match.accounts } : {}),
     ...appCounts(st),
@@ -3726,7 +3770,7 @@ function laneCounts(lanes: Lanes, acts: Act[]) {
 
 // A race of lanes whose head has no snapshot, or may lose the one it started with.
 const lanesOpen = (M: Match | null) =>
-  Boolean(M?.lanes) && !(M!.over && M!.snap !== null);
+  Boolean(M?.lanes) && !M!.served && !(M!.over && M!.snap !== null);
 
 const headOf = (M: Match | null) =>
   M
@@ -3819,6 +3863,9 @@ function onAct(cx: Context, conn: string, who: Who, msg: Message) {
   // (`lane` is read on a mode's pitch only)
   if (msg.lane !== undefined && !variantOf(st))
     msg = { ...msg, lane: undefined };
+  // a match the server plays, or one its app took for that
+  if (st.match?.served || msg.served === true)
+    return onServedAct(cx, conn, who, msg);
   checkAct(who, msg, L);
 
   const M = st.match!; // null is refused below
@@ -3923,6 +3970,318 @@ function onAct(cx: Context, conn: string, who: Who, msg: Message) {
   });
   pushAct(cx, r);
   if (r.over) pushKeep(cx);
+}
+
+// ---------- a match the server plays (docs/SERVER-GAMES.md, game.ts) ----------
+//
+// Its engine has the one game there is. A person's app sends the action alone; the server
+// checks it, plays it, and says what came of it to everyone. It throws for the computers,
+// one throw at a time, and in a race does all that happens by itself: kubbs landing, the
+// marks, the close. The head's hash and snapshot are the server's own after every action,
+// so a pitch that slept goes on from them, and whoever joins is given them.
+
+// What the server's own actions are called: no app may use one.
+const SRV_ID = "srv-";
+// How many times in one step a race is asked for what is due (16 actions each).
+const SERVE_MAX = 64;
+// A match its engine could not go on with is tried again this much later, ms.
+const SERVE_RETRY_MS = 5000;
+
+function closeGame(st: PitchState) {
+  const open = st.game;
+  st.game = null;
+  try {
+    open?.game.close();
+  } catch {
+    // closed already
+  }
+}
+
+// A race's lanes, and whose each is, from the seats START named.
+const lanesOf = (seats: Seats | null): Lanes =>
+  Object.fromEntries(
+    Object.entries(seats ?? {})
+      .filter(([, list]) => list.length)
+      .map(([lane, list]) => [lane, list[0] ?? null]),
+  );
+
+// A match's engine at its start, before anything of the pitch has changed.
+function firstOf(cx: Context, engine: string, snap: string) {
+  const { st, now } = cx;
+  const e = st.opts.games!.open(engine);
+  try {
+    const game = new Game(e, { snap, at: now, now, first: true });
+    return { game, h: game.position().h };
+  } catch (error) {
+    e.close();
+    if (!(error instanceof BadStart)) noteGame(cx, "start", error);
+    throw new PitchError("bad-message", "`snap` must be a match's start.");
+  }
+}
+
+function noteGame(cx: Context, at: string, error: unknown) {
+  cx.notes.push({
+    what: "game-error",
+    at,
+    n: cx.st.match?.n ?? null,
+    seq: cx.st.match?.seq ?? null,
+    error: String((error as Error)?.message ?? error).slice(0, 200),
+  });
+}
+
+// Do something with the running match's engine, opened from the head if the pitch slept.
+// Null when the engine failed: it is dropped, and the match stands where its head is.
+function withGame<T>(cx: Context, at: string, play: (game: Game) => T) {
+  const { st, now } = cx;
+  const M = st.match!;
+  try {
+    if (st.game?.n !== M.n || st.game.game.lost) {
+      const gone = st.game?.n === M.n ? st.game.gone : new Set<string>();
+      closeGame(st);
+      const e = st.opts.games?.open(M.meta.engine);
+      if (!e) throw new Error("the server has no engine for it");
+      try {
+        const game = new Game(e, { snap: M.snap!, at: M.at, due: M.due, now });
+        st.game = { n: M.n, game, gone };
+      } catch (error) {
+        e.close();
+        throw error;
+      }
+    }
+    return play(st.game!.game);
+  } catch (error) {
+    noteGame(cx, at, error);
+    closeGame(st);
+    M.due = now + SERVE_RETRY_MS;
+    st.serveAfter = M.due; // whatever else is due waits as long
+    cx.dirty.head = true;
+    return null;
+  }
+}
+
+// What the engine has just played, into the log and out to everyone. `by`: the person whose
+// action the last of them is, or null when all are the server's own.
+function commitPlayed(
+  cx: Context,
+  game: Game,
+  played: Played[],
+  by: { id: string; m: string; conn: string; c?: string } | null = null,
+) {
+  const { st } = cx;
+  const M = st.match!;
+  M.due = game.due;
+  if (!played.length) return null;
+  const { h, snap } = game.position();
+  let last: Act | null = null;
+  played.forEach((p, i) => {
+    const end = i === played.length - 1;
+    const own = end ? by : null;
+    const t = stamp(cx);
+    const m = own ? own.m : M.hosts.at(-1)!;
+    const seq = M.seq + 1;
+    const r: Act = {
+      id: own ? own.id : `${SRV_ID}${M.n}-${seq}`,
+      seq,
+      m,
+      a: p.a,
+      s: t.s,
+      ts: t.ts,
+      over: end && game.over,
+      ...sentBy(cx, m),
+    };
+    if (p.lane !== undefined && M.lanes) {
+      M.k![p.lane] = (M.k![p.lane] ?? 0) + 1;
+      r.lane = p.lane;
+      r.k = M.k![p.lane];
+    }
+    if (r.lane === undefined || r.over) r.h = h;
+    if (own?.c) r.c = own.c;
+    if (!own) r.srv = true;
+    M.ids.set(r.id, M.acts.length);
+    M.acts.push(r);
+    M.seq = seq;
+    cx.acts.push({ n: M.n, ...r });
+    // in a race its sender is told what came of it as everyone is
+    const to = joinedConns(st, { except: own && !M.lanes ? own.conn : null });
+    sendMatch(cx, to, { ...relayAct(M.n, r), ...p.told });
+    last = r;
+  });
+  M.h = h;
+  M.snap = snap;
+  noteWatchers(cx);
+  if (game.over) {
+    M.over = true;
+    M.due = null;
+    closeGame(st);
+    readAfterMatch(cx);
+  }
+  noteTurn(cx, by?.m ?? null);
+  cx.dirty.head = true;
+  if (!M.lanes || M.over) pushAct(cx, last!);
+  if (M.over) pushKeep(cx);
+  return last as Act | null;
+}
+
+// Whether the host may throw for someone now: a side of the match has none of its people
+// here, or had none a moment ago (a stand-in's throw already on its way).
+function standsIn(st: PitchState, now: number) {
+  return Object.values(st.match!.seats ?? {}).some((list) =>
+    list.every((id) => {
+      const m = id ? st.members.get(id) : null;
+      return !m?.conn || now - m.since < AWAY_SLACK_MS;
+    }),
+  );
+}
+
+function onServedAct(cx: Context, conn: string, who: Who, msg: Message) {
+  const { st, now } = cx;
+  const L = st.opts.limits;
+  if (who.m.role === "observer")
+    throw new PitchError("observer", "Observers do not act.");
+  if (
+    typeof msg.id !== "string" ||
+    !ACT_ID.test(msg.id) ||
+    msg.id.startsWith(SRV_ID)
+  )
+    throw new PitchError("bad-message", "`id` must be the action's own id.");
+  if (!Number.isSafeInteger(msg.n))
+    throw new PitchError("bad-message", "`n` must be an integer.");
+  if (!isObject(msg.a))
+    throw new PitchError("bad-message", "`a` must be the action.");
+  shallow(msg.a, "An action", L);
+  if (jsonBytes(msg.a) > L.actionBytes)
+    throw new PitchError(
+      "too-big",
+      `An action is limited to ${L.actionBytes} bytes.`,
+    );
+  if (
+    msg.c !== undefined &&
+    (typeof msg.c !== "string" || !CLIENT_TAG.test(msg.c))
+  )
+    throw new PitchError("bad-message", "`c` must be a client tag.");
+
+  const M = st.match!; // null is refused below
+  const done = (r: Act, more: Fields) =>
+    send(cx, conn, {
+      t: "ok",
+      re: "act",
+      id: r.id,
+      n: M.n,
+      seq: r.seq,
+      ...(r.h === undefined ? {} : { h: r.h }),
+      ...laneOf(r),
+      ...more,
+    });
+  const known = M && msg.n === M.n ? M.ids.get(msg.id) : undefined;
+  if (known !== undefined) {
+    const r = M.acts[known];
+    return done(r, { s: r.s, ts: r.ts, dup: true });
+  }
+  const refuse = (why: string, more: Fields = {}) =>
+    send(cx, conn, {
+      t: "refused",
+      id: msg.id,
+      n: msg.n,
+      ...(msg.seq === undefined ? {} : { seq: msg.seq }),
+      why,
+      head: headOf(M),
+      ...more,
+    });
+  const claims = msg.claim === true && Boolean(variantOf(st));
+  // made on the match as it stands: a race's lane, a resignation and a baton to go (both
+  // sides throw at once) are held to nobody else's
+  const anywhere =
+    Boolean(M?.lanes) ||
+    msg.a.type === "resign" ||
+    (typeof msg.a.type === "string" && msg.a.type.startsWith("togo"));
+  const why = !M
+    ? "no-match"
+    : msg.n !== M.n || !M.served
+      ? "match"
+      : M.over
+        ? "over"
+        : !mayAct(st, who) ||
+            (claims ? !claimed(st, who.id, msg, now) : !sends(st, who, msg.a))
+          ? "sender"
+          : !anywhere && msg.seq !== M.seq + 1
+            ? "seq"
+            : M.acts.length >= L.actsMax ||
+                !(M.lanes
+                  ? spend(
+                      st,
+                      "laneActs",
+                      L.laneActsPerMinute / 60,
+                      L.laneActsBurst,
+                      now,
+                    )
+                  : spend(st, "acts", L.actsPerMinute / 60, L.actsBurst, now))
+              ? "full"
+              : null;
+  if (why) return refuse(why);
+
+  // (a claim is that side's own resignation, for the engine and the log)
+  const from = claims ? M.badge!.seatIds[M.turn!.side][0]! : who.id;
+  const out = withGame(cx, "act", (game) => {
+    const answer = game.act({
+      a: msg.a,
+      from,
+      host: who.id === st.host && standsIn(st, now) ? who.id : null,
+      players: st.doc.value?.match?.players,
+      now,
+    });
+    const own = answer.ok ? answer.acts.slice(-1) : [];
+    const before = answer.ok ? answer.acts.slice(0, -1) : answer.acts;
+    commitPlayed(cx, game, before);
+    const by = { id: msg.id, m: from, conn, ...(msg.c ? { c: msg.c } : {}) };
+    return { answer, r: own.length ? commitPlayed(cx, game, own, by) : null };
+  });
+  if (!out) return refuse("engine");
+  const { answer, r } = out;
+  if (!r)
+    return refuse(answer.refused ?? "engine", {
+      ...(answer.why ? { because: answer.why } : {}),
+      ...(answer.lane ? { lane: answer.lane, state: answer.state } : {}),
+    });
+  // (a race's sender had the action itself, with its stamp)
+  done(r, M.lanes ? {} : { s: r.s, ts: r.ts });
+}
+
+// A race's people who have been away too long, each { lane, at }: when they are out.
+function lanesGoing(st: PitchState) {
+  const M = st.match!;
+  if (!M.lanes || !laneGame(variantOf(st), gameOf(st))) return [];
+  const out: { lane: string; at: number }[] = [];
+  for (const [lane, id] of Object.entries(M.lanes)) {
+    if (!id || (st.game?.n === M.n && st.game.gone.has(lane))) continue;
+    const m = st.members.get(id);
+    if (m?.conn) continue;
+    const since = Math.max(M.at, m ? m.since : (st.matchLeft ?? M.at));
+    out.push({ lane, at: since + st.opts.limits.laneAwayMs });
+  }
+  return out;
+}
+
+// When the server next does something in the running match by itself, or null.
+function servedDue(st: PitchState) {
+  if (!running(st) || !st.match.served) return null;
+  const due = lanesGoing(st).map((x) => x.at);
+  if (typeof st.match.due === "number") due.push(st.match.due);
+  return due.length ? Math.max(Math.min(...due), st.serveAfter) : null;
+}
+
+// All of it that is due now.
+function serveDue(cx: Context) {
+  const { st, now } = cx;
+  for (let i = 0; i < SERVE_MAX; i++) {
+    const at = servedDue(st);
+    if (at === null || at > now) return;
+    const going = lanesGoing(st).find((x) => x.at <= now);
+    withGame(cx, "serve", (game) => {
+      if (!going) return commitPlayed(cx, game, game.serve(now));
+      st.game!.gone.add(going.lane);
+      return commitPlayed(cx, game, game.gone(going.lane, now));
+    });
+  }
 }
 
 function pushAct(cx: Context, r: Act) {
@@ -4081,7 +4440,7 @@ function onEnd(cx: Context, conn: string, who: Who, msg: Message) {
     ? null
     : !M
       ? "no-match"
-      : msg.n !== M.n || !M.lanes
+      : msg.n !== M.n || !M.lanes || M.served
         ? "match"
         : M.over
           ? "over"
@@ -4704,6 +5063,7 @@ const anyoneOn = (st: PitchState) =>
 
 function settle(cx: Context) {
   const { st, now } = cx;
+  serveDue(cx);
   // before the host is looked at: a match ended here frees the host from its players
   abandonIfDue(cx);
   // a fixed pitch's lobby takes its record's scene once no match runs (server 32)
@@ -4757,6 +5117,8 @@ function nextAlarm(st: PitchState, now: number) {
   if (owed !== null) due.push(Math.max(owed, now + 1));
   if (!st.fresh && !st.opts.house && !anyoneOn(st) && st.outbox.size === 0)
     due.push(st.touched + idleOf(st));
+  const own = servedDue(st);
+  if (own !== null) due.push(Math.max(own, now + 1));
   const away = matchAwaySince(st);
   if (away !== null) due.push(Math.max(away + abandonOf(st), now + 1));
   const turn = turnDue(st);
@@ -4773,6 +5135,7 @@ function finish(cx: Context) {
   if (cx.wipe) {
     const had = st.alarmAt;
     const conns = st.conns;
+    closeGame(st);
     Object.assign(st, blank(st.code, now, st.opts));
     st.conns = conns;
     const effects = [...cx.out];
@@ -4887,6 +5250,7 @@ function matchRecord(m: Match) {
     ...(m.seats ? { seats: m.seats } : {}),
     ...(m.removed ? { removed: true } : {}),
     ...(m.lanes ? { lanes: m.lanes } : {}),
+    ...(m.served ? { served: true } : {}),
     ...(m.accounts ? { accounts: m.accounts } : {}),
     ...(m.badge ? { badge: m.badge } : {}),
     ...(m.watchers && Object.keys(m.watchers).length
@@ -4947,6 +5311,7 @@ function headRecord(m: Match) {
     snap: m.snap,
     over: m.over,
     ...(m.turn ? { turn: m.turn } : {}),
+    ...(m.served ? { due: m.due ?? null } : {}),
   };
 }
 
@@ -4972,6 +5337,7 @@ function readMatch(stored: Stored): Match | null {
     snap0: match.snap0 ?? null,
     seats: isObject(match.seats) ? match.seats : null,
     ...(match.removed === true ? { removed: true } : {}),
+    ...(match.served === true ? { served: true, due: head.due ?? null } : {}),
     ...(isObject(match.lanes)
       ? { lanes: match.lanes, k: laneCounts(match.lanes, acts) }
       : {}),

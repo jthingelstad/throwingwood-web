@@ -306,7 +306,8 @@ Roll back by deploying the previous commit.
   | `push-failed`    | AWS did not take a push: the first try and every tenth                                                                                                                 | `pitch`, `k`, `topic`, `status` (0: no answer), `tries`, `message` (why there was no answer) |
   | `push-recovered` | a push got through after failing                                                                                                                                       | `pitch`, `k`, `topic`, `tries`                                                               |
   | `push-dropped`   | a push given up: a 4xx but 401/408/429, or `PUSH_TRIES_MAX` tries                                                                                                      | `pitch`, `k`, `topic`, `status`, `tries`, `message` (why there was no answer)                |
-  | `keep-too-long`  | a match's kept replay over 256 KB, not pushed                                                                                                                          | `pitch`, `n`, `acts`, `bytes`                                                                |
+  | `keep-too-long`  | a match's kept replay over 640 KB, not pushed                                                                                                                          | `pitch`, `n`, `acts`, `bytes`                                                                |
+  | `game-error`     | the engine failed in a match the server plays (docs/SERVER-GAMES.md); tried again 5 seconds later                                                                      | `pitch`, `at` (`start`, `act`, `serve`), `n`, `seq`, `error`                                 |
   | `outbox-full`    | the outbox at its bound: its oldest pushes dropped                                                                                                                     | `pitch`, `dropped`, `held`                                                                   |
   | `push-capped`    | a `start` or `act` not pushed: the pitch's day of pushes is spent (PROTOCOL.md "Pushes"); the first and every hundredth                                                | `pitch`, `k`, `capped` (since the pitch woke)                                                |
   | `listing-failed` | the open games list did not take a report                                                                                                                              | `pitch`, `message`                                                                           |
@@ -316,7 +317,7 @@ Roll back by deploying the previous commit.
   | `exception`      | an error nothing else caught, in the Worker (`where`: `worker`) or a pitch (`wake`, `fetch`, `message`, `close`, `socket-error`, `alarm`), thrown again after the line | `where`, `pitch` (a pitch's), `name`, `message`                                              |
 
   The failures (`push-failed`, `push-dropped`, `keep-too-long`, `outbox-full`,
-  `push-capped`, `listing-failed`, `record-failed`, `lobby-failed`, `alarm-failed`,
+  `push-capped`, `game-error`, `listing-failed`, `record-failed`, `lobby-failed`, `alarm-failed`,
   `exception`) are always written; the rest only where `LOG` is `1` (the deployed
   Worker; not `wrangler dev` or the tests). Nothing is written on the relay path, and no
   line has a name, a member id or a frame. `npx wrangler tail throwingwood-pitches` shows
@@ -374,6 +375,13 @@ replay. A
 pitch played on the production Worker is recorded with the live games, so the driver
 is not pointed there. (Until 2026-12-02 a dev Worker in the cloud served for this; it
 was removed with its signing key, its bearer key and the api's `dev` scope.)
+
+## The engine it plays with
+
+`src/engine.ts` imports the engine in `vendor/engine-served/` (docs/ENGINES.md "The pitch server's
+engine"). Its Lua is packed into `build/engine.json` by `npm run engine`, which `dev`, `test:do` and
+the publish step run first. `game-error` in the log is an engine that failed: `at` says where, and the
+match goes on from its last action.
 
 ## Test
 

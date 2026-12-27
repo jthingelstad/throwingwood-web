@@ -23,6 +23,7 @@ import {
   modesEngine,
   clientEngines,
   stagedEngine,
+  servedEngine,
   packagedEngines,
 } from "../../tools/lua-bundle.mjs";
 import { makeEngineRepo, makeVendorRoot } from "./engine-fixture.mjs";
@@ -310,4 +311,29 @@ test("--staged keeps a newer engine beside the default and preview, never replac
   );
   pin();
   assert.deepEqual(check({ root }).problems, []);
+});
+
+test("--served keeps the pitch server's engine apart from the page's", (t) => {
+  const root = fresh(t);
+  const { vendor } = vendorPaths(root);
+  const pin = (tag, options) => sync({ root, repo: repo.dir, tag, ...options });
+  pin("v0.7.4");
+  pin("v0.9.0", { served: true });
+  assert.equal(readPin(root).served.tag, "v0.9.0");
+  assert.equal(readPin(root).tag, "v0.7.4");
+  assert.equal(servedEngine(vendor).version, "0.9.0");
+  // no page is built with it
+  assert.deepEqual(
+    packagedEngines(vendor).map((e) => e.mm),
+    ["0.7"],
+  );
+  assert.deepEqual(check({ root }).problems, []);
+  fs.appendFileSync(
+    path.join(vendor, "engine-served", "version.lua"),
+    "-- edited",
+  );
+  assert.match(
+    check({ root }).problems.join(),
+    /engine-served\/version\.lua was edited/,
+  );
 });
