@@ -63,7 +63,7 @@ async function recorded(dir, play) {
   try {
     await play(engine);
   } finally {
-    engine.lua.global.close();
+    engine.close();
   }
   return [...kept.values()];
 }

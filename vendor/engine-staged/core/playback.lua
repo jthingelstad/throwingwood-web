@@ -90,7 +90,12 @@ function playback.advance(pb, budget, clock, ahead)
 	local t0 = clock()
 	local stop = t0 + budget
 	local want = pb.frame + (ahead or 1000000)
-	local n = 0
+	-- (docs/NATIVE.md) the same loop in C where the host has it; a budget of nothing is one
+	-- step, which costs less here than carrying the world across
+	local n, more
+	if budget > 0 and pb.frames < want then n, more = world.carry(w, "advance", pb, want, stop, clock) end
+	if n and not more then want = -1 end
+	n = n or 0
 	local dt = world.tune.dt
 	local last = t0
 	while pb.frames < want do

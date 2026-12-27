@@ -116,21 +116,22 @@ export async function openEngine(
   sources = bundleLua(process.env.ART_ENGINE || undefined),
 ) {
   const engine = await Engine.create({ sources });
-  const lua = (code) => engine.lua.doString(code);
+  const lua = (code) => engine.lua.run(code);
   // read once, while the engine's globals are open: the scenes, and the camera as a
   // function of JSON text (a closure keeps the engine's tw after a session starts)
   const scenes = JSON.parse(
-    await lua(
+    lua(
       "local o = {} for i, e in ipairs(tw.scenes.list) do o[i] = { id = e.id, name = e.name } end return tw.web.json.encode(o)",
     ),
   );
-  const camera = await lua(`local json, cam = tw.web.json, tw.camera
-    return function(text)
+  lua(`local json, cam = tw.web.json, tw.camera
+    function artCamera(text)
       local a = json.decode(text)
       local c = cam.lookAt(cam.new(), a.eye[1], a.eye[2], a.eye[3], a.at[1], a.at[2], a.at[3])
       cam.fit(c, a.points, a.box)
       return json.encode(c)
     end`);
+  const camera = (text) => lua(`return artCamera([==[${text}]==])`);
   const badges = engine.call("badges.list");
   return { engine, camera, scenes, badges, version: engine.version };
 }
@@ -655,7 +656,7 @@ if (
   fileURLToPath(import.meta.url) === path.resolve(process.argv[1])
 ) {
   const args = process.argv.slice(2);
-  const close = (E) => E?.engine?.lua?.global?.close?.();
+  const close = (E) => E?.engine?.close();
   if (args.includes("--check")) {
     const problems = await checkArt();
     if (problems.length) {

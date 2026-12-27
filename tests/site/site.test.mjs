@@ -857,7 +857,7 @@ test("the optional pitch association is served directly as JSON", async (t) => {
 // (src/engine/neighbours-worker.ts), a same-origin hashed module the build writes under
 // /assets/. The policy the site already sends lets it in: worker-src 'self' loads it,
 // and the worker, under the same policy (CloudFront's default behaviour serves /assets/
-// with the Headers policy), compiles wasmoon by 'wasm-unsafe-eval' and fetches the VM
+// with the Headers policy), compiles the engine's Lua by 'wasm-unsafe-eval' and fetches the VM
 // and the Lua bundle from 'self'. No inline worker, no new origin, no stack change.
 test("the CSP lets the neighbours' worker in: worker-src 'self', wasm, connect 'self'", async () => {
   for (const policy of [contentSecurityPolicy(), embedSecurityPolicy()]) {
@@ -885,7 +885,7 @@ test("the CSP lets the neighbours' worker in: worker-src 'self', wasm, connect '
 });
 
 test("published files are typed and cached right", () => {
-  const wasm = prepareObject("assets/glue-abc.wasm", Buffer.from("x"));
+  const wasm = prepareObject("assets/kubb-abc.wasm", Buffer.from("x"));
   assert.equal(wasm.ContentType, "application/wasm");
   assert.equal(wasm.CacheControl, "public, max-age=31536000, immutable");
   assert.equal(

@@ -1,6 +1,6 @@
 // The engines this page can run, one per major.minor the site carries
 // (docs/ENGINES.md): the page config's `engines` map (src/site/config.ts), each
-// loaded the first time it is asked for and kept, one wasmoon Lua state apiece.
+// loaded the first time it is asked for and kept, one Lua state apiece.
 // Solo, practice and watch play on the newest; a pitch on the newest the room shares,
 // which may be a live older engine (an entry marked `live`); looking back at a match
 // (a replay, its score sheet) asks for the match's own engine.

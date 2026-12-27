@@ -1,7 +1,7 @@
 // The engine's golden corpus, whole: every engine the site carries (docs/ENGINES.md)
-// plays its own golden/ under this repository's wasmoon, hash for hash.
+// plays its own golden/ in the Lua the site ships, hash for hash.
 //
-// It takes minutes, and it can only come out differently when the engine, wasmoon or
+// It takes minutes, and it can only come out differently when the engine, its Lua or
 // the host that loads them changes. So `npm run check` plays it only then
 // (tools/golden-due.mjs names what counts), and otherwise it is played when asked for:
 //
@@ -55,7 +55,7 @@ const corpusOf = (dir) =>
 
 const shard = process.env.KUBB_GOLDEN_SHARD;
 
-test("the engine's golden corpus, every hash, under this wasmoon", async () => {
+test("the engine's golden corpus, every hash, in the Lua the site ships", async () => {
   const carried = [...carriedEngines(), stagedEngine()];
   assert.equal(carried[0].version, manifest.version);
   let played;
@@ -85,7 +85,7 @@ test("the engine's golden corpus, every hash, under this wasmoon", async () => {
         await playInWorker(dir),
       ]),
     );
-  // The staged 4.1 engine plays its 1,335 actions under the same wasmoon.
+  // The staged 4.1 engine plays its 1,335 actions in the same Lua.
   // 3.3 (35 matches, 1251 actions) and, live beside it, 3.2 (32 matches, 1150 actions)
   // for the App Store's 3.2.0 apps (Jamie, 2026-12-20; docs/ENGINES.md "Engines 3.2 and
   // 3.3 together"). Earlier engines' counts are in this file's git log.

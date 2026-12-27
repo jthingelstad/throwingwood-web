@@ -11,8 +11,8 @@
 //      and badge icons in public/art/ are a fresh drawing (tools/render-art.mjs,
 //      tools/render-mode-art.mjs)
 //   4. node --test    every *.test.mjs under tests/. The engine's whole golden
-//                     corpus under wasmoon (tests/engine/golden.test.mjs, minutes)
-//                     is among them only when the engine, wasmoon or their host
+//                     corpus under kubb.wasm (tests/engine/golden.test.mjs, minutes)
+//                     is among them only when the engine or their host
 //                     changed, or with --golden (tools/golden-due.mjs)
 //   5. the deploy build and validate:site against it (KUBB_PRODUCTION=true, as the
 //      Deploy job runs them: the production pitch server's address and analytics on

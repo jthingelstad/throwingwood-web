@@ -89,7 +89,7 @@ export async function checkSection({
     return no("does-not-replay", "engine-error");
   } finally {
     try {
-      e?.lua.global.close();
+      e?.close();
     } catch {
       // closed already
     }
@@ -243,7 +243,7 @@ const whole = (e: Engine, text: string) =>
 function watcher(e: Engine, facts: { date: string; where: string }) {
   const behind: Record<string, any> = {};
   const turns = new Map<any, any>();
-  const comebackFrom = e.lua.global.get("tw").web.badgefacts.BEHIND;
+  const comebackFrom = Number(e.lua.run("return tw.web.badgefacts.BEHIND"));
   if (!Number.isInteger(comebackFrom)) throw new Error("no BEHIND");
   return {
     look(snap: string) {

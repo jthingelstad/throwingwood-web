@@ -1,6 +1,24 @@
 [
   {
     "part": "web",
+    "version": "4.0.26",
+    "date": "2026-12-27",
+    "engine": "4.1.8",
+    "notes": [
+      "The game works out each throw much faster, so there is less waiting and less work for your battery. Every throw lands exactly where it did before."
+    ]
+  },
+  {
+    "part": "engine",
+    "version": "4.1.8",
+    "date": "2026-12-27",
+    "throws": "same",
+    "notes": [
+      "How batons and kubbs fly, bounce and tumble is now worked out in C, the fast way. Nothing about how they move has changed."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.25",
     "date": "2026-12-26",
     "engine": "4.1.7",

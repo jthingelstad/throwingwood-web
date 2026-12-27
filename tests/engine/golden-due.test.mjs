@@ -14,16 +14,7 @@ import {
   isGoldenInput,
 } from "../../tools/golden-due.mjs";
 
-const lock = (wasmoon, version = "1.0.0") =>
-  JSON.stringify({
-    version,
-    packages: {
-      "": { version },
-      "node_modules/wasmoon": { version: wasmoon, integrity: `sha-${wasmoon}` },
-    },
-  });
-
-// A checkout whose origin/main is its first commit: the engine, a page and the lock.
+// A checkout whose origin/main is its first commit: the engine and a page.
 function checkout(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kubb-golden-due-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
@@ -55,7 +46,6 @@ function checkout(t) {
   git("init", "-q");
   write("vendor/engine/core/world.lua", "return 1\n");
   write("src/site/page.mjs", "export const page = 1;\n");
-  write("package-lock.json", lock("1.16.0"));
   const first = commit("first");
   git("update-ref", "refs/remotes/origin/main", first);
   const due = (env = {}, argv = []) => goldenDue({ argv, env, cwd: dir });
@@ -107,14 +97,6 @@ test("a change to the engine plays it: committed, uncommitted or a new file", (t
   const d = checkout(t);
   d.write("vendor/engines/0.18/version.lua", "return 0\n");
   assert.equal(d.due(), "vendor/engines/0.18/version.lua changed");
-});
-
-test("wasmoon in the lock plays it; the site's own version there does not", (t) => {
-  const c = checkout(t);
-  c.write("package-lock.json", lock("1.16.0", "1.0.1"));
-  assert.equal(c.due(), null);
-  c.write("package-lock.json", lock("1.16.1", "1.0.1"));
-  assert.equal(c.due(), "wasmoon changed in package-lock.json");
 });
 
 test("asked for, it is played whatever changed", (t) => {

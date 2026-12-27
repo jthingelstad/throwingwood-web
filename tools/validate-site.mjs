@@ -426,9 +426,7 @@ assert.match(
 // published, and the bare AWS account id in the repository's Markdown.
 const EMAIL =
   /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/;
-// (/home/web_user is Emscripten's virtual file system in wasmoon's glue, not
-// anyone's home.)
-const HOME = /\/Users\/[a-z]|\/home\/(?!web_user\b)[a-z]/;
+const HOME = /\/Users\/[a-z]|\/home\/[a-z]/;
 const ACCOUNT = /\b\d{12}\b/;
 const TEXT = [".html", ".txt", ".xml", ".css", ".js", ".json", ".map"];
 // The one exception: Jamie's public contact address on the two support pages,
@@ -495,7 +493,7 @@ for (const file of files.filter((f) => TEXT.includes(path.extname(f)))) {
     assert.ok(text.length < 256 * 1024, "names-words.json is over 256 KB");
   } finally {
     try {
-      e.lua.global.close();
+      e.close();
     } catch {
       // closed already
     }
@@ -524,7 +522,7 @@ for (const file of files.filter((f) => TEXT.includes(path.extname(f)))) {
     assert.ok(text.length < LOOK_MAX, "look.json is over the engine's 64 KB");
   } finally {
     try {
-      e.lua.global.close();
+      e.close();
     } catch {
       // closed already
     }

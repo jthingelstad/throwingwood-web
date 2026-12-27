@@ -24,7 +24,7 @@ import {
 } from "../../src/render/palette.ts";
 
 const engine = await Engine.create({ sources: bundleLua() });
-test.after(() => engine.lua.global.close());
+test.after(() => engine.close());
 
 const copy = (v) => JSON.parse(JSON.stringify(v));
 const answer =

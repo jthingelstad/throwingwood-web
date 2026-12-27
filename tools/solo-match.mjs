@@ -165,8 +165,8 @@ export async function playSolo(setup, sources = bundleLua()) {
     how: need.how ?? null,
     turns: need.winner?.turns ?? null,
   };
-  planner.lua.global.close();
-  engine.lua.global.close();
+  planner.close();
+  engine.close();
   return { start, log, end, human };
 }
 
@@ -204,8 +204,8 @@ export async function verifySolo(sub, sources = bundleLua()) {
   const info = engine.replayInfo();
   const need = engine.need();
   const hash = engine.hash().hash;
-  engine.lua.global.close();
-  cpu.lua.global.close();
+  engine.close();
+  cpu.close();
   return {
     over: need.kind === "over",
     refused,

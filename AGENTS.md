@@ -5,7 +5,7 @@
 cross-site rules (sites list, shared type) are in `../../thingelstad.com/AGENTS.md`.
 
 Kubb: Throwing Wood in the browser: the Kubb Engine's Lua (vendored in `vendor/engine/`)
-running under wasmoon, plus the landing site, online play on a link, and the AWS api and
+running in the engine's own WebAssembly Lua, plus the landing site, online play on a link, and the AWS api and
 Cloudflare pitch server behind it. **The web is the reference client**: protocol, api,
 words and numbers change here first, and the iPhone, Apple TV, Vision Pro and Playdate
 follow. This file is the working rules; how things work lives in `docs/` (map: docs/AGENT-REFERENCE.md "Docs").
@@ -47,7 +47,9 @@ citing `AGENTS.md` "<section>" for a section not here means the same heading the
   (`applyFrom`, `rebuild`, the blind throw to go: `docs/MULTIPLAYER.md`).
 - **The thrower's view frame everywhere.** JavaScript never flips the pitch; the wide view
   is un-turned in Lua (`session/wide.lua`).
-- **wasmoon stays pinned at exactly 1.16.0** (the determinism reference).
+- **The Lua is the engine's own** (`native/web/` in `vendor/engine-staged/`, with that engine's
+  physics in C): it comes with the tag and is never edited or built here (`docs/ENGINE.md`
+  "The Lua").
 - Dev servers bind to 127.0.0.1 and are stopped when the work is done.
 - **A test never talks to the cloud.** Every non-deploy build points at the pitch server on
   this machine (ws://127.0.0.1:8797) and the page's own `/api`; the browser tests refuse

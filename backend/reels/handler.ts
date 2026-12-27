@@ -13,7 +13,7 @@
 //   REEL_ENGINES  the engine major.minors this function carries ("0.7", "0.8,0.7")
 //
 // tools/reels-bundle.mjs packages this with one Lua bundle per engine the site carries
-// (engines/<major.minor>.json: { engine, sources }) and wasmoon beside it. A match is
+// (engines/<major.minor>.json: { engine, sources }) and kubb.wasm beside it. A match is
 // checked on its own engine (docs/ENGINES.md); an engine's bundle is read the first
 // time a match of it comes, and kept.
 

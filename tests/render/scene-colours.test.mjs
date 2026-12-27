@@ -20,7 +20,7 @@ import { GLOW_SET, dustConfig } from "../../src/render/night.ts";
 import PINNED from "../fixtures/scene-colours.json" with { type: "json" };
 
 const engine = await Engine.create({ sources: bundleLua() });
-test.after(() => engine.lua.global.close());
+test.after(() => engine.close());
 
 const OWN = {
   day: "grass",

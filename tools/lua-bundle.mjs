@@ -4,8 +4,7 @@
 // whitespace), one per engine the site carries: the newest from vendor/engine/,
 // each older minor from vendor/engines/<major.minor>/ (tools/vendor.mjs). The same
 // sources give the same bytes, and vendor:check holds their sha256 to each engine
-// manifest's `bundle.sha256`. src/engine loads one into wasmoon behind the `import`
-// shim.
+// manifest's `bundle.sha256`. src/engine loads one behind the `import` shim.
 //
 //   node tools/lua-bundle.mjs [--out build/]
 //       writes build/lua-sources-<major.minor>.json for every carried engine

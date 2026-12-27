@@ -1,7 +1,7 @@
 // The reel function's hosting (docs/CHECKS.md): named for the highlight reels it once
 // rendered, it now only checks (a shared match, a pitch's result, badges, score
 // sheets), so the templates give it no layer, no bucket and no table, and its package
-// carries the engines and wasmoon alone.
+// carries the engines and their Lua alone.
 import assert from "node:assert/strict";
 import { AT_ONCE } from "../../backend/api/sections.ts";
 import fs from "node:fs/promises";
@@ -72,7 +72,7 @@ test("the reel package is the same every time, named by its contents, with what 
     "index.mjs",
     "package.json",
     "engines/3.2.json",
-    "node_modules/wasmoon/dist/glue.wasm",
+    "kubb.wasm",
   ])
     assert.ok(text.includes(name), name);
   for (const name of ["fonts/", "sounds/", "@napi-rs/canvas", "ffmpeg"])

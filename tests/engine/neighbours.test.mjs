@@ -1,5 +1,5 @@
 // The Tournament's neighbours' worker protocol (src/engine/neighbours-host.ts) against
-// the real engine bundle under wasmoon, as the worker runs it: open, advance to a first
+// the real engine bundle, as the worker runs it: open, advance to a first
 // recording, the page's playback (src/game/neighbours.ts, the engine's playRecording)
 // ending where neighbours.view says, close. And the page's model built from those
 // messages alone equals view after every advance, turned or not.

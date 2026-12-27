@@ -32,10 +32,10 @@
     }
   },
   "staged": {
-    "tag": "v4.1.7",
-    "commit": "9bc7501ee8136cf2e6fd263e73683889917aaf90",
+    "tag": "v4.1.8",
+    "commit": "99ec213394313a7c76e5665b9e1e06dba104cf8a",
     "files": {
-      "engine.json": "6e19ed5451923c931e8ab3f1253f0d12a9a50c32114a084bc2285bb0189750ef",
+      "engine.json": "96dc4c4fb62246d73db976f38aae0a2202ebb2759f21e9ee99459d1513349629",
       "LICENSE": "de0c7d070681e50fdd7aa83fa32408c86867238eeedaa75ccea617fe854de4b3",
       "golden/drive.lua": "e56800b0c8303406d3b271af87482ba411bfd8612623ff52fb5e64341bb6106f",
       "golden/hashes.json": "6cc38cb9b45b7feb061e6f5e8636fc2b0a64181716917bec4e26c14ae4683fba"

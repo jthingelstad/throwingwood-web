@@ -4,7 +4,7 @@ The game on the web is kubb-engine (`jthingelstad/kubb-engine`, sibling checkout
 `../kubb-engine`), vendored at a release tag in `vendor/engine/` and never edited: the
 Playdate game's own Lua core (`core/`), the screenless session over it (`session/`, the
 Playdate's match and throw scenes), the shared pitch's rules (`pitch/`) and the tunes
-(`tune/`), running in wasmoon's Lua 5.4.
+(`tune/`), running in the engine's own WebAssembly Lua 5.4 ("The Lua" below).
 JavaScript reaches it through `src/engine/` with a few coarse calls a frame; every
 argument and result crosses as JSON text. JavaScript draws, listens and talks to the
 network; every rule, plan, swing, flight, ruling and camera is Lua.
@@ -31,15 +31,25 @@ match the frame is the throwing side's (the defending side's for raising and pun
 | `tools/vendor.mjs`         | `vendor:sync` reads a tag from the engine checkout's git objects; `vendor:check` holds every file and the bundle to the manifest.             |
 | `tools/lua-bundle.mjs`     | Writes `build/lua-sources-<mm>.json` per carried engine: `{ "core/world": "<source>", ... }`, keys sorted: the engine's own bundle.           |
 | `tools/lua-slim.mjs`       | What a page downloads of a bundle: the same Lua without comments and indentation, each line on its own number, compiling to the same bytes.   |
-| `src/engine/index.ts`      | `Engine`: wasmoon, the `import` shim, typed wrappers over `kubbCall`. Browser and Node; no DOM.                                               |
+| `src/engine/index.ts`      | `Engine`: typed wrappers over `kubbCall`. Browser and Node; no DOM.                                                                           |
+| `src/engine/lua.ts`        | The Lua an engine runs in: finds and compiles `kubb.wasm` once, and makes a state for each engine.                                            |
 | `src/engine/registry.ts`   | The carried engines by major.minor: `loadEngine(mm)` makes each once, from the config's `engines` map.                                        |
 | `tests/engine/`            | The bundle is the engine's, the start-up calls, the kept fixtures and the engine's golden corpus hash for hash (when due or asked).           |
 | `tools/replay-fixture.mjs` | Writes `tests/fixtures/replay-north-south.json` again after an engine change that moves hashes.                                               |
 
-Lua modules use the Playdate's `import "core/x"` convention and the `tw.*` namespace; in
-wasmoon the shim in `src/engine/index.ts` loads them from the sources map. `BOOT`
-imports `session/api`, which defines the global `kubbCall(method, argJson) ->
-resultJson`.
+Lua modules use the Playdate's `import "core/x"` convention and the `tw.*` namespace; the
+runtime's shim loads them from the sources map and imports `session/api`, which defines the
+global `kubbCall(method, argJson) -> resultJson`.
+
+## The Lua
+
+`kubb.wasm` and its `runtime.mjs` come with the newest engine (`native/web/` from 4.1.8, the
+engine's `docs/NATIVE.md` "On the web"): Lua 5.4, musl's maths and that engine's physics in C.
+Every carried engine runs on it. The runtime gives the C only to the engine version it was made
+from; an older engine's physics stays Lua, and both come out to the same hashes
+(`tests/engine/golden.test.mjs`). The physics takes about a tenth of the time it did in Lua. It
+needs WebAssembly exceptions: Safari 15.2, Chrome 95, Firefox 100. `engine.close()` gives a state
+and its memory back; `engine.lua.run(code)` runs a chunk and answers its first result as text.
 
 ## Starting
 
@@ -57,8 +67,8 @@ const engine = await Engine.create({
 engine's start-up calls before anything else: `useTune { name = "pointer" }` (the
 web's tune, `tune/pointer.lua`) and, when `client` is given, `setClient { label }` (the
 game file's "Scored by", never in the hash). `engine.version` is the engine's version
-(`engineVersion`), which records, reports and riders carry as `engine`. `wasmUrl` is wasmoon's
-`glue.wasm`; Node finds it in `node_modules` when it is left out. Each `Engine` is its
+(`engineVersion`), which records, reports and riders carry as `engine`. `wasmUrl` is
+`kubb.wasm`; Node finds it in `vendor/` when it is left out. Each `Engine` is its
 own Lua state holding one session. A failed call throws `EngineError` with the Lua
 message.
 
@@ -298,8 +308,8 @@ gives the same floats everywhere. What the session adds:
   browser and a restored one hold identical values. Cards are not in it; they are
   recomputed.
 
-Native Lua and wasmoon are not mixed in one match: the desktop libm may round sin and
-cos differently from the wasm's. The tests check each on its own.
+A stock desktop Lua is never mixed into a match: its libm may round sin and cos differently
+from the wasm's. The apps build the same maths in.
 
 Measured (cpu against cpu, 228 throws, 28 turns): snapshots average 8.4 KB, at most
 13.2 KB. A baton throw's recording is about 12 KB of JSON (142 frames, 2 moving bodies);
@@ -386,11 +396,11 @@ The session's own tests (aim, dial, matches, raising, snapshot and restore, the
 multiplayer proof) and its golden corpus live in kubb-engine. Here `tests/engine` checks
 that the vendored bundle is the engine's byte for byte (a page's copy is slimmed, and compiles the same), that `Engine.create` makes the
 start-up calls, that the engine's golden corpus (`vendor/engine/golden`) comes out hash
-for hash under this repository's wasmoon (pinned at exactly 1.16.0), and that the kept
+for hash in the Lua the site ships, and that the kept
 replay fixture still plays to its hashes.
 
 The whole corpus (`tests/engine/golden.test.mjs`) takes minutes, so `npm run check`
-plays it only when the engine, wasmoon or the host that loads them changed
+plays it only when the engine, its Lua or the host that loads them changed
 (`tools/golden-due.mjs` lists what counts and `check` prints its reason), and otherwise
 it is played when asked for: `npm run golden`, `--golden` passed to `tools/check.mjs`,
 or the command above, which names the folder and so plays everything in it.

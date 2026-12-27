@@ -151,6 +151,6 @@ test("room calls go to the page's one engine and refuse any other", async () => 
     assert.equal(engineConstants().ENGINE, "3.3");
     assert.throws(() => roomCall("constants", {}, "0.6"), /no engine 0\.6/);
   } finally {
-    newest.lua.global.close();
+    newest.close();
   }
 });

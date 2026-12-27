@@ -248,7 +248,7 @@ test("who may resign: a side with nobody on it leaves nobody the winner", async 
     const action = { type: "resign", side: "B" };
     e.call("apply", action);
     const snap = e.snapshot();
-    e.lua.global.close();
+    e.close();
     const out = await run({
       facts: {
         game: { engine: ENGINE, start, actions: [action] },

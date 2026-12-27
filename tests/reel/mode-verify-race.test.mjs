@@ -139,13 +139,13 @@ test("a race from Home is held to the seats it was played with", async () => {
           name,
         );
       else assert.deepEqual([out.why, out.step], ["engine", "seats"], name);
-      e.lua.global.close();
+      e.close();
       continue;
     }
     assert.deepEqual([from.side, from.bot], ["A", "B"], name);
     assert.equal(out.ok, true, `${name}: ${out.step}`);
     assert.equal(homeSeats(from, out.mode.seats), held, name);
-    e.lua.global.close();
+    e.close();
   }
 });
 

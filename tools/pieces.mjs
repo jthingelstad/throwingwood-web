@@ -60,6 +60,6 @@ export async function piecesData(sources = bundleLua()) {
     }
     return out;
   } finally {
-    engine.lua?.global?.close?.();
+    engine.close();
   }
 }

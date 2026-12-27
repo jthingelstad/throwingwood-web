@@ -54,7 +54,7 @@ test("the snapshot fixtures restore on the engine that made them", async () => {
       engine.restore(snap);
       assert.equal(engine.need().kind, kind);
     } finally {
-      engine.lua.global.close();
+      engine.close();
     }
   }
 });

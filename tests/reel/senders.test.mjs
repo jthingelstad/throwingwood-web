@@ -166,7 +166,7 @@ async function match(
     const kept = JSON.parse(keptReplay(body).text);
     return { r: { ...kept, snap: h.state.match.snap }, positions };
   } finally {
-    e.lua.global.close();
+    e.close();
   }
 }
 

@@ -1,5 +1,5 @@
 // Build dist/: the files in public/, the game client bundled from src/main.ts,
-// wasmoon's WebAssembly Lua VM, the Lua sources (tools/lua-bundle.mjs), the
+// the engine's WebAssembly Lua, the Lua sources (tools/lua-bundle.mjs), the
 // pages from src/site/, and the files written from them (sitemap.xml,
 // robots.txt, llms.txt, .well-known/security.txt, revision.json, version.json, versions.json,
 // names-words.json, look.json, badges.json, and the installed game's manifest.webmanifest and sw.js:
@@ -42,6 +42,7 @@ import { piecesData } from "./pieces.mjs";
 import { makeRelease } from "../src/site/release.ts";
 import { versionsFile } from "../src/site/versions.ts";
 import { Engine } from "../src/engine/index.ts";
+import { WASM_FILE } from "../src/engine/lua.ts";
 import { bundleFile, clientEngines, modesEngine } from "./lua-bundle.mjs";
 import { NOT_OPEN } from "../src/modes/index.ts";
 import { ASSET_LOADERS, JSX } from "./jsx.mjs";
@@ -163,7 +164,7 @@ async function modeOptions(sources) {
       list.filter((m) => m.options?.length).map((m) => [m.id, m.options]),
     );
   } finally {
-    engine.lua?.global?.close?.();
+    engine.close();
   }
 }
 export async function modeEngineConfig(
@@ -404,8 +405,8 @@ export async function buildSite({
     JSON.stringify(androidLinks(process.env.ANDROID_CERT_SHA256)) + "\n",
   );
 
-  // The client. wasmoon's Node-only branches import Node modules it never
-  // reaches in a browser; they stay external.
+  // The client. src/engine/lua.ts reads a file under Node, which a browser
+  // never reaches: node's own modules stay external.
   // main is built apart, in pieces (`splitting`): a game mode's code (src/modes/) is a
   // file of its own, fetched when the mode is opened. What main needs from the start is
   // `assets.chunks`, which the pages preload and the installed game keeps.
@@ -519,7 +520,7 @@ export async function buildSite({
     commit,
     pitchUrl: pitchUrl(production),
     apiUrl: API_URL,
-    wasmUrl: await hashedAsset("node_modules/wasmoon/dist/glue.wasm", "glue"),
+    wasmUrl: await hashedAsset(WASM_FILE, "kubb"),
     luaUrl: engines[newest].luaUrl,
     neighboursUrl: assets.neighbours,
     // the badge moment's engine, off the page (src/engine/badges-host.ts)

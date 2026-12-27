@@ -81,7 +81,7 @@ test("check: a match the computer gave up is not shared", async () => {
   }
   e.call("apply", { type: "resign" });
   const { winner } = e.need().winner;
-  e.lua.global.close();
+  e.close();
   assert.equal(winner, "A");
   const throws = log.filter((x) => x.a.type === "throw").length;
   const gave = [...log, { a: { type: "resign" } }];

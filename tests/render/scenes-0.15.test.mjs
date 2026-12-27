@@ -45,7 +45,7 @@ before(async () => {
 });
 after(() => {
   try {
-    engine.lua.global.close();
+    engine.close();
   } catch {
     // closed
   }
@@ -527,7 +527,7 @@ test("a Techno throw's recording carries impacts once asked, and asking changes 
       impacts: rec?.timeline?.impacts,
       surface: e.view().surface,
     };
-    e.lua.global.close();
+    e.close();
     return out;
   };
   const on = await play(true);

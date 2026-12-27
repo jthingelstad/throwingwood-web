@@ -1,5 +1,5 @@
 // src/render/camera.ts against the Lua camera (vendor/engine/core/camera.lua)
-// running under wasmoon: the same projection for a grid of points under
+// running in the engine's Lua: the same projection for a grid of points under
 // several cameras, the scale rule, near-plane clipping, and un-projection.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -7,7 +7,7 @@ import { loadCore, JSON_LUA, runJSON } from "../../dev/fixtures/core.mjs";
 import * as cam from "../../src/render/camera.ts";
 
 const lua = await loadCore(["core/camera"]);
-await lua.doString(JSON_LUA);
+lua.run(JSON_LUA);
 
 // Cameras made by the core itself: first person at two stances, the plan
 // view, the impact camera mid half circle, a blend, and a near fitNear.
@@ -48,7 +48,7 @@ function luaProject(i) {
 }
 
 const luaPts = "{" + points.map((p) => `{${p.join(",")}}`).join(",") + "}";
-await lua.doString(`PTS = ${luaPts}`);
+lua.run(`PTS = ${luaPts}`);
 
 test("project matches camera.project for every camera and point", async () => {
   for (let i = 0; i < cameras.length; i++) {

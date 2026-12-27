@@ -63,6 +63,11 @@ const EXTRA = [
   ["tests/golden/hashes.json", "golden/hashes.json"],
 ];
 
+// The Lua the engine runs in, with its physics in C (native/web/ from 4.1.8;
+// src/engine/lua.ts): taken from the tags that have it, each file held to the manifest's
+// `native`. The C's own sources stay in the engine's repository.
+const isRuntime = (p) => p.startsWith("native/web/");
+
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const minorOfTag = (tag) => majorMinor(tag.replace(/^v/, ""));
 
@@ -154,6 +159,12 @@ function extract(repo, tag, dest) {
   for (const p of lua) {
     const bytes = blob(p);
     if (sha(bytes) !== manifest.files[p])
+      throw new Error(`${p} at ${tag} does not match its engine.json hash`);
+    out.set(p, bytes);
+  }
+  for (const p of Object.keys(manifest.native ?? {}).filter(isRuntime)) {
+    const bytes = blob(p);
+    if (sha(bytes) !== manifest.native[p])
       throw new Error(`${p} at ${tag} does not match its engine.json hash`);
     out.set(p, bytes);
   }
@@ -382,8 +393,12 @@ function checkEngine(dir, entry, label) {
   const manifest = fs.existsSync(manifestFile)
     ? JSON.parse(fs.readFileSync(manifestFile, "utf8"))
     : { files: {} };
+  const native = Object.fromEntries(
+    Object.entries(manifest.native ?? {}).filter(([p]) => isRuntime(p)),
+  );
   const want = [
     ...Object.keys(manifest.files ?? {}),
+    ...Object.keys(native),
     ...Object.keys(entry.files ?? {}),
   ].sort();
   for (const f of filesUnder(dir))
@@ -394,7 +409,7 @@ function checkEngine(dir, entry, label) {
       bad.push(`${label}/${f} is missing`);
       continue;
     }
-    const expected = manifest.files?.[f] ?? entry.files[f];
+    const expected = manifest.files?.[f] ?? native[f] ?? entry.files[f];
     if (sha(fs.readFileSync(file)) !== expected)
       bad.push(`${label}/${f} was edited`);
   }

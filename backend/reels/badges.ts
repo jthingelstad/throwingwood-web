@@ -50,7 +50,7 @@ async function withEngine(
     return await fn(e);
   } finally {
     try {
-      e?.lua.global.close();
+      e?.close();
     } catch {
       // closed already
     }

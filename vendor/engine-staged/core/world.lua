@@ -368,6 +368,23 @@ end
 local epoch = 0
 function world.touch() epoch = epoch + 1 end
 
+-- The step in C (docs/NATIVE.md), where the host has put it in the globals before the engine
+-- was loaded: made from this file, it gives the same numbers and is only faster. It carries a
+-- whole run of steps at once, so world.run and playback.advance ask for it and world.step
+-- stays here. nil when there is none, when a step is timed (world.prof) or replaced, or when
+-- it does not carry this world: the Lua then runs it.
+do   -- (a block: the file is at Lua's limit of 200 locals)
+	local native = rawget(_G, "kubbPhysics")
+	world.native = native ~= nil
+	function world.carry(w, what, ...)
+		if not native or not world.native or world.prof or world.step ~= world.luaStep then return nil end
+		local e, n, more = native[what](w, world.tune, tw.body.tune, tw.collide.tune, epoch, world.loneFlight, ...)
+		if not e then return nil end
+		epoch = e
+		return n, more
+	end
+end
+
 -- ---------------------------------------------------------------------------
 -- Building a world
 
@@ -4450,6 +4467,8 @@ end
 -- Step until at rest or for at most `seconds` more.
 function world.run(w, seconds)
 	local stop = seconds and w.time + seconds or w.time + world.timeLimit(w)
+	local n, more = world.carry(w, "run", stop, seconds ~= nil)
+	if n and not more then return w end
 	while not world.isAtRest(w) and (w.time < stop - timeEpsilon or (w.blast and not seconds)) do world.step(w) end
 	return w
 end
@@ -4522,4 +4541,5 @@ function world.energy(w)
 	return e
 end
 
+world.luaStep = world.step   -- a tool that puts its own in its place gets every step (world.carry)
 tw.world = world

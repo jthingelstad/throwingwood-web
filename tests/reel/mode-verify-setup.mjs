@@ -50,7 +50,7 @@ export async function played(variant, more = {}) {
     snap: e.snapshot(),
   };
   const modes = e.call("modes").modes;
-  e.lua.global.close();
+  e.close();
   return { r, modes };
 }
 
@@ -141,7 +141,7 @@ export async function positionsOf(start, log) {
   } catch {
     // the engine takes no more of it
   }
-  x.lua.global.close();
+  x.close();
   return list;
 }
 
@@ -156,7 +156,7 @@ export async function withHashes(start, log) {
     x.call("apply", a);
     return { a, h: x.call("hash").hash };
   });
-  x.lua.global.close();
+  x.close();
   return { hashed, cpu };
 }
 
@@ -212,7 +212,7 @@ export async function raced({ level, seed, think }) {
   }
   assert.equal(e.need().kind, "over");
   const { race } = JSON.parse(e.snapshot());
-  e.lua.global.close();
+  e.close();
   return { e: { version: e.version }, start, h0, log, race };
 }
 
@@ -239,7 +239,7 @@ export async function onPitch(
     return { a, h: x.call("hash").hash, ...(more === null ? {} : { ts }) };
   });
   const snap = x.snapshot();
-  x.lua.global.close();
+  x.close();
   return verifyMatch({
     replay: JSON.stringify({
       engine: e.version,

@@ -1,5 +1,5 @@
 // One engine folder's golden corpus (its golden/, docs/DETERMINISM.md in the engine)
-// played by that engine under this repository's wasmoon, each hash held to the corpus.
+// played by that engine in the Lua the site ships, each hash held to the corpus.
 // Returns the actions played. `matches` plays only that many from the front: the whole
 // corpus takes minutes, and a test of which folder an engine plays from needs one match.
 // `only` plays just the matches at those indices (from 0), for a shard of the corpus.
@@ -38,7 +38,7 @@ export async function playGolden(
     client: clientLabel(pkg.version),
   });
   assert.equal(e.version, engineJson.version);
-  await e.lua.doString(`import "golden/drive"`);
+  e.lua.run(`import "golden/drive"`);
   const count = Math.min(matches, corpus.matches.length);
   const picked = only
     ? [...only].sort((x, y) => x - y)
@@ -51,7 +51,7 @@ export async function playGolden(
   );
   const want = `{${picked.map((i) => `[${i + 1}] = true`).join(", ")}}`;
   const played = JSON.parse(
-    await e.lua.doString(`
+    e.lua.run(`
       local want, out = ${want}, {}
       for i, m in ipairs(tw.golden.matches()) do
         if want[i] then out[#out + 1] = tw.golden.play(m) end

@@ -238,7 +238,7 @@ test("the built worker caches one build, named by what it caches", () => {
   assert.ok(build.files.some((f) => /^\/assets\/game-.*\.css$/.test(f)));
   for (const never of ["/game.css", "/style.css", "/shared/tokens.css"])
     assert.ok(!build.files.includes(never), never);
-  assert.ok(build.files.some((f) => /^\/assets\/glue-.*\.wasm$/.test(f)));
+  assert.ok(build.files.some((f) => /^\/assets\/kubb-.*\.wasm$/.test(f)));
   assert.ok(
     build.files.some((f) => /^\/assets\/lua-sources-.*\.json$/.test(f)),
   );

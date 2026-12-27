@@ -153,7 +153,7 @@ export async function baseballHand({
       facts,
     };
   } finally {
-    resumed.lua.global.close();
-    engine.lua.global.close();
+    resumed.close();
+    engine.close();
   }
 }

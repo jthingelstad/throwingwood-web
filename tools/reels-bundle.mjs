@@ -9,8 +9,8 @@
 // (the AWS SDK left out: the runtime has it), and beside it package.json (type: module),
 // one Lua bundle per engine the site carries with its version (engines/<major.minor>.json,
 // { engine, sources }: tools/lua-bundle.mjs packagedEngines, including preview and stage;
-// docs/ENGINES.md) and wasmoon (its JavaScript and glue.wasm: it finds the wasm beside
-// itself). No fonts, sounds, canvas or ffmpeg: nothing here draws. Named by a hash of its
+// docs/ENGINES.md) and kubb.wasm, the Lua they run in (src/engine/lua.ts finds it
+// beside the bundle). No fonts, sounds, canvas or ffmpeg: nothing here draws. Named by a hash of its
 // contents like the pages package: reels/<sha256>.zip in the code bucket. tools/infra.mjs
 // uploads it when it applies the site stack; this tool only builds it.
 import { build } from "esbuild";
@@ -18,6 +18,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { bundleLua, clientEngines, packagedEngines } from "./lua-bundle.mjs";
+import { WASM_FILE } from "../src/engine/lua.ts";
 import { contentHash, zipFiles } from "./pages-bundle.mjs";
 
 export const REELS_ENTRY = "backend/reels/handler.ts";
@@ -55,7 +56,7 @@ export async function bundleReels({ vendorDir } = {}) {
     legalComments: "none",
     write: false,
     logLevel: "silent",
-    external: ["@aws-sdk/*", "wasmoon"],
+    external: ["@aws-sdk/*"],
     banner: {
       js: "import { createRequire as __createRequire } from 'node:module'; const require = __createRequire(import.meta.url);",
     },
@@ -64,12 +65,7 @@ export async function bundleReels({ vendorDir } = {}) {
     { name: "index.mjs", data: Buffer.from(result.outputFiles[0].contents) },
     { name: "package.json", data: Buffer.from('{"type":"module"}\n') },
     ...engineEntries(vendorDir),
-    ...["package.json", "dist/index.js", "dist/glue.wasm", "LICENSE"].map(
-      (f) => ({
-        name: `node_modules/wasmoon/${f}`,
-        data: read(`node_modules/wasmoon/${f}`),
-      }),
-    ),
+    { name: "kubb.wasm", data: read(WASM_FILE) },
   ];
   return {
     zip: zipFiles(entries),

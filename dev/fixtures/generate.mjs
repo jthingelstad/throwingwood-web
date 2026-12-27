@@ -1,5 +1,5 @@
 // Generates the renderer's gallery fixtures (dev/fixtures/*.json) from real
-// runs of the engine's core (vendor/engine/core) under Node with wasmoon: matches
+// runs of the engine's core (vendor/engine/core) under Node: matches
 // played by core/autothrow with core/world physics, cameras from
 // tw.camera (aim, shoulder, impact), poses from tw.world bodies mid-throw.
 // Everything is in the thrower's view frame, as the session hands it to JS.
@@ -26,9 +26,9 @@ const lua = await loadCore([
   "core/swing",
   "core/throwplan",
 ]);
-await lua.doString(JSON_LUA);
+lua.run(JSON_LUA);
 
-await lua.doString(`
+lua.run(`
 local camera, match, world, autothrow, flight = tw.camera, tw.match, tw.world, tw.autothrow, tw.flight
 local raising, frame, pitch, swing, plan = tw.raising, tw.frame, tw.pitch, tw.swing, tw.plan
 
@@ -425,4 +425,4 @@ await writeJSON(
   JSON.stringify(fixtures.map((f) => ({ name: f.name, title: f.title }))),
 );
 console.log(`${fixtures.length} fixtures`);
-lua.global.close();
+lua.close();

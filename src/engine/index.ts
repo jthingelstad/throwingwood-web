@@ -1,5 +1,5 @@
 // The game engine for JavaScript (docs/ENGINE.md): kubb-engine (vendor/engine/,
-// its core and session) in wasmoon's Lua 5.4, behind a few coarse calls that
+// its core and session) in its own Lua 5.4 (./lua.ts), behind a few coarse calls that
 // take and return plain objects. Browser and Node; no DOM.
 //
 //   import { Engine } from "../engine/index.ts";
@@ -10,29 +10,14 @@
 //
 // sources: the module map tools/lua-bundle.mjs writes ({ "core/world":
 // "<lua>", "session/api": "<lua>", ... }), or a URL to fetch it from.
-// wasmUrl: wasmoon's glue.wasm (the browser; Node finds it in node_modules
+// wasmUrl: the engine's kubb.wasm (the browser; Node finds it in vendor/
 // when it is left out). Before anything else the engine is given its tune
 // (the pointer's, the web's dial) and, when `client` is set, the label its
 // game files carry ("web <package version>"; the engine's own otherwise).
 // engine.version is the engine's version (version.lua), sent with records.
 import type { Action } from "./answers.ts";
 import type { EngineAnswers } from "./answers.ts";
-import { LuaFactory } from "wasmoon";
-
-// The import shim (the Playdate's `import`): runs a module once, from the
-// sources map. The session's one door is kubbCall (session/api.lua).
-const BOOT = `
-local imported = {}
-function import(name)
-  name = name:gsub("%.lua$", "")
-  if imported[name] then return nil end
-  imported[name] = true
-  local s = __kubbSource(name)
-  if not s then error("import: no module " .. name, 2) end
-  return assert(load(s, "@" .. name))()
-end
-import "session/api"
-`;
+import { fetchTwice, makeLua, type Lua } from "./lua.ts";
 
 // Sliced throws (engine 1.7.0, its docs/SESSION.md "Sliced throws"): a throw computed a
 // few milliseconds a frame instead of whole at the release. This is the one budget the
@@ -101,18 +86,9 @@ const refused = (E: any, method: string, out: Record<string, any>) => {
 
 export class NamesRefused extends EngineError {}
 
-// A connection that dropped the file once often has it a moment later.
-async function fetchTwice(url: any) {
-  const first = await fetch(url).catch(() => null);
-  if (first?.ok) return first;
-  await new Promise((done) => setTimeout(done, 1000));
-  return fetch(url);
-}
-
 export class Engine {
   declare geometry: any;
-  declare lua: any;
-  declare _kubbCall: any;
+  declare lua: Lua;
   declare version: any;
   declare features: any;
   declare job: any;
@@ -122,9 +98,8 @@ export class Engine {
   declare pitchGround: any;
 
   // Use Engine.create.
-  constructor(lua: any, call: (...args: any[]) => any) {
+  constructor(lua: Lua) {
     this.lua = lua;
-    this._kubbCall = call;
     this.version = null;
     this.features = [];
     // the sliced job in flight (sliced): { method, done }, or null
@@ -148,12 +123,14 @@ export class Engine {
     client,
     location,
     tune = "pointer",
+    clock,
   }: {
     sources?: any;
     wasmUrl?: any;
     client?: any;
     location?: any;
     tune?: string;
+    clock?: () => number;
   } = {}) {
     if (typeof sources === "string") {
       const res = await fetchTwice(sources);
@@ -162,20 +139,17 @@ export class Engine {
     }
     if (!sources || typeof sources !== "object")
       throw new EngineError("Engine.create needs the Lua sources map");
-    const factory = new LuaFactory(wasmUrl);
-    const lua = await factory.createEngine();
     // the host's clock, milliseconds: a sliced call's budget is spent on it (engine
     // 1.7.0; an older engine never reads it)
-    lua.global.set("__kubbClock", () => performance.now());
-    // undefined, not null, for a missing module: wasmoon turns it into nil
-    lua.global.set("__kubbSource", (name: string) =>
-      Object.hasOwn(sources, name) ? sources[name] : undefined,
-    );
-    await lua.doString(BOOT);
-    const call = lua.global.get("kubbCall");
-    if (typeof call !== "function")
-      throw new EngineError("session/api did not load");
-    const engine = new Engine(lua, call);
+    const lua = await makeLua({ wasmUrl, clock });
+    try {
+      lua.boot(sources);
+    } catch (e) {
+      throw new EngineError(
+        `session/api did not load: ${(e as Error).message}`,
+      );
+    }
+    const engine = new Engine(lua);
     // docs/SESSION.md "Starting" (vendor/engine): before the first new or restore.
     // `tune: null` gives none: the Tournament's neighbours (src/engine/neighbours-host.ts)
     // run in an engine of their own that needs no tune and no client label.
@@ -200,6 +174,11 @@ export class Engine {
     return engine;
   }
 
+  // The Lua state and everything in it, given back.
+  close() {
+    this.lua.close();
+  }
+
   // The raw door: method name and argument text in, result text out.
   callText(method: string, argText = "") {
     let dropping = false;
@@ -211,7 +190,7 @@ export class Engine {
         for (let i = 0; this.job && i < 100; i++) this.finish();
       }
     }
-    const text = this._kubbCall(method, argText);
+    const text = this.lua.call(method, argText);
     // the session goes, and the job and what waited on it with it: only once the
     // engine has taken the new one (a refused restore, a replay refused for its names,
     // leaves the session and its job as they were)

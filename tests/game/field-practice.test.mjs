@@ -74,7 +74,7 @@ test(
         }
       }
     } finally {
-      e.lua.global.close();
+      e.close();
     }
   },
 );
@@ -226,8 +226,8 @@ test(
       e.call("setDrill", { on: false });
       assert.ok(Math.abs(e.aim().aim.plan.dist - 1) < 1e-8);
     } finally {
-      replay.lua.global.close();
-      e.lua.global.close();
+      replay.close();
+      e.close();
     }
   },
 );

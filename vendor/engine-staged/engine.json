@@ -1,6 +1,6 @@
 {
   "name": "kubb-engine",
-  "version": "4.1.7",
+  "version": "4.1.8",
   "extractedFrom": {
     "repository": "jthingelstad/throwingwood-playdate",
     "path": "source/core",
@@ -55,7 +55,7 @@
     "core/piece.lua": "b19d5ef562bd96679a214c3cb62b50b56eb62c284a20ab1d3f0ee6b62f6fcd8c",
     "core/pitch.lua": "225d7ce5e55158978b5f5faa60eada0c14a59cc1906e9dd3e9301e84884dd4b1",
     "core/pitchnames.lua": "e34c18a0ad1cebd0224c4e5c54d7bba870346297732ec11ad56dc0cdd9fbca63",
-    "core/playback.lua": "80f2053e7b41ee977f22b7b15a9386d79c678370f12ab138ea521c612ad95012",
+    "core/playback.lua": "a9619d97bf5d0b269ad3aa9529227b81d73a3873f7985e01a64b9f67e493074e",
     "core/plays.lua": "ad86cf70ef996ecb937b234a8a7bd685d9908e5927b5a7e5cf951d181051e74b",
     "core/profile.lua": "9204efd3b3bea2bcb09566a8683d29ddb3190a0f6f2826786ebd543ed791579b",
     "core/quat.lua": "b337eaaf99083d8aa3c6334eaad82ec6729cc6dc6128552ba2b61459a2993eee",
@@ -80,7 +80,7 @@
     "core/watch.lua": "ef3cae3946fbc5dab11e57d68242e0554d0ef4364902fd7862dc71586ad6f5a1",
     "core/wind.lua": "5be8fbc824ab65f875570249012fe334c5327b93f5036d37e2679e8bef93a876",
     "core/wood.lua": "e374a509ac553568a41f6396f6b19d3efc6d2c77ce9963a16fd7ecb15abef701",
-    "core/world.lua": "1c491b353cc6a83d7700ada744b99fcd3bed8c218ef80131b3bb0d8257119ac5",
+    "core/world.lua": "6d9f0327a44eac3a2efa5b443f9bf48ee71d28a085703b00f39fb332283277ff",
     "modes/baseball/mode.lua": "7f04ef7345cc1725ae1bc481473aabc7566df5d77a324bc4c71c69221b69faae",
     "modes/baseball/rules.lua": "7dd6b188c77ebe9f8d8a212ce4fc7791bcf63097d4876ff34e66b6bf3305a0eb",
     "modes/list.lua": "955cacb6a8c8babadf2e8368316ea49b33f3f476df5af92449c0bb51fa61546b",
@@ -128,10 +128,10 @@
     "tune/fieldaim.lua": "54c6279454367bc1971eb8f59579bdedbaf4c7c0d6e32d2a99002e14336679ba",
     "tune/pointer.lua": "d67f0524eb31724dc650bfd054df100b065f34e27a5a597162835dfd0abec59f",
     "tune/touch.lua": "9aba1340b7d6e09b2cbdcfba6dcf2ffa5e9e03211e8221151455431fccb35c0a",
-    "version.lua": "5d4b7286848ec2fac384dd42e81513d973c1337e0af148c719c5bf840c2f4a43"
+    "version.lua": "959182ac9c8d4b46262e3667b419edc282c22294df2adf83c0eb82511e24fa2e"
   },
   "bundle": {
-    "sha256": "aba56f11cea33fe3d80461437bf0f82f3a276e80ffd0257624ebd1415fe9b8aa"
+    "sha256": "b4f205e45e008d7411a4740a89d681f2e38913cbe1fafd7dbf59f44228d15863"
   },
   "calls": [
     {
@@ -920,5 +920,15 @@
         }
       ]
     }
-  ]
+  ],
+  "native": {
+    "native/phys.c": "286ddaa00a14e1a3552d4ad6a629468d55c89e8e84f35497e7eddb78806eeb17",
+    "native/phys_base.h": "649546b645f07c5a4a63f534dcaf3093414e79defc4bf2a74d68fb02da2b6a79",
+    "native/phys_gen.h": "509c3763660a462778bb210cf6d2ca4fc78b42b847b041924f157493a1a48ac8",
+    "native/phys_hand.h": "1135dbaf5c1fe606f95d8c3355ba7696f75d6eb94214815cf32efc97d9803dbf",
+    "native/phys_view.h": "d7d3199b64502ba6653c78aa2795d2df7798eb3f51e3a682d2a34d486c93bd07",
+    "native/web/kubb.wasm": "2f87b623457f3fc4912ba5ca4651f4d7c6a1413049b4e8c93390147c859e9e71",
+    "native/web/runtime.d.mts": "c06df5aea1e1da6399470e041b5caefd023b342fcefeea53626f596eff4dcffd",
+    "native/web/runtime.mjs": "0aae7cef870d2146303abe0e349c5aac17dc63c6cbd259f8cb68130b2b75230d"
+  }
 }

@@ -1,7 +1,7 @@
-// Loads the engine's Lua core (vendor/engine/core/) under Node with wasmoon, the
+// Loads the engine's Lua core (vendor/engine/core/) under Node, the
 // way the browser engine does: a Lua `import` shim that runs each
 // "core/<name>" once. For the renderer's fixtures and tests only.
-import { LuaFactory } from "wasmoon";
+import { makeLua } from "../../src/engine/lua.ts";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,20 +21,19 @@ export async function loadCore(modules = []) {
         "utf8",
       );
   }
-  const lua = await new LuaFactory().createEngine();
-  lua.global.set("__src", (name) => files[name] ?? null);
-  await lua.doString(`
+  const lua = await makeLua();
+  for (const [name, text] of Object.entries(files)) lua.module(name, text);
+  lua.run(`
     local imported = {}
     function import(name)
       if imported[name] then return nil end
       imported[name] = true
-      local s = __src(name)
+      local s = __kubbSources[name]
       if not s then error("no module " .. name) end
       return assert(load(s, "@" .. name))()
     end
   `);
-  for (const m of ["core/camera", ...modules])
-    await lua.doString(`import "${m}"`);
+  for (const m of ["core/camera", ...modules]) lua.run(`import "${m}"`);
   return lua;
 }
 
@@ -70,6 +69,6 @@ json = { encode = enc }
 `;
 
 export async function runJSON(lua, code) {
-  const s = await lua.doString(code);
+  const s = lua.run(code);
   return JSON.parse(s);
 }

@@ -15,7 +15,7 @@ import { checkErrorReport } from "../../backend/api/checks.ts";
 
 test("social contract shared with Apple", async (t) => {
   const e = await Engine.create({ sources: bundleLua() });
-  t.after(() => e.lua.global.close());
+  t.after(() => e.close());
   const { ctx, need, allowed } = f.seats;
   for (const [me, expected] of Object.entries(allowed))
     assert.equal(e.call("pitch.mayAct", { ctx, need, me }).value, expected);

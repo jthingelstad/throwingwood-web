@@ -2,7 +2,7 @@
 // vendored sources do, line numbers and all.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { LuaFactory } from "wasmoon";
+import { makeLua } from "../../src/engine/lua.ts";
 import {
   bundleText,
   modesEngine,
@@ -10,12 +10,14 @@ import {
 } from "../../tools/lua-bundle.mjs";
 import { slimBundle, slimLua } from "../../tools/lua-slim.mjs";
 
-const lua = await new LuaFactory().createEngine();
+const lua = await makeLua();
 const same = (a, b) => {
-  lua.global.set("a", a);
-  lua.global.set("b", b);
-  return lua.doStringSync(
-    'return string.dump(assert(load(a, "@m"))) == string.dump(assert(load(b, "@m")))',
+  lua.module("a", a);
+  lua.module("b", b);
+  return (
+    lua.run(
+      'local s = __kubbSources return string.dump(assert(load(s.a, "@m"))) == string.dump(assert(load(s.b, "@m")))',
+    ) === "true"
   );
 };
 

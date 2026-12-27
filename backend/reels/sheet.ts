@@ -130,7 +130,7 @@ export async function sheetOf({
     return no("engine-error");
   } finally {
     try {
-      e?.lua.global.close();
+      e?.close();
     } catch {
       // closed already
     }

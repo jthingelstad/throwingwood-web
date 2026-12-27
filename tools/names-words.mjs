@@ -50,7 +50,7 @@ export async function engineWords() {
     return e.call("names.words", {});
   } finally {
     try {
-      e.lua.global.close();
+      e.close();
     } catch {
       // closed already
     }
@@ -64,7 +64,7 @@ export const wordsText = (w) => `${JSON.stringify(w, null, 2)}\n`;
 export async function enginePitchNames() {
   const e = await Engine.create({ sources: bundleLua() });
   try {
-    const text = e.lua.doStringSync(
+    const text = e.lua.run(
       'if not tw.pitchnames then return "" end return table.concat(tw.pitchnames.all(), "\\n")',
     );
     const names = String(text ?? "")
@@ -73,7 +73,7 @@ export async function enginePitchNames() {
     return names.length ? { engine: e.version, names } : null;
   } finally {
     try {
-      e.lua.global.close();
+      e.close();
     } catch {
       // closed already
     }
@@ -90,7 +90,7 @@ export async function engineTypedRules() {
     }
   } finally {
     try {
-      e.lua.global.close();
+      e.close();
     } catch {
       // closed already
     }

@@ -39,7 +39,7 @@ loopback build. It selects one tagged engine in the temporary pitch page and use
 that engine's timed throw. This tests engine negotiation and reconnects with
 today's browser code. It does not simulate an old installed application.
 
-Use the pinned 4.1.7 engine in a development build.
+Use the pinned 4.1.8 engine in a development build.
 
     KUBB_STAGE_4=true KUBB_NODE_PITCH=1 npm run dev
 
@@ -67,7 +67,7 @@ and mail in memory. Use only this local server and a made-up address for the ste
 The build refuses `KUBB_STAGE_4=true` together with production or a custom
 `KUBB_MODES_SOURCES`. Leave it unset to run the shipping registry. The separate
 `staged` pin in `vendor/engine.json` comes from
-`npm run vendor:sync -- --staged --tag v4.1.7 --repo ../kubb-engine`.
+`npm run vendor:sync -- --staged --tag v4.1.8 --repo ../kubb-engine`.
 The staged Kubb registry plays 4.1, 3.3 and 3.2. Staged modes use 4.1 and
 carry the 4.0 preview. A game always uses the control of its engine.
 The local checker package contains all four bundles. The production Kubb
@@ -146,7 +146,7 @@ The rules, in every client:
   on, when the build carries it: every game from 3.2.0 on. A game from before 3.2.0 is a
   record only, with the one sentence of "Looking back at a match" below.
 - **Each engine is vendored byte for byte from its own tag**, with its own golden corpus
-  checked in CI, and runs in its own Lua state (a wasmoon state each here, a separate
+  checked in CI, and runs in its own Lua state (one each here, a separate
   `lua_State` on Apple and Kotlin), so the two never share anything mutable. An older
   engine is loaded only when a game needs it.
 - **3.2 and 3.3 go when 4.0 is in the App Store** ("The rule" above), `onlinePlay` raised
@@ -239,7 +239,7 @@ does the same in `check` (the newest engine, 3.3.4, must have a list). A call th
 has no `calls` (3.2.2, today's older one) is skipped by name in the test's output.
 
 How the page holds several engines: the registry (`src/engine/registry.ts`) makes each
-carried engine the first time it is asked for, one wasmoon state apiece; each one
+carried engine the first time it is asked for, one Lua state apiece; each one
 loaded is registered with the room's logic too (`useOlderEngine`,
 `src/net/room-engine.ts` `addRoomEngine`), so a match on a live older engine is checked
 move by move on its own engine (`roomMinor`). An engine kept for replays alone is loaded
@@ -312,7 +312,7 @@ with "This match has a name the game did not make, so it cannot be shown."
   `tests/fixtures/replay-north-south.json` (`node tools/replay-fixture.mjs`) and an older
   one `replay-north-south-<mm>.json` (`--engine <mm>`; a sync with `--keep` moves the
   old newest's fixture to its major.minor's name and the newest's is played afresh), and the newest its golden corpus when the engine or
-  wasmoon changed (`npm run golden`); an old match's sentence in every place above is
+  its Lua changed (`npm run golden`); an old match's sentence in every place above is
   `tests/game/engines-client.test.mjs`.
 
 A dropped engine takes its fixtures and the tests only it can exercise with it, and the

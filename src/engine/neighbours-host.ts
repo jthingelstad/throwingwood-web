@@ -32,19 +32,19 @@ export async function makeNeighboursEngine({
   sources,
   luaUrl,
   wasmUrl,
-  clock = () => performance.now(),
+  clock,
 }: {
   sources?: any;
   luaUrl?: any;
   wasmUrl?: any;
-  clock?: (...args: any[]) => any;
+  clock?: () => number;
 } = {}) {
   const engine = await Engine.create({
     sources: sources ?? luaUrl,
     wasmUrl,
     tune: null as any,
+    clock,
   });
-  engine.lua.global.set("__kubbClock", clock);
   return engine;
 }
 

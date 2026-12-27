@@ -39,7 +39,7 @@ test("a match from Home is checked from its start and actions", async () => {
     const i = forged.findIndex((x) => x.a.scripted === true);
     forged[i].a.launch.speed *= 0.9;
     assert.equal((await home(e, start, forged)).ok, false);
-    e.lua.global.close();
+    e.close();
   }
 });
 
@@ -74,7 +74,7 @@ test("the computer's actions made in one frame may share a hash", async () => {
     const forged = copy(shared);
     forged.find((x) => x.a.scripted === true).a.launch.speed *= 0.9;
     assert.equal((await home(e, start, forged)).ok, false);
-    e.lua.global.close();
+    e.close();
   }
 });
 
@@ -91,7 +91,7 @@ test("the computer never gives up a match from Home", async () => {
   // nor with its side named, as a page names the side that resigns
   const named = log.slice(0, -1).concat({ a: { type: "resign", side: "B" } });
   assert.equal((await home(e, start, named)).step, "computer");
-  e.lua.global.close();
+  e.close();
 });
 
 test("only a mode's match is checked as one from Home", async () => {
