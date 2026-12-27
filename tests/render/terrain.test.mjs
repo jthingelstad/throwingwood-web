@@ -223,14 +223,16 @@ test("rock and wood occlude one another according to their order in the current 
 
 test("geometry is cached once per accepted session and reading cannot force a sliced throw", () => {
   const calls = [];
-  const e = new Engine(null, (method, arg) => {
-    calls.push(method);
-    if (method === "ground") {
-      assert.deepEqual(JSON.parse(arg), { step: 0.5 });
-      return JSON.stringify({ on: true, pitch: pitches.court });
-    }
-    if (arg === "bad") return '{"error":"refused"}';
-    return "{}";
+  const e = new Engine({
+    call: (method, arg) => {
+      calls.push(method);
+      if (method === "ground") {
+        assert.deepEqual(JSON.parse(arg), { step: 0.5 });
+        return JSON.stringify({ on: true, pitch: pitches.court });
+      }
+      if (arg === "bad") return '{"error":"refused"}';
+      return "{}";
+    },
   });
   e.job = { method: "frame" };
   assert.equal(e.ground(), null);
@@ -270,12 +272,14 @@ test("geometry is cached once per accepted session and reading cannot force a sl
 test("the pitch is fetched once a match and kept through every view", () => {
   let depth = 0,
     reads = 0;
-  const e = new Engine(null, (method) => {
-    if (method === "ground") {
-      reads++;
-      return JSON.stringify({ on: true, pitch: { depth } });
-    }
-    return "{}";
+  const e = new Engine({
+    call: (method) => {
+      if (method === "ground") {
+        reads++;
+        return JSON.stringify({ on: true, pitch: { depth } });
+      }
+      return "{}";
+    },
   });
   const g = Object.create(Game.prototype);
   g.engine = e;
