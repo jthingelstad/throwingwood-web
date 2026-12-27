@@ -35,7 +35,9 @@ export const LIMITS = Object.freeze({
   feedbackChars: 2000, // a feedback report's one text, in characters after trimming
   gameBytes: 256 * 1024, // a whole recorded match (a match played on one device)
   gameActions: 4000, // the actions one such match may carry
-  replayBytes: 256 * 1024, // a kept replay, as ASCII JSON (without its final snapshot)
+  // a kept replay, as ASCII JSON (without its final snapshot): a Kubb 99 of eight people
+  // is 300 to 500 KB. Gzipped it is under half, and a record holds 400 KB
+  replayBytes: 640 * 1024,
   snapBytes: 64 * 1024, // one snapshot pushed by a pitch (the pitch server's own limit)
   metaBytes: 16 * 1024, // a match's start info pushed by a pitch (the same)
   logMax: 10_000, // actions a kept replay may carry (the pitch server's own limit)

@@ -12,6 +12,7 @@ import type {
 import type { LIMITS } from "./core.ts";
 import type { NAMES } from "./names.ts";
 
+import type { Game, Games } from "./game.ts";
 export type DurableObjectState = ObjectState<{}>;
 export type { Socket };
 
@@ -41,6 +42,7 @@ export type PitchOptions = {
   watchPush: boolean;
   cardCity: boolean;
   pin: boolean;
+  games: Games | null;
 };
 
 // ---------- a player card (card.ts) ----------
@@ -134,6 +136,8 @@ export type Act = {
   c?: string;
   lane?: string;
   k?: number;
+  // the server's own: a computer's throw, or what happens in a race by itself (game.ts)
+  srv?: boolean;
 };
 export type KeptEmote = {
   s: number;
@@ -173,6 +177,9 @@ export type Match = {
   k?: Record<string, number>;
   turn?: Turn | null;
   removed?: boolean;
+  // played by the server (game.ts), and when it next has something to do by itself
+  served?: boolean;
+  due?: number | null;
 };
 
 export type Pin = { salt: string; hash: string };
@@ -225,6 +232,10 @@ export type PitchState = {
   conns: Map<string, Conn>;
   doc: { v: number; by: string | null; sid: string | null; value: Doc };
   match: Match | null;
+  // the running match's engine, while the pitch is awake: never persisted (game.ts)
+  game: { n: number; game: Game; gone: Set<string> } | null;
+  // an engine that failed is not asked again before this, ms
+  serveAfter: number;
   open: { made: number; seats: number; state: string; score?: Score } | null;
   listing: { entry: Entry | null; at: number | null };
   // undefined on waking, when the alarm that is set is not known

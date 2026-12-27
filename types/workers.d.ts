@@ -17,3 +17,8 @@ declare module "cf/config" {
   export const exports: any;
   export const defineConfig: any;
 }
+// a wasm file imported by a Worker is its compiled module
+declare module "*.wasm" {
+  const module: WebAssembly.Module;
+  export default module;
+}

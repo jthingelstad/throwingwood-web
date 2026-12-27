@@ -231,6 +231,14 @@ byte for byte, never edited by hand. The supported set is written in that one fi
 | `npm run vendor:sync`                        | Writes every pinned engine again at its own tag, and `backend/pitch-server/names-words.json` from the newest.                                             |
 | `npm run vendor:check`                       | Every pinned engine against its own manifest and bundle hash, nothing unpinned under `vendor/engines/`; names each live engine, warns of one due to drop. |
 
+### The pitch server's engine
+
+`vendor/engine-served/` (`served` in `vendor/engine.json`) is the engine the pitch server plays
+matches with ([SERVER-GAMES.md](SERVER-GAMES.md)). No page is built with it.
+`node tools/vendor.mjs sync --served --tag v4.2.0` moves it; then change `SERVES` in
+`backend/pitch-server/src/engine.ts` and raise the server's VERSION. A match is served only on
+this engine's major.minor, so it moves to a new minor before any app does.
+
 Each engine release from kubb-engine 3.3.1 lists its calls in `engine.json` (`calls`,
 each with `since`). `node tools/engine-calls.mjs` reads every engine call the web makes
 from `src/` and checks it against each carried engine's list; `tests/engine/calls.test.mjs`

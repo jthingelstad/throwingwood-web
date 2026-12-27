@@ -6,6 +6,8 @@
   "name": "throwingwood-pitches-local",
   "main": "src/worker.ts",
   "compatibility_date": "2026-11-01",
+  // the engine the server plays with (src/engine.ts)
+  "rules": [{ "type": "CompiledWasm", "globs": ["**/*.wasm"] }],
   "workers_dev": true,
   "preview_urls": false,
   "durable_objects": {

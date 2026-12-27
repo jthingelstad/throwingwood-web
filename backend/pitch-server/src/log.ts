@@ -30,6 +30,7 @@ export const LOG_EVENTS: Record<string, "log" | "warn" | "error" | undefined> =
     "record-failed": "warn", // the api did not answer the pitch's record read (the pitch opens without it): { pitch, status }
     "lobby-failed": "warn", // a Watch a pitch `lobby` push was not taken (never retried): { pitch, status, message? }
     "alarm-failed": "error", // the alarm could not be set or cleared: { pitch, message }
+    "game-error": "error", // the engine failed in a match the server plays; tried again: { pitch, at, n, seq, error }
     exception: "error", // an error nothing caught, in the Worker or a pitch: { where, pitch?, name, message }
   });
 

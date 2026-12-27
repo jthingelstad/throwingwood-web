@@ -95,7 +95,13 @@ function activeVersion({ name, mode, keys }, run) {
   return latest.id;
 }
 
-export function codeOnly(run = cf) {
+// The engine's Lua as the Worker imports it, made from this checkout's vendor/.
+const buildEngine = () =>
+  execFileSync(process.execPath, ["tools/pitch-engine.mjs"], {
+    stdio: "inherit",
+  });
+
+export function codeOnly(run = cf, engine = buildEngine) {
   let previous;
   const before = () => {
     previous = targets.map((target) => activeVersion(target, run));
@@ -104,6 +110,7 @@ export function codeOnly(run = cf) {
     before,
     install() {
       before();
+      engine();
       for (const { mode } of targets) run("deploy", "--mode", mode);
     },
     verify() {
@@ -122,11 +129,17 @@ export function codeOnly(run = cf) {
 // stand around it: both Workers' bindings and fully active latest uploads before, and
 // after, a new active version on each with the same bindings.
 export const ROTATE = ["sh", ["deploy.sh", "production"]];
-export function rotation(run = cf, exec = execFileSync, env = process.env) {
+export function rotation(
+  run = cf,
+  exec = execFileSync,
+  env = process.env,
+  engine = buildEngine,
+) {
   const checks = codeOnly(run);
   return {
     install() {
       checks.before();
+      engine();
       exec(ROTATE[0], ROTATE[1], {
         cwd,
         stdio: "inherit",
