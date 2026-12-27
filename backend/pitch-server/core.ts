@@ -4122,15 +4122,14 @@ function commitPlayed(
   return last as Act | null;
 }
 
-// Whether the host may throw for someone now: a side of the match has none of its people
-// here, or had none a moment ago (a stand-in's throw already on its way).
-function standsIn(st: PitchState, now: number) {
-  return Object.values(st.match!.seats ?? {}).some((list) =>
-    list.every((id) => {
-      const m = id ? st.members.get(id) : null;
-      return !m?.conn || now - m.since < AWAY_SLACK_MS;
-    }),
-  );
+// Whether the host may throw for this side now: it has none of its people here, or had
+// none a moment ago (a stand-in's throw already on its way).
+function standsIn(st: PitchState, side: unknown, now: number) {
+  const list = side === "A" || side === "B" ? st.match!.seats?.[side] : null;
+  return !!list?.every((id) => {
+    const m = id ? st.members.get(id) : null;
+    return !m?.conn || now - m.since < AWAY_SLACK_MS;
+  });
 }
 
 function onServedAct(cx: Context, conn: string, who: Who, msg: Message) {
@@ -4222,10 +4221,16 @@ function onServedAct(cx: Context, conn: string, who: Who, msg: Message) {
   // (a claim is that side's own resignation, for the engine and the log)
   const from = claims ? M.badge!.seatIds[M.turn!.side][0]! : who.id;
   const out = withGame(cx, "act", (game) => {
+    // (each side has a baton to go of its own; anything else is the side's to go)
+    const side = () =>
+      String(msg.a.type).startsWith("togo") ? msg.a.side : game.need()?.side;
     const answer = game.act({
       a: msg.a,
       from,
-      host: who.id === st.host && standsIn(st, now) ? who.id : null,
+      host:
+        who.id === st.host && !M.lanes && standsIn(st, side(), now)
+          ? who.id
+          : null,
       players: st.doc.value?.match?.players,
       now,
     });
