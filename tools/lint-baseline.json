@@ -1,0 +1,496 @@
+{
+  "art/emotes/tools/build.mjs": {
+    "eslint(no-unused-vars)": {
+      "rename,": 1
+    }
+  },
+  "backend/api/core.ts": {
+    "typescript(return-await)": {
+      "return answer(had.code, undefined, true);": 1
+    }
+  },
+  "backend/api/memory-store.ts": {
+    "typescript(await-thenable)": {
+      "(await get(pk, halfKey({ made, n }))) ?? (await get(pk, gameKey(n)));": 2
+    }
+  },
+  "backend/api/social.ts": {
+    "typescript(no-non-null-asserted-optional-chain)": {
+      "...(place?.regulars! > 0": 1
+    }
+  },
+  "backend/pitch-server/driver/driver.mjs": {
+    "typescript(return-await)": {
+      "return r.ok ? r.json() : { error: r.status };": 1
+    }
+  },
+  "backend/pitch-server/src/pitch-do.ts": {
+    "typescript(no-floating-promises)": {
+      "ctx.blockConcurrencyWhile(() => caught(env, \"wake\", {}, () => this.wake()));": 1,
+      "this.readRecord(code, { asked: true });": 1
+    }
+  },
+  "backend/pitch-server/test/house.spec.js": {
+    "eslint(no-unused-vars)": {
+      "raw,": 1
+    }
+  },
+  "public/js/open-games.js": {
+    "typescript(no-floating-promises)": {
+      "fetch(url, {": 1
+    }
+  },
+  "src/game/game.ts": {
+    "typescript(no-floating-promises)": {
+      "Promise.resolve().then(() => {": 1
+    }
+  },
+  "src/game/language.ts": {
+    "typescript(no-floating-promises)": {
+      "loadWords(code).then((ok) => {": 1,
+      "write(undefined);": 1
+    }
+  },
+  "src/game/local-emotes.ts": {
+    "typescript(no-floating-promises)": {
+      "else this.load();": 2,
+      "if (this.mine) this.load();": 1,
+      "learnPreview({": 1
+    }
+  },
+  "src/main.ts": {
+    "typescript(no-floating-promises)": {
+      "Promise.all([engineReady, accountKnown])": 1,
+      "asked.then(() => {": 1,
+      "badgesOnCard(": 1,
+      "if (!modes) asked?.then((answer) => answer && opened.setModes(answer));": 1,
+      "if (Object.keys(mine.games).length) drawModes();": 1,
+      "if (access.returning() && modes.some((m) => m.locked)) drawModes();": 1,
+      "if (config.stage4) loadModes();": 1,
+      "if (document.visibilityState === \"visible\") offerGifts();": 1,
+      "if (profileSignedIn() === false) settleGuests(apiUrl());": 1,
+      "if (props.notices.state === \"on\") push.enable();": 1,
+      "if (recording) resendPending(apiUrl());": 1,
+      "if (why === \"shop\") shell.show(\"locker\", { shop: true });": 1,
+      "loadChips();": 2,
+      "loadModes();": 2,
+      "loadProfileOnce();": 3,
+      "matchHeld(save.id).then(async (held) => {": 1,
+      "offerGifts();": 1,
+      "play({ ...o, name: game.playerName });": 1,
+      "profileAsked.then(() => {": 1,
+      "resendPending(apiUrl(), account.id, {": 1,
+      "shell.show(\"locker\", { emote: view.items[0].emote.id });": 1,
+      "slide(": 1,
+      "takeServedLook({ engine });": 1
+    }
+  },
+  "src/modes/paid.ts": {
+    "typescript(no-floating-promises)": {
+      "kept.then(async ({ ok, id, code }: { ok?: any; id?: any; code?: any }) => {": 1,
+      "line.badges(api, mine.badges);": 2,
+      "row.then((mine) => {": 1
+    }
+  },
+  "src/modes/pitch.ts": {
+    "typescript(no-floating-promises)": {
+      "p.begin();": 1,
+      "this.fill();": 1
+    }
+  },
+  "src/net/finding.ts": {
+    "typescript(no-floating-promises)": {
+      "ask();": 1,
+      "if (token && !none) ask();": 1
+    }
+  },
+  "src/net/freshness.ts": {
+    "typescript(no-floating-promises)": {
+      "if (visible()) check();": 1,
+      "if (visible()) check(true);": 1
+    }
+  },
+  "src/net/pitch-cards.ts": {
+    "typescript(no-floating-promises)": {
+      "this.loadEmoteMine();": 1,
+      "this.loadOwned();": 2
+    }
+  },
+  "src/net/pitch-checked.ts": {
+    "typescript(no-floating-promises)": {
+      "if (this.local.n === n && this.togoStuck()) this.endTogo();": 1
+    }
+  },
+  "src/net/pitch-client.ts": {
+    "typescript(no-floating-promises)": {
+      "Promise.resolve(this.renewCard())": 1
+    }
+  },
+  "src/net/pitch-doors.ts": {
+    "typescript(no-floating-promises)": {
+      "this.showGone(\"closed\");": 1
+    }
+  },
+  "src/net/pitch-emotes.ts": {
+    "typescript(no-floating-promises)": {
+      "if (this.emotesOn()) this.loadEmoteMine();": 1,
+      "learnPreview({": 1,
+      "this.loadEmoteMine();": 1
+    }
+  },
+  "src/net/pitch-end.ts": {
+    "typescript(no-floating-promises)": {
+      "if (this.sideHere() && !this.refused && !arrived) this.keepGuest(need, m);": 1,
+      "this.lookForReplay();": 1,
+      "this.offerFollow(this.endCard, label);": 1
+    }
+  },
+  "src/net/pitch-lobby.ts": {
+    "typescript(no-floating-promises)": {
+      "this.write((d) => setTeamName(d, side, t));": 1,
+      "this.write((d) => setTeamName(d, side, text)).then((ok) => {": 1
+    }
+  },
+  "src/net/pitch-making.ts": {
+    "typescript(no-floating-promises)": {
+      "this.loadOwned();": 1,
+      "this.lookForReplay();": 1
+    }
+  },
+  "src/net/pitch-result.ts": {
+    "typescript(no-floating-promises)": {
+      "badgesOnCard(": 1,
+      "if (profileSignedIn() === true) this.pitchChips(m, extras, card);": 1
+    }
+  },
+  "src/net/pitch-subscriptions.ts": {
+    "typescript(no-floating-promises)": {
+      "else pitch.loadEmoteMine();": 1
+    }
+  },
+  "src/net/pitch.ts": {
+    "typescript(no-floating-promises)": {
+      "if (!ok) pick(null);": 1,
+      "if (this.mode === \"lobby\") this.lookForReplay();": 1,
+      "made(m);": 1,
+      "p.begin();": 1,
+      "this.emoteCardAgain();": 1,
+      "this.lookForReplay();": 1,
+      "this.mountFinding();": 2,
+      "this.start();": 1,
+      "this.watchGame(n);": 1,
+      "this.write((d) =>": 1,
+      "this.write((d) => backToLobby(d, n, win, again));": 1,
+      "this.write((d) => pruneTeams(d, ids));": 1,
+      "} else made({ scene: o.scene, open, name: null });": 1
+    }
+  },
+  "src/net/preload.ts": {
+    "typescript(no-floating-promises)": {
+      "fetchAll(": 1,
+      "pruneArt(cat, sounds, cacheStorage);": 1
+    }
+  },
+  "src/net/solo-recording.ts": {
+    "typescript(no-floating-promises)": {
+      "resendGame({": 1,
+      "resendGame({ url, message: p.message }).then((ok) =>": 1
+    }
+  },
+  "src/pitchside/view.ts": {
+    "typescript(no-floating-promises)": {
+      "if (incoming && !input.files?.length) show(() => incoming);": 1,
+      "show(async () => {": 1
+    }
+  },
+  "src/sw/service-worker.js": {
+    "typescript(return-await)": {
+      "return cached || network.catch(offline);": 1
+    }
+  },
+  "src/ui/account.ts": {
+    "typescript(no-floating-promises)": {
+      "if (full && !was) go();": 1,
+      "if (keyNamed(\"submit\", e) && !enter.disabled) go();": 1,
+      "if (keyNamed(\"submit\", e) && !send.disabled) go();": 1
+    }
+  },
+  "src/ui/apple-access.tsx": {
+    "react-hooks(exhaustive-deps)": {
+      "const next = appleAttempt(api, account);": 1
+    }
+  },
+  "src/ui/emotes.ts": {
+    "typescript(no-floating-promises)": {
+      "Promise.all([catalog.art(e).anim, Promise.race([heard, late])]).then(": 1
+    }
+  },
+  "src/ui/lobby.tsx": {
+    "react(jsx-key)": {
+      "{(v.newerRows ?? []).map((r: any) => (": 1,
+      "{BOT_LEVELS.map(([lv, word]) => (": 1,
+      "{choices.map(([x, w]: any[]) => (": 1,
+      "{v.optRows.map((r: any) =>": 2,
+      "{v.watchers.map((w: any) => (": 1
+    },
+    "react-hooks(exhaustive-deps)": {
+      "const el = root.current;": 1,
+      "if (!who) return null;": 1,
+      "return !!act.names?.valid(\"team\", name)?.ok;": 1,
+      "text: name,": 1,
+      "useEffect(() => act.close(), []);": 1,
+      "}, [key, px]);": 1
+    }
+  },
+  "src/ui/look/count-up.tsx": {
+    "react-hooks(exhaustive-deps)": {
+      "stop.current = countTo(el.current, start, value, { format });": 1
+    }
+  },
+  "src/ui/look/gift.tsx": {
+    "react-hooks(exhaustive-deps)": {
+      "preview.play(e, (url, go) => {": 1
+    }
+  },
+  "src/ui/look/locker.tsx": {
+    "react-hooks(exhaustive-deps)": {
+      "reducedMotion,": 1
+    }
+  },
+  "src/ui/look/page.tsx": {
+    "react-hooks(exhaustive-deps)": {
+      "const node = useMemo(make, keys);": 1
+    }
+  },
+  "src/ui/look/parts.tsx": {
+    "react-hooks(exhaustive-deps)": {
+      "if (at && at !== doc.body && !card.current?.contains?.(at)) return;": 1
+    }
+  },
+  "src/ui/look/shell.tsx": {
+    "typescript(no-floating-promises)": {
+      "else show(\"play\", {}, { push: false });": 1,
+      "else show(id);": 1,
+      "if (id !== state.tab || !screen) show(id, {}, { push: false });": 1,
+      "if (why !== \"tab\" && state.tab === id) show(\"play\", {}, { push: false });": 1,
+      "scenery.show(place ?? null);": 1,
+      "scenery.warm(": 1,
+      "show(\"play\", {}, { push: false });": 2,
+      "show(id, {}, { push: false });": 1
+    }
+  },
+  "src/ui/look/shop.tsx": {
+    "react-hooks(exhaustive-deps)": {
+      "const el = root.current;": 1,
+      "preview?.play(e, (url: any, go: any) => {": 1
+    }
+  },
+  "src/ui/make-pitch.ts": {
+    "typescript(no-floating-promises)": {
+      "if (keyNamed(\"submit\", e)) make();": 1
+    }
+  },
+  "src/ui/pick-pitch.ts": {
+    "typescript(no-floating-promises)": {
+      "ask();": 4,
+      "ask({ cursor: next }).finally(() => (more.disabled = false));": 1,
+      "ask({ quiet: true });": 1,
+      "else ask();": 1,
+      "else if (state === \"signed-out\" && you) ask();": 1,
+      "if (!globalThis.document?.hidden && !paged) ask({ quiet: true });": 1,
+      "if (filter === \"near\") ask();": 1,
+      "if (filter === \"near\") askNear();": 1,
+      "if (was !== null && was !== you) ask();": 1
+    }
+  },
+  "src/ui/pitch-card.ts": {
+    "typescript(no-floating-promises)": {
+      "load();": 1,
+      "page(true);": 1,
+      "} else page(true);": 1
+    }
+  },
+  "src/ui/playing-now.ts": {
+    "typescript(no-floating-promises)": {
+      "if (!globalThis.document?.hidden) look();": 1,
+      "refresh();": 1,
+      "watching();": 1
+    }
+  },
+  "src/ui/push.ts": {
+    "typescript(no-floating-promises)": {
+      "t.finished": 1
+    }
+  },
+  "src/ui/tv-signin.ts": {
+    "typescript(no-floating-promises)": {
+      "askConfirm();": 1
+    }
+  },
+  "src/ui/you.ts": {
+    "typescript(no-floating-promises)": {
+      "if (page && !tab) slide(() => scrim.remove(), { back: true });": 1,
+      "load();": 1,
+      "slide(() => {": 1
+    }
+  },
+  "src/ui/your-games.ts": {
+    "typescript(no-floating-promises)": {
+      "more(true);": 1,
+      "offerFollow(follow, code);": 1
+    }
+  },
+  "tests/api/badges.test.mjs": {
+    "eslint(no-unused-vars)": {
+      "const { s, a, send, balance, events } = await fastSetup({ checks: \"down\" });": 1
+    },
+    "typescript(await-thenable)": {
+      "await hold;": 1
+    }
+  },
+  "tests/api/pitch-list.test.mjs": {
+    "eslint(no-unused-vars)": {
+      "const houses = Object.values(HOUSE_CODES);": 1
+    }
+  },
+  "tests/game/browser.mjs": {
+    "eslint(no-unused-vars)": {
+      "async function pointsFor(page, arms, radius, from = null) {": 1
+    }
+  },
+  "tests/game/client.test.mjs": {
+    "eslint(no-unused-vars)": {
+      "async function pendulum(page, returnSeconds, { x = 85, y = 580 } = {}) {": 1,
+      "dialGeometry,": 1,
+      "landed,": 1
+    },
+    "typescript(await-thenable)": {
+      "const engine = await Engine.create({ sources: await bundleLua() });": 2
+    }
+  },
+  "tests/game/errors-client.test.mjs": {
+    "typescript(no-floating-promises)": {
+      "Promise.reject(new Error(\"a test's own rejection\"));": 1
+    }
+  },
+  "tests/game/home-client.test.mjs": {
+    "eslint(no-unused-vars)": {
+      "const HOUR = 3600e3;": 1
+    }
+  },
+  "tests/game/language.test.mjs": {
+    "typescript(no-floating-promises)": {
+      "c.select(\"de\", c.owner);": 1
+    }
+  },
+  "tests/game/layout.test.mjs": {
+    "eslint(no-unused-vars)": {
+      "const SIZES_TRAY = [": 1
+    }
+  },
+  "tests/game/pitchside-stats-client.test.mjs": {
+    "eslint(no-unused-vars)": {
+      "import { startPitchServer } from \"../../tools/pitch-dev.mjs\";": 1
+    }
+  },
+  "tests/game/raise-touch.test.mjs": {
+    "eslint(no-unused-vars)": {
+      "const { qw: w, qx: x, qy: y } = top;": 1
+    }
+  },
+  "tests/game/room-engines.test.mjs": {
+    "eslint(no-unused-vars)": {
+      "async function myThrow(page, ms = 30000) {": 1
+    }
+  },
+  "tests/modes/door.test.mjs": {
+    "typescript(await-thenable)": {
+      "await null;": 2
+    },
+    "typescript(no-floating-promises)": {
+      "openDoor(id, p.env);": 2
+    }
+  },
+  "tests/net/guest-games.test.mjs": {
+    "typescript(only-throw-error)": {
+      "throw { code: \"not-yet\" };": 1
+    }
+  },
+  "tests/net/read-cache.test.mjs": {
+    "eslint(no-unused-vars)": {
+      "let asked = 0;": 1
+    }
+  },
+  "tests/net/record.test.mjs": {
+    "typescript(await-thenable)": {
+      "const sources = await bundleLua();": 1
+    }
+  },
+  "tests/net/reports.test.mjs": {
+    "typescript(await-thenable)": {
+      "const sources = await bundleLua();": 1,
+      "sources: await bundleLua(stagedEngine().dir),": 1
+    }
+  },
+  "tests/net/room-engines.test.mjs": {
+    "eslint(no-unused-vars)": {
+      "optionRows,": 1
+    }
+  },
+  "tests/pitch-server/old-apps.test.mjs": {
+    "eslint(no-unused-vars)": {
+      "let s = inStep(got, j.s);": 1
+    }
+  },
+  "tests/pitch-server/record.test.mjs": {
+    "eslint(no-unused-vars)": {
+      "const DAY = 24 * 3600 * 1000;": 1
+    }
+  },
+  "tests/reel/mode-verify-race.test.mjs": {
+    "eslint(no-unused-vars)": {
+      "played,": 1
+    }
+  },
+  "tests/reel/mode-verify.test.mjs": {
+    "eslint(no-unused-vars)": {
+      "home,": 1
+    }
+  },
+  "tests/reel/sections.test.mjs": {
+    "eslint(no-sparse-arrays)": {
+      ",": 1
+    }
+  },
+  "tests/render/terrain.test.mjs": {
+    "eslint(no-unused-vars)": {
+      "for (const side of [A, B]) {": 1
+    }
+  },
+  "tests/site/site.test.mjs": {
+    "eslint(no-unused-vars)": {
+      "storeSections,": 1
+    }
+  },
+  "tests/site/sw-push.test.mjs": {
+    "typescript(await-thenable)": {
+      "await done;": 1
+    }
+  },
+  "tests/ui/emote-shop.test.mjs": {
+    "eslint(no-unused-vars)": {
+      "import { fakeDom, byTest, allByTest } from \"./fake-dom.mjs\";": 1
+    },
+    "typescript(only-throw-error)": {
+      "if (elsewhere) throw { code: \"active-elsewhere\" };": 1,
+      "throw fail;": 1
+    }
+  },
+  "tests/ui/gift.test.mjs": {
+    "typescript(no-floating-promises)": {
+      "whenQuiet(() => false, { every: 1, doc: page, stop: () => true }).then(": 1,
+      "whenQuiet(() => true, { every: 1, doc: page }).then((v) => (read = v));": 1,
+      "whenQuiet(() => wanted, { every: 1, doc: page }).then((v) => (done = v));": 1
+    }
+  }
+}

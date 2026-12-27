@@ -65,7 +65,8 @@ citing `AGENTS.md` "<section>" for a section not here means the same heading the
 
 ## Build and check
 
-`npm ci`, then `npm run check` and `npm run format:check`. CI's required check is `check`;
+`npm ci`, then `npm run check` and `npm run format:check`. `npm run lint` (about a second, part
+of `check`) holds new code to rules about mistakes, not style. CI's required check is `check`;
 a pull request changing only Markdown no test reads runs `static` alone. Budget: 5
 minutes wall clock for a full run; a change that adds tests stays inside it or reshards.
 The golden corpus, CI's parts, the build, Preact, the dev servers, `infra/site.json`,
