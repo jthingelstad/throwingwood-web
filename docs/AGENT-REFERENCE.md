@@ -22,6 +22,20 @@ here. Read the section before working in the part it covers.
 again, so the `dist/` it leaves points at this machine. CI splits it into parts, and no
 single part runs every file: see "CI" below.
 
+- **The linter** (`npm run lint`, in CI's `static`) is oxlint with its type-aware half
+  (`oxlint-tsgolint`), both pinned exactly in `package.json`; typescript-eslint does not
+  support this repository's TypeScript yet. `.oxlintrc.json` names every rule: unhandled
+  promises, unused and unreachable code, loose `==` (except against `null`), undefined
+  names, stale hook dependencies and list keys in `.tsx`, and constants or comparisons that
+  cannot be meant. `tools/lint-baseline.json` holds the findings that were there when it
+  came, by file, rule and line text, so old ones pass and an edited or new line does not. A
+  fire-and-forget call says so with `void`. An exception goes on the line above, with its
+  reason: `// oxlint-disable-next-line <rule> -- <why>`. When a known finding goes, run
+  `npm run lint -- baseline`; never to let a new one in. Off on purpose: every rule about
+  `any` (docs/TYPES.md); `no-shadow` (125 outside the tests, nearly all short names reused
+  in a callback); the void-return half of `no-misused-promises` (an async event handler is
+  how this code listens); `unbound-method` (our stores and services are closures); and
+  the rules that prefer one spelling over another.
 - **The golden corpus** (`tests/engine/golden.test.mjs`) plays only when something it
   depends on changed (`GOLDEN_INPUTS` in `tools/golden-due.mjs`: `vendor/`, `src/engine/`,
   the Lua bundle, wasmoon, `.nvmrc`); in doubt it plays. Force it with `npm run golden` or
