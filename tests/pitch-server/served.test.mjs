@@ -552,6 +552,44 @@ test("Kubb 99: a player gone too long is out, and the race goes on", () => {
   assert.deepEqual(failures(h), []);
 });
 
+test("Kubb 99: a kubb due as the last person leaves lands first, and one replay is kept", () => {
+  const { h, at } = begin({
+    variant: "speed",
+    game: "many",
+    people: ["anna"],
+    lanes: 2,
+  });
+  // on to a moment one is due in anna's lane (the server waits a little with it, for a throw
+  // still on its way), and the computer has thrown since: nothing is left to wait for
+  const due = () => {
+    maker.call("restore", { snap: h.state.match.snap });
+    const { A, B } = maker.call("need").variant.lanes;
+    const t = A.next?.[0]?.at;
+    return t <= Math.min(B.clock, h.now - at - 3000) ? t : null;
+  };
+  for (h.now = h.alarm; due() === null; h.now = h.alarm) h.tick();
+  const { seq } = h.state.match;
+  const ok = answer(h, "anna", {
+    id: "a-1",
+    a: { type: "resign", side: "A", t: due() },
+  });
+  assert.equal(ok.t, "ok", JSON.stringify(ok));
+  const { acts, over, h: hash } = h.state.match;
+  assert.equal(over, true);
+  assert.deepEqual(
+    acts.slice(seq).map((r) => [r.a.act, r.over, r.srv]),
+    [
+      ["land", false, true],
+      ["leave", true, undefined],
+    ],
+  );
+  assert.equal(ok.h, hash);
+  assert.deepEqual(failures(h), []);
+  const keeps = h.pushes.filter((x) => x.topic === "keep");
+  assert.equal(keeps.length, 1);
+  assert.equal(h.state.game, null);
+});
+
 test("an engine that fails: the match waits at its head and goes on from it", () => {
   let broken = false;
   const real = servedGames();
