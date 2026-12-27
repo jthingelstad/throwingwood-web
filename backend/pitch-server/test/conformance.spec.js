@@ -19,6 +19,9 @@ const NAMES = {
 const idOf = (conn) => `${conn.replace(/-\d+$/, "")}-member-0001`;
 const T0 = 1_800_000_000_000;
 
+// what the pitch always answers on the sender's own socket
+const ANSWERED = new Set(["join", "start", "set", "act", "resync"]);
+
 // The wire as seen by named clients, in steps: one client sends, every socket's frames
 // are taken once the pitch is quiet, in the fixed order of the clients.
 class Recorder {
@@ -51,7 +54,12 @@ class Recorder {
     const entry = { conn, dir: "client->server", cause, check, frame };
     if (note) entry.note = note;
     this.frames.push(entry);
+    const had = c.inbox.length;
     c.send(frame);
+    // its own answer first, however slow this machine: quiet alone is not an answer
+    if (ANSWERED.has(frame.t))
+      for (let i = 0; i < 400 && c.inbox.length === had && !c.closed; i++)
+        await settle(10);
     await this.quiet();
   }
   async join(conn, extra = {}, opts = {}) {

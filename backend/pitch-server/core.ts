@@ -4229,11 +4229,10 @@ function onServedAct(cx: Context, conn: string, who: Who, msg: Message) {
       players: st.doc.value?.match?.players,
       now,
     });
-    const own = answer.ok ? answer.acts.slice(-1) : [];
-    const before = answer.ok ? answer.acts.slice(0, -1) : answer.acts;
-    commitPlayed(cx, game, before);
     const by = { id: msg.id, m: from, conn, ...(msg.c ? { c: msg.c } : {}) };
-    return { answer, r: own.length ? commitPlayed(cx, game, own, by) : null };
+    // (whole, what came before it too: any of it may be the match's last)
+    const last = commitPlayed(cx, game, answer.acts, answer.ok ? by : null);
+    return { answer, r: answer.ok ? last : null };
   });
   if (!out) return refuse("engine");
   const { answer, r } = out;
