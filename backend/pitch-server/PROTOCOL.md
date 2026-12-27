@@ -838,10 +838,38 @@ client may meet one while the services are being published.
   that side's accounts has been off the pitch for a minute (`turnAwayMs`) since the turn came
   to it, one `turn` push goes to the api, which tells them ("Your turn" in API.md). There is
   one a turn, none once somebody of the side has acted in it, and none for a side of guests.
-- **Never listed, never followed.** Its record is Invite only, it is on no open list
-  whatever its document says, and it sends no `lobby` push.
+- **On no open list.** GET /open never has it, whatever its document says. GET /live does,
+  with `variant` and `game` (server 77), and people coming to its lobby are a `lobby` push as
+  on Kubb's; before 77 neither was so.
 - **Its pushes say it.** The `body` of each has `variant`, so the api keeps its matches
   apart from Kubb's (section 10 "Pushes").
+
+## 4f. A pitch plays any mode (server 77)
+
+A pitch is where people play. The mode is what they play there and the settings are how, so a
+group stays on one pitch all night and its host changes the game between matches.
+
+- **Joining.** A client that plays every mode joins with `variant: "any"` in place of a mode's
+  id, on any pitch, Kubb's too. It is never refused `variant` with `why: "other"`, and the
+  others see it as `any: true` on its member (revision 3). It takes what is played from the
+  lobby document, never from the link or the record. A client that names one mode, or none,
+  joins as in section 4e while that is what is played.
+- **Picking.** The host's `set` changes the document's `variant`, `game` and
+  `settings.scene`: the engine's `pitch.setGame` (4.3.0) writes it, with everyone kept in
+  their seats. No `variant` is Kubb. It is an ordinary lobby write, so everyone gets the
+  `doc`. It is taken from the host, whose join said `any`, and only while no match runs.
+  - Anyone else, or during a match: `fixed`. An unknown or paused mode: `variant`, `why:
+"account"`. A game or a scene the mode has not: `bad-message`.
+  - From the first pick on, the lobby document says what is played here and the api's record
+    follows it. Until then the record does (section 4e). The name, tag, PIN and who may come
+    in are the record's always.
+- **Who has not the game.** When the mode or the game changes, a member whose join did not say
+  `any` is sent `error update`, `rev: 3`, `why: "variant"`, and taken off. They come back with
+  the same id and key once updated, or when the pitch plays what their app has. A new scene of
+  the same game takes nobody off.
+- **The api is told**: a `game` push (section 10), so that the pitch's card and the lists say
+  what is played. Deploy an api that takes it first.
+- `move` (section 5) stays for apps from before; a client that joins with `any` never needs it.
 
 ## 5. Client to pitch
 
@@ -1716,6 +1744,9 @@ A `seq` out of turn is refused `seq`, except for a resignation and a baton to go
 else's to come before. So while one of its own is on its way an app
 does not compare `h`: the server's game has not got it yet.
 
+In a race a resignation sent in the count before GO is taken as of GO (server 77). Anything else
+sent before GO is refused.
+
 **The throw to go, both at once (server 76).** A match whose options have `togo` and `togoTogether`
 (engine 4.3) opens with one count for both sides, and nothing is sealed. The server says when, and
 holds each baton until every side's is in:
@@ -2169,6 +2200,7 @@ is `[id, key]` of members who left or gave up their place.
 | `keep`  | `{ pitch, n, at, started, meta, h0, log: [{ a, h, ts, by? }], accounts?, watched?, host?, series?, seats?, beta?, emotes?, tally?, apps?, watching?, watchers? }` | the action with `over`                                               |
 | `open`  | `{ pitch, host, by }`, sent as `{ pitch, host, maker }`                                                                                                           | the pitch is made                                                    |
 | `tally` | `{ pitch, tally }`                                                                                                                                                | the tally is due (section 5 "emote")                                 |
+| `game`  | `{ pitch, pick: { variant, game, scene }, at }` (each null when there is none; the key is `game:<at>`)                                                            | the host picks what is played here (section 4f, server 77)           |
 | `turn`  | `{ pitch, n, seq, head, side, accounts }` (`seq`: the action the turn came with; `head`: the last there is)                                                       | a mode's match waits on a player who is away (server 52, section 4e) |
 
 Every `body` of a game mode's pitch also has `variant` (server 50, section 4e). It is
@@ -2234,7 +2266,8 @@ JSON) a day, each a bucket that fills over 24 hours and is kept in the `pitch` r
 `budget`. Past either a `start` or an `act` is played, stored and relayed as ever, but
 not pushed: its record is not kept, and the pitch logs `push-capped` (the first and every
 hundredth). The `act` with `over` and the `keep` always go, and take nothing from the
-budget: there is one of each a match, and matches have their own budget (section 9).
+budget: there is one of each a match, and matches have their own budget (section 9). So does
+`game`, what a host picked: lobby writes have a budget too, and only the last pick waits.
 A real match is at most a few hundred actions of about 5 to 20 KB; a pitch played all
 evening some thousands. The api has a day's cap of its own over every pitch together
 (backend/api/API.md "The day's caps"): past it a push is answered
@@ -2250,7 +2283,7 @@ receiver would not keep it. The pitch logs `keep-too-long` instead.
 The outbox holds at most `outboxMax` (500) pushes and `outboxBytes` (8 MB) in memory and
 in storage. Past either, the oldest `act` pushes go first (never a match's last, whose snapshot is the kept
 replay's final half), then the oldest of the rest,
-never the push just made (logged `outbox-full`): a receiver down for hours costs the
+never the push just made nor the host's last pick (`game`; logged `outbox-full`): a receiver down for hours costs the
 record of some actions, never the pitch.
 
 `open` is sent once, by the join that makes the pitch (a fresh object, or a code wiped
@@ -2327,7 +2360,9 @@ other than 401, 408 and 429 is a refusal for good: the push is given up at once 
 `push-dropped`). Anything else (401, which a secret rotation can cause, 408, 429, a 5xx),
 a network error or no answer within 10 s is retried: after 1 s, then doubling to at most
 5 minutes, each wait up to 20% shorter at random, 40 tries in all (`PUSH_TRIES_MAX`:
-about 2 hours 45 minutes), then given up. A push given up leaves the outbox (the
+about 2 hours 45 minutes), then given up. A `game` push alone is not: nothing says the host's
+pick again, so past those tries it is tried once an hour until it is taken, refused for good
+or replaced by the next pick. A push given up leaves the outbox (the
 `dropped` event), so it no longer holds off the idle wipe. A retry is woken by the
 object's alarm, so a sleeping pitch still retries; pending pushes are kept in its SQLite
 outbox and survive restarts and deploys. With no `PUSH_URL` or `PUSH_SECRET` set the

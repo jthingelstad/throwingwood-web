@@ -40,6 +40,8 @@ const SCENES = [
   "neon",
   "mars",
 ];
+// a game mode, one of its games, or a scene of its own (server 77)
+const ID = /^[a-z][a-z0-9-]{0,23}$/;
 const PITCH = /^[2-9a-hjkmnp-z]{8,24}$/;
 
 const isCount = (n: unknown, max: number) =>
@@ -63,8 +65,18 @@ export function cleanEntry(entry: any): Entry | null {
   if (listed === false) out.listed = false;
   if (pin !== undefined && typeof pin !== "boolean") return null;
   if (pin === true) out.pin = true;
+  // what is played there when it is not Kubb: a mode brings its own scenes
+  const { variant, game } = entry;
+  if (variant !== undefined && variant !== null) {
+    if (typeof variant !== "string" || !ID.test(variant)) return null;
+    out.variant = variant;
+    if (typeof game === "string" && ID.test(game)) out.game = game;
+  }
   if (scene !== undefined && scene !== null) {
-    if (!SCENES.includes(scene)) return null;
+    const known = out.variant
+      ? typeof scene === "string" && ID.test(scene)
+      : SCENES.includes(scene);
+    if (!known) return null;
     out.scene = scene;
   }
   if (house !== undefined && house !== null) {
@@ -292,6 +304,9 @@ export function live(rows: LobbyRow[], now: number) {
       free: Math.max(0, e.seats - e.players),
       state: e.state,
       scene: e.scene ?? "day",
+      // (null, not absent, for Kubb: a server from before 77 does not say)
+      variant: e.variant ?? null,
+      ...(e.game ? { game: e.game } : {}),
       level: e.level ?? null,
       house: e.house ?? null,
       listed: e.listed !== false,

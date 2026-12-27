@@ -19,6 +19,9 @@ import { keptEmotesOf, tallyOf } from "./emotes.ts";
 import { ApiError, LIMITS, PITCH_CODE, asciiJson, isObject } from "./checks.ts";
 import type { Fields, LoggedAction, Message } from "./types.ts";
 
+// a mode, one of its games (kubb99) or a scene, as a pick names them
+const PICKED = /^[a-z][a-z0-9-]{0,23}$/;
+
 export const SIGNATURE = /^sha256=([0-9a-f]{64})$/;
 const HEX64 = /^[0-9a-f]{64}$/;
 // an account's id (accounts.ts): 12 random bytes, base64url
@@ -181,6 +184,36 @@ export function readPush(
       body: { pitch, tally: tallyOf(body.tally), ...named },
     };
   }
+  // the host picked what the pitch plays (pitch server 77; API.md "What a pitch plays"):
+  // a mode, one of its games and a scene, or Kubb and a scene
+  if (topic === "game") {
+    const { pick, at } = body;
+    if (!int(at, 1) || k !== `game:${at}`) bad("A game's key is game:<time>.");
+    if (!isObject(pick)) bad("`body.pick` must be what is played.");
+    const id = (v: any) =>
+      v === undefined || v === null
+        ? null
+        : typeof v === "string" && PICKED.test(v)
+          ? v
+          : bad("`body.pick` must name a mode, a game and a scene.");
+    return {
+      pitch,
+      made,
+      k,
+      topic,
+      sent,
+      body: {
+        pitch,
+        at,
+        pick: {
+          variant: id(pick.variant),
+          game: id(pick.game),
+          scene: id(pick.scene),
+        },
+        ...named,
+      },
+    };
+  }
   if (!int(body.n, 1)) bad("`body.n` must be the match number.");
   // a mode's match waits on a player who is away (pitch server 52; API.md "Your turn")
   if (topic === "turn") {
@@ -260,7 +293,7 @@ export function readPush(
     };
   }
   bad(
-    "`topic` must be start, act, keep, open, lobby, record, removed, tally or turn.",
+    "`topic` must be start, act, keep, open, lobby, game, record, removed, tally or turn.",
   );
 }
 

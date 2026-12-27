@@ -248,6 +248,59 @@ describe("a push that cannot be delivered", () => {
     );
     await receiverPost("/control", { fail: 0, failPitch: code });
   });
+
+  it("the host's pick outlasts PUSH_TRIES_MAX: tried hourly until it is taken", async () => {
+    const code = newCode();
+    const a = await join(code, "anna", {
+      rev: 3,
+      variant: "any",
+      lanes: 1,
+      me: { features: ["variant:speed:2"] },
+    });
+    // the lobby as an app first writes it, then the host's pick
+    const LOBBY = { started: false, settings: {} };
+    a.send({ t: "set", id: 1, base: a.joined.v ?? 0, doc: LOBBY });
+    const first = await a.next((f) => f.t === "ok" && f.id === 1);
+    await waitUntil(async () => (await outbox(code)).length === 0);
+    await setEnv(code, { PUSH_TRIES_MAX: "2" });
+    await receiverPost("/control", { fail: 100, failPitch: code });
+    a.send({
+      t: "set",
+      id: 2,
+      base: first.v,
+      doc: { ...LOBBY, variant: "speed" },
+    });
+    await a.next((f) => f.t === "ok" && f.id === 2);
+    const tries = async (n) =>
+      waitUntil(async () => {
+        const left = await outbox(code);
+        return left.length === 1 && left[0].tries === n;
+      });
+    const later = async (ms) => {
+      await runInDurableObject(stub(code), (inst) => {
+        inst.clock = () => Date.now() + ms;
+      });
+      await runDurableObjectAlarm(stub(code));
+    };
+    await tries(1);
+    await later(10 * 60_000);
+    await tries(2);
+    const wait = await runInDurableObject(
+      stub(code),
+      (inst) => [...inst.retry.values()][0].due - inst.clock(),
+    );
+    expect(wait).toBeGreaterThan(40 * 60_000);
+    expect(wait).toBeLessThanOrEqual(60 * 60_000);
+    // the api is back: the pick is taken at the next try
+    await receiverPost("/control", { fail: 0, failPitch: code });
+    await later(90 * 60_000);
+    await waitUntil(async () => (await outbox(code)).length === 0);
+    const got = (await receiverGet(`/received?pitch=${code}`)).attempts.filter(
+      (x) => x.k.startsWith("game:"),
+    );
+    expect(got.length).toBe(3);
+    a.close();
+  });
 });
 
 describe("listing reports", () => {

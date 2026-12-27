@@ -88,6 +88,7 @@ export type Member = {
   card?: Card | null;
   c?: string;
   moves?: boolean;
+  any?: boolean;
   lanes?: boolean;
 };
 // What says which app somebody has: a member, or a join that is not one yet.
@@ -274,6 +275,9 @@ export type PitchState = {
   pinTries: PinTries[];
   record: PitchRecord | null;
   recordAt: number | null;
+  // when the host last picked what is played here (section 4f), or null while it is still
+  // what the record says
+  picked: number | null;
   logBudget: Bucket | null;
   tally: Tally;
 };
@@ -402,6 +406,8 @@ export type Entry = {
   scene?: string;
   pin?: boolean;
   only?: boolean;
+  variant?: string;
+  game?: string;
   rec?: { tag: string | null; name: string | null; open: boolean };
   accts?: string[];
 };

@@ -459,6 +459,20 @@ both(
 );
 
 both(
+  "a match of guests alone on a lasting pitch ends, and is counted there",
+  async (s) => {
+    const { code } = await two(s);
+    // (the pitch server names no accounts when nobody has one)
+    const m = match(s, code, undefined);
+    await m.start();
+    assert.equal((await m.act(1, OVER)).status, 200);
+    assert.equal((await m.keep()).status, 200);
+    const place = await s.store.get(`pitch#${code}`, "place");
+    assert.deepEqual([place.games, place.last], [1, s.now()]);
+  },
+);
+
+both(
   "a match between a guest and an account: the account's is kept and paid, the guest's nobody's",
   async (s) => {
     const b = await s.signIn("b@example.com");

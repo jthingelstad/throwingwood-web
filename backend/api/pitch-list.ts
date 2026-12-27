@@ -155,6 +155,9 @@ export function indexRow(
     tag: tag ?? row.tag ?? null,
     pin: typeof row.pinHash === "string" || typeof row.pin === "string",
     ...(Number.isSafeInteger(row.reopened) ? { reopened: row.reopened } : {}),
+    // what is played there now, when it is not Kubb (API.md "What a pitch plays")
+    ...(row.variant ? { variant: row.variant } : {}),
+    ...(row.game ? { game: row.game } : {}),
   };
 }
 

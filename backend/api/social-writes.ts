@@ -47,6 +47,31 @@ export const receipt = (code: string, made: number, n: number, at: number) => ({
   exp: Math.floor(at / 1000) + 366 * 86400,
 });
 
+// Where a pitch's row counts the games of one mode played on it: the rest of its `games`
+// are Kubb's.
+const COUNT = "games_";
+export const countOf = (variant: string) => COUNT + variant;
+// How many games of each mode were played on a pitch, the most first: { kubb: 12, speed: 5 }.
+// One that has only ever been a mode's, from before they were counted, is all that mode's.
+export function modesPlayed(row: Row) {
+  const counts: Record<string, number> = {};
+  let rest = row.games ?? 0;
+  for (const [k, n] of Object.entries(row))
+    if (k.startsWith(COUNT) && Number.isSafeInteger(n) && n > 0) {
+      counts[k.slice(COUNT.length)] = n;
+      rest -= n;
+    }
+  if (rest > 0) {
+    const kind = row.variant && !row.picked ? row.variant : "kubb";
+    counts[kind] = (counts[kind] ?? 0) + rest;
+  }
+  return Object.fromEntries(
+    Object.entries(counts).sort(
+      (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1),
+    ),
+  );
+}
+
 // End times can arrive out of order. Compare the count observed before the
 // write, so a delayed game can move first earlier but never last backwards.
 export async function countGame(
@@ -54,7 +79,10 @@ export async function countGame(
   match: Row,
   at: number,
   code: string,
-  id = null,
+  id: string | null = null,
+  // a game mode's: counted by its mode on the pitch, and on the account's own list of
+  // where it played modes, which nothing of Kubb's reads
+  variant: string | null = null,
 ) {
   const pk = match.pk,
     sk = id ? "player#" + id : "place";
@@ -71,7 +99,10 @@ export async function countGame(
           {
             pk,
             sk,
-            add: { games: 1 },
+            add: {
+              games: 1,
+              ...(variant && !id ? { [countOf(variant)]: 1 } : {}),
+            },
             set: {
               last: Math.max(at, prior?.last ?? 0),
               ...(id ? { first } : {}),
@@ -83,7 +114,13 @@ export async function countGame(
                 : { equals: { games: prior.games } }),
           },
           ...(id
-            ? [{ pk: "acct#" + id, sk: "played#" + code, set: { at: first } }]
+            ? [
+                {
+                  pk: "acct#" + id,
+                  sk: (variant ? "mode-played#" : "played#") + code,
+                  set: { at: first },
+                },
+              ]
             : []),
         ],
         id ? [id] : [],

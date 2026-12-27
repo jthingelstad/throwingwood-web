@@ -938,7 +938,11 @@ test("its pushes say the mode, and it is on no open list", () => {
   for (const t of ["open", "start", "act", "keep"])
     assert.ok(topics.includes(t), t);
   assert.ok(h.pushes.every((p) => p.body.variant === "baseball"));
-  assert.deepEqual(h.lobbies, []);
+  // people coming to its lobby are told of as on Kubb's (server 77)
+  assert.deepEqual(
+    h.lobbies.map((l) => l.people),
+    [1, 2],
+  );
   h.state.open = { state: "lobby", seats: 6 };
   const e = listingEntry(h.state);
   assert.ok(!e || e.listed === false || e.lasting);

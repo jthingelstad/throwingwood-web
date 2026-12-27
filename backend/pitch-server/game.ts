@@ -226,7 +226,8 @@ export class Game {
         a,
         from,
         ctx: { host: NOBODY },
-        now: now - this.go,
+        // (given up in the count before GO: as of GO, the first time a race has)
+        now: a.type === "resign" ? Math.max(0, now - this.go) : now - this.go,
       });
       return this.raced(
         out,

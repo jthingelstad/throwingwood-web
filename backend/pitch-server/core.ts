@@ -45,6 +45,7 @@ import {
   isModeScene,
   isRace,
   laneGame,
+  isVariant,
   modeGame,
   modeScene,
   playsLanes,
@@ -496,6 +497,7 @@ function blank(code: string, now: number, opts: PitchOptions): PitchState {
     // (persisted with the pitch once it is played)
     record: null,
     recordAt: null,
+    picked: null,
     logBudget: null, // bytes of log the pitch may still send (memory only, like rates)
     // Emotes sent while no match ran (PROTOCOL.md section 5 "emote"), not yet in a push:
     // { at, last, cells, counts: { <acct>: { <id>: count } } }, `at` when its first count
@@ -829,6 +831,8 @@ const memberView = (st: PitchState, id: string, m: Member, rev = REVISION) => {
   };
   if (rev >= CARD_REVISION && m.card)
     v.card = publicCard(m.card, { city: st.opts.cardCity });
+  // it plays whatever the pitch does (section 4f), so a host knows who would be left
+  if (rev >= CARD_REVISION && m.any) v.any = true;
   return v;
 };
 
@@ -2033,8 +2037,17 @@ function onJoin(cx: Context, conn: string, c: Conn, msg: Message) {
   else delete m.moves;
   // It knows a race of lanes (server 54, section 5b), on a mode's pitch only. Every join
   // sets it again.
-  if (rev >= CARD_REVISION && variantOf(st) && msg.lanes === 1) m.lanes = true;
+  if (
+    rev >= CARD_REVISION &&
+    msg.lanes === 1 &&
+    (variantOf(st) || msg.variant === ANY_MODE)
+  )
+    m.lanes = true;
   else delete m.lanes;
+  // It plays any mode, so it stays when the host picks another (section 4f). Every join
+  // sets it again.
+  if (rev >= CARD_REVISION && msg.variant === ANY_MODE) m.any = true;
+  else delete m.any;
   // One player, one place (3.0; PROTOCOL.md section 3b, "Your other device"): a player
   // whose card's account already has a member here that is away (the browser or iPad it
   // played on before) takes that member's place. The away one goes as if it gave up its
@@ -2064,7 +2077,7 @@ function onJoin(cx: Context, conn: string, c: Conn, msg: Message) {
   // A 3.0 pitch's name, scene and who can join are its record's, written into the lobby
   // by the pitch the same way (PROTOCOL.md "The pitch record").
   if (fixedRecord(st) && role === "player" && !running(st)) {
-    const doc = recordLobby(st.doc.value, st.record);
+    const doc = recordLobby(st.doc.value, heldRecord(st));
     if (doc) writeFresh(cx, doc);
   }
   const old = m.conn;
@@ -2119,7 +2132,7 @@ function onJoin(cx: Context, conn: string, c: Conn, msg: Message) {
           : null,
       by: id,
     });
-  if (st.opts.watchPush && arrived && !running(st) && !variantOf(st)) {
+  if (st.opts.watchPush && arrived && !running(st)) {
     // the signed-in players among them (their cards, section 3b), so the api pushes
     // none of the watchers already here; never a member id
     let people = 0;
@@ -2346,7 +2359,7 @@ function docScene(doc: Doc) {
 function pinPreview(st: PitchState) {
   // a 3.0 pitch's name and scene are its record's, before its lobby is written
   const doc = fixedRecord(st)
-    ? (recordLobby(st.doc.value, st.record) ?? st.doc.value)
+    ? (recordLobby(st.doc.value, heldRecord(st)) ?? st.doc.value)
     : isObject(st.doc.value)
       ? st.doc.value
       : {};
@@ -2832,18 +2845,34 @@ const idleOf = (st: PitchState) =>
 
 // ---------- a game mode's pitch (PROTOCOL.md section 4e) ----------
 
-// The mode this pitch plays, as the api's record says, or null for Kubb.
-const variantOf = (st: PitchState) =>
-  st.opts.house ? null : (st.record?.variant ?? null);
+// What a join says in place of a mode's id when its app plays them all (section 4f).
+export const ANY_MODE = "any";
 
-// Which of the mode's games it plays: the record's, or the mode's first (null for none).
+// What is played here now, { variant, game }: the lobby's once a host has picked it
+// (section 4f), else what the api's record says the pitch was made for. No variant is Kubb.
+const playedHere = (st: PitchState): { variant?: string; game?: string } =>
+  (st.picked !== null ? st.doc.value : st.record) ?? {};
+
+// The mode this pitch plays, or null for Kubb.
+const variantOf = (st: PitchState) =>
+  st.opts.house ? null : (playedHere(st).variant ?? null);
+
+// The record as the lobby is held to it: once a host has picked what is played, the mode,
+// the game and the scene are the lobby's own.
+function heldRecord(st: WithRecord): PitchRecord {
+  if (st.picked === null) return st.record;
+  const { variant: _v, game: _g, ...rest } = st.record;
+  return { ...rest, scene: null };
+}
+
+// Which of the mode's games it plays: the one named, or the mode's first (null for none).
 const gameOf = (st: PitchState) =>
-  modeGame(variantOf(st), st.record?.game ?? null);
+  modeGame(variantOf(st), playedHere(st).game ?? null);
 
 // The seats a match's lists have here: the two sides, or on a pitch whose game is played in
 // lanes a lane a player, A to L (variants.ts laneGame), those that are named.
 const seatKeys = (st: PitchState, lists: any) =>
-  laneGame(variantOf(st), gameOf(st)) && isObject(lists)
+  (st.match?.lanes || laneGame(variantOf(st), gameOf(st))) && isObject(lists)
     ? sidesIn(lists)
     : SIDES;
 
@@ -2884,8 +2913,9 @@ function checkVariant(
     );
   // A game in lanes needs a client that plays it on a pitch, to watch it too
   const game = gameOf(st);
+  const plays = msg.variant === variant || msg.variant === ANY_MODE;
   if (
-    msg.variant === variant &&
+    plays &&
     laneGame(variant, game) &&
     !playsLanes(
       (msg.me ?? st.members.get(msg.member)?.me)?.features,
@@ -2899,7 +2929,7 @@ function checkVariant(
       { rev: CARD_REVISION, why: "variant" },
     );
   let why: keyof typeof VARIANT_WHY | null = null;
-  if (msg.variant !== variant) why = "other";
+  if (!plays) why = "other";
   else if (st.opts.disabledModes.includes(variant)) {
     const seated =
       role === "player" &&
@@ -3094,6 +3124,7 @@ function readAfterMatch(cx: Context) {
 // record's, as the pitch's own write. A running match keeps the scene it started on.
 function holdScene(cx: Context) {
   const st = cx.st;
+  if (st.picked !== null) return; // the lobby's own from then on (section 4f)
   if (!fixedRecord(st) || !st.record.scene || running(st) || !playerOn(st))
     return;
   const doc = st.doc.value;
@@ -3301,7 +3332,13 @@ function checkDocWrite(cx: Context, who: Who, msg: Message) {
   // a scene belongs to one mode: no Kubb pitch takes one of a mode's (section 4e; a
   // mode's pitch is held to its record's below)
   const settings = msg.doc?.settings;
-  if (!variantOf(cx.st) && isObject(settings) && isModeScene(settings.scene))
+  msg.pick = picksOf(cx, who, msg);
+  if (
+    !msg.pick &&
+    !variantOf(cx.st) &&
+    isObject(settings) &&
+    isModeScene(settings.scene)
+  )
     throw new PitchError("fixed", "That scene is another game mode's.");
   const house = cx.st.opts.house;
   if (house && houseProblem(msg.doc, house))
@@ -3315,12 +3352,113 @@ function checkDocWrite(cx: Context, who: Who, msg: Message) {
   if (
     fixedRecord(cx.st) &&
     msg.base === cx.st.doc.v &&
-    recordProblem(cx.st.record, cx.st.doc.value, msg.doc, whoRev(cx.st, who))
+    recordProblem(
+      msg.pick ? heldRecord({ ...cx.st, picked: cx.now }) : heldRecord(cx.st),
+      cx.st.doc.value,
+      msg.doc,
+      whoRev(cx.st, who),
+    )
   )
     throw new PitchError(
       "fixed",
       "This pitch's name, scene and who can join were set when it was made.",
     );
+}
+
+// ---------- what is played here (PROTOCOL.md section 4f) ----------
+
+type GamePick = {
+  variant: string | null;
+  game: string | null;
+  scene: string | null;
+};
+
+// What a lobby document says is played: the mode, its game and the scene.
+const pickIn = (doc: Doc): GamePick => {
+  const variant = typeof doc?.variant === "string" ? doc.variant : null;
+  const scene = isObject(doc?.settings) ? doc.settings.scene : null;
+  return {
+    variant,
+    game: modeGame(variant, typeof doc?.game === "string" ? doc.game : null),
+    scene: typeof scene === "string" ? scene : null,
+  };
+};
+
+// What a `set` picks to play here, or null when it changes none of it. The host's alone,
+// between matches, from an app that plays every mode. Anyone else's write that changes it
+// is refused: on a pitch where nobody has picked yet by the record (recordProblem), as it
+// always was.
+function picksOf(cx: Context, who: Who, msg: Message): GamePick | null {
+  const { st } = cx;
+  if (st.opts.house || !isObject(st.doc.value) || !isObject(msg.doc))
+    return null;
+  if (msg.base !== st.doc.v) return null; // answered `no`, to be sent again
+  const was = pickIn(st.doc.value);
+  const pick = pickIn(msg.doc);
+  if (JSON.stringify(was) === JSON.stringify(pick)) return null;
+  if (msg.t !== "set" || !who.m.any || running(st) || who.id !== st.host) {
+    if (st.picked === null) return null;
+    throw new PitchError(
+      "fixed",
+      "Only the host picks what is played here, between games.",
+    );
+  }
+  const { variant, game, scene } = pick;
+  if (
+    variant !== null &&
+    (!isVariant(variant) || st.opts.disabledModes.includes(variant))
+  )
+    throw new PitchError("variant", VARIANT_WHY.account, {
+      why: "account",
+      variant,
+    });
+  if (
+    (msg.doc.variant !== undefined && variant === null) ||
+    (msg.doc.game !== undefined && msg.doc.game !== game) ||
+    (scene !== null &&
+      (variant ? modeScene(variant, scene) === null : isModeScene(scene)))
+  )
+    throw new PitchError("bad-message", "That is not a game this pitch plays.");
+  return pick;
+}
+
+// A pick written: the api is told, and everyone whose app does not play what is played now
+// is told to update and taken off, as their next join would be. Nobody else moves.
+function picked(cx: Context, who: Who, was: GamePick, pick: GamePick) {
+  const { st, now } = cx;
+  st.picked = Math.max(now, (st.picked ?? 0) + 1);
+  cx.dirty.pitch = true;
+  // (the last pick is all the api needs: one still waiting for it goes)
+  for (const e of [...st.outbox.values()]) if (e.topic === "game") unbox(cx, e);
+  queuePush(cx, `game:${st.picked}`, "game", {
+    pitch: st.code,
+    pick,
+    at: st.picked,
+  });
+  if (was.variant === pick.variant && was.game === pick.game) return;
+  for (const [id, m] of [...st.members]) {
+    if (id === who.id || m.any) continue;
+    dropMember(cx, id);
+    if (st.hostHome === id) st.hostHome = null;
+    st.thin.delete(id);
+    retire(st, id, m);
+    cx.dirty.members = true;
+    if (m.conn) {
+      const c = st.conns.get(m.conn);
+      if (c) c.member = null;
+      send(
+        cx,
+        m.conn,
+        err(
+          "update",
+          "The others went to a game that needs a newer version. Update to join them.",
+          { rev: CARD_REVISION, why: "variant" },
+        ),
+      );
+      cx.out.push({ kind: "attach", conn: m.conn, member: null, role: null });
+    }
+    send(cx, joinedConns(st), { t: "left", id, host: st.host, ...stamp(cx) });
+  }
 }
 
 // The revision the member's connection speaks.
@@ -3391,6 +3529,7 @@ function onSet(cx: Context, conn: string, c: Conn, who: Who, msg: Message) {
   if (msg.base !== cx.st.doc.v) return refuseWrite(cx, conn, msg);
   if (who.id !== cx.st.host && gameChanged(cx.st.doc.value, msg.doc))
     throw new PitchError("not-host", "Only the host sets the game's options.");
+  const was = pickIn(cx.st.doc.value);
   writeDoc(cx, who, msg);
   const st = cx.st;
   const t = stamp(cx);
@@ -3402,6 +3541,7 @@ function onSet(cx: Context, conn: string, c: Conn, who: Who, msg: Message) {
     ...t,
   });
   send(cx, conn, { t: "ok", re: "set", id: msg.id ?? null, v: st.doc.v, ...t });
+  if (msg.pick) picked(cx, who, was, msg.pick);
 }
 
 // ---------- matches ----------
@@ -4660,9 +4800,20 @@ function queuePush(cx: Context, k: string, topic: string, body: Fields) {
   boundOutbox(cx, k);
 }
 
+// A push that will not be sent after all, as if it had been taken.
+function unbox(cx: Context, e: OutboxEntry) {
+  cx.st.outbox.delete(e.k);
+  cx.st.outboxBytes -= e.bytes;
+  cx.unbox.push(e.k);
+  const i = cx.pushes.indexOf(e);
+  if (i >= 0) cx.pushes.splice(i, 1);
+}
+
 // The outbox kept within outboxMax and outboxBytes (a receiver down for hours, or a
 // pitch with no receiver at all): the oldest act pushes go first (but a match's last,
-// the replay's final snapshot), then the oldest of the rest, never the push just made. What goes is unboxed as if it had been taken.
+// the replay's final snapshot), then the oldest of the rest, never the push just made nor the
+// host's last pick (there is one, and nothing says it again). What goes is unboxed as if it
+// had been taken.
 function boundOutbox(cx: Context, keep: string) {
   const st = cx.st;
   const L = st.opts.limits;
@@ -4673,15 +4824,11 @@ function boundOutbox(cx: Context, keep: string) {
   for (const pass of ["act", null]) {
     for (const e of [...st.outbox.values()]) {
       if (!over()) break;
-      if (e.k === keep) continue;
+      if (e.k === keep || e.topic === "game") continue;
       // the first pass keeps a match's last action: its snapshot is the kept
       // replay's other half (the api's putFinal), not made again by a later push
       if (pass && (e.topic !== pass || e.body?.over === true)) continue;
-      st.outbox.delete(e.k);
-      st.outboxBytes -= e.bytes;
-      cx.unbox.push(e.k);
-      const i = cx.pushes.indexOf(e);
-      if (i >= 0) cx.pushes.splice(i, 1);
+      unbox(cx, e);
       dropped++;
     }
   }
@@ -4690,9 +4837,9 @@ function boundOutbox(cx: Context, keep: string) {
 }
 
 // The pitch's day of pushes (pushesPerDay, pushBytesPerDay): a `start` or an `act` that
-// does not end its match takes one push and its bytes; a match's end, `keep` and `open`
-// are never held back. Past either budget the push is not made: logged `push-capped`
-// on the first and every hundredth.
+// does not end its match takes one push and its bytes; a match's end, `keep`, `open` and
+// `game` (the record would go on saying the mode before) are never held back. Past either
+// budget the push is not made: logged `push-capped` on the first and every hundredth.
 function withinPushBudget(cx: Context, e: OutboxEntry) {
   const { st, now } = cx;
   const L = st.opts.limits;
@@ -5181,7 +5328,7 @@ export function listingEntry(st: PitchState) {
 // Invite only pitch is `open: false`, and is never on /open at all), and `accts` the
 // accounts of the players connected now (their cards' `acct`), for the api's friends
 // ranking. `listed` false and `only` when the host has not made it open (GET /open
-// leaves it out), and `scene` and `level`,
+// leaves it out), `variant` and `game` in a game mode, and `scene` and `level`,
 // so the api can show the row whatever Playing now's switch says.
 function lastingOf(st: WithRecord, shown: boolean) {
   const accts: any[] = [];
@@ -5189,9 +5336,15 @@ function lastingOf(st: WithRecord, shown: boolean) {
     if (m.role === "player" && m.conn && m.card?.acct && accts.length < 12)
       if (!accts.includes(m.card.acct)) accts.push(m.card.acct);
   const level = docLevel(st.doc.value, null);
+  const variant = variantOf(st);
+  const game = gameOf(st);
   return {
     ...(shown ? {} : { listed: false, only: true }),
-    scene: docScene(st.doc.value),
+    scene: variant
+      ? modeScene(variant, st.doc.value?.settings?.scene ?? null)
+      : docScene(st.doc.value),
+    // what is played there now, when it is not Kubb (server 77)
+    ...(variant ? { variant, ...(game ? { game } : {}) } : {}),
     ...(level ? { level } : {}),
     rec: {
       tag: st.record.tag,
@@ -5374,6 +5527,7 @@ const pitchRecord = (st: PitchState) => ({
   ...(st.pinTries.length ? { pinTries: st.pinTries } : {}),
   ...(st.record ? { record: st.record } : {}),
   ...(st.recordAt !== null ? { recordAt: st.recordAt } : {}),
+  ...(st.picked !== null ? { picked: st.picked } : {}),
 });
 
 const membersRecord = (st: PitchState) =>
@@ -5389,6 +5543,7 @@ const membersRecord = (st: PitchState) =>
     ...(m.card ? { card: m.card } : {}),
     ...(m.c ? { c: m.c } : {}),
     ...(m.moves ? { moves: true } : {}),
+    ...(m.any ? { any: true } : {}),
     ...(m.lanes ? { lanes: true } : {}),
   }));
 
@@ -5624,6 +5779,7 @@ export function rebuildPitch(
       : [],
     record: cleanRecord(P.record),
     recordAt: Number.isSafeInteger(P.recordAt) ? P.recordAt : null,
+    picked: Number.isSafeInteger(P.picked) ? P.picked : null,
     tally: readTally(stored.tally),
   });
   if (stored.doc)
@@ -5657,6 +5813,7 @@ export function rebuildPitch(
       ...(keptCard(r.card) ? { card: r.card } : {}),
       ...(typeof r.c === "string" && CLIENT_TAG.test(r.c) ? { c: r.c } : {}),
       ...(r.moves === true ? { moves: true } : {}),
+      ...(r.any === true ? { any: true } : {}),
       ...(r.lanes === true ? { lanes: true } : {}),
     });
     if (r.on) wasOn.push(r.id);

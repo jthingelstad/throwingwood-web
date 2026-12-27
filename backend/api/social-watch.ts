@@ -8,7 +8,13 @@ import { shownPitchName } from "../pitch-shown.ts";
 import { createTags, pitchGameTarget, pitchTarget } from "./tags.ts";
 import { watchedOf } from "./push.ts";
 import { ACCT, logGame, logKey, pad, pitchSource } from "./game-log.ts";
-import { countGame, openGate, receipt, closed } from "./social-writes.ts";
+import {
+  closed,
+  countGame,
+  countOf,
+  openGate,
+  receipt,
+} from "./social-writes.ts";
 import { createEmotes } from "./emotes.ts";
 import { createModeGames, modeGamesOf } from "./mode-games.ts";
 import {
@@ -25,6 +31,7 @@ import {
 } from "./social.ts";
 import { hasPin, letIn, rememberLetIn, takeOff } from "./pitch-door.ts";
 import { TURN_NOTICES_SK, mayFinish } from "./modes-flag.ts";
+import { modeScene } from "../pitch-server/variants.ts";
 import type {
   AccountsStore,
   DeviceRow,
@@ -186,7 +193,11 @@ export function createWatch({
       // a follow from before the PIN was asked for, by someone never let in
       if (!(await letIn(store, pitch, place, id))) continue;
       const devices = (await store.query(`acct#${id}`, "device#")).filter(
-        (r) => r.sk.startsWith("device#") && SENDERS[r.platform ?? "ios"]?.[1],
+        (r) =>
+          r.sk.startsWith("device#") &&
+          SENDERS[r.platform ?? "ios"]?.[1] &&
+          // while a game mode is played there, only what can open one
+          (!place?.variant || r.platform === "web" || r.modeTurns === true),
       );
       // nothing to push to: the hour is not spent, so a device added later is pushed
       if (!devices.length) continue;
@@ -403,6 +414,61 @@ export function createWatch({
     return serverRecord(row, now(), limits.fadeMs, tag);
   }
 
+  // A host picked what the pitch plays (its `game` push; API.md "What a pitch plays"):
+  // the record says so from then on, for its card, the lists and the next time the pitch
+  // opens. True when this pick is the one that stands, false for one a later pick passed.
+  async function picked({
+    pitch,
+    at,
+    pick,
+  }: {
+    pitch: string;
+    at: number;
+    pick: {
+      variant: string | null;
+      game: string | null;
+      scene: string | null;
+    };
+  }) {
+    const pk = `pitch#${pitch}`;
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const row = await store.get(pk, "place");
+      if (!isRecord(row)) return false;
+      if ((row.picked ?? 0) > at) return false;
+      const set: Fields = { picked: at };
+      const unset: string[] = [];
+      for (const k of ["variant", "game"] as const)
+        if (pick[k]) set[k] = pick[k];
+        else unset.push(k);
+      // no scene named: the first of the mode's own, or Kubb's, never the last game's
+      set.scene =
+        pick.scene ?? (pick.variant ? modeScene(pick.variant) : null) ?? "day";
+      // the games of a pitch that was one mode's until now are that mode's
+      const only =
+        row.picked === undefined && row.variant ? countOf(row.variant) : null;
+      const before = row.games ?? 0;
+      if (only && before > 0) set[only] = before;
+      const done = await store.edit(
+        pk,
+        "place",
+        { set, unset },
+        {
+          equals: {
+            sk: "place",
+            ...(row.picked === undefined ? {} : { picked: row.picked }),
+            ...(only && row.games !== undefined ? { games: row.games } : {}),
+          },
+          missing: row.picked === undefined ? ["picked"] : [],
+        },
+      );
+      if (!done) continue;
+      const kept = await store.get(pk, "place");
+      await syncIndex(store, pitch, kept, kept?.tag);
+      return true;
+    }
+    throw new Error("the pitch changed during its pick");
+  }
+
   // A pitch was opened (its `open` push): a Quick Pitch remembers its first opening, so
   // the pitch server can tell a Quick Pitch that ended (its room cleared 24 hours after
   // the last person left) from one nobody has opened yet.
@@ -444,6 +510,7 @@ export function createWatch({
     verified,
     record,
     opened,
+    picked,
     countEmotes,
     turn,
     removed,
