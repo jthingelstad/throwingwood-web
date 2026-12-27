@@ -92,7 +92,7 @@ test("a race a slow line alone decided has no winner, and pays both", async () =
     });
     const first = x.snapshot();
     const h0 = x.call("hash").hash;
-    x.lua.global.close();
+    x.close();
     const both = mine
       .flatMap(({ a }) => [
         { a: { ...a, lane: "A" } },
@@ -173,7 +173,7 @@ test("a race counts though somebody in it was put out for being away", async () 
   assert.equal(x.need().kind, "over");
   const meta = { setup, players };
   const race = { e: { version: x.version }, start, h0, meta, dir };
-  x.lua.global.close();
+  x.close();
   const gone = (more) =>
     onPitch(race, log, (a) => (a.act === "leave" && a.lane === "B" ? more : 0));
   const out = await gone(31_000);

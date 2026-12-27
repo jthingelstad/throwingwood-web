@@ -186,7 +186,7 @@ test("every pitch is flat (engine 1.11.0): Mars's stakes stand on z = 0 at both 
       for (const s of stakes) assert.equal(terrain.height(s.x, s.y), 0);
     }
   } finally {
-    engine.lua.global.close();
+    engine.close();
   }
 });
 

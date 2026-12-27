@@ -41,6 +41,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       fs.writeFileSync(new URL(name, render), contents(table));
     }
   } finally {
-    engine.lua.global.close();
+    engine.close();
   }
 }

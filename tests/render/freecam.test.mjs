@@ -1,5 +1,5 @@
 // The observer's free camera (src/render/freecam.ts, docs/OBSERVER.md): its lookAt is
-// the core's (vendor/engine/core/camera.lua under wasmoon), an orbit made from a camera
+// the core's (vendor/engine/core/camera.lua), an orbit made from a camera
 // gives that camera back, every move stays inside the limits, and each control moves
 // the picture the way the hand does.
 import { test } from "node:test";
@@ -9,7 +9,7 @@ import { project } from "../../src/render/camera.ts";
 import * as fc from "../../src/render/freecam.ts";
 
 const lua = await loadCore(["core/camera"]);
-await lua.doString(JSON_LUA);
+lua.run(JSON_LUA);
 
 const FIELDS = ["px", "py", "pz", "fx", "fy", "fz", "rx", "ry", "rz"].concat([
   "ux",

@@ -37,7 +37,7 @@ test("a one-device recording's sheet is what the device's engine wrote", async (
   e.call("replayLoad", { start: played.start, log: played.log });
   e.call("replayFinish");
   const own = e.sheet();
-  e.lua.global.close();
+  e.close();
   const out = await sheet({
     engine: ENGINE,
     start: played.start,

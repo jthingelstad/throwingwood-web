@@ -256,13 +256,13 @@ snapshot or its hashes.
 - **A second engine in a Web Worker.** `src/engine/neighbours-worker.ts` is its own
   esbuild entry, a same-origin hashed module (`/assets/neighbours-<hash>.js`, the
   pages' config `neighboursUrl`), started with `new Worker(url, { type: "module" })`.
-  It loads wasmoon and the same Lua bundle and import shim as the page
-  (`Engine.create` with `tune: null`: no `useTune`, no `setClient`) and sets
-  `__kubbClock` to `performance.now`. Its messages are in
+  It loads the same Lua (`src/engine/lua.ts`) and bundle as the page
+  (`Engine.create` with `tune: null`: no `useTune`, no `setClient`) and times itself
+  by `performance.now`. Its messages are in
   `src/engine/neighbours-host.ts`: `open`, `advance`, `view`, `close`, each answered
   once, in order, with the engine's own JSON text. The site's CSP needed nothing new:
   `worker-src 'self'` lets the module in, and under the same policy the worker
-  compiles wasmoon by `'wasm-unsafe-eval'` and fetches the VM and the bundle from
+  compiles the Lua by `'wasm-unsafe-eval'` and fetches the VM and the bundle from
   `'self'` (`tests/site/site.test.mjs` pins it).
 - **When.** On entering a match, practice, replay or watch in the Tournament scene the
   Game (`sceneryTick`, gated by `neighboursWanted` in `src/game/neighbours.ts`) opens

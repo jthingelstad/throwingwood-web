@@ -13,7 +13,9 @@ import {
   bundleLua,
   bundleText,
   carriedEngines,
+  packagedEngines,
 } from "../../tools/lua-bundle.mjs";
+import { ENGINE } from "../../vendor/engine-staged/native/web/runtime.mjs";
 import { sync } from "../../tools/vendor.mjs";
 import { makeEngineRepo, makeVendorRoot } from "./engine-fixture.mjs";
 import { playGolden } from "./golden-play.mjs";
@@ -98,12 +100,17 @@ test("with two engines carried, each plays from its own corpus", async (t) => {
   assert.equal(JSON.parse(older.snapshot()).engine.match, "1.5");
 });
 
-test("wasmoon is exactly 1.16.0, the engine's reference platform", () => {
-  assert.equal(pkg.dependencies.wasmoon, "1.16.0");
-  assert.equal(
-    JSON.parse(read("node_modules/wasmoon/package.json")).version,
-    "1.16.0",
-  );
+test("the newest engine's physics is its C; an older one's stays Lua", async () => {
+  for (const { dir, version } of packagedEngines()) {
+    const e = await Engine.create({ sources: bundleLua(dir) });
+    assert.equal(
+      e.lua.run("return tostring(tw.world.native == true)"),
+      String(version === ENGINE),
+      version,
+    );
+    e.close();
+  }
+  assert.ok(packagedEngines().some((e) => e.version === ENGINE));
 });
 
 // The same recording fragments as ThrowingWoodKit's ThrowFlagTests.
@@ -119,9 +126,11 @@ test("the snapshot and its hash come in one call", async () => {
   const expected = { snap: e.snapshot(), ...e.hash() };
   assert.deepEqual(e.snapshotWithHash(), expected);
   const calls = [];
-  const newest = new Engine(null, (method) => {
-    calls.push(method);
-    return JSON.stringify(expected);
+  const newest = new Engine({
+    call: (method) => {
+      calls.push(method);
+      return JSON.stringify(expected);
+    },
   });
   assert.deepEqual(newest.snapshotWithHash(), expected);
   assert.deepEqual(calls, ["snapshotWithHash"]);

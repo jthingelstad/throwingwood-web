@@ -8,7 +8,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fakeDom, byTest } from "./fake-dom.mjs";
 
-// wasmoon reads `document` as it loads: bring the modules in first, then the stand-in.
+// Bring the modules in first, then the stand-in document.
 const { Engine } = await import("../../src/engine/index.ts");
 const { bundleLua } = await import("../../tools/lua-bundle.mjs");
 const { namesOf } = await import("../../src/game/names.ts");

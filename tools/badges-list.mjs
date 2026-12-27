@@ -22,14 +22,14 @@ export async function engineBadges() {
   try {
     const list = e.call("badges.list", {});
     const scenes = JSON.parse(
-      await e.lua.doString(
+      e.lua.run(
         "local o = {} for i, s in ipairs(tw.scenes.list) do o[i] = s.id end return tw.web.json.encode(o)",
       ),
     );
     return { list, scenes };
   } finally {
     try {
-      e.lua.global.close();
+      e.close();
     } catch {
       // closed already
     }

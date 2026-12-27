@@ -36,7 +36,7 @@ export async function engineLook(over) {
     return madeLook(e, over);
   } finally {
     try {
-      e.lua.global.close();
+      e.close();
     } catch {
       // closed already
     }

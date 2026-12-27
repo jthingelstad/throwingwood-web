@@ -208,7 +208,7 @@ export async function verifyMatch({
     return no("does-not-replay", "engine-error");
   } finally {
     try {
-      e?.lua.global.close();
+      e?.close();
     } catch {
       // closed already
     }
@@ -412,7 +412,7 @@ async function verifyMode(
     return no("does-not-replay", "engine-error");
   } finally {
     try {
-      e?.lua.global.close();
+      e?.close();
     } catch {
       // closed already
     }

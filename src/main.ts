@@ -1,5 +1,5 @@
 // The game client's entry (docs/CLIENT.md). The game pages (/practice/ and
-// /p/<code>) load it as a module: it shows the title while wasmoon and the
+// /p/<code>) load it as a module: it shows the title while its Lua and the
 // Lua load, then routes:
 //
 //   /                  the game's home (play.throwingwood.com; /play/ elsewhere):

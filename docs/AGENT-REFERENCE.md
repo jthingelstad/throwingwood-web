@@ -41,7 +41,7 @@ single part runs every file: see "CI" below.
   `tools/lint-scripts.sh` and fetched by `pipx`; the Python rules are `ruff.toml`.
 - **The golden corpus** (`tests/engine/golden.test.mjs`) plays only when something it
   depends on changed (`GOLDEN_INPUTS` in `tools/golden-due.mjs`: `vendor/`, `src/engine/`,
-  the Lua bundle, wasmoon, `.nvmrc`); in doubt it plays. Force it with `npm run golden` or
+  the Lua bundle, `.nvmrc`); in doubt it plays. Force it with `npm run golden` or
   `tools/check.mjs --golden`.
 - **CI** (`.github/workflows/check.yml`) runs `static`, `tests` (five shards), `golden`
   (when due, three shards), `browser` (two shards) and `pitch-server` side by side; the required check

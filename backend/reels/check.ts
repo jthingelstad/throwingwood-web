@@ -224,7 +224,7 @@ export async function checkShare({
     return no("does-not-replay", "engine-error");
   } finally {
     try {
-      e?.lua.global.close();
+      e?.close();
     } catch {
       // closed already
     }

@@ -153,7 +153,7 @@ match on the one it was played on: a pitch's `match.engine`, a shared match's `e
 
 - **The package** (`npm run reels:bundle`, `tools/reels-bundle.mjs`): the handler
   bundled by esbuild, one Lua bundle per carried engine, `engines/<major.minor>.json`
-  (`{ engine, sources }`), and wasmoon 1.16.0 beside them. The zip is the same bytes for
+  (`{ engine, sources }`), and `kubb.wasm`, the Lua they run in, beside them. The zip is the same bytes for
   the same vendored engines and the same `backend/reels/` code, so its key,
   `reels/<sha256>.zip` in the code bucket, changes only when one of them does. About 5 MB
   unzipped.

@@ -43,7 +43,7 @@ test("a replay from its first snapshot plays again too", async () => {
   e.call("replayLoad", { start: played.start, log: played.log });
   e.call("replayFinish");
   const snap = e.snapshot();
-  e.lua.global.close();
+  e.close();
   const r = { engine: ENGINE, start: played.start, log: played.log, snap };
   assert.equal((await verify(r)).ok, true);
   const opts = JSON.parse(played.start).opts;
@@ -93,7 +93,7 @@ test("a match its turn limit ended has no winner", async () => {
       }
     }
     const snap = e.snapshot();
-    e.lua.global.close();
+    e.close();
     assert.equal(JSON.parse(snap).save.game.how, "resigned");
     return { engine: ENGINE, setup, h0, log, snap };
   };
@@ -242,6 +242,6 @@ test("a 4.1 Kubb hand throw replays only when the local client also opts in", as
     const staged = await devVerifier({ stage4: true, log: logNothing })(replay);
     assert.equal(staged.ok, true, staged.step);
   } finally {
-    e.lua.global.close();
+    e.close();
   }
 });

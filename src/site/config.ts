@@ -12,7 +12,7 @@
 //             the pitch server's origin (src/net/pitch-client.ts adds /ws?pitch=, the
 //             open games list its https form and /open); src/site/site.ts
 //   apiUrl:   "/api", the api function on the site's own origin (src/net/api.ts)
-//   wasmUrl:  "/assets/glue-<hash>.wasm",        wasmoon's Lua VM
+//   wasmUrl:  "/assets/kubb-<hash>.wasm",        the Lua the engine runs in
 //   luaUrl:   "/assets/lua-sources-<hash>.json", the newest engine's Lua
 //             (tools/lua-bundle.mjs)
 //   engine:   "0.2.0", the newest vendored kubb-engine's version

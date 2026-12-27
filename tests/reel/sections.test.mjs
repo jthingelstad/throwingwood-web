@@ -35,7 +35,7 @@ async function withEngine(r, fn) {
   try {
     return await fn(e);
   } finally {
-    e.lua.global.close();
+    e.close();
   }
 }
 
@@ -152,7 +152,7 @@ test("a comeback is what the engine that played the match says it is", async () 
   // each carried engine gives its number
   for (const mm of [...engines, modesEngine().mm])
     await withEngine({ engine: `${mm}.0` }, (e) =>
-      assert.equal(e.lua.global.get("tw").web.badgefacts.BEHIND, 3),
+      assert.equal(e.lua.run("return tw.web.badgefacts.BEHIND"), "3"),
     );
 });
 

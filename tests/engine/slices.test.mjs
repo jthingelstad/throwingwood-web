@@ -245,8 +245,8 @@ for (const mm of ["1.5", "1.4"])
     if (!old) return;
     assert.equal(old.has("slices"), false);
     const sent = [];
-    const door = old._kubbCall;
-    old._kubbCall = (m, a) => {
+    const door = old.lua.call;
+    old.lua.call = (m, a) => {
       sent.push([m, a]);
       return door(m, a);
     };

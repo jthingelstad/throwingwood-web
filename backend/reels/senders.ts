@@ -69,8 +69,8 @@ end
 export function holdSenders(e: Engine, log: Record<string, any>[]) {
   if (!log.some((x: Record<string, any>) => x?.by !== undefined))
     return () => false;
-  e.lua.doStringSync(RULE);
-  return () => e.lua.global.get("kubbSendersRefused") != null;
+  e.lua.run(RULE);
+  return () => e.lua.run("return kubbSendersRefused") !== "nil";
 }
 
 // A kept entry's `by` as the replay takes it.

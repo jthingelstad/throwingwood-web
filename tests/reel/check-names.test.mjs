@@ -35,7 +35,7 @@ test("check: names a share may carry: a generated player name or a default", asy
     ])
       assert.equal(nameAllowed(e, bad), false, String(bad));
   } finally {
-    e.lua.global.close();
+    e.close();
   }
 });
 
@@ -132,6 +132,6 @@ test("check: nameAllowed takes a vouched typed name only in the engine's shape a
     assert.equal(nameAllowed(e, "Shit Head", v("Shit Head")), false);
     assert.equal(nameAllowed(e, "Lake$ide", v("Lake$ide")), false);
   } finally {
-    e.lua.global.close();
+    e.close();
   }
 });

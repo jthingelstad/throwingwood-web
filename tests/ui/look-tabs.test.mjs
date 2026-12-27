@@ -8,7 +8,7 @@ import { fakeDom, byTest, allByTest } from "./fake-dom.mjs";
 import { Engine } from "../../src/engine/index.ts";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
 
-// the engine's badge list, read before the stand-in DOM and address bar go in (wasmoon
+// the engine's badge list, read before the stand-in DOM and address bar go in (Lua
 // takes a page's document for a browser's)
 const list = (await Engine.create({ sources: bundleLua() })).call(
   "badges.list",

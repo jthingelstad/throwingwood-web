@@ -7,7 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fakeDom, byTest, allByTest } from "./fake-dom.mjs";
 
-// wasmoon reads `document` as it loads: bring the modules in first, then the stand-in.
+// Bring the modules in first, then the stand-in document.
 const {
   bootTagPage,
   gameLineWords,

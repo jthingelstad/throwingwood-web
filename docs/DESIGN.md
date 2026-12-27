@@ -36,8 +36,8 @@ vX.Y.Z` reads the tag from the engine's git objects; `npm run vendor:check` hold
 file and the bundle to the engine's `engine.json`; `vendor/engine.json` pins the tag and
 commit). Never edit it. Older minors the site plays sit beside it in
 `vendor/engines/<major.minor>/` (3.2; `docs/ENGINES.md`). It is pure Lua 5.4 and runs in the browser in WebAssembly
-(wasmoon 1.16.0, MIT: the reference Lua 5.4 VM compiled to wasm, pinned exactly: it is
-the engine's reference platform). Measured 2026-11-15 under Node: whole physics matches,
+(the engine's own `kubb.wasm`: the reference Lua 5.4 VM with the newest engine's physics in C,
+held to the hashes of the reference platform). Measured 2026-11-15 under Node: whole physics matches,
 about 5 ms a throw.
 
 Why not port to JavaScript: a port drifts from the Playdate game the day it is written,
@@ -55,7 +55,7 @@ A change to how the game plays is made in kubb-engine, released as a tag and ven
 vendor/engine/   kubb-engine at a tag (never edited): core/, session/ (match + throw
                  scene logic without a screen, JSON in and out), pitch/ (the lobby,
                  seat and sync rules), tune/, golden/
-src/engine/      loads wasmoon and the engine's bundle; a small typed JS API over the
+src/engine/      loads the engine's Lua and its bundle; a small typed JS API over the
                  session
 src/render/      canvas renderer: the pitch and pieces through the core's camera, in color
 src/game/        the client: frame loop, input (the dial, the pitch, keys, touch), HUD,

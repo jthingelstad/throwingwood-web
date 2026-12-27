@@ -38,6 +38,6 @@ export async function renamed(names) {
     });
     return { start: r.start, log: r.log };
   } finally {
-    e.lua.global.close();
+    e.close();
   }
 }
