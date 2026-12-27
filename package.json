@@ -18,6 +18,7 @@
     "golden": "node --test tests/engine/golden.test.mjs",
     "types": "tsc -p .",
     "lint": "node tools/lint.mjs",
+    "lint:scripts": "tools/lint-scripts.sh",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "preview": "node tools/preview.mjs",
