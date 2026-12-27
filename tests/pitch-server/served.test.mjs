@@ -480,6 +480,21 @@ test("a throw not its sender's, forged, out of turn or the server's own is refus
   assert.equal(h.state.match.over, false);
 });
 
+test("a host just back throws for a side only while that side has nobody here", () => {
+  const { h } = begin({ people: ["anna", "bert"], opts: { first: "B" } });
+  const bert = new Phone(h, "bert");
+  bert.open(h.state.match);
+  bert.turn((h.now += 1000));
+  const real = bert.up[0].msg;
+  h.close("anna");
+  enter(h, "anna");
+  assert.equal(h.state.host, id("anna"));
+  const f = answer(h, "anna", { ...real, id: "a-1" });
+  assert.deepEqual([f.t, f.why], ["refused", "sender"], "bert is here");
+  h.close("bert");
+  assert.equal(answer(h, "anna", { ...real, id: "a-2" }).t, "ok");
+});
+
 test("nobody throws for the server's computer", () => {
   const { h } = begin({ people: ["anna"], opts: { first: "B" } });
   const e = engine();
