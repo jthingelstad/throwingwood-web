@@ -472,6 +472,30 @@ test("King race: a person and the server's computer", () => {
   ends(g.h, phones);
 });
 
+test("King race: a player who gives up in the count has given up", () => {
+  const people = ["anna", "bert"];
+  const g = begin({ variant: "speed", people, lanes: 2 });
+  const { h } = g;
+  h.take("bert");
+  h.send("bert", {
+    t: "act",
+    id: "b-1",
+    n: 1,
+    a: { type: "resign", side: "B" },
+  });
+  assert.deepEqual(
+    h.take("bert").filter((f) => f.t === "refused"),
+    [],
+  );
+  // (closed once GO and the wait for a throw on its way are past)
+  const until = h.now + 10_000;
+  for (; !h.state.match.over && h.now < until; h.now += 100)
+    if (h.alarm !== null && h.alarm <= h.now) h.tick();
+  assert.equal(h.state.match.over, true);
+  assert.deepEqual(failures(h), []);
+  assert.equal(h.pushes.filter((x) => x.topic === "keep").length, 1);
+});
+
 // (whole races of twelve take minutes of engines here: 2026-12-27 both ran to their end)
 for (const game of ["many", "kingrace"])
   test(`${game}: twelve people on one pitch all throw at once`, () => {

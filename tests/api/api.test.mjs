@@ -211,7 +211,9 @@ function envelope(
         ? `act:${body.n}:${body.seq}`
         : topic === "open"
           ? "open"
-          : `keep:${body.n}`;
+          : topic === "game"
+            ? `game:${body.at}`
+            : `keep:${body.n}`;
   const raw = Buffer.from(
     JSON.stringify({
       v: 1,
@@ -2151,6 +2153,10 @@ for (const kind of STORES)
     // over ten minutes
     const wait = Number(late.headers["retry-after"]);
     assert.ok(wait >= 6 * 3600 && wait < 6 * 3600 + 600, String(wait));
+    // and so is what a host picked: the pitch's record would go on saying the mode before
+    const pick = { variant: "power", game: null, scene: null };
+    const picked = await h.push(envelope("game", { at: T0, pick }));
+    assert.equal(picked.status, 429);
     // the next UTC day is a new count
     h.tick(24 * 3600 * 1000);
     assert.deepEqual((await h.push(m.acts[2])).json, { ok: true });

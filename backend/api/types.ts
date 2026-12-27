@@ -364,6 +364,8 @@ export type PlaceRow = Kept & {
   town?: any;
   unlisted?: boolean;
   variant?: string;
+  // when a host last picked what is played (API.md "What a pitch plays")
+  picked?: number;
 };
 export type RegularRow = Kept & {
   counted?: boolean;

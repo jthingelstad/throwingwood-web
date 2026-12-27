@@ -293,7 +293,7 @@ About 1000 real matches a day fit (a match is tens to a few hundred pushes of ab
 - a `start`, an `act` that does not end its match, or an `open` is answered
   `200 { "ok": true, "kept": false, "why": "cap" }`: taken, so the pitch stops sending
   it, and nothing is kept or folded;
-- a match's end (the `act` with `over`, and `keep`) has `pushFinalReserve` (a quarter)
+- a match's end (the `act` with `over`, and `keep`) and what a host picked (`game`) have `pushFinalReserve` (a quarter)
   more room, and past that is answered `429 too-many` with `retry-after` the seconds to
   the next UTC day (spread over its first ten minutes). The pitch tries it again then,
   and such a wait spends none of its tries, so a real match's kept replay waits for the
@@ -1392,8 +1392,8 @@ last person leaves. `{ "quick": true, "variant": "baseball" }` is a whole reques
 `scene` is one of the mode's own, or left
 out for its first; a scene belongs to one mode, so any other is `400 bad-scene`, a mode's on a
 pitch of Kubb too (`MODES` in `variants.ts` lists them: `ballpark`; `forge`; `speedway`). It
-cannot be changed later (`409 fixed`). `game` names one of the mode's games where it has several
-(`speed`: `kingrace`, `many`), else `400 bad-game`; it is the pitch's for good. `400
+cannot be changed by `scene` later (`409 fixed`). `game` names one of the mode's games where it has several
+(`speed`: `kingrace`, `many`), else `400 bad-game`. The host picks another on the pitch ("What a pitch plays"). `400
 bad-variant` for an id that is not one, `403 variant` for a paused mode. Its
 record and every answer that shows it carry `variant`, and `game` when it was named. Making one earns nothing and is no `pitch-make` line. (An api from before web 4.0.2 answers
 `quick` with a `variant` `400 bad-variant`.)
@@ -1403,17 +1403,33 @@ map, profile or card, and the calls that take a code or a tag answer for it as f
 that names nothing, unless the request's query names it: `?variant=<id>`, or
 `?variant=any` for a client that knows every mode and has only the code.
 
-| Call                                                              | Without `variant`                 | With it                                        |
-| ----------------------------------------------------------------- | --------------------------------- | ---------------------------------------------- |
-| `GET pitch/<code>`, its `players`, `scene`, `place`, `open-again` | `404 no-pitch` (`no-place`)       | the pitch, `variant` on it                     |
-| `GET tag/<TAG>` of a mode's pitch                                 | `404 no-tag`                      | its card, `variant` on it, never its code      |
-| `GET account/pitches`                                             | Kubb's                            | `?variant=<id>`: that mode's alone (not `any`) |
-| `PUT account/watch/<code>`                                        | `403 variant`: nobody follows one | the same                                       |
+| Call                                                              | Without `variant`           | With it                                      |
+| ----------------------------------------------------------------- | --------------------------- | -------------------------------------------- |
+| `GET pitch/<code>`, its `players`, `scene`, `place`, `open-again` | `404 no-pitch` (`no-place`) | the pitch, `variant` on it                   |
+| `GET tag/<TAG>` of a mode's pitch                                 | `404 no-tag`                | its card, `variant` on it, never its code    |
+| `GET account/pitches`, `pitches/list`, `pitches/near`             | those where Kubb is played  | those where that mode is; `any`: all of them |
+| `PUT account/watch/<code>`                                        | `403 variant`               | followed as any pitch                        |
 
 **On the pitch.** The pitch server reads `variant` on the record and takes only a join that
 names it, from a guest or an account, keeps a match for a week, lets an account take its
 seat up from any device, and puts `variant` in the `body` of every push of that pitch
-(PROTOCOL.md section 4e). It sends no `lobby` push for one.
+(PROTOCOL.md section 4e).
+
+**What a pitch plays.** A pitch is where people play; the mode is what they play there. A
+client that has every mode makes one with `any: true` in `POST pitches`: `mode` is `invite`,
+`open` or `nearby` as on any pitch, no `scene` need be named, and a `variant`, `game` or
+`scene` that is only says what is played there first. It earns what making a pitch earns.
+
+The host picks what is played on the pitch itself, between games (PROTOCOL.md section 4f), and
+the pitch server's `game` push writes it on the record: `variant`, `game`, `scene` and
+`picked`, when. A pick with no scene takes the mode's first (`day` for Kubb). The newest pick stands. The record, the lists and the profile then say the
+pitch's `variant` and `game`, to a client that names modes; to one that does not, a pitch
+where a mode is played is not there, and is again once Kubb is.
+
+A record read with `variant` in the query has `modes`, how many games of each were played
+there, the most first: `{ "kubb": 12, "speed": 5 }`; absent before the first. A mode's players
+count among the pitch's regulars and `players` as Kubb's do. Kubb's badges and cards still
+count Kubb alone.
 
 **Its matches.** A mode's pushes say `variant`, and its matches are kept apart from Kubb's:
 the replay and the result as any other's, for a year (an unfinished one's state 30 days),
@@ -2329,7 +2345,8 @@ its owner.
 owner's alone: it needs a session (`401 signed-out`) and the account that made the pitch
 (`403 not-owner`; a Quick Pitch has no owner, so it is always that). `400 bad-scene` for
 a scene that is not one, `404 no-pitch` for a code with no record, `409 not-made` for a
-place from before 3.0 (its scene is its lobby's, `PUT pitch/<code>/place`), and `409
+place from before 3.0 (its scene is its lobby's, `PUT pitch/<code>/place`) and where the host
+has picked what is played (the scene is that game's, picked with it), and `409
 faded` once it has faded. The same scene again is a `200` that changes nothing. The
 answer is the pitch as `GET` gives it to its owner (`mine`, `pinCode`). Nothing else
 changes: its name, mode, PIN, place, games and tag stay. It is not refused while a
@@ -2507,9 +2524,9 @@ needs an account, opening a pitch does not.
 Pick a pitch (Jamie, 2026-12-11, "One list of pitches"): one list, ranked here, behind the
 Backyard (the one-device matches, which the client draws itself).
 
-| Call           | Method | Query                                         | Answer                                          |
-| -------------- | ------ | --------------------------------------------- | ----------------------------------------------- |
-| `pitches/list` | GET    | `?filter=&q=&scene=&level=&lat=&lon=&cursor=` | `200 { pitches: [row], next, total, fallback }` |
+| Call           | Method | Query                                                  | Answer                                          |
+| -------------- | ------ | ------------------------------------------------------ | ----------------------------------------------- |
+| `pitches/list` | GET    | `?filter=&q=&scene=&level=&variant=&lat=&lon=&cursor=` | `200 { pitches: [row], next, total, fallback }` |
 
 No session is needed; a session makes the list personal. 600 calls an hour from one
 network (`429 slow-down`).
@@ -2521,6 +2538,9 @@ network (`429 slow-down`).
   `pitches/near` does (`400 bad-place`). Anything else is `400 bad-filter`.
 - `scene` narrows any filter to one scene. `q`, 40 characters at most (`400 bad-query`),
   narrows to names containing it, case and accents ignored ("cafe" finds "Café").
+- `variant`: `any` for every pitch, a mode's id for those where it is played, `kubb` or none
+  for those where Kubb is. A row where a mode is played has `variant`, and `game`. Who is on a
+  pitch says what is played there now; with nobody on, its record does.
 - `level`, `beginner`, `club` (the default) or `pro` (`400 bad-level`): the house ranked
   high.
 - 20 rows a page; `next` is an opaque cursor for the next page, or null
@@ -2997,7 +3017,7 @@ The pitch server's contract (PROTOCOL.md "Pushes to AWS"): `POST` with
 - the body `{ "v": 1, "pitch", "made", "k", "topic", "sent", "body" }`, `topic` one of
   `start` (`k` `start:<n>`), `act` (`act:<n>:<seq>`), `keep` (`keep:<n>`), `open`
   (`k` `open`), `lobby` (`k` `lobby:<time>`), `record` (`k` `record:<time>`), `removed`
-  (`k` `removed:<time>`), `tally`
+  (`k` `removed:<time>`), `game` (`k` `game:<time>`), `tally`
   (`k` `tally:<time>`) and `turn` (`k` `turn:<n>:<seq>`).
 
 The function checks the signature over the raw bytes, in constant time, before it
@@ -3049,6 +3069,10 @@ it):
   pass is left out (an id the catalog does not have, an entry of another shape; past 300
   emotes, or past 256 (account, emote) counts in a tally); neither fails the push. They are
   counted ("Emotes"), and the emotes, `acct` taken out, are kept beside the replay.
+- `game` (`k` `game:<at>`: `{ pitch, pick: { variant, game, scene }, at }`): the host picked what
+  the pitch plays ("What a pitch plays"). A table that fails fails the push, and the pitch
+  sends it again. This function must take `game` before a pitch server that sends it (77) is
+  deployed.
 - `turn` (game modes, `k` `turn:<n>:<seq>`: `{ pitch, n, seq, head, side, accounts, variant }`): the
   side a mode's match waits on is told ("Modes", "Your turn"), once an account by the row
   `pitch#<code>` / `turn#<made>#<n>#<seq>#<id>`, so one sent again tells nobody twice. `400`

@@ -162,6 +162,18 @@ export function createPushReceiver({
         }),
       );
       return { ok: true };
+    } else if (p.topic === "game") {
+      // what the pitch plays now, on its record: the newest pick stands. A table that
+      // fails fails the push, and the pitch sends it again
+      const kept = watch?.picked ? await watch.picked(p.body) : null;
+      log(
+        pushLine(
+          p,
+          scope,
+          watch?.picked ? { kept } : { kept: false, why: "off" },
+        ),
+      );
+      return { ok: true };
     } else if (p.topic === "removed") {
       // the host took a player off: their follow goes. A table that fails fails the
       // push, and the pitch sends it again
@@ -382,7 +394,7 @@ export function createPushReceiver({
 
   // One more push of `bytes` on the UTC day's counter (games#<day> | pushes), within
   // pushesPerDay and pushBytesPerDay: "ok", or past them "full" (taken and not kept: the
-  // pitch drops it) or, for a match's end, "later" (429 with `retry-after` the start of
+  // pitch drops it) or, for a match's end or a host's pick, "later" (429 with `retry-after` the start of
   // the next UTC day: the pitch tries it again then, without spending a try, so a real
   // match's last record waits for room rather than going). A match's end has
   // pushFinalReserve more room than the rest. A counter that cannot be written lets the
@@ -392,7 +404,9 @@ export function createPushReceiver({
     const bytesCap = limits.pushBytesPerDay ?? null;
     if ((cap == null && bytesCap == null) || !store.countPushes) return "ok";
     const final =
-      p.topic === "keep" || (p.topic === "act" && p.body.over === true);
+      p.topic === "keep" ||
+      p.topic === "game" ||
+      (p.topic === "act" && p.body.over === true);
     const more = (x: number) =>
       x == null || !final
         ? x

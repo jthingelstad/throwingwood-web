@@ -40,6 +40,8 @@ export function setup({
   let t = T0;
   const now = () => t;
   const lines = [];
+  // the pitch server's live read, as the test sets it
+  let liveRows = null;
   const mails = [];
   const fake = kind === "dynamo" ? fakeDynamo() : null;
   const store =
@@ -89,6 +91,8 @@ export function setup({
       socialLimits,
       cardKey: async () => CARD_KEY,
       typedNames,
+      live: async () =>
+        liveRows ? new Map(liveRows.map((p) => [p.pitch, p])) : null,
     },
     watch: {
       store,
@@ -196,6 +200,7 @@ export function setup({
     pitches,
     lines,
     advance: (ms) => (t += ms),
+    setLive: (rows) => (liveRows = rows),
     now,
     // the checks asked for so far, each once: their verdicts
     async verify() {

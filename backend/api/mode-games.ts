@@ -21,12 +21,13 @@
 // match brought, `badges`.
 import { isObject } from "./checks.ts";
 import { errorLine } from "../log.ts";
-import { snapFacts } from "../pitch-server/variants.ts";
+import { sidesIn, snapFacts } from "../pitch-server/variants.ts";
 import { ACCT, LEVEL_IDS, pad, seatsByLane, seatsOfMatch } from "./game-log.ts";
 import { playerRemoved } from "./push.ts";
 import { createModeBadges, gameOfRow } from "./mode-badges.ts";
 import { createModeChips, modePayment } from "./mode-chips.ts";
 import { closed, countGame, openGate, receipt } from "./social-writes.ts";
+import { isQuick, isRecord, listedMode, syncIndex } from "./social.ts";
 import { playerTarget } from "./tags.ts";
 import type {
   AccountsStore,
@@ -388,7 +389,8 @@ export function createModeGames({
 
   // A mode's match whole: its kept replay and its last snapshot are both in (`item`,
   // dynamo-store.ts getGame). The pitch's own count and time go on (its time is what
-  // keeps it from fading); nothing is counted for an account.
+  // keeps it from fading), and who played is counted there as after a game of Kubb; a
+  // Quick Pitch counts nobody.
   async function finished(pitch: string, item: KeptMatch) {
     let replay: any = null;
     try {
@@ -396,7 +398,26 @@ export function createModeGames({
     } catch {}
     const { variant, made, n, v: at } = item;
     const { winner, how } = snapFacts(replay?.snap);
-    await countGame(store, receipt(pitch, made, n, at), at, pitch);
+    const match = receipt(pitch, made, n, at);
+    await countGame(store, match, at, pitch, null, variant!);
+    const place = await store.get(`pitch#${pitch}`, "place");
+    if (isRecord(place) && !isQuick(place)) {
+      const ids = new Set(
+        sidesIn(item.accounts)
+          .flatMap((side) => item.accounts?.[side] ?? [])
+          .filter((id) => typeof id === "string" && ACCT.test(id)),
+      );
+      for (const id of ids) {
+        await countGame(store, match, at, pitch, id, variant!);
+        await store.countOnce(
+          { pk: `pitch#${pitch}`, sk: `player#${id}`, flag: "counted" },
+          { pk: `pitch#${pitch}`, sk: "place", field: "regulars" },
+        );
+      }
+      // its row on the list of pitches, with the game counted
+      const kept = await store.get(`pitch#${pitch}`, "place");
+      if (listedMode(kept)) await syncIndex(store, pitch, kept, kept!.tag);
+    }
     await write(
       { variant: variant!, pitch, made, n, started: item.started ?? at },
       isObject(replay) ? replay : {},

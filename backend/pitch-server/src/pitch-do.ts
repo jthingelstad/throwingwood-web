@@ -41,6 +41,7 @@ import { caught, say, short } from "./log.ts";
 import {
   PUSH,
   pushRequest,
+  lastsUntilTaken,
   refusedForGood,
   retryAfterMs,
   retryDelay,
@@ -808,7 +809,7 @@ export class PitchDO extends DurableObject {
     }
     const tries = (this.retry.get(e.k)?.tries ?? 0) + 1;
     const max = objectLimit(this.env, "PUSH_TRIES_MAX", PUSH.triesMax);
-    if (refusedForGood(status) || tries >= max) {
+    if (refusedForGood(status) || (tries >= max && !lastsUntilTaken(e.topic))) {
       // Given up: out of the outbox, so it no longer holds off the idle wipe. A push
       // refused for good would be refused every time; one that failed `max` times
       // has been tried for hours.
@@ -825,7 +826,7 @@ export class PitchDO extends DurableObject {
       this.syncAlarm();
       return;
     }
-    const due = this.clock() + retryDelay(tries);
+    const due = this.clock() + retryDelay(tries, Math.random, max);
     this.retry.set(e.k, { tries, due });
     this.sql.exec(
       "UPDATE outbox SET tries = ?, due = ? WHERE k = ?",

@@ -27,6 +27,9 @@ export const PUSH = Object.freeze({
   // Attempts before a push is given up: 1 s doubling to 5 minutes, so 40 is about 2 h
   // 45 min of a receiver that does not take it (env PUSH_TRIES_MAX).
   triesMax: 40,
+  // A host's pick is never given up for failing (`lastsUntilTaken`): past `triesMax` it is
+  // tried this often.
+  keptRetryMs: 60 * 60 * 1000,
 });
 
 // A 429 that says when to come back (`retry-after` in seconds; the api's day's cap on a
@@ -43,6 +46,11 @@ export function retryAfterMs(status: number, header: string | null) {
 // receiver may be part way through a secret rotation), 408 and 429 (try later).
 export const refusedForGood = (status: number) =>
   status >= 400 && status < 500 && ![401, 408, 429].includes(status);
+
+// A push nothing later says again: the game the host picked, which the api's record of the
+// pitch goes on getting wrong without it. It waits in the outbox until it is taken, refused
+// for good or replaced by the next pick.
+export const lastsUntilTaken = (topic: string) => topic === "game";
 
 // The text that is sent and signed. `sent` is when this attempt went (the receiver may
 // refuse one far from its own clock: it is inside the signature, so it cannot be moved).
@@ -98,11 +106,18 @@ export async function sign(secret: string, text: string) {
 
 // How long to wait after the `tries`-th failure (1, 2, ...): doubling, capped, with up
 // to a fifth of jitter so many pitches retrying after one outage spread out.
-export function retryDelay(tries: number, rand: () => number = Math.random) {
-  const base = Math.min(
-    PUSH.maxRetryMs,
-    PUSH.firstRetryMs * 2 ** Math.max(0, tries - 1),
-  );
+export function retryDelay(
+  tries: number,
+  rand: () => number = Math.random,
+  max: number = Infinity,
+) {
+  const base =
+    tries >= max
+      ? PUSH.keptRetryMs // only a push that lasts until it is taken gets here
+      : Math.min(
+          PUSH.maxRetryMs,
+          PUSH.firstRetryMs * 2 ** Math.max(0, tries - 1),
+        );
   return Math.round(base * (1 - 0.2 * rand()));
 }
 
