@@ -49,7 +49,7 @@ test("an account with no modes sees the home as it was", () => {
   assert.ok(!tabIds(shell).includes("games"));
 });
 
-test("arrows go round the modes; a mode has its card and Games, Kubb its Backyard", () => {
+test("arrows go round the modes; a mode has its card and the same tabs, Kubb its Backyard", () => {
   const picked = [];
   const shell = home({ onMode: (id, dir) => picked.push([id, dir]) });
   shell.set({ modes, mode: null });
@@ -66,8 +66,13 @@ test("arrows go round the modes; a mode has its card and Games, Kubb its Backyar
     byTest(shell.el, "mode-play").getAttribute("href"),
     "/p/x?solo=1&variant=one&play=1",
   );
-  assert.ok(tabIds(shell).includes("games"));
-  assert.ok(!tabIds(shell).includes("pitches"));
+  assert.ok(tabIds(shell).includes("pitches"), "Pitches is in every mode");
+  shell.set({ toFinish: 2 });
+  const tab = byTest(shell.el, "tab-pitches");
+  assert.equal(tab.getAttribute("aria-label"), "Pitches: 2 to finish");
+  void shell.show("games");
+  assert.equal(tab.getAttribute("aria-current"), "page", "Games is under it");
+  void shell.show("play");
   assert.ok(byTest(shell.el, "mode-how"));
 
   click(byTest(shell.el, "modes-prev"));

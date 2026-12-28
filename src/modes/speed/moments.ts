@@ -11,6 +11,7 @@ export function makeMoments(ctx: ModeContext, race: Record<string, any>) {
   const root = h("div.sp-calls", { "data-test": "speed-calls" });
   ctx.root.append(root);
   const timers = new Set<any>();
+  let opened = false; // of a crowd, only the first king open is news
 
   // A word for `ms` over the pitch: `big` for yours, small under the lanes for theirs.
   function call(
@@ -41,7 +42,8 @@ export function makeMoments(ctx: ModeContext, race: Record<string, any>) {
   }
 
   function play(event: any) {
-    const mine = event.lane === (race.view?.many ? race.own : race.side);
+    const mine =
+      event.lane === (race.view?.many || race.crowd ? race.own : race.side);
     // theirs once their baton has done it on their pitch (longer while the race is held)
     const wait = mine || race.view?.many ? 0 : race.unseen(event.lane);
     if (wait > 0) {
@@ -59,6 +61,14 @@ export function makeMoments(ctx: ModeContext, race: Record<string, any>) {
     // the second game says its rivals' doings on its hit line (many-hud.ts), and a king
     // there is a clear, not a finish: only your own early king is said over the pitch
     if (race.view?.many && !(mine && event.kind === "earlyKing")) return;
+    const crowd = !!race.crowd;
+    const first = !opened;
+    if (event.kind === "open") opened = true;
+    if (crowd && !mine) {
+      if (event.kind === "open" && !first) return;
+      // (one line of theirs at a time)
+      root.querySelector(".sp-small")?.remove();
+    }
     const who = laneName(
       ctx,
       race.view?.lanes?.[event.lane],

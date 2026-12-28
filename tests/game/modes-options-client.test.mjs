@@ -7,7 +7,14 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { chromium } from "playwright";
-import { serve, VIEWPORTS, played } from "./browser.mjs";
+import {
+  makePitch,
+  modeGames,
+  play as start,
+  serve,
+  VIEWPORTS,
+  played,
+} from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
 
 let available = false;
@@ -133,7 +140,7 @@ browserTest(
       await page.click("[data-test=setup-back]");
       await page.waitForURL((u) => !u.pathname.startsWith("/p/"));
       await home(page);
-      await page.click("[data-tab=games]");
+      await modeGames(page);
       await page.waitForSelector("[data-test=mode-games]", { timeout: 30000 });
       assert.equal(await page.$("[data-test=mode-game]"), null, "no game");
       await home(page);
@@ -174,7 +181,7 @@ browserTest(
     t.after(() => (gifts = []));
     await page.clock.install();
     const news = () =>
-      page.waitForResponse((r) => r.url().endsWith("/api/account/news"));
+      page.waitForResponse((r) => r.url().endsWith("/api/account/home"));
     const first = news();
     await home(page);
     await first;
@@ -191,13 +198,13 @@ browserTest(
         who: "all",
       },
     ];
-    await page.clock.fastForward("06:00");
     const again = news();
+    await page.clock.fastForward("06:00");
     await page.evaluate(() =>
       document.dispatchEvent(new Event("visibilitychange")),
     );
     assert.deepEqual(
-      (await (await again).json()).news.map((n) => n.id),
+      (await (await again).json()).chips.news.map((n) => n.id),
       ["test-mode-gift"],
     );
     await page.waitForTimeout(1500);
@@ -219,21 +226,28 @@ browserTest(
     await play(a.page);
     await a.page.click("[data-option=innings] [data-value='7']");
     await a.page.goto(`${site.base}/p/?make=1&variant=baseball&${q()}`);
-    const nine = "[data-test=mode-options] [data-value='9']";
+    await makePitch(a.page);
+    const row = "[data-test=lobby-opt-innings]";
+    await a.page.click("[data-test=lobby-menu]", { timeout: 30000 });
+    await a.page.click("[data-test=lobby-options-open]");
+    const nine = `${row} [data-value='9']`;
     await a.page.waitForSelector(nine, { timeout: 30000 });
     await a.page.waitForFunction(
-      () =>
-        document.querySelector("[data-test=mode-options] [aria-pressed=true]")
-          ?.dataset.value === "7",
+      (row) =>
+        document.querySelector(`${row} [aria-checked=true]`)?.dataset.value ===
+        "7",
+      row,
     );
     await a.page.click(nine);
     await a.page.waitForFunction(
       () => window.__kubb.pitch.room.doc.variantOptions?.innings === 9,
     );
-    assert.deepEqual(await pressed(a.page), ["9"]);
+    await a.page.waitForSelector(`${nine}[aria-checked=true]`);
     await picture(a.page, "choice-lobby-phone-320");
+    await a.page.click("[data-test=lobby-options-done]");
     const code = await a.page.evaluate(() => window.__kubb.pitch.code);
     await b.page.goto(`${site.base}/p/${code}?variant=baseball&${q()}`);
+    await start(a.page);
     for (const { page } of [a, b]) {
       await page.waitForFunction(
         () => window.__kubb?.pitch?.mode === "match",
@@ -246,7 +260,7 @@ browserTest(
     }
     // the last choice is the next game's too, and the list says which game it is
     await home(a.page);
-    await a.page.click("[data-tab=games]");
+    await modeGames(a.page);
     await a.page.waitForSelector("[data-test=mode-game]", { timeout: 30000 });
     assert.match(await a.page.innerText("[data-test=mode-game]"), /9 innings/);
     await picture(a.page, "games-phone-320");

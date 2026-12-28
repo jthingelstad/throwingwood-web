@@ -23,6 +23,24 @@ const NAMES = wordTable({
 export const modeName = (id: string | undefined) =>
   hasMode(id) ? NAMES[id!] : null;
 
+// The games of a mode that has several, by the engine's ids (each the name its module gives).
+const GAMES = wordTable({
+  kingrace: "King Race",
+  many: "Kubb 99",
+});
+
+// What is played on a pitch, from a row or a record of it: the game's name, its mode's
+// where the mode is one game, or null where Kubb is (or a mode this page does not carry).
+export const playedName = (p: Record<string, any> | null | undefined) =>
+  hasMode(p?.variant)
+    ? Object.hasOwn(GAMES, p!.game ?? "")
+      ? (GAMES as Record<string, any>)[p!.game]
+      : modeName(p!.variant)
+    : null;
+// Its picture (src/ui/scene-picture.ts): the mode's place, or Kubb's scene there.
+export const playedPicture = (p: Record<string, any> | null | undefined) =>
+  hasMode(p?.variant) ? p!.variant : (p?.scene ?? "day");
+
 // Modes this page carries that the site does not open yet, whatever its engine plays: the
 // deploy build leaves them out of the page's `modeEngine.modes` (tools/build.mjs), so
 // nobody is offered one and a link to one says it is not on the site yet. A local build

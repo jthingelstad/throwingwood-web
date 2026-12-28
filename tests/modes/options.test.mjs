@@ -1,8 +1,8 @@
-// What a player picks before a mode's game (src/modes/options.ts) and a pitch's card of
-// them (src/modes/lobby.ts).
+// What a player picks before a mode's game (src/modes/options.ts) and what a
+// pitch's document keeps of it (the lobby's: tests/modes/lobby.test.mjs).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fakeDom, byTest } from "../ui/fake-dom.mjs";
+import { fakeDom } from "../ui/fake-dom.mjs";
 import "../net/room-engine.mjs";
 import {
   allOptions,
@@ -13,7 +13,6 @@ import {
 } from "../../src/modes/options.ts";
 
 fakeDom();
-const { ModeLobby } = await import("../../src/modes/lobby.ts");
 
 const innings = {
   id: "innings",
@@ -61,68 +60,4 @@ test("only what was picked is said", () => {
   );
   assert.equal(withOptions("Final", options, undefined), "Final");
   assert.deepEqual(optionWords([innings], {}, { all: true }), ["6 innings"]);
-});
-
-test("on a pitch the host picks while they wait, and anybody else is told", () => {
-  const picked = [];
-  const lobby = new ModeLobby(
-    { show() {} },
-    { name: "One" },
-    {
-      options: () => [innings],
-      pick: (...a) => picked.push(a),
-    },
-  );
-  const say = (you, more) => {
-    lobby.update({
-      you,
-      host: "ann",
-      status: "open",
-      nameOf: (id) => id,
-      doc: { variant: "one", teams: { A: ["ann"], B: [] }, ...more },
-    });
-    return byTest(lobby.el, "mode-options");
-  };
-  const buttons = say("ann").all("[data-value]");
-  assert.deepEqual(
-    buttons.map((b) => b.getAttribute("aria-pressed")),
-    ["true", "false", "false"],
-  );
-  buttons[2].dispatch("click", {});
-  assert.deepEqual(picked, [["innings", 9]]);
-  const nine = { variantOptions: { innings: 9 } };
-  const on = say("ann", nine)
-    .all("[data-value]")
-    .filter((b) => b.getAttribute("aria-pressed") === "true");
-  assert.deepEqual(
-    on.map((b) => b.textContent),
-    ["9"],
-  );
-  assert.equal(say("bo", nine).textContent, "9 innings");
-  assert.equal(say("bo").textContent, "6 innings");
-  // both are here: the game is about to start
-  const full = { ...nine, teams: { A: ["ann"], B: ["bo"] } };
-  assert.equal(say("ann", full).textContent, "9 innings");
-});
-
-test("a pitch whose mode is paused says that alone: no game about to start, no START", () => {
-  const lobby = new ModeLobby({ show() {} }, { name: "One" }, {});
-  const draw = () =>
-    lobby.update({
-      you: "ann",
-      host: "ann",
-      status: "open",
-      stuck: true,
-      nameOf: (id) => id,
-      doc: { variant: "one", teams: { A: ["ann"], B: ["bo"] } },
-    });
-  draw();
-  assert.equal(lobby.title.textContent, "Here we go");
-  lobby.shut("This mode is currently unavailable.");
-  // and still after the lobby is drawn again
-  draw();
-  assert.equal(lobby.title.textContent, "This mode is currently unavailable.");
-  assert.equal(lobby.line.textContent, "");
-  assert.equal(lobby.startBtn.hidden, true);
-  assert.equal(lobby.note.hidden, true);
 });

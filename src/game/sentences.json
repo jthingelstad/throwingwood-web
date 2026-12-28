@@ -159,11 +159,6 @@
     "sv": "Spel du deltagit i finns kvar i andras historik under din tagg, {0}.",
     "es": "Las partidas que jugaste seguirán en el historial de los demás con tu etiqueta, {0}."
   },
-  "Games: {0} to finish": {
-    "de": "Spiele: {0} offen",
-    "sv": "Spel: {0} att avsluta",
-    "es": "Partidas por terminar: {0}"
-  },
   "Home led after the top of the {0}, so the bottom was not needed.": {
     "de": "Das Heimteam führte nach der ersten Hälfte des {0} Innings. Die zweite Hälfte entfiel.",
     "sv": "Hemmalaget ledde efter första halvan av {0} omgången. Andra halvan behövdes inte.",
@@ -404,11 +399,6 @@
     "sv": "Sparade {0}.",
     "es": "Se guardó {0}."
   },
-  "Scene: {0}": {
-    "de": "Kulisse: {0}",
-    "sv": "Miljö: {0}",
-    "es": "Escenario: {0}"
-  },
   "Sent {0} to {1}": {
     "de": "{0} an {1} geschickt",
     "sv": "Skickade {0} till {1}",
@@ -628,16 +618,6 @@
     "de": "WARTE AUF {0}",
     "sv": "VÄNTAR PÅ {0}",
     "es": "ESPERANDO A {0}"
-  },
-  "Waiting for {0}": {
-    "de": "Warte auf {0}",
-    "sv": "Väntar på {0}",
-    "es": "Esperando a {0}"
-  },
-  "Waiting for {0} to start": {
-    "sv": "Väntar på att {0} ska starta",
-    "de": "Warte, bis {0} startet",
-    "es": "Esperando a que empiece {0}"
   },
   "Waiting for {0} to start the match.": {
     "de": "Warte darauf, dass {0} das Spiel startet.",
@@ -938,16 +918,6 @@
     "sv": "{0}  {1} KUBBAR ATT PLACERA",
     "de": "{0}  {1} KUBBS ZU PLATZIEREN",
     "es": "{0}  {1} KUBBS POR COLOCAR"
-  },
-  "{0} (away)": {
-    "sv": "{0} (borta)",
-    "de": "{0} (abwesend)",
-    "es": "{0} (ausente)"
-  },
-  "{0} (you)": {
-    "de": "{0} (du)",
-    "sv": "{0} (du)",
-    "es": "{0} (tú)"
   },
   "{0} AWAY": {
     "de": "{0} ENTFERNT",
@@ -1958,5 +1928,10 @@
     "sv": "Kastpinne ({0})",
     "de": "Wurfholz ({0})",
     "es": "Palo ({0})"
+  },
+  "Pitches: {0} to finish": {
+    "sv": "Planer: {0} spel att avsluta",
+    "de": "Spielfelder: {0} Spiele offen",
+    "es": "Campos: {0} partidas por terminar"
   }
 }

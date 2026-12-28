@@ -73,18 +73,31 @@ export function brief(view: Record<string, any>) {
   return sentence`${view.half === "bottom" ? phrase("Bottom") : phrase("Top")} of the ${ordinal(view.inning)}, ${runs}`;
 }
 
-// The line under the score: the half and who does what.
+// A side's name in a sentence: a side of several is "Your side" there, not "Us".
+export const saidOf = (ctx: Record<string, any>) => (X: string) => {
+  const { name, said } = ctx.side(X);
+  return said ?? name;
+};
+// The same after the first word: "No runs for your side".
+const within = (name: string) =>
+  [phrase("Your side"), phrase("The other side")].includes(name)
+    ? name.charAt(0).toLowerCase() + name.slice(1)
+    : name;
+
+// The line under the score: the half and who does what. `batter`: whose throw it is, on a
+// side of several.
 export function status(
   view: Record<string, any>,
   need: Record<string, any> | null,
   name: (...args: any[]) => any,
+  batter?: string,
 ) {
   if (view.phase === "lag")
     return phrase("The lag · closest to the king wins it");
   if (view.phase === "choose")
     return sentence`${name(view.chooser ?? "A")} won the lag`;
   if (view.phase === "over") return phrase("Final");
-  const up = name(batting(view));
+  const up = batter ?? name(batting(view));
   if (view.phase === "throwoff")
     return sentence`Throw-off, round ${view.throwoff?.round ?? 1} · ${up}`;
   const half = halfName(view);
@@ -318,8 +331,8 @@ export function halfCard(
       mark: String(event.runs),
       tone: event.runs ? "run" : "wood",
       text: event.runs
-        ? sentence`${cap(many(event.runs, "run"))} for ${who} this half.`
-        : sentence`No runs for ${who} this half.`,
+        ? sentence`${cap(many(event.runs, "run"))} for ${within(who)} this half.`
+        : sentence`No runs for ${within(who)} this half.`,
     },
   ];
   if (early) {
@@ -327,14 +340,14 @@ export function halfCard(
     rows.push({
       mark: "K",
       tone: "run",
-      text: sentence`The king fell before its time: ${name(to)} gets a run and a king, and the pitch stands again.`,
+      text: sentence`The king fell before its time: ${within(name(to))} gets a run and a king, and the pitch stands again.`,
     });
   }
   if (tied) {
     rows.push({
       mark: "1",
       tone: "next",
-      text: sentence`Runs and kings are level. One baton each at the other baseline, ${name(view.away)} first. A hit beats a miss.`,
+      text: sentence`Runs and kings are level. One baton each at the other baseline, ${within(name(view.away))} first. A hit beats a miss.`,
     });
     return {
       eyebrow: sentence`Tied after ${count(n)}`,
@@ -399,7 +412,7 @@ function needs(view: Record<string, any>, name: (...args: any[]) => any) {
   const behind = (view.line?.[view.away]?.R ?? 0) - (view.line?.[h]?.R ?? 0);
   return behind > 0
     ? sentence`${name(h)} needs ${count(behind)} to tie and ${count(behind + 1)} to win. No limit on batons.`
-    : sentence`Tied. The next run wins it for ${name(h)}. No limit on batons.`;
+    : sentence`Tied. The next run wins it for ${within(name(h))}. No limit on batons.`;
 }
 
 // ---------- the end ----------
@@ -423,11 +436,13 @@ export function finish(
   const [r, l] = [view.line?.[won]?.R ?? 0, view.line?.[lost]?.R ?? 0];
   const n = inningsOf(view);
   const who = won === me ? phrase("You win") : sentence`${name(won)} wins`;
+  // (one of a side of several gave up for all of it)
+  const side = name(lost) === phrase("Your side");
   if (how === "resigned")
     return {
       won,
       title: who,
-      line: sentence`${lost === me ? phrase("You") : name(lost)} resigned in the ${ordinal(view.inning)}.`,
+      line: sentence`${lost === me && !side ? phrase("You") : name(lost)} resigned in the ${ordinal(view.inning)}.`,
     };
   if (how === "throwoff")
     return {

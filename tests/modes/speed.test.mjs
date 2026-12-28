@@ -8,9 +8,13 @@ import {
   finishes,
   keepBest,
   progressOf,
+  raceOrder,
+  rivalOf,
   standing,
 } from "../../src/modes/speed/words.ts";
 import { bigTime } from "../../src/modes/speed/pages.ts";
+import { Race } from "../../src/modes/speed/race.ts";
+import { mayBeTooClose } from "../../src/modes/speed/verdict.ts";
 
 test("a race time reads like a stopwatch, tenths cut", () => {
   assert.equal(clock(0), "0.0");
@@ -114,4 +118,86 @@ test("the end's big time: yours, the winner's when you lost, and none for a win 
     { ...lanes, A: { time: 50000 } },
   );
   assert.deepEqual(won, { big: "50.00", under: null });
+});
+
+// a race of `n`: everybody level at the start, but for what `more` says of a lane
+const crowd = (n, more = {}, rest = {}) => ({
+  phase: "race",
+  lane: "A",
+  at: 1000,
+  lanes: Object.fromEntries(
+    [..."ABCDEFGHIJKL"]
+      .slice(0, n)
+      .map((L) => [
+        L,
+        { left: 5, splits: [], batons: 0, name: `Racer ${L}`, ...more[L] },
+      ]),
+  ),
+  ...rest,
+});
+
+test("more than two: the rival in front is the one to watch", () => {
+  const v = crowd(4, {
+    B: { left: 4, splits: [900] },
+    C: { left: 3, splits: [500, 990] },
+    D: { out: "left" },
+  });
+  assert.deepEqual(raceOrder(v), ["C", "B", "A", "D"]);
+  const race = new Race();
+  race.take(v, "A");
+  assert.equal(race.other, "C");
+  assert.equal(race.crowd, true);
+  // over: the engine's own order
+  const over = { ...v, phase: "over", order: ["B", "A", "C", "D"] };
+  assert.equal(rivalOf(over, "A"), "B", "the winner");
+  assert.equal(rivalOf(over, "B"), "A", "the winner's: who came second");
+});
+
+test("neighbours: one to the right of two, both sides of more, and nobody twice", () => {
+  const next = (n) => {
+    const race = new Race();
+    race.take(crowd(n), "A");
+    return [-2, -1, 1, 2].map((i) => race.neighbour(i));
+  };
+  assert.deepEqual(next(2), [null, null, "B", null]);
+  assert.deepEqual(next(3), [null, "C", "B", null]);
+  assert.deepEqual(next(4), [null, "D", "B", "C"]);
+  assert.deepEqual(next(12), ["K", "L", "B", "C"]);
+});
+
+test("twelve racers: every rival has a colour of its own", () => {
+  const race = new Race();
+  race.take(crowd(12), "A");
+  const colours = Object.keys(race.view.lanes).map((L) => race.colour(L));
+  assert.equal(new Set(colours).size, 12);
+});
+
+test("more than two: too close only between two people who finished", () => {
+  const done = { time: 9000 };
+  const over = { phase: "over", how: "king" };
+  assert.equal(mayBeTooClose(crowd(3, { A: done }, over)), false);
+  assert.equal(mayBeTooClose(crowd(3, { A: done, C: done }, over)), true);
+  const bot = { ...done, cpu: true };
+  assert.equal(mayBeTooClose(crowd(3, { A: done, C: bot }, over)), false);
+});
+
+test("more than two: who is out, and who only watches, sees the others race", () => {
+  const v = crowd(4, { A: { out: "left" } });
+  const race = new Race();
+  race.shared = true;
+  race.take(v, "A");
+  assert.equal(race.side, "A", "your own pitch a moment more");
+  race.look(performance.now() + 1);
+  race.look(performance.now() + 3500);
+  assert.notEqual(race.side, "A");
+  assert.equal(race.own, "A");
+  const watcher = new Race();
+  watcher.take({ ...crowd(4), lane: undefined }, null);
+  assert.equal(watcher.own, null);
+  assert.ok(watcher.watch);
+  // of two, a watcher has the first lane, as ever
+  const two = new Race();
+  two.take({ ...crowd(2), lane: undefined }, null);
+  assert.equal(two.side, "A");
+  assert.equal(two.watch, null);
 });

@@ -23,9 +23,8 @@
 //   "Following. Find it under Following." with UNFOLLOW (account/watch PUT / DELETE).
 //   A guest sees neither. Whether the player follows it comes from GET account/watch,
 //   which answers 401 signed out: that is how the card knows a guest.
-// - The owner's wood band: "You made this pitch", the scene with CHANGE SCENE (on a pitch
-//   made with 3.0), the PIN's digits ("Only you see it."), what is fixed and when a
-//   pitch fades, PULL UP STAKES (quiet). It asks first (src/ui/you.ts confirmSheet):
+// - The owner's wood band: "You made this pitch", the PIN's digits ("Only you see it."), what is
+//   fixed and when a pitch fades, PULL UP STAKES (quiet). It asks first (src/ui/you.ts confirmSheet):
 //   CANCEL quiet, PULL UP STAKES plain, never marigold. onFaded(code) runs after.
 // - The foot: OPEN, the go button; on a faded pitch OPEN AGAIN for its maker alone
 //   (POST pitch/<code>/open-again), and nothing for anyone else.
@@ -34,9 +33,8 @@
 // (findingApi pitchRecord answers null).
 import { phrase, sentence, wordTable } from "../game/translate.ts";
 import { h, button, clear } from "./dom.ts";
+import { hasMode, modeName } from "../modes/index.ts";
 import { lockIcon } from "./pin.ts";
-import { SCENE_INFO, SCENE_TEXT, openScenePicker } from "./scene-tiles.ts";
-import { sceneName } from "../render/scenes.ts";
 import { pitchTitle, tagUnderTitle } from "../net/finding.ts";
 import { readTag } from "../net/tags.ts";
 import { linkOrigin } from "../site/config.ts";
@@ -47,8 +45,7 @@ import {
   confirmSheet,
   openPlayer,
   personRow,
-  scenePic,
-  sceneWord,
+  pitchPic,
   sectionHead,
   youSheet,
 } from "./you.ts";
@@ -113,9 +110,6 @@ export const PITCH_CARD_TEXT = wordTable({
   followOff: "The host took you off this pitch, so you can't follow it.",
   // the owner's band
   yours: "You made this pitch",
-  scene: (name: string) => sentence`Scene: ${name}`,
-  sceneNote: "A new scene starts with the next game.",
-  changeScene: "CHANGE SCENE",
   pinDigits: (d: string) => sentence`PIN ${d}`,
   pinNote: "Only you see it.",
   fixed:
@@ -144,12 +138,22 @@ const T = PITCH_CARD_TEXT;
 // How many players the card names before SEE ALL
 export const CARD_PLAYERS = 4;
 
-// "Beach · Nearby · PIN": the scene, the mode (Quick Pitch for one), the lock when it
-// has a PIN; any part left out when unknown
+// "Nearby": who can find it (Quick Pitch for one). A pitch is where people play, so what
+// they play there is not in it (Jamie, 2026-12-27)
 export function pitchLine(p: Record<string, any>) {
-  const scene = sceneWord(p?.scene);
-  const mode = p?.quick ? T.quick : (T.modes[p?.mode] ?? null);
-  return [scene, mode].filter(Boolean).join(" · ");
+  return p?.quick ? T.quick : (T.modes[p?.mode] ?? "");
+}
+
+// "Kubb 12 · Speed Kubb 5": the modes played there and how many games of each, the most
+// first; empty while only one has been, whose count is the pitch's own
+export function pitchModes(p: Record<string, any>) {
+  const played = Object.entries(p?.modes ?? {}).flatMap(([id, n]) => {
+    const name = id === "kubb" ? phrase("Kubb") : modeName(id);
+    return name && Number(n) > 0 ? [`${name} ${n}`] : [];
+  });
+  return played.length > 1 || (played.length && !p.modes.kubb)
+    ? played.join(" · ")
+    : "";
 }
 
 // "27 games · last one today · 2 on now"
@@ -196,6 +200,11 @@ export function openPitchCard(
   sheet.el.classList.add("pitch-card-scrim");
   sheet.sheet.classList.add("pitch-card");
   const closed = () => sheet.closed;
+  // the way in, straight to the mode that is played there
+  const way = () =>
+    hasMode(p.variant) && !/[?&]variant=/.test(href)
+      ? `${href}${href.includes("?") ? "&" : "?"}variant=${p.variant}`
+      : href;
   const open = (r: Record<string, any>) =>
     readTag(r?.tag) && api?.lookup
       ? openPlayer(root, { tag: r.tag, api, game })
@@ -223,7 +232,6 @@ export function openPitchCard(
   let first: any = null; // the first page of who played here, or null
   let follows: any = null; // true / false signed in, null for a guest (or not known)
   let said = "";
-  let sceneSaid = "";
   let followSaid = "";
 
   function draw() {
@@ -232,13 +240,14 @@ export function openPitchCard(
     const tag = p.quick ? null : readTag(p.tag);
     const facts = pitchFacts(p);
     const line: (string | Node)[] = [pitchLine(p)];
-    if (p.pin) line.push(" · ", lockIcon(), " ", T.pin);
+    const modes = pitchModes(p);
+    if (p.pin) line.push(line[0] ? " · " : "", lockIcon(), " ", T.pin);
     sheet.head.append(
       h(
         "div.you-card-top",
         h(
           "div.you-who",
-          scenePic(p.scene),
+          pitchPic(p),
           h(
             "div.you-who-words",
             h(
@@ -266,6 +275,9 @@ export function openPitchCard(
           h("b", facts.games),
           ...facts.rest.map((x) => ` · ${x}`),
         ),
+        modes
+          ? h("p.you-muted", { "data-test": "pitch-card-modes" }, modes)
+          : null,
         faded
           ? h(
               "div.you-faded",
@@ -313,7 +325,7 @@ export function openPitchCard(
             "data-test": "pitch-card-reopen",
           })
         : null
-      : h("a.btn.go", { href, "data-test": "pitch-card-open" }, T.open);
+      : h("a.btn.go", { href: way(), "data-test": "pitch-card-open" }, T.open);
     if (foot) {
       sheet.foot = h(
         "div.you-sheet-foot",
@@ -458,32 +470,10 @@ export function openPitchCard(
   }
 
   function ownerBand() {
-    const made3 = !p.quick && Number.isSafeInteger(p.made);
     return h(
       "section.you-owner",
       { "data-test": "pitch-card-owner" },
       h("p.you-label.you-ink", T.yours),
-      made3 && sceneWord(p.scene)
-        ? h(
-            "div.you-band-row",
-            h(
-              "span.you-row-words",
-              h("b", T.scene(sceneWord(p.scene))),
-              h("span.you-muted", T.sceneNote),
-              sceneSaid
-                ? h(
-                    "span.you-said",
-                    { role: "status", "data-test": "pitch-card-scene-said" },
-                    sceneSaid,
-                  )
-                : null,
-            ),
-            button(T.changeScene, () => pickScene(), "", {
-              "data-test": "pitch-card-scene",
-              "aria-haspopup": "dialog",
-            }),
-          )
-        : null,
       typeof p.pinCode === "string"
         ? h(
             "div.you-row-words",
@@ -500,35 +490,6 @@ export function openPitchCard(
             "data-test": "pitch-card-stakes",
           }),
     );
-  }
-
-  // CHANGE SCENE: the picker, then the api
-  function pickScene() {
-    const choices = Object.keys(SCENE_INFO).map((id) => [id, sceneName(id)]);
-    openScenePicker(root, {
-      choices,
-      value: p.scene,
-      game,
-      go: () => SCENE_TEXT.done,
-      test: "pitch-card-scene-picker",
-      onPick: async (v: any) => {
-        if (v === p.scene) return;
-        try {
-          const got = await api.setScene(p.code ?? code, v);
-          if (closed()) return;
-          p = { ...p, scene: got?.scene ?? v };
-          sceneSaid = SCENE_TEXT.changed(sceneName(p.scene));
-          onChanged?.(code);
-        } catch (err) {
-          if (closed()) return;
-          sceneSaid =
-            err?.code === "not-owner"
-              ? SCENE_TEXT.changeNotOwner
-              : SCENE_TEXT.changeFailed;
-        }
-        draw();
-      },
-    });
   }
 
   // PULL UP STAKES asks first (the Confirms board)
@@ -677,7 +638,7 @@ export function openPitchCard(
     plain(T.loading);
     let rec;
     try {
-      rec = await api.pitchRecord(code);
+      rec = await api.pitchRecord(code, "any");
     } catch {
       if (!closed()) plain(T.failed, true);
       return;

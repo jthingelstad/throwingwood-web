@@ -174,10 +174,9 @@ an action with no throw, which the Game logs and shows like any other (`variantC
 
 ## With a friend
 
-`/p/<code>?make=1&variant=<id>` (Play a friend) makes a pitch at once, Invite only, and shows
-one card: who is here and the link to send, which names the mode. Signed in, the pitch lasts
-and waits in Games; a guest's is a Quick Pitch, whose link ends a day after everyone leaves,
-and the card says which. `src/modes/pitch.ts` is
+Play a friend in a mode opens the player's Backyard (`/p/?make=1&friend=1&variant=<id>`; API.md
+"Backyards") and has it play that mode. A guest is asked to sign in. Any other pitch can play the
+mode too: its host picks it between matches ("Play something else" below). `src/modes/pitch.ts` is
 Kubb's shared pitch (`src/net/pitch.ts`) with a mode's own way in and out of it:
 
 - **In.** The pitch's record is read first, so a code opens as what it is: a mode's link
@@ -189,17 +188,25 @@ Kubb's shared pitch (`src/net/pitch.ts`) with a mode's own way in and out of it:
   WATCH. No side is taken for them until they say.
   A pitch server older than modes (before 50) writes no mode into the document: the page
   says that the game is not on the site yet, and nothing is played or written.
-- **Sides.** One a side, and only the mode's options to set ("Options"). Whoever comes takes the free side, and the
-  host's page starts the game when both are taken. Anybody after them watches.
-  A race (`pace: "race"`) also waits until both are connected: the card says who it waits
-  for, and it starts by itself when they are back. The pitch server refuses one started
-  sooner (`away`).
-- **A game in lanes** (Kubb 99): the engine's `games[].pitch` says so, `{ seats, lanes, options }`
-  (`hallIn`, `src/modes/options.ts`). Its lobby is one list of the lanes with the pitch's own
-  options and START (`src/modes/hall-lobby.ts`), up to `seats` on each side of the document. A
-  module whose games are played on pitches of their own names them in `pitchGames`
-  (`[{ id, name }]`): Play a friend then asks which, and Play something else has a row for each.
-  See docs/MULTIPLAYER.md "Kubb 99 with other people".
+- **The lobby is Kubb's** (`src/ui/lobby.ts`), told what the mode plays by
+  `ModePitch.playFacts`: its name, its place, its own options in place of Kubb's, and the
+  most a side seats. That is the engine's `seats` (`seatsIn`, `src/modes/options.ts`): six in
+  engine 4.3, one before it. Whoever comes takes a place on the side with fewer, once a
+  visit; SIT OUT and MOVE TO are theirs after that. A side with nobody on it is the
+  computer's. The host's PLAY begins every game: nothing begins by itself.
+- **Turns in a team** go round it, as Kubb's do. A teammate who is here takes the turn of one
+  who is away; nobody else does.
+- **A game in lanes** (King Race and Kubb 99): the engine's `games[].pitch` says so,
+  `{ fill, lanes, seats, options }` (`hallIn`). Its lobby is one list in place of two sides:
+  the people in the order of their lanes, an open place, and the bots that fill in up to
+  `fill`. More people than that take a lane each, up to `lanes`. A race needs every racer
+  connected (the pitch server refuses a start without them: `away`), so somebody with a place
+  who is away at PLAY gives it up, and may be back for the next. A module whose games are
+  played on pitches of their own names them in `pitchGames` (`[{ id, name }]`): Play a friend
+  then asks which, and Play something else has a row for each. See docs/MULTIPLAYER.md "Kubb 99
+  with other people".
+- **A side of several** (`ctx.side(X)`): `name` is "Us" or "Them", for a score; `said` is "Your
+  side" or "The other side", for a sentence. A side of one has no `said`.
 - **Waiting.** A turn is its player's alone, however long they are away. A match is kept a
   week, and an account takes its seat up again from any device. When the other player has
   not thrown for a week, the one who waits is asked on opening the game whether to keep
@@ -365,14 +372,14 @@ x, kubb, frame }` (`src/game/placement.ts`). The module draws nothing for it.
 
 ## Play something else
 
-The host of a pitch, between matches, may take everyone there to a pitch in another mode, or
-in Kubb (`src/modes/other.ts`): the lobby's card, the end screen, and in Kubb the lobby's
-menu and the end card. The host's page makes the
-new pitch, sends `move` (backend/pitch-server/PROTOCOL.md section 5), and follows. The new
-pitch is one that lasts for a signed-in host, and a Quick Pitch for a guest. A player whose
-client lacks the mode stays, and reads that the others went; the mode is not named. Whoever had
-a place goes before whoever had none, so the players keep playing; a host who had none goes
-first and sits last (`MOVE_AFTER`, and PROTOCOL.md "When a client goes").
+The host of a pitch, between matches, picks what it plays next: Kubb, another mode, or a mode's
+other game (`src/modes/other.ts`: the lobby's card, the end screen, and in Kubb the lobby's menu and
+the end card). Nobody moves: the pick is an ordinary write of the lobby document (`setGame`,
+`src/net/lobby.ts`; PROTOCOL.md 4f), everyone's page follows it (`followGame`, `src/net/pitch.ts`)
+under "Changing the game…", and they keep their seats. A player whose app lacks the mode is told to
+update. Whoever sat out a game here, or gave their place up, stays out until they take one; before
+the first game everyone here gets a place. `move`, which took everyone to a new
+pitch, stays on the pitch server for older apps.
 
 ## Badges
 

@@ -10,7 +10,14 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { chromium } from "playwright";
-import { serve, VIEWPORTS, signedOutAsk, played } from "./browser.mjs";
+import {
+  makePitch,
+  play,
+  serve,
+  VIEWPORTS,
+  signedOutAsk,
+  played,
+} from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
 
 let available = false;
@@ -176,10 +183,11 @@ const throwOnce = (page, label = "") =>
     );
   }, label);
 
-// A makes the pitch and B comes in by its code: the race starts.
+// A makes the pitch, B comes in by its code, and A presses PLAY.
 async function meet(a, b) {
   const q = `nohowto=1&social=accounts&pitchserver=${encodeURIComponent(local.url)}`;
   await a.page.goto(site.base + `/p/?make=1&variant=speed&game=kingrace&${q}`);
+  await makePitch(a.page);
   // the pitch the api made (the address holds a code of its own until then)
   const code = await (
     await a.page.waitForFunction(
@@ -191,6 +199,7 @@ async function meet(a, b) {
     )
   ).jsonValue();
   await b.page.goto(site.base + `/p/${code}?variant=speed&${q}`);
+  await play(a.page);
   for (const { page } of [a, b])
     await page.waitForFunction(
       () => window.__kubb?.game?.need?.variant?.lane,
@@ -300,7 +309,7 @@ browserTest(
 );
 
 browserTest(
-  "a race waits for a racer who has gone, says who, and starts when they are back",
+  "a racer who went to send the link keeps their place, and is in the race when they are back",
   async (t) => {
     const a = await racer("Eve Oak", "eve@example.test");
     const b = await racer("Flo Yew", "flo@example.test");
@@ -310,6 +319,7 @@ browserTest(
     await a.page.goto(
       site.base + `/p/?make=1&variant=speed&game=kingrace&${q}`,
     );
+    await makePitch(a.page);
     const code = await (
       await a.page.waitForFunction(
         () =>
@@ -323,18 +333,16 @@ browserTest(
     await a.page.goto("about:blank"); // off to send the link
     // the host's place has passed on by the time the friend comes
     const pitch = local.pitch(code);
+    for (let i = 0; i < 100 && !pitch.hostAway; i++)
+      await b.page.waitForTimeout(50);
+    assert.ok(pitch.hostAway, "the pitch knows its host is away");
     pitch.hostAway -= 60_000;
     await b.page.goto(link);
-    await b.page.waitForFunction(
-      () =>
-        document.querySelector("[data-test=mode-lobby] h2")?.textContent ===
-        "Waiting for Eve Oak",
-      null,
-      { timeout: 30000 },
-    );
+    await b.page.waitForSelector("[data-test=lobby-start]", { timeout: 30000 });
     await b.page.waitForTimeout(1000);
     assert.equal(local.pitch(code).match, null, "nothing has started");
     await a.page.goto(link);
+    await play(a.page); // the maker, back: the host again
     for (const { page } of [a, b])
       await page.waitForFunction(
         () => window.__kubb?.game?.need?.variant?.lane,

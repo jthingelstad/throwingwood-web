@@ -2483,7 +2483,8 @@ export class Game {
     return Array.isArray(sides) && sides.length === 1 ? sides[0] : null;
   }
 
-  // One side of the score strip (hud.ts updateStrip): { face, name }. A side of
+  // One side of the score strip (hud.ts updateStrip): { face, name }, with `said` for a
+  // side of several, its name in a sentence. A side of
   // several is "Us" or "Them" (its players' names while watching); against the
   // computer its side is its level's bot; your side's face is your avatar when you
   // are signed in. face null is a guest's. A replay plays no side, so there the
@@ -2520,7 +2521,14 @@ export class Game {
       : cpu
         ? bot.name || botName(bot.bot ?? "club")
         : (X === mine && profileName()) || team;
-    return { face, name };
+    if (!several) return { face, name };
+    // the same side in a sentence ("Your side wins", never "Us wins")
+    const said = mine
+      ? X === mine
+        ? phrase("Your side")
+        : phrase("The other side")
+      : team;
+    return { face, name, said };
   }
 
   // Who is on side X of this match, as it started (end-sides.ts soloSides).
@@ -3117,7 +3125,7 @@ export class Game {
                   return [
                     X,
                     this.modeHost || team === "Computer"
-                      ? this.sideLook(X).name
+                      ? (this.sideLook(X).said ?? this.sideLook(X).name)
                       : team,
                   ];
                 }),

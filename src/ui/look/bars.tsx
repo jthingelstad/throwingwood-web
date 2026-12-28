@@ -28,7 +28,6 @@ import { MODES_TEXT } from "./modes.tsx";
 
 export const BAR_TEXT = wordTable({
   pitches: "Pitches",
-  games: "Games",
   locker: "Locker",
   play: "PLAY",
   badges: "Badges",
@@ -194,7 +193,6 @@ function tabArt(id: string, who: any, on: boolean, wide: boolean) {
       />
     );
   if (id === "pitches") return <PitchArt h={wide ? 36 : on ? 44 : 36} />;
-  if (id === "games") return <GamesArt h={wide ? 32 : 36} />;
   const px = wide ? 36 : on ? 44 : 36;
   if (id === "you")
     return (
@@ -212,37 +210,8 @@ function tabArt(id: string, who: any, on: boolean, wide: boolean) {
   );
 }
 
-// The Games tab, in Pitches' place while a game mode is picked: a score board, and how
-// many games are waiting.
-function GamesArt({ h }: { h?: any }) {
-  return (
-    <svg
-      class="lk-games-art"
-      width={(h * 30) / 36}
-      height={h}
-      viewBox="0 0 30 36"
-      aria-hidden="true"
-    >
-      <rect
-        x="2"
-        y="4"
-        width="26"
-        height="28"
-        rx="3"
-        fill="#16130f"
-        stroke="#fbf6ea"
-        stroke-width="2"
-      />
-      <path
-        d="M2 14h26M2 23h26M12 4v28M20 4v28"
-        stroke="#fbf6ea"
-        stroke-width="1.5"
-      />
-      <rect x="20.5" y="14.5" width="7" height="8" fill="#f2b705" />
-    </svg>
-  );
-}
-
+// How many games of the picked mode wait for this player, on the Pitches tab: their list is
+// at its foot.
 function Badge({ n }: { n?: any }) {
   return n > 0 ? (
     <span class="lk-count" aria-hidden="true">
@@ -289,8 +258,8 @@ export function GameBar({
               aria-label={
                 id === "you" && who?.state === "in"
                   ? BAR_TEXT.youLabel(words)
-                  : id === "games"
-                    ? MODES_TEXT.gamesOpen(toFinish)
+                  : id === "pitches" && toFinish
+                    ? MODES_TEXT.pitchesOpen(toFinish)
                     : words
               }
               data-tab={id}
@@ -299,7 +268,7 @@ export function GameBar({
             >
               <span class="lk-tab-plate">
                 {tabArt(id, who, on, false)}
-                {id === "games" ? <Badge n={toFinish} /> : null}
+                {id === "pitches" ? <Badge n={toFinish} /> : null}
                 {id === "play" ? null : (
                   <span
                     class="lk-tab-word"
@@ -364,8 +333,8 @@ export function WideBar({
               aria-label={
                 id === "you" && state === "in"
                   ? BAR_TEXT.youLabel(words)
-                  : id === "games"
-                    ? MODES_TEXT.gamesOpen(toFinish)
+                  : id === "pitches" && toFinish
+                    ? MODES_TEXT.pitchesOpen(toFinish)
                     : undefined
               }
               data-tab={id}
@@ -382,7 +351,7 @@ export function WideBar({
               >
                 {words}
               </span>
-              {id === "games" ? <Badge n={toFinish} /> : null}
+              {id === "pitches" ? <Badge n={toFinish} /> : null}
             </button>
           );
         })}

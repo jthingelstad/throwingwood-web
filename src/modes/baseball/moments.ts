@@ -5,7 +5,7 @@ import type { ModeContext } from "../types.ts";
 import { phrase } from "../../game/translate.ts";
 import { button, clear, h } from "../../ui/dom.ts";
 import { boxCard } from "./end.ts";
-import { flash, halfCard } from "./words.ts";
+import { flash, halfCard, saidOf } from "./words.ts";
 
 export const tune = {
   card: 6500, // ms the card between halves stands before it goes by itself
@@ -39,7 +39,7 @@ export function flashEl(
 }
 
 export function moments(ctx: ModeContext, park: Record<string, any>) {
-  const name = (X: any) => ctx.side(X).name;
+  const name = saidOf(ctx);
   let end: any = null; // finishes what shows now
 
   // el over the pitch for ms, or until it is ended (a tap anywhere, if `tap`)

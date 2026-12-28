@@ -12,6 +12,7 @@ import { chromium } from "playwright";
 import {
   drawnPicture,
   serve,
+  signIn,
   open,
   waitPhase,
   VIEWPORTS,
@@ -40,7 +41,7 @@ let env, rooms;
 before(async () => {
   if (!available) return;
   rooms = await startPitchServer();
-  env = await serve({ build: true });
+  env = await serve({ build: true, api: rooms.httpUrl });
 });
 after(async () => {
   if (env) await env.close();
@@ -287,23 +288,25 @@ browserTest(
   },
 );
 
-// make: the page that makes the pitch sees the card that asks its scene (2.1.2)
+// make: the page that makes the pitch sees the making card, and last picked Night
 async function join(code, name, { make = false } = {}) {
   const ctx = await env.browser.newContext(VIEWPORTS.desktop);
   await played(ctx);
   if (make)
-    await ctx.addInitScript(() =>
-      localStorage.setItem("kubb:testMakePitch", '"on"'),
-    );
+    await ctx.addInitScript(() => {
+      localStorage.setItem("kubb:testMakePitch", '"on"');
+      localStorage.setItem("kubb:pitchOptions", '{"scene":"night"}');
+    });
   const page = await ctx.newPage();
   page.errors = [];
   page.on("console", (m) => {
     if (m.type() === "error" && !signedOutAsk(m)) page.errors.push(m.text());
   });
   page.on("pageerror", (e) => page.errors.push(e.message));
+  if (make) await signIn(page, env, rooms, name);
   // ?scene= is never a shared pitch's: the host's choice is
   await page.goto(
-    `${env.base}/p/${code}?nohowto=1&scene=neon&pitchserver=${encodeURIComponent(rooms.url)}&api=${encodeURIComponent(rooms.apiUrl)}`,
+    `${env.base}/p/${code}?nohowto=1&scene=neon&social=accounts&pitchserver=${encodeURIComponent(rooms.url)}`,
   );
   await page.waitForSelector("body[data-ready='1']", { timeout: 30000 });
   if (make) return page;
@@ -335,20 +338,14 @@ browserTest(
     const host = await join(code, "Happy Hazel", { make: true });
     const pages = [host];
     try {
-      // the card that makes the pitch: the scene first, its tiles grouped as the
-      // scene picker's; ?scene= is never a pitch's (the last pick is, else Park)
+      // the card that makes the pitch asks nothing about the scene: a pitch has none, and
+      // its first game takes the one this player last picked (?scene= is never a pitch's)
       await host.waitForSelector("[data-test=make-pitch]", { timeout: 30000 });
       assert.equal(
-        await host.getAttribute(
-          "[data-test=make-pitch] [role=radio][aria-checked=true]",
-          "data-value",
-        ),
-        "day",
-      );
-      await host.click("[data-test=make-pitch-scene-night]");
-      assert.match(
-        await host.textContent("[data-test=make-pitch-scene-line]"),
-        /^Camping · Everyday\./,
+        await host
+          .locator("[data-test=make-pitch] [role=radio][data-value=night]")
+          .count(),
+        0,
       );
       await host.click("[data-test=make-pitch-go]");
       await host.waitForSelector("[data-test=lobby]");

@@ -1,4 +1,4 @@
-import { sentence, wordTable } from "../game/translate.ts";
+import { phrase, sentence, wordTable } from "../game/translate.ts";
 import { localize } from "../game/messages.ts";
 // A mode's game with another person (docs/MODES.md "With a friend"): Kubb's shared pitch
 // (src/net/pitch.ts) with a mode's own way of being made, joined, filled and ended. The
@@ -6,18 +6,22 @@ import { localize } from "../game/messages.ts";
 // for a person's record (badges, counts, the device's own game log, replays, following) is
 // left out: none of it is a mode's.
 import { ServedPitch } from "./served.ts";
-import { PitchError, PITCH_CODE } from "../net/pitch-client.ts";
+import { PitchError } from "../net/pitch-client.ts";
 import { tune } from "../net/pitch-tune.ts";
 import { findingApi } from "../net/finding.ts";
-import { joinTeam, lobbyOf, pruneTeams, setOptions } from "../net/lobby.ts";
+import {
+  gameIn,
+  joinTeam,
+  lobbyOf,
+  pruneTeams,
+  setOptions,
+  sideOf,
+} from "../net/lobby.ts";
 import { linkOrigin } from "../site/config.ts";
 import { openSharePitch } from "../ui/share-pitch.ts";
 import { goTo, reload } from "../game/leave-guard.ts";
 import { playingSide, shownActor } from "../net/seats.ts";
 import { sidesIn } from "../net/sides.ts";
-import { MOVE_AFTER } from "./other.ts";
-import { ModeLobby } from "./lobby.ts";
-import { HallLobby, hallPeople } from "./hall-lobby.ts";
 import {
   SOLO_WORDS,
   gamesCard,
@@ -25,17 +29,22 @@ import {
   rulesRefused,
   revOf,
 } from "./solo.ts";
-import { hallIn, optionsIn, pickedOptions } from "./options.ts";
+import {
+  hallIn,
+  hallPeople,
+  lobbyRows,
+  pitchOptionsIn,
+  optionValues,
+  optionWords,
+  pickedOptions,
+  seatsIn,
+} from "./options.ts";
 import { modeOptions, setModeOption } from "./saves.ts";
 import { guestLine, paidLine } from "./paid.ts";
 import { DOOR_WORDS } from "./door.ts";
 import { profileSignedIn } from "../game/profile.ts";
 
 export const PITCH_WORDS = wordTable({
-  making: "Making a place to play…",
-  notMade: "That did not work",
-  notMadeText: "The game could not be made. Try again in a moment.",
-  slowDown: "You have made a lot of games just now. Try again in a while.",
   gone: "There is no game here",
   goneText: "This link has no game behind it, or its game has faded.",
   closed: "This one is not open yet",
@@ -69,9 +78,6 @@ export const PITCH_WORDS = wordTable({
   changedGuest: (mode: string, host: string) =>
     sentence`${mode}'s rules changed while this game was being played, so it cannot go on. ${host} can start a new one here, or you can make one of your own.`,
   wait: "WAIT",
-  // a race with a racer who has gone: it starts once both are here
-  waitFor: (name: string) => sentence`Waiting for ${name}`,
-  waitForLine: "The race starts when you are both here.",
   // the line over the pitch while that card is closed
   changedLine: "NEW RULES: THIS GAME CANNOT GO ON.",
   // the end of a game in lanes, for everybody but the host
@@ -85,17 +91,17 @@ const DAY = 24 * 3600 * 1000;
 // Where a code opens: in its mode, or as Kubb's.
 // Everyone "Play something else" brought is marked `moved`: they are not welcomed a second
 // time, a Kubb pitch asks nothing (Pitch.movedHere), and a watcher who gets there before
-// any player tries again (Pitch.waitForOthers). `late`: a host who had no place, and lets
-// the players sit first (ModePitch.seatsLate).
+// any player tries again (Pitch.waitForOthers). `out`: they had no place on this pitch and
+// are given none by themselves (ModePitch.fill).
 export function pitchHref(
   code: string,
   variant: string | null,
   {
     game = null,
     moved = false,
-    late = false,
+    out = false,
     here = globalThis.location,
-  }: { game?: string | null; moved?: boolean; late?: boolean; here?: any } = {},
+  }: { game?: string | null; moved?: boolean; out?: boolean; here?: any } = {},
 ) {
   const q = new URLSearchParams(here?.search ?? "");
   for (const k of [
@@ -105,18 +111,23 @@ export function pitchHref(
     "resume",
     "play",
     "moved",
-    "late",
+    "out",
     "game",
+    "friend",
+    "pick",
   ])
     q.delete(k);
   if (moved) q.set("moved", "1");
-  if (variant && late) q.set("late", "1");
+  if (variant && out) q.set("out", "1");
   if (variant) q.set("variant", variant);
   else q.delete("variant");
   if (variant && game) q.set("game", game);
   const s = q.toString();
   return `/p/${code}${s ? `?${s}` : ""}`;
 }
+
+const OUT = () =>
+  new URLSearchParams(globalThis.location?.search ?? "").get("out") === "1";
 
 // The side a member with no place takes on `doc`, or null when both are taken (they watch).
 // `most`: how many a side has room for; of two with room, the one with fewer.
@@ -127,9 +138,6 @@ export function freeSide(doc: any, you: any, most = 1) {
   const s = B.length < A.length ? "B" : "A";
   return l.teams[s].length < most ? s : null;
 }
-
-// how long a full lobby is "about to start" before the friend's page asks why it has not
-const LATE_START_MS = 5000;
 
 export function startModePitch(env: any) {
   const p = new ModePitch(env);
@@ -144,7 +152,6 @@ export class ModePitch extends ServedPitch {
   declare hallFor: string | null;
   declare hallHere: any;
   declare goneSince: Map<string, number>;
-  declare paused: any;
   declare cardWaitMs: number;
   declare game: any;
   declare code: any;
@@ -163,11 +170,8 @@ export class ModePitch extends ServedPitch {
   declare ui: any;
   declare nameOf: any;
   declare filling: boolean;
-  declare seatAt: number | null;
-  declare seatTimer: any;
   declare stopped: boolean;
-  declare begunFor: any;
-  declare askedFor: any;
+  declare sat: boolean; // this page took its place already (fill)
   declare ctxSeen: any;
   declare ctxHere: any;
   declare longTimer: any;
@@ -186,15 +190,15 @@ export class ModePitch extends ServedPitch {
     this.variant = env.mod.id;
     // which of the mode's games: what the address asks for, then the pitch's own for good
     this.gameId = new URLSearchParams(location.search).get("game");
-    // asks the api whether the mode is paused
-    this.paused = env.paused ?? (async () => false);
     // a seat here follows the account, so a signed-in player's card is worth waiting for
     if (profileSignedIn()) this.cardWaitMs = 15000;
     // a race's throw goes out at its release where the race is in its lanes' own order
     this.game.sendRace = (actions: any) => this.sendRace(actions);
     this.game.useMode(env.mod, {
       actions: {
-        ...(this.observe ? {} : { again: () => this.rematch(!this.hall) }),
+        ...(this.observe
+          ? {}
+          : { again: () => this.rematch(this.straightOn()) }),
         // asked when the end shows, and while it does: the host may go
         mayAgain: () => this.mayAgain(),
         // who the others wait for then
@@ -238,10 +242,27 @@ export class ModePitch extends ServedPitch {
     });
   }
 
-  // Who may press PLAY AGAIN: anybody, or in a game of lanes the host, who takes everybody to
-  // the lobby, where the next one waits for START.
+  // A game of lanes that bots fill up (Kubb 99) goes back to the lobby after each one, where
+  // the host's PLAY begins the next.
+  get byLobby() {
+    return this.hall?.fill > 2;
+  }
+  // PLAY AGAIN there is the host's, who takes everybody along; anybody's in the others.
   mayAgain() {
-    return !this.hall || !!this.room?.isHost();
+    return !this.byLobby || !!this.room?.isHost();
+  }
+  // Whether PLAY AGAIN goes straight into the next game. A race with somebody here who has no
+  // place yet goes by the lobby, where they take one.
+  straightOn() {
+    if (!this.hall) return true;
+    const doc = this.room?.doc;
+    return (
+      !this.byLobby &&
+      !(this.room?.members ?? []).some(
+        (m: Record<string, any>) =>
+          m.connected && m.role === "player" && !sideOf(doc, m.id),
+      )
+    );
   }
 
   // ---------- making and joining ----------
@@ -255,7 +276,7 @@ export class ModePitch extends ServedPitch {
     return this.hallHere;
   }
   freeHere(doc = this.room?.doc) {
-    return freeSide(doc, this.you, this.hall?.seats ?? 1);
+    return freeSide(doc, this.you, this.seatsMost);
   }
 
   // The mode's own place, with nothing thrown.
@@ -291,51 +312,24 @@ export class ModePitch extends ServedPitch {
     if (this.gameId === games[0].id) this.gameId = null;
   }
 
-  // Nothing else to ask: the api makes an Invite only pitch in the mode's own scene, one that
-  // lasts for an account and a Quick Pitch for a guest.
+  // A mode is played with a friend in the player's Backyard; NEW PITCH makes another.
   async makeRecord() {
-    await this.pickGame();
-    if (this.mode === "gone") return false;
-    const close = this.cards.notice({
-      kicker: this.mod.name,
-      title: T.making,
-      actions: [[T.home, this.home]],
-      test: "mode-making",
-    });
-    let rec: any = null;
-    let why: any = null;
-    try {
-      rec = await this.api().makePitch({
-        ...(profileSignedIn() ? { mode: "invite" } : { quick: true }),
-        variant: this.variant,
-        ...(this.gameId ? { game: this.gameId } : {}),
-      });
-    } catch (err) {
-      why = err?.code ?? null;
+    // (which game comes after: the pitch is only where it is played)
+    if (!(await super.makeRecord())) return false;
+    if (this.mod.pitchGames?.length) {
+      await this.pickGame();
+      this.wants = true; // its record was made before the choice (pickOnComing)
     }
-    close();
     if (this.mode === "gone") return false;
-    if (!PITCH_CODE.test(rec?.code ?? "")) {
-      this.stop({
-        title: T.notMade,
-        text:
-          (
-            { "slow-down": T.slowDown, variant: T.paused } as Record<
-              string,
-              any
-            >
-          )[why] ?? T.notMadeText,
-        again: why !== "variant",
-        test: "mode-not-made",
-      });
-      return false;
-    }
-    this.takeCode(rec.code);
-    this.record = rec;
-    this.fixed = true;
     this.madeHere = true;
     this.welcomes = false; // whoever made it is no visitor
     return true;
+  }
+  playsFirst() {
+    return {
+      variant: this.variant,
+      ...(this.gameId ? { game: this.gameId } : {}),
+    };
   }
 
   // The code is this mode's before anything of the mode is said to it: Kubb's pitch, or
@@ -354,22 +348,45 @@ export class ModePitch extends ServedPitch {
       this.noPitch();
       return false;
     }
+    this.record = rec;
     if ((rec.variant ?? null) !== this.variant) {
+      // the record follows the lobby a moment late, so what is played here is asked of the
+      // pitch itself (followGame)
+      if (this.anyMode) return true;
       this.shut();
       goTo(pitchHref(this.code, rec.variant, { game: rec.game ?? null }));
       return false;
     }
-    this.record = rec;
-    this.gameId = rec.game ?? null;
+    if (!this.wants) this.gameId = rec.game ?? null;
     return true;
   }
 
+  // (a page that cannot say it plays any mode names its own)
   joinWith() {
     return {
-      variant: this.variant,
+      variant: this.anyMode ? "any" : this.variant,
       renew: () => this.cardKeep?.renew(),
       lanes: true,
     };
+  }
+  // Until this page has shown its lobby, another game of the same mode is only taken.
+  followGame(doc = this.room?.doc) {
+    const { variant, game } = gameIn(doc);
+    if (
+      doc &&
+      this.anyMode &&
+      !this.ready &&
+      !this.wants &&
+      variant === this.variant
+    ) {
+      if (!this.sameGame(game)) this.optionList = null;
+      this.gameId = game;
+    }
+    return super.followGame(doc);
+  }
+  sameGame(game: string | null) {
+    const first = this.mod.pitchGames?.[0]?.id ?? null;
+    return (game ?? first) === (this.gameId ?? first);
   }
 
   // A card in place of the page's game, for good.
@@ -424,6 +441,8 @@ export class ModePitch extends ServedPitch {
   }
 
   async onReady() {
+    await this.pickOnComing();
+    if (this.mode === "gone" || this.followGame()) return;
     // The pitch server writes the mode into the document from the pitch's record, before
     // anybody plays. One that does not is older than game modes (before server 50): it
     // would keep the match as Kubb's, so nothing is played on it.
@@ -442,6 +461,7 @@ export class ModePitch extends ServedPitch {
     if (this.record?.mine || [...teams.A, ...teams.B].includes(this.you))
       this.endWelcome();
     this.renderLobby();
+    this.inviteFriend();
   }
 
   // The welcome's head is the mode: its name, its place and its picture. A mode's pitch
@@ -460,28 +480,49 @@ export class ModePitch extends ServedPitch {
 
   // ---------- filling it ----------
 
-  makeLobby() {
-    const Lobby = this.hall ? HallLobby : ModeLobby;
-    return new Lobby(this.cards, this.mod, {
-      share: () => this.share(),
-      start: () => (this.hall ? this.startHall() : this.start()),
-      other: () => this.playOther(),
-      options: () => this.options,
-      pick: (option: any, value: any) => this.pickOption(option, value),
-      listed: () => !!profileSignedIn() && !this.record?.quick,
-      games: this.games,
-      home: this.home,
-      hall: () => this.hall,
-      gameName: () => this.gameName,
-      lineup: () => this.lobbyLineup(),
-    });
+  // The lobby is Kubb's (src/ui/lobby.ts), told what this mode plays: its name, its place,
+  // the most a side takes, its options, and in a game of lanes who races.
+  playFacts() {
+    const doc = this.room?.doc;
+    const { options, hall } = this;
+    const lineup = hall ? this.lobbyLineup()?.players : null;
+    return {
+      name: this.gameName,
+      place: phrase(this.mod.home?.place ?? this.mod.name),
+      seats: this.seatsMost,
+      beta: !!this.mod.beta,
+      line: optionWords(options, doc?.variantOptions, { all: true }).join(
+        " · ",
+      ),
+      rows: lobbyRows(options),
+      values: optionValues(options, doc?.variantOptions),
+      hall: !!hall,
+      people: hallPeople(
+        doc,
+        new Set(
+          (this.room?.members ?? []).map((m: Record<string, any>) => m.id),
+        ),
+      ),
+      fill: lineup
+        ? sidesIn(lineup).flatMap((L) =>
+            lineup[L].filter((p: Record<string, any>) => p.cpu),
+          )
+        : [],
+    };
+  }
+  get seatsMost() {
+    return seatsIn(this.game?.engine, this.variant, this.gameId);
+  }
+  setOption(option: string, value: any) {
+    return this.pickOption(option, value);
   }
 
   // The game's own name, in a mode of several ("Kubb 99"), else the mode's.
   get gameName() {
-    const g = this.mod.pitchGames?.find(
-      (x: Record<string, any>) => x.id === this.gameId,
-    );
+    const games = this.mod.pitchGames;
+    const g = this.gameId
+      ? games?.find((x: Record<string, any>) => x.id === this.gameId)
+      : games?.[0];
     return g?.name ?? this.mod.name;
   }
 
@@ -489,15 +530,17 @@ export class ModePitch extends ServedPitch {
 
   // The engine's, asked once.
   get options() {
-    return (this.optionList ??= optionsIn(
+    return (this.optionList ??= pitchOptionsIn(
       this.game.engine,
       this.variant,
-      this.hall ? this.gameId : null,
+      this.gameId,
     ));
   }
   // where what is picked is remembered: a game in lanes has its own
   get optionsKept() {
-    return this.hall ? `${this.variant}.${this.gameId}` : this.variant;
+    return this.hall && this.gameId
+      ? `${this.variant}.${this.gameId}`
+      : this.variant;
   }
 
   // The host picks one while they wait. It is remembered for the next game too; the
@@ -533,12 +576,14 @@ export class ModePitch extends ServedPitch {
     });
   }
 
+  // A race starts with whoever is here (startHall), whose own START begins again by itself
+  // when it is refused (`tries`).
+  async start(tries = 0) {
+    return this.hall && !tries ? this.startHall() : super.start(tries);
+  }
+
   renderLobby() {
-    if (this.lobby)
-      this.lobby.joining =
-        !this.observe && !!this.room?.doc && !!this.freeHere();
     super.renderLobby();
-    this.showMissing();
     this.fill();
   }
 
@@ -548,19 +593,6 @@ export class ModePitch extends ServedPitch {
   // with a place who are not here, by id.
   missing() {
     return this.mod.pace === "race" ? this.seatsAway() : [];
-  }
-
-  // The lobby says who the race waits for, with the link to send them again.
-  showMissing() {
-    const { lobby, room } = this;
-    if (this.mode !== "lobby" || room?.status !== "open" || this.hall) return;
-    const { teams } = lobbyOf(room.doc);
-    const id = this.missing().find((x) => x !== this.you);
-    if (!id || !teams.A.length || !teams.B.length) return;
-    lobby.title.textContent = T.waitFor(this.nameOf(id));
-    lobby.line.textContent = T.waitForLine;
-    lobby.startBtn.hidden = true;
-    lobby.shareBtn.hidden = ![...teams.A, ...teams.B].includes(this.you);
   }
 
   // START in a game of lanes: whoever has a place and is not here gives it up, to a computer
@@ -577,89 +609,48 @@ export class ModePitch extends ServedPitch {
             .map((m: Record<string, any>) => m.id);
         await this.write((d: any) => pruneTeams(d, here()));
       }
-      await this.start();
+      await super.start();
       if (this.mode !== "lobby" || !this.missing().length) return;
     }
   }
 
-  // The host who only watched the pitch they brought everyone from came first, to stay the
-  // host: they take a place once the players had time to, if one is still free.
-  seatsLate() {
-    const q = new URLSearchParams(globalThis.location?.search ?? "");
-    if (q.get("late") !== "1") return false;
-    this.seatAt ??= Date.now() + MOVE_AFTER.unplaced;
-    const left = this.seatAt - Date.now();
-    if (left <= 0) return false;
-    clearTimeout(this.seatTimer);
-    this.seatTimer = setTimeout(() => this.fill(), left);
-    return true;
-  }
-
-  // Whoever comes takes the free side, and the host's page begins the game once both are
-  // taken: once a game number, so one the engine refuses is said, and left to START.
+  // Whoever comes to play takes a place on the side with fewer, once a visit: after that
+  // where they sit, or whether they sit out, is theirs. The host's PLAY begins the game.
   async fill() {
     const r = this.room;
     if (!this.ready || this.mode !== "lobby" || r?.status !== "open") return;
     if (this.observe || this.filling || this.starting || this.stopped) return;
-    if (this.welcoming) return; // to play or only to watch is theirs to say first
+    if (this.welcoming || this.sat) return; // to play or only to watch is theirs to say first
     const l = lobbyOf(r.doc);
     if (l.started) return;
-    if (this.freeHere(r.doc)) {
-      if (this.seatsLate()) return;
-      this.filling = true;
-      await this.write((d: any) => {
-        const side = d?.variant === this.variant && this.freeHere(d);
-        const next = side ? joinTeam(d, this.you, side) : undefined;
-        // a pitch this player made begins with what they picked last
-        const mine = this.madeHere || this.record?.mine;
-        return next && mine && !l.n && r.isHost()
-          ? (this.withOptions(next, modeOptions(this.optionsKept)) ?? next)
-          : next;
-      });
-      this.filling = false;
-      return this.renderLobby();
-    }
-    // a game of lanes begins with the host's START alone
-    if (this.hall) return;
-    if (!l.teams.A.length || !l.teams.B.length) return;
-    if (this.missing().length) return;
-    if (!r.isHost()) return this.askPaused(l.n);
-    if (this.begunFor === l.n) {
-      this.lobby.startBtn.hidden = false;
+    // (who sat out the last game here sits out this one, until they take a place)
+    if (OUT() || sideOf(r.doc, this.you)) {
+      this.sat = true;
       return;
     }
-    this.begunFor = l.n;
-    await this.start();
-    if (this.mode !== "lobby" || this.stopped) return;
-    // a racer went as it started: it begins by itself once they are back
-    if (this.missing().length) {
-      this.begunFor = null;
-      return;
-    }
-    this.lobby.startBtn.hidden = false;
+    if (!this.freeHere(r.doc)) return;
+    this.filling = true;
+    await this.write((d: any) => {
+      const side = d?.variant === this.variant && this.freeHere(d);
+      const next = side ? joinTeam(d, this.you, side) : undefined;
+      // a pitch this player made begins with what they picked last
+      const mine = this.madeHere || this.record?.mine;
+      return next && mine && !l.n && r.isHost()
+        ? (this.withOptions(next, modeOptions(this.optionsKept)) ?? next)
+        : next;
+    });
+    this.filling = false;
+    this.renderLobby();
   }
 
   // The pitch starts no game of a paused mode (PROTOCOL.md section 4e): the lobby says that
-  // alone. The host's page is told as it starts one; the other asks once a start is late.
+  // alone.
   startStopped(why: string) {
     if (why !== "variant") return false;
     this.stopped = true;
     this.lobby.shut(T.paused);
     return true;
   }
-  askPaused(n: number) {
-    if (this.askedFor === n) return;
-    this.askedFor = n;
-    setTimeout(async () => {
-      if (
-        this.mode === "lobby" &&
-        (await this.paused()) &&
-        this.mode === "lobby"
-      )
-        this.startStopped("variant");
-    }, LATE_START_MS);
-  }
-
   // the mode is back: the host's page, opened again, began a game
   onStart(e: any) {
     if (this.stopped) {
@@ -669,13 +660,9 @@ export class ModePitch extends ServedPitch {
     return super.onStart(e);
   }
 
-  // (fill starts every game, the next one too; START one of lanes)
-  startAgain() {}
-  rollTeamNames() {}
   publishOpen() {}
   mountFinding(): any {}
-  async loadOwned() {}
-  catchUpScene() {}
+  async loadRecord() {}
   lookForReplay(): any {}
   takesTogo() {
     return false;
@@ -692,13 +679,17 @@ export class ModePitch extends ServedPitch {
 
   // ---------- playing ----------
 
-  // A turn is its player's alone and waits for them: to the seats' rules, which would give
-  // an absent player's turn to somebody here, both players are always here.
+  // A turn waits for its player while nobody else on their side is here: to the seats'
+  // rules, which would give it to the host, that side's players are all here. A teammate who
+  // is here takes the turn of one who is not, as in Kubb.
   ctx() {
     const ctx = super.ctx();
     if (ctx !== this.ctxSeen) {
       this.ctxSeen = ctx;
-      const players = sidesIn(ctx.players).flatMap((s) => ctx.players[s] ?? []);
+      const players = sidesIn(ctx.players)
+        .map((s) => ctx.players[s] ?? [])
+        .filter((side) => !side.some((p: any) => ctx.connected.includes(p.id)))
+        .flat();
       this.ctxHere = ctx.connected;
       ctx.connected = [
         ...new Set([...ctx.connected, ...players.map((p) => p.id)]),
@@ -787,6 +778,7 @@ export class ModePitch extends ServedPitch {
     const ctx = this.ctx();
     const actor = shownActor(need, ctx);
     if (!actor || actor === this.you || this.ctxHere.includes(actor)) return "";
+    if (actor.startsWith("cpu")) return ""; // a bot is never away
     return this.longDue()
       ? T.longLine(this.nameOf(actor))
       : T.away(this.nameOf(actor));
@@ -972,12 +964,6 @@ export class ModePitch extends ServedPitch {
         [T.end, giveUp, "quiet"],
       ],
     };
-  }
-
-  // Somebody resigned: the next game is theirs to start, never begun by itself.
-  endTogo() {
-    this.begunFor = this.local.n;
-    return super.endTogo();
   }
 
   onNeed(need: Record<string, any>) {

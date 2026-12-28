@@ -450,7 +450,7 @@ test(
         "[data-test=emote-" + place + '][data-emote="' + id + '"]',
         { timeout: 4000 },
       );
-    let code = host.code;
+    const { code } = host;
     for (const [current, next] of [
       ["power", "speed"],
       ["speed", "baseball"],
@@ -497,38 +497,36 @@ test(
           /^(Larch|Grove) left the race$/,
         );
       }
-      if (next === "speed") {
-        // Force the watcher to arrive first. The server refuses it until
-        // a player joins. Hold the two navigations until the retry card.
-        const waiting = watch.page.locator("[data-test=others-coming]");
-        for (const { page } of [host, guest])
-          await page.route(
-            "**/p/*",
-            async (route) => {
-              await waiting.waitFor();
-              await route.continue();
-            },
-            { times: 1 },
-          );
-      }
       const moved = await peers[end.findIndex((x) => x.isHost)].send("move", {
         variant: next,
       });
-      assert.notEqual(moved.code, code);
-      code = moved.code;
+      assert.equal(moved.code, code, "the group stays on its pitch");
     }
-    const lobby = await state((all) =>
+    // Kubb's own end card has the same way on
+    const kubb = await state((all) =>
       all.every(
-        (x) => x.mode === "lobby" && x.code === code && x.variant === "kubb",
+        (x) =>
+          x.mode === "match" &&
+          x.code === code &&
+          x.variant === "kubb" &&
+          x.kind === "togo",
       ),
     );
     assert.deepEqual(
-      lobby.map((x) => x.observing),
+      kubb.map((x) => x.observing),
       [false, false, true],
     );
-    const last = await peers[lobby.findIndex((x) => x.isHost)].send("move", {
+    await host.send("throw");
+    await guest.send("throw", { miss: true });
+    const thrower = await state((all) =>
+      all.some((x) => x.kind === "throw" && x.mayAct),
+    );
+    await peers[thrower.findIndex((x) => x.mayAct)].send("resign");
+    const over = await state((all) => all.every((x) => x.kind === "over"));
+    const last = await peers[over.findIndex((x) => x.isHost)].send("move", {
       variant: "power",
     });
+    assert.equal(last.code, code);
     await state((all) =>
       all.every(
         (x) =>

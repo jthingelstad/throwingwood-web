@@ -21,6 +21,7 @@ import {
   lagSays,
   lastInning,
   ordinal,
+  saidOf,
   status,
 } from "../../src/modes/baseball/words.ts";
 import { SCENES, takesScene } from "../../src/render/scenes.ts";
@@ -54,6 +55,32 @@ function lookAt({ x, y, h, tx, ty, f }) {
     cy: 120,
   };
 }
+
+test("on a side of several the line names the batter, and a sentence says whose side", () => {
+  const view = {
+    phase: "play",
+    half: "top",
+    away: "A",
+    inning: 3,
+    innings: 6,
+    strikes: 0,
+    line: { A: { R: 0 }, B: { R: 0 } },
+  };
+  const need = { kind: "throw", side: "A", setup: { kind: "throw" } };
+  const ctx = {
+    side: (X) => ({
+      name: X === "A" ? "Us" : "Them",
+      said: X === "A" ? "Your side" : "The other side",
+    }),
+  };
+  const said = saidOf(ctx);
+  assert.equal(status(view, need, said, "Ada"), "Top 3rd · Ada at bat");
+  assert.equal(
+    status(view, { kind: "raise", side: "B" }, said, "Ada"),
+    "Top 3rd · The other side raises",
+  );
+  assert.equal(saidOf({ side: () => ({ name: "Bo" }) })("B"), "Bo");
+});
 
 test("the ballpark is no scene of Kubb's", () => {
   assert.equal(makeBallpark().id, "ballpark");
@@ -306,6 +333,22 @@ test("the final says who won and how", () => {
     "Home led after the top of the 6th, so the bottom was not needed.",
   );
   assert.equal(end("Walk-off").line, "A walk-off in the bottom of the 6th.");
+  // given up: by the only player of a side, and by one of several for all of it
+  const gaveUp = (named) => {
+    const s = step("Final");
+    const view = { ...s.view, how: "resigned", inning: 1 };
+    return finish(
+      { ...s.need, winner: "B" },
+      { ...view, events: [] },
+      named,
+      "A",
+    );
+  };
+  assert.equal(gaveUp(name).line, "You resigned in the 1st.");
+  assert.equal(
+    gaveUp((X) => (X === "A" ? "Your side" : "Ada")).line,
+    "Your side resigned in the 1st.",
+  );
   assert.equal(end("Final, throw-off").title, "Computer wins the throw-off");
   assert.match(end("Final, throw-off").line, /level on kings.*round 2/);
   // tied on runs, the most kings wins

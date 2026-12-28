@@ -5,7 +5,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { chromium } from "playwright";
-import { serve, VIEWPORTS, signedOutAsk } from "./browser.mjs";
+import { makePitch, play, serve, VIEWPORTS, signedOutAsk } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
 
 let available = false;
@@ -97,6 +97,7 @@ browserTest(
     t.after(() => b.ctx.close());
     const q = `variant=power&nohowto=1&social=accounts&pitchserver=${encodeURIComponent(local.url)}`;
     await a.page.goto(site.base + `/p/?make=1&${q}`);
+    await makePitch(a.page);
     const code = await (
       await a.page.waitForFunction(
         () => window.__kubb?.pitch?.record?.code,
@@ -108,6 +109,7 @@ browserTest(
     await b.page.goto(link);
     // a browser nobody has thrown in asks first, by the profile's name
     await b.page.click("[data-test=welcome-join]", { timeout: 30000 });
+    await play(a.page);
     for (const { page } of [a, b]) await ready(page);
     // whose turn it is, and whether that is the first player's
     const { turn, first } = await a.page.evaluate(() => {

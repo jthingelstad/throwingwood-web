@@ -74,45 +74,39 @@ test("pitchRecord: a 404 is no record, even CloudFront's HTML; other failures th
   await assert.rejects(() => down.pitchRecord(CODE), { code: "unavailable" });
 });
 
-test("pitchBody: a Quick Pitch is its name and scene; a lasting one its mode, point and PIN", () => {
+test("pitchBody: any mode is played on it; what it plays first, its PIN and its place", () => {
   assert.deepEqual(
-    pitchBody({
-      quick: true,
-      name: "N",
-      scene: "night",
-      mode: "open",
-      pin: "1234",
-      point: { lat: 1, lon: 2 },
-    }),
-    { name: "N", scene: "night", quick: true },
-  );
-  assert.deepEqual(
-    pitchBody({ quick: false, name: "N", scene: "day", mode: "invite" }),
-    { name: "N", scene: "day", mode: "invite" },
+    pitchBody({ name: "N", mode: "invite", played: { scene: "night" } }),
+    { any: true, name: "N", mode: "invite", scene: "night" },
   );
   assert.deepEqual(
     pitchBody({
-      quick: false,
-      name: "N",
-      scene: "day",
+      name: null,
       mode: "open",
       pin: "0420",
       point: { lat: 1, lon: 2 },
+      played: { variant: "speed", game: "many" },
     }),
-    { name: "N", scene: "day", mode: "open", pin: "0420" },
+    {
+      any: true,
+      name: null,
+      mode: "open",
+      pin: "0420",
+      variant: "speed",
+      game: "many",
+    },
     "a point only when nearby",
   );
   assert.deepEqual(
     pitchBody({
-      quick: false,
       name: "N",
-      scene: "day",
       mode: "nearby",
       point: { lat: 44.98, lon: -93.27, accuracy: 30 },
+      played: {},
     }),
     {
+      any: true,
       name: "N",
-      scene: "day",
       mode: "nearby",
       point: { lat: 44.98, lon: -93.27 },
     },

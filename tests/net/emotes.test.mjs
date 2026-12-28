@@ -614,7 +614,7 @@ test("a new account on the pitch gets its own emotes, never the last one's", asy
       ),
     cardKeep: { renew: async () => null, get: () => null },
     setCardName() {},
-    loadOwned() {},
+    loadRecord() {},
   });
   notePreview({ preview: true });
   const first = p.loadEmoteMine();

@@ -148,11 +148,9 @@ export const SCENE_TEXT = wordTable({
   cancel: "CANCEL",
   done: "DONE",
   changeScene: (name: string) => sentence`Change the scene, ${name}`,
-  // the owner changes a pitch's scene (3.0, server 32): its card and its lobby
+  // the host changes the scene of what is played, in the lobby
   changed: (name: string) =>
     sentence`The scene is now ${name}. The next game uses it.`,
-  changeFailed: "Couldn't change the scene. Try again.",
-  changeNotOwner: "Only the player who made this pitch can change its scene.",
 });
 
 export function sceneTiles({

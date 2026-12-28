@@ -38,6 +38,8 @@ import {
   matchOptions,
   startMatch,
   backToLobby,
+  setGame,
+  gameIn,
   seriesOf,
   cleanOptions,
   setSides,
@@ -71,7 +73,7 @@ import {
   playingSide,
 } from "./seats.ts";
 import { Lobby, SEAT_SAYS, LEVEL_WORD, LOBBY_TEXT } from "../ui/lobby.ts";
-import { isScreen, shuffled } from "../ui/lobby-words.ts";
+import { isScreen, shuffled, TEAM_MAX } from "../ui/lobby-words.ts";
 import { firstVisit, openJoinCode } from "../ui/welcome.ts";
 import { pinInHash } from "../ui/share-pitch.ts";
 import { SCENE_TEXT, openScenePicker } from "../ui/scene-tiles.ts";
@@ -253,13 +255,17 @@ export class Pitch {
   declare cards: any;
   declare others: any;
   declare movingOn: boolean;
+  declare variant: string | null;
+  declare gameId: string | null;
   declare menu: any;
   declare ui: any;
   declare togoOff: any;
   declare makeOff: any;
-  declare ownedAsk: any;
-  declare owned: any;
-  declare askedRecord: boolean;
+  declare recordAsk: number;
+  // the page is to have the pitch play what it is (pickOnComing)
+  declare wants: boolean;
+  declare sat?: boolean; // a mode's page has had its place (src/modes/pitch.ts fill)
+  declare inviting: boolean; // PLAY A FRIEND: the link to send goes up on arriving
   declare record: any;
   declare playerSheet: any;
   declare pitchGames: any;
@@ -420,6 +426,10 @@ export class Pitch {
     this.control = null;
     this.watchNoteUntil = 0;
     this.observe = !!env.observe;
+    // what this page plays: a game mode and which of its games (src/modes/pitch.ts), or
+    // null for Kubb and for a mode's first
+    this.variant = null;
+    this.gameId = null;
     this.welcomes = true; // a device that has never played is shown the welcome
     this.aimOut = new AimSender();
     this.aimIn = new AimBuffer();
@@ -452,6 +462,8 @@ export class Pitch {
     // 3.0, the pitch record: START A PITCH (/p/?make=1) asks the making card's choices
     // first, the api makes the pitch and its code, and this page joins that code
     // (docs/MULTIPLAYER.md "Making a pitch")
+    this.wants = new URLSearchParams(location.search).get("pick") === "1";
+    this.inviting = this.wants; // (Home's PLAY A FRIEND, once it knows the Backyard's code)
     if (this.recordMaking()) {
       if (!(await this.makeRecord())) return;
     }
@@ -719,8 +731,85 @@ export class Pitch {
   async mayOpen() {
     return true;
   }
-  joinWith() {
-    return {};
+  joinWith(): Record<string, any> {
+    return this.anyMode
+      ? { variant: "any", renew: () => this.cardKeep?.renew(), lanes: true }
+      : {};
+  }
+  // Whether this page goes wherever the pitch does: it carries the game modes too, so its
+  // join says that it plays any of them (PROTOCOL.md section 4f).
+  get anyMode() {
+    return !!(this.pitches && this.others?.any?.());
+  }
+
+  // What is played here is the lobby document's to say, and the host changes it between
+  // matches. A page plays one mode, or Kubb, so when the document names another this page
+  // opens again as that one: the same pitch, the same player, the same seat. True when it
+  // is on its way there.
+  followGame(doc = this.room?.doc) {
+    if (this.mode === "gone") return true;
+    if (!doc || !this.anyMode || this.wants) return false;
+    const next = gameIn(doc);
+    if (next.variant === this.variant && this.sameGame(next.game)) return false;
+    const { variant, game } = next;
+    // with no seat once a game has been played here, or after giving one up, they sit this
+    // one out too; somebody who has only just come takes a place in it (src/modes/pitch.ts)
+    const chose = this.sat || (doc.n ?? 0) > 0;
+    const out =
+      chose && !this.observe && !this.welcoming && !sideOf(doc, this.you);
+    this.movingOn = true;
+    this.shut();
+    sayOver(this.ui, {
+      title: OTHER_WORDS.changing,
+      actions: [[phrase("HOME"), this.home]],
+      test: "game-changing",
+    });
+    this.others.go(this.code, variant, { game, moved: !this.welcoming, out });
+    return true;
+  }
+  // Whether `game` (null: the mode's first) is this page's own.
+  sameGame(_game: string | null) {
+    return true;
+  }
+
+  // This page came to play what it is (`pick=1`, and PLAY A FRIEND): its player's Backyard
+  // is played as this mode, whatever was played there last, when they are its host and
+  // nobody is in a match. Otherwise the page follows the pitch, as any other does.
+  async pickOnComing({ picks = true } = {}) {
+    if (!this.wants) return;
+    const doc = this.room?.doc;
+    if (picks && this.picksGame() && !doc?.started && !this.room.match) {
+      // (the first write of a new pitch's document is no pick)
+      if (!doc) await this.write((d: any) => lobbyOf(d));
+      await this.playNext({
+        variant: this.variant ?? "kubb",
+        ...(this.variant ? { game: this.gameId } : this.playsFirst()),
+      });
+    }
+    this.wants = false;
+    this.takeCode(this.code); // a reload follows the pitch
+  }
+
+  // The host's pick of what is played here next, between matches: everyone keeps their
+  // seat, and each page follows (followGame). A match that just ended is left for the lobby
+  // in the same write. Resolves true once the pitch has it.
+  async playNext(pick: Record<string, any>) {
+    const win = this.game?.need?.kind === "over" ? this.winSide() : null;
+    const wrote = await this.write((d: any) => {
+      if (!this.room.isHost()) return undefined;
+      const lobby = d?.started ? backToLobby(d, d.n, win, false) : d;
+      return lobby ? setGame(lobby, pick) : undefined;
+    });
+    return !!wrote;
+  }
+  // The names of those here whose app does not play every mode: they are taken off when
+  // the mode or the game changes.
+  leftBehind() {
+    return (this.room?.members ?? [])
+      .filter(
+        (m: Record<string, any>) => m.connected && !m.any && m.id !== this.you,
+      )
+      .map((m: Record<string, any>) => this.nameOf(m.id));
   }
   matchSetup(_opts?: any): any {}
   // A race's lanes, to ask that it is played in each lane's own order, and the pitch's
@@ -733,10 +822,7 @@ export class Pitch {
   // PLAY SOMETHING ELSE: the host's, on a page with game modes
   // (`env.others`, src/main.ts), between matches; null when there is nothing to offer.
   playOther() {
-    const { others, room } = this;
-    if (!others?.on() || this.observe || !room?.isHost() || room.doc?.house)
-      return null;
-    return () => others.open(this);
+    return this.picksGame() ? () => this.others.open(this) : null;
   }
   // Whether "Play something else" brought this page here (src/modes/pitch.ts pitchHref).
   broughtHere() {
@@ -748,7 +834,7 @@ export class Pitch {
   async movedHere() {
     const { finding } = this;
     if (!finding) return;
-    const rec = await finding.pitchRecord(this.code).catch(() => null);
+    const rec = await finding.pitchRecord(this.code, "any").catch(() => null);
     if (!rec?.backyard && !this.broughtHere()) return;
     if (rec?.scene && rec.faded == null)
       this.madeWith = {
@@ -873,7 +959,7 @@ export class Pitch {
               this.moveSeat(id, side, index, how),
             removeSeat: (id: any) => this.removeSeat(id),
             option: (k: string, v: any) => this.setOption(k, v),
-            // the owner changes the pitch's scene (3.0, server 32)
+            // the host changes the scene of what is played here
             scene: (choices: any, value: any) => this.pickScene(choices, value),
             start: () => this.start(),
             kick: (id: any) => this.askKick(id),
@@ -908,7 +994,9 @@ export class Pitch {
       if (this.observe && players.length === 0) return this.nothingToWatch();
     }
     if (room.v === 0 && !this.madeWith) await this.movedHere();
-    if (this.mode === "gone") return;
+    // a document of its own is written below for a new pitch
+    await this.pickOnComing({ picks: room.v !== 0 });
+    if (this.mode === "gone" || this.followGame()) return;
     this.ready = true;
     // a pitch this page made through the api (makeRecord) is new here whatever the
     // pitch server wrote into its lobby first
@@ -1001,83 +1089,55 @@ export class Pitch {
     this.renderLobby();
     this.lookForReplay();
     this.mountFinding();
+    this.inviteFriend();
   }
 
-  // ---------- the owner's scene (3.0, server 32) ----------
+  // ---------- the pitch's record, and the scene ----------
 
-  // Whether this account made the pitch (the record's `mine`): its owner may change
-  // the scene, in the lobby between games (Jamie, 2026-12-11: "the owner of a pitch
-  // should be able to change its scene."). Asked on arriving (the record also gives the
-  // lobby's head its mode and Quick Pitch), and again whenever the account changes (profileChanged); only the newest answer counts.
-  async loadOwned() {
+  // The record as this account reads it (`mine`, its PIN, who can find it), for the
+  // lobby's head. Asked on arriving, and again whenever the account changes
+  // (profileChanged); only the newest answer counts.
+  async loadRecord() {
     if (!this.finding || this.observe) return;
-    const ask = (this.ownedAsk = (this.ownedAsk ?? 0) + 1);
-    this.owned = null;
-    this.askedRecord = false;
+    const ask = (this.recordAsk = (this.recordAsk ?? 0) + 1);
     this.renderLobby();
     let rec: any = null;
     try {
-      rec = await this.finding.pitchRecord(this.code);
+      rec = await this.finding.pitchRecord(this.code, "any");
     } catch {
       rec = null;
     }
-    if (ask !== this.ownedAsk) return;
+    if (ask !== this.recordAsk) return;
     this.record = rec && typeof rec === "object" ? rec : null;
     await this.loadFollowing();
-    if (ask !== this.ownedAsk) return;
-    this.owned =
-      rec?.mine === true &&
-      !rec.quick &&
-      rec.faded == null &&
-      Number.isSafeInteger(rec.made) &&
-      rec.scene
-        ? { scene: rec.scene }
-        : null;
-    this.catchUpScene();
-    this.renderLobby();
+    if (ask === this.recordAsk) this.renderLobby();
   }
 
-  // The record's scene is not the lobby's yet (the pitch read its record before the
-  // owner changed it, as a pitch reads it at most once in 30 s): ask it to read again,
-  // once a visit, never while a match is played.
-  catchUpScene() {
-    const doc = this.room?.doc;
-    if (!this.owned || this.askedRecord || this.mode !== "lobby") return;
-    if (!doc || doc.started || doc.settings?.scene === this.owned.scene) return;
-    this.askedRecord = true;
-    this.room.askRecord?.();
+  // Whether this player picks what is played here, the scene with it.
+  picksGame() {
+    const { room } = this;
+    return !!(
+      this.anyMode &&
+      !this.observe &&
+      room?.isHost() &&
+      !room.doc?.house
+    );
   }
 
-  // CHANGE on the lobby's scene: the picker, then PUT pitch/<code>/scene, then the
-  // pitch is asked to read its record again; the new scene comes as the pitch's `doc`.
+  // CHANGE on the lobby's scene: the host's picker, then the lobby's own document
+  // (playNext).
   pickScene(choices: any, value: any) {
-    if (!this.owned || this.mode !== "lobby" || this.room?.doc?.started) return;
+    if (!this.picksGame() || this.mode !== "lobby" || this.room.doc?.started)
+      return;
     // the Pickers board's Change scene: a tap picks (the pitch behind shows it), DONE
     // keeps it, the scrim or Escape puts it back
     const pick = async (v: any) => {
-      if (v == null) {
-        this.lobby?.showScene?.();
-        return;
-      }
       if (v === value) return;
+      if (v == null || !(await this.playNext({ scene: v })))
+        return this.lobby?.showScene?.();
+      prefs.set("pitchOptions", { ...prefs.get("pitchOptions", {}), scene: v });
       const name = choices.find(([c]: any[]) => c === v)?.[1] ?? v;
-      try {
-        const rec = await this.finding.setScene(this.code, v);
-        this.owned = { scene: rec?.scene ?? v };
-        this.room?.askRecord?.();
-        this.lobby?.say(SCENE_TEXT.changed(name));
-      } catch (err) {
-        this.lobby?.showScene?.();
-        this.lobby?.say(
-          err?.code === "not-owner"
-            ? SCENE_TEXT.changeNotOwner
-            : SCENE_TEXT.changeFailed,
-        );
-        if (err?.code === "not-owner" || err?.code === "faded") {
-          this.owned = null;
-          this.renderLobby();
-        }
-      }
+      this.lobby?.say(SCENE_TEXT.changed(name));
     };
     const sheet = openScenePicker(this.ui, {
       choices,
@@ -1126,6 +1186,14 @@ export class Pitch {
     if (!!on === now) return;
     this.room.setMe({ ready: on ? true : null });
     this.renderLobby();
+  }
+
+  // The most players a side takes, and what the lobby says of a game mode (ModePitch).
+  get seatsMost() {
+    return TEAM_MAX;
+  }
+  playFacts(): any {
+    return null;
   }
 
   // The host's Sides (the LOptions board): how many seats each side shows, 1, 2, 3 or
@@ -1203,7 +1271,7 @@ export class Pitch {
   async moveMember(id: string, side: string) {
     if (!this.room?.isHost() || this.mode !== "lobby" || id === this.you)
       return;
-    const full = lobbyOf(this.room.doc).teams[side]?.length >= 6;
+    const full = lobbyOf(this.room.doc).teams[side]?.length >= this.seatsMost;
     const r = await this.write((d) => joinTeam(d, id, side));
     if (!r && full) this.lobby.say(sentence`Team ${side} is full.`);
     this.renderLobby();
@@ -2290,6 +2358,7 @@ export class Pitch {
   // a resume only with the header, its missed actions following as `acts`.
   onState({ doc, match }: { doc?: any; match?: any }) {
     if (this.mode === "gone" || this.mode === "sealed") return;
+    if (this.followGame(doc)) return;
     if (this.mode === "replay" || this.engineWait) {
       this.stale = true; // looked at again when the replay ends or the engine is in
       return;
@@ -2386,13 +2455,13 @@ export class Pitch {
   // new match comes as its own `start`.
   onDoc({ doc }: { doc?: any }) {
     if (this.mode === "gone" || this.mode === "sealed") return;
+    if (this.followGame(doc)) return;
     if (this.mode === "replay" || this.engineWait) {
       this.stale = true;
       return;
     }
     if (!doc?.started && this.mode === "match") this.toLobby();
     this.renderLobby();
-    this.catchUpScene();
   }
 
   // The host started a match.
@@ -2419,6 +2488,7 @@ export class Pitch {
     served?: boolean;
   }) {
     if (this.mode === "gone" || this.mode === "sealed") return;
+    if (this.followGame(doc)) return;
     if (this.mode === "replay" || this.engineWait) {
       this.stale = true;
       return;
@@ -2940,7 +3010,8 @@ export class Pitch {
             : phrase("PLACE YOUR KUBB"),
         mine,
       };
-    const many = ctx.players[need.side!]?.length > 1;
+    // (a team's kubbs are the team's; its answer is one player's)
+    const many = !choice && ctx.players[need.side!]?.length > 1;
     return { text: `${many ? team : up(this.nameOf(actor))} ${verb}`, mine };
   }
 

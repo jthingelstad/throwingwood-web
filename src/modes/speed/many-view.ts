@@ -17,6 +17,10 @@ export const RIVALS = [
   "#e64f9c",
   "#8a5a3c",
   "#64748b",
+  "#7dd3fc",
+  "#d8b4fe",
+  "#fda4af",
+  "#1e3a8a",
 ];
 export const MINE = "#ffd23f";
 
@@ -48,7 +52,7 @@ export function colourOf(
   const i = lanesIn(view)
     .filter((X) => X !== me)
     .indexOf(L);
-  // (for a watcher, who has no lane, the eighth is the gold one)
+  // (for a watcher, who has no lane, the twelfth is the gold one)
   return RIVALS[Math.max(0, i)] ?? MINE;
 }
 
@@ -56,7 +60,8 @@ export function colourOf(
 // order of their lanes: "Lucky Larch" and "Lucky Larch II". The engine's view, with the names
 // as they are shown; done twice it changes nothing.
 export function tellApart(view: Record<string, any>) {
-  if (!view?.many) return view;
+  // (King Race between two says You and the other one)
+  if (!view?.many && lanesIn(view).length < 3) return view;
   const people = lanesIn(view).filter(
     (L) => !view.lanes[L].cpu && view.lanes[L].name,
   );

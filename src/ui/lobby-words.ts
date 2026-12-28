@@ -36,6 +36,8 @@ export const LOBBY_TEXT = wordTable({
     sentence`${side}: ${botName} plays`,
   starts: (host: string) => sentence`${host} starts the game`,
   hostStarts: "The host starts the game",
+  // a game with a lane for each player
+  fills: "Bots take the empty places.",
   readyCount: (n: number) =>
     n === 1 ? phrase("1 friend ready") : sentence`${n} friends ready`,
   quick: "Quick Pitch",
@@ -318,11 +320,14 @@ export function gameLine(
 // "me") is on the pitch as a member, and nobody who watches.
 export const isScreen = (m: Record<string, any>) => m?.me?.screen === true;
 
-// The people on a pitch who watch: every member with no seat in `teams`, but a display.
+// The people on a pitch who watch: every member here with no seat in `teams`, but a display.
 export const watchersOf = (members: Member[], { A, B }: Record<string, any>) =>
   members.filter(
     (m: Record<string, any>) =>
-      !A.includes(m.id) && !B.includes(m.id) && !isScreen(m),
+      m.connected !== false &&
+      !A.includes(m.id) &&
+      !B.includes(m.id) &&
+      !isScreen(m),
   );
 
 // "Lea Moss, Tom Reyes and 4 more"
@@ -357,25 +362,33 @@ export function sidesOf(doc: Doc) {
 export function seatPlan(
   ids: any,
   sides: number,
-  { unseated = false }: { unseated?: boolean } = {},
+  {
+    unseated = false,
+    most = TEAM_MAX,
+  }: { unseated?: boolean; most?: number } = {},
 ) {
   const plan: Record<string, any> = { A: [], B: [], open: 0, empty: [] };
   for (const side of ["A", "B"]) {
     const list = ids[side] ?? [];
     for (const id of list) plan[side].push({ id });
-    let free = Math.max(0, Math.min(TEAM_MAX, sides) - list.length);
+    let free = Math.max(0, Math.min(most, sides) - list.length);
     if (list.length && free) plan.open += free;
     if (!list.length) plan.empty.push(side);
-    if (unseated && !free && list.length < TEAM_MAX) free = 1;
+    if (unseated && !free && list.length < most) free = 1;
     for (let i = 0; i < free; i++) plan[side].push({ open: true });
   }
   return plan;
 }
 
 // Sides the host may pick: none smaller than a side already is.
-export function sidesChoices(ids: Record<string, any>) {
+// `seats`: the most a side takes in the game being played.
+export function sidesChoices(ids: Record<string, any>, seats = TEAM_MAX) {
   const most = Math.max(ids.A?.length ?? 0, ids.B?.length ?? 0);
-  return SIDES.map((n) => [n, L.sidesChoice(n), n < most]);
+  return SIDES.filter((n) => n <= seats).map((n) => [
+    n,
+    L.sidesChoice(n),
+    n < most,
+  ]);
 }
 
 // Shuffle teams (the LMenu board): the same people and bots, each side keeping its

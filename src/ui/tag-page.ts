@@ -32,7 +32,7 @@ import {
   kingLine,
   pitchRow,
   profileTop,
-  sceneWord,
+  playedWord,
   sectionHead,
 } from "./you.ts";
 import { botName, shownSide } from "./bot-words.ts";
@@ -390,7 +390,7 @@ export async function bootTagPage(
               pitches.map((x: Record<string, any>) =>
                 pitchRow(x, {
                   line: [
-                    sceneWord(x.scene),
+                    playedWord(x),
                     x.made ? YOU_TEXT.madeIt : null,
                     Number.isSafeInteger(x.games)
                       ? YOU_TEXT.games(x.games)

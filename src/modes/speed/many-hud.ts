@@ -519,6 +519,7 @@ export function makeManyHud(ctx: ModeContext, race: Record<string, any>) {
       !mine.out
     )
       navigator.vibrate?.([60, 40, 60]);
+    tiles.dataset.crowd = all > 8 ? "1" : "";
     const last = lastHit(view, me);
     for (const L of Object.keys(view.lanes ?? {})) {
       if (L === own) continue;

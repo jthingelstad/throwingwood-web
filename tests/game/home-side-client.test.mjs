@@ -98,6 +98,46 @@ browserTest("the arrow keys change the game mode, as it says", async () => {
   }
 });
 
+browserTest(
+  "the Backyard on Pitches plays the mode picked on PLAY, as its row says",
+  async () => {
+    const ctx = await site.browser.newContext(VIEWPORTS.desktop);
+    try {
+      await played(ctx);
+      const page = await ctx.newPage();
+      await page.goto(`${site.base}/play/?nohowto=1`);
+      await page.waitForSelector("[data-test=modes-next]");
+      const play = page.locator("[data-test=pick-backyard-play]");
+      const kubb = await play.getAttribute("href");
+      assert.doesNotMatch(kubb, /variant/);
+      await page.click("[data-test=modes-next]");
+      await page.waitForFunction(() =>
+        /variant=baseball/.test(
+          document.querySelector("[data-test=pick-backyard-play]").href,
+        ),
+      );
+      assert.match(
+        await page.textContent("[data-backyard-line]"),
+        /^Ballpark · you vs Beginner Bot$/,
+      );
+      // pressed, not only read: the page points the link again as it is
+      await page.click("[data-test=tab-pitches]");
+      await play.click();
+      await page.waitForURL(/solo=1&variant=baseball&play=1/);
+      await page.goto(`${site.base}/play/?nohowto=1`);
+      await page.click("[data-test=modes-prev]");
+      await page.waitForFunction(
+        () =>
+          !/variant/.test(
+            document.querySelector("[data-test=pick-backyard-play]").href,
+          ),
+      );
+    } finally {
+      await ctx.close();
+    }
+  },
+);
+
 browserTest("a guest's GAMES opens the mode's list of games", async () => {
   const ctx = await site.browser.newContext(VIEWPORTS.portrait);
   try {
@@ -105,7 +145,7 @@ browserTest("a guest's GAMES opens the mode's list of games", async () => {
     const page = await ctx.newPage();
     await page.goto(`${site.base}/play/`);
     await page.click("[data-test=modes-next]");
-    await page.waitForSelector("[data-test=tab-games]");
+    await page.waitForSelector("[data-test=tab-pitches]");
     // as the end card's GAMES comes to it: a page of its own
     // (nothing kept of which modes there are, and the answer is slow)
     await page.evaluate(() => localStorage.removeItem("kubb:publicModes"));

@@ -27,6 +27,7 @@ import { localeFor, phrase, sentence, wordTable } from "../game/translate.ts";
 import { keyNamed } from "../game/inputs.ts";
 import { slide } from "./push.ts";
 import { h, button, clear } from "./dom.ts";
+import { hasMode, playedName, playedPicture } from "../modes/index.ts";
 import { scenePicture } from "./scene-picture.ts";
 import { avatarImg, avatarName, faceImg } from "./art.ts";
 import { tagLine } from "./tag-line.ts";
@@ -160,13 +161,17 @@ export function kingLine(
     .join(" · ");
 }
 
-// A pitch's picture: its scene's, as the Pick a pitch list shows it
+// A pitch's picture: of what is played there, as the Pick a pitch list shows it
 // (src/ui/scene-picture.ts)
-export function scenePic(scene: string) {
-  return scenePicture(Object.hasOwn(SCENE_INFO, scene ?? "") ? scene : "day", {
+export function pitchPic(p: Record<string, any> | null) {
+  const id = playedPicture(p);
+  return scenePicture(hasMode(id) || sceneWord(id) ? id : "day", {
     cls: "pick-pic you-pic",
   });
 }
+// What is played there, for its line: the mode's game, or Kubb's scene
+export const playedWord = (p: Record<string, any>) =>
+  playedName(p) ?? sceneWord(p?.scene);
 
 const chevron = () => h("span.you-chevron", { "aria-hidden": "true" }, "›");
 
@@ -197,7 +202,7 @@ export function pitchRow(
   }: { line?: any; note?: any; open?: any; test?: string },
 ) {
   const inner = [
-    scenePic(p?.scene),
+    pitchPic(p),
     h(
       "span.you-row-words",
       note
@@ -870,7 +875,7 @@ export function openPlayer(
               pitches.map((x: Record<string, any>) =>
                 pitchRow(x, {
                   line: [
-                    sceneWord(x.scene),
+                    playedWord(x),
                     x.made ? T.madeIt : null,
                     Number.isSafeInteger(x.games) ? T.games(x.games) : null,
                     codes?.has?.(x.code) ? T.youPlayHere : null,
@@ -944,7 +949,7 @@ export function yourLine(
   group: string,
   now = Date.now(),
 ) {
-  const scene = sceneWord(p.scene);
+  const scene = playedWord(p);
   const last = p.last ? agoWords(p.last, now) : null;
   if (group === "made") {
     const days = Number.isFinite(p.fadesAt)
@@ -1006,7 +1011,7 @@ export function profileLine(p: Record<string, any>, now = Date.now()) {
     : !(p.plays > 0) && p.followed
       ? T.following
       : null;
-  return [sceneWord(p.scene), role, last].filter(Boolean).join(" · ");
+  return [playedWord(p), role, last].filter(Boolean).join(" · ");
 }
 
 // A line that says a made pitch fades soon: "Fades in 9 days" in ink

@@ -120,8 +120,11 @@ export class ModeHost {
       view: () => host.view,
       need: () => game.need,
       // whether this device acts now, the side it plays ("A", "B", or null watching) and
-      // a side's { name, face } as the score strip has them
+      // a side's { name, face, said? } as the score strip has them
       mayAct: () => game.mayAct() && !host.holding,
+      // whether what is asked now is this player's, a moment playing or not: on a team it
+      // is one player's
+      myTurn: () => game.mayAct(),
       // the hand is up: the next press is POWER's or RELEASE's
       swinging: () => !!game.timedSwing,
       mySide: () => game.mySide(),

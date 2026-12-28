@@ -90,6 +90,10 @@ test("a side of several on a shared pitch is Us or Them, its team name while wat
   assert.deepEqual(at("A").sideLook("B"), {
     face: { bot: "pro" },
     name: "Them",
+    said: "The other side",
   });
+  // in a sentence
+  assert.equal(at("A").sideLook("A").said, "Your side");
   assert.equal(at(null).sideLook("B").name, "Salty Teakkubbs");
+  assert.equal(at(null).sideLook("B").said, "Salty Teakkubbs");
 });

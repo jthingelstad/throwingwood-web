@@ -161,6 +161,13 @@
   grid-template-columns: 1fr;
   gap: 10px;
 }
+/* a game with a lane for each player: one list across the box, no sides */
+.lb-all {
+  grid-column: 1 / -1;
+}
+.lb-all .lb-seats {
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+}
 /* the GSeat part: 116 px tall, open dashed, taken white */
 .lb-seat {
   position: relative;
@@ -473,7 +480,7 @@ button.lb-row {
     align-self: center;
     width: 760px;
   }
-  .lb-seats {
+  .lb-side:not(.lb-all) .lb-seats {
     grid-template-columns: 1fr 1fr;
   }
   .lb-foot {

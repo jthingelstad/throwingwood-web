@@ -112,8 +112,7 @@
   },
   "src/net/pitch-cards.ts": {
     "typescript(no-floating-promises)": {
-      "this.loadEmoteMine();": 1,
-      "this.loadOwned();": 2
+      "this.loadEmoteMine();": 1
     }
   },
   "src/net/pitch-checked.ts": {
@@ -153,7 +152,6 @@
   },
   "src/net/pitch-making.ts": {
     "typescript(no-floating-promises)": {
-      "this.loadOwned();": 1,
       "this.lookForReplay();": 1
     }
   },
@@ -228,16 +226,13 @@
   "src/ui/lobby.tsx": {
     "react(jsx-key)": {
       "{(v.newerRows ?? []).map((r: any) => (": 1,
-      "{BOT_LEVELS.map(([lv, word]) => (": 1,
       "{choices.map(([x, w]: any[]) => (": 1,
-      "{v.optRows.map((r: any) =>": 2,
       "{v.watchers.map((w: any) => (": 1
     },
     "react-hooks(exhaustive-deps)": {
       "const el = root.current;": 1,
       "if (!who) return null;": 1,
       "return !!act.names?.valid(\"team\", name)?.ok;": 1,
-      "text: name,": 1,
       "useEffect(() => act.close(), []);": 1,
       "}, [key, px]);": 1
     }

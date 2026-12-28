@@ -13,6 +13,8 @@ import {
   SERVES,
 } from "../../tools/pitch-games.mjs";
 import { step } from "../../backend/pitch-server/core.ts";
+import { verifyMatch } from "../../backend/reels/verify.ts";
+import { bundleLua, servedEngine } from "../../tools/lua-bundle.mjs";
 
 const START = { year: 2026, month: 12, day: 27, hour: 12, min: 0 };
 const RECORD = {
@@ -643,6 +645,64 @@ test("Kubb 99: a player gone too long is out, and the race goes on", () => {
   assert.ok(h.now - g.at >= h.state.opts.limits.laneAwayMs);
   assert.equal(h.state.match.over, false);
   assert.deepEqual(failures(h), []);
+});
+
+test("Kubb 99: only bots left, their rest is played at once and still checks", async () => {
+  const people = ["anna", "bert"];
+  const g = begin({ variant: "speed", game: "many", people, lanes: 5 });
+  const { h, at, snap } = g;
+  const phones = people.map((n) => new Phone(h, n));
+  const m = () => h.state.match;
+  let gone = null;
+  let most = 0;
+  let had = 0;
+  let slept = false;
+  play({
+    ...g,
+    phones,
+    ms: 50,
+    stop: (t) => {
+      const lately = m().acts.length - had;
+      had = m().acts.length;
+      if (gone !== null) most = Math.max(most, lately);
+      if (gone === null && t > 20_000) {
+        gone = h.now;
+        for (const p of phones) p.make(h.now, { type: "resign", side: p.side });
+      }
+      // (a pitch that sleeps meanwhile goes on with it)
+      if (!slept && gone !== null && h.now > gone + 3500) {
+        slept = true;
+        h.wake();
+      }
+      return false;
+    },
+  });
+  ends(h, phones);
+  const left = m().acts.findLastIndex((r) => !r.srv);
+  const rest = m().acts.slice(left + 1);
+  assert.ok(rest.length > 40, `${rest.length} of the bots' own`);
+  // seconds, not the minutes the race still had
+  const took = h.now - gone;
+  assert.ok(took > 3000 && took < 30_000, `${took} ms`);
+  assert.ok(rest.at(-1).a.t > took + 60_000, `${rest.at(-1).a.t} ms of race`);
+  assert.ok(most <= 17, `${most} actions at once`);
+  const keep = h.pushes.find((x) => x.topic === "keep").body;
+  const out = await verifyMatch({
+    replay: {
+      engine: SERVES,
+      start: snap,
+      h0: keep.h0,
+      log: keep.log,
+      snap: m().snap,
+    },
+    started: at,
+    carried: () => ({
+      engine: SERVES,
+      sources: bundleLua(servedEngine().dir),
+    }),
+  });
+  assert.equal(out.ok, true, JSON.stringify(out));
+  assert.equal(out.mode.seats.A.ownClock, undefined);
 });
 
 test("Kubb 99: a kubb due as the last person leaves lands first, and one replay is kept", () => {

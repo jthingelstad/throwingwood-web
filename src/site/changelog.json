@@ -1,6 +1,18 @@
 [
   {
     "part": "web",
+    "version": "4.0.30",
+    "date": "2026-12-27",
+    "engine": "4.3.3",
+    "notes": [
+      "A pitch now plays every kind of kubb. The host picks the next game, and everyone there moves to it together.",
+      "Baseball Kubb and Power Kubb take teams of up to six a side, and King Race and Kubb 99 take up to twelve players.",
+      "Play a friend opens your own Backyard, with a link to send. The Pitches tab is there in every mode.",
+      "When only bots are left in a game of Kubb 99, the standings come right away."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.29",
     "date": "2026-12-27",
     "engine": "4.3.3",

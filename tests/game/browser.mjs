@@ -766,6 +766,52 @@ export async function sit(page, side, { autoStart = false } = {}) {
   );
 }
 
+// The host's PLAY, once `n` people have a place: every mode's lobby.
+export async function play(page, n = 2) {
+  await page.waitForFunction(
+    (n) => {
+      const { room } = window.__kubb?.pitch ?? {};
+      const seats = Object.values(room?.doc?.teams ?? {}).flat();
+      return (
+        room?.members?.filter((m) => m.connected && seats.includes(m.id))
+          .length >= n
+      );
+    },
+    n,
+    { timeout: 30000 },
+  );
+  await page.click("[data-test=lobby-start]:not([disabled])");
+}
+
+// An account of the local stand-in's (tools/pitch-dev.mjs), with a profile, signed in on
+// this page's context: who makes a pitch has one.
+export async function signIn(page, env, local, name) {
+  const send = async (method, path, data) => {
+    const r = await page.request[method](`${env.base}/api/account/${path}`, {
+      data,
+    });
+    if (!r.ok()) throw new Error(`${path} ${r.status()}`);
+  };
+  const email = `${name.toLowerCase().replace(/[^a-z0-9]/g, "-")}@example.test`;
+  await send("post", "start", { email, turnstile: "good" });
+  const code = /code: (\d{3} \d{3})/
+    .exec(local.mails.at(-1).text)[1]
+    .replace(" ", "");
+  await send("post", "verify", { email, code });
+  await send("put", "card", { name, king: "snow", city: null });
+}
+
+// The card a new pitch is made with (`make=1`), as it stands: its maker is signed in.
+export async function makePitch(page) {
+  await page.click("[data-test=make-pitch-go]", { timeout: 30000 });
+}
+
+// A mode's own games, from Home: the Pitches tab, then Your games.
+export async function modeGames(page) {
+  await page.click("[data-tab=pitches]", { timeout: 60000 });
+  await page.click("[data-test=home-games]");
+}
+
 // Your own card (the LGuest board's you): your seat, or, with no seat, your row
 // under Watching.
 export async function youCard(page) {

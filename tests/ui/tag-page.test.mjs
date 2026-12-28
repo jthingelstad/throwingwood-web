@@ -153,7 +153,7 @@ test("tag page: an Open pitch: its card, its regulars, JOIN to its link", async 
     }),
   );
   assert.equal(text(byTest(root, "tag-page-name")), "Quiet Fjord");
-  assert.equal(text(byTest(root, "tag-page-line")), "Beach · Open");
+  assert.equal(text(byTest(root, "tag-page-line")), "Open");
   assert.equal(text(byTest(root, "tag-page-games")), "3 games");
   assert.equal(
     text(byTest(root, "tag-page-tag").querySelector(".tag-text")),
@@ -175,7 +175,7 @@ test("tag page: an Invite pitch shows its name and Invite, never a code", async 
       pitch: card({ mode: "invite", join: false, players: [] }),
     }),
   );
-  assert.equal(text(byTest(root, "tag-page-line")), "Beach · Invite");
+  assert.equal(text(byTest(root, "tag-page-line")), "Invite");
   assert.equal(byTest(root, "tag-page-join"), null);
   assert.equal(
     text(byTest(root, "tag-page-regulars")).includes(T.regularsNone),

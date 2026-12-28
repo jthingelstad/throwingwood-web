@@ -185,12 +185,11 @@ test("the host's page ends a resigned match whose throw to go cannot be", async 
   guest.p.watchTogo();
   await soon();
   assert.deepEqual(guest.did, []);
-  // a mode's lobby does not begin the next game by itself
+  // the same in a mode
   const mode = stuckPage(ModePitch);
   mode.p.watchTogo();
   await soon();
   assert.equal(mode.did[0].started, false);
-  assert.equal(mode.p.begunFor, 3);
 });
 
 test("only the owner of a lost committed seal gets the 4.1 no-result option", () => {

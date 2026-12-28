@@ -15,6 +15,8 @@ import {
   VIEWPORTS,
   homeAnswer,
   modesAnswer,
+  makePitch,
+  play,
   played,
   sit,
   state,
@@ -602,6 +604,11 @@ browserTest(
     );
     await assert.rejects(watch("throw"), /No player seat/);
     await host("throw");
+    // (it leaves the page a moment after the release)
+    const held = () =>
+      (local.pitch(code).match.togo?.held ?? []).map((x) => x.a.side);
+    for (let i = 0; i < 100 && !held().length; i++) await delay(20);
+    assert.deepEqual(held(), ["A"]);
     // Reload with the baton in and the other side's still to come. The pitch has it, and
     // the guest, who lets the swing go by, misses.
     await host("reconnect");
@@ -888,6 +895,7 @@ browserTest(
     const a = await player(t, VIEWPORTS.portrait);
     await signIn(a, "Seatmaker");
     await a.goto(site.base + `/p/?make=1&${q}`);
+    await makePitch(a);
     const code = await (
       await a.waitForFunction(() => {
         const p = window.__kubb?.pitch;
@@ -920,6 +928,7 @@ browserTest(
     });
     await signIn(b, "Seatfriend");
     await b.goto(site.base + `/p/${code}?${q}`);
+    await play(b, 1);
     await b.waitForFunction(() => {
       const k = window.__kubb;
       return k?.pitch?.mode === "match" && k.game.need?.kind === "togo";

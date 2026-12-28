@@ -49,6 +49,7 @@ import {
   sideWords,
   sidesChoices,
   seatSpoken,
+  TEAM_MAX,
 } from "./lobby-words.ts";
 
 export {
@@ -119,6 +120,8 @@ export class Lobby {
   declare mySide: string | null;
   declare isHost: boolean;
   declare open: boolean;
+  declare play: any;
+  declare shutText: string;
 
   // hooks: { name(text), team(side|null), option(key, v), start(), share(), home(),
   //   teamName(side, t), addComputer(side, level), seatLevel(id, level),
@@ -143,6 +146,8 @@ export class Lobby {
     this.noteText = "";
     this.engineText = "";
     this.saidText = "";
+    this.shutText = "";
+    this.play = null;
     this.replayOn = false;
     this.gamesOn = false;
     this.lastText = "";
@@ -278,7 +283,8 @@ export class Lobby {
   // The pitch behind the lobby shows the room's scene while the lobby is up (a pitch
   // whose next match cannot take one: the day); a match then draws its own view's.
   showScene() {
-    if (this.closeFn) this.game?.showScene?.(this.scene ?? "day");
+    // (a mode's place is its own, and is there already)
+    if (this.closeFn && !this.play) this.game?.showScene?.(this.scene ?? "day");
   }
 
   hide() {
@@ -364,6 +370,13 @@ export class Lobby {
     this.draw();
   }
 
+  // No game starts here now (its mode is paused): `text` stands for all the lobby says
+  // over PLAY, or null once one may again.
+  shut(text: string | null) {
+    this.shutText = text || "";
+    this.draw();
+  }
+
   // the signed-in player's card name (Pitch.setCardName), or null for a guest
   setProfile(p: string | null) {
     this.profile = typeof p === "string" && p !== "" ? p : null;
@@ -397,9 +410,15 @@ export class Lobby {
   // st: { you, host, members, doc, status, nameOf(id), teamName(side), seatName(id),
   //   seatIsBot(id), bots, cardOf(id), cardLine(card), faceOf(id), engine, ownScene, pitchName,
   //   pitchTag, pitchRecord }, engine the major.minor the next match runs
-  //   on (null when none is carried by all: then the newest's options are shown)
+  //   on (null when none is carried by all: then the newest's options are shown).
+  //   play: a game mode's own (ModePitch.playFacts), null for Kubb: { name, place, seats,
+  //   line, rows, values, beta, hall, people, fill }: `hall` a game with a lane for each player,
+  //   one list and no sides, with `people` in the order they take their lanes and `fill`
+  //   the computers in the rest
   update(st: Record<string, any>) {
     this.st = st;
+    const play = (this.play = st.play ?? null);
+    const most = play?.seats ?? TEAM_MAX;
     const l = lobbyOf(st.doc);
     const byId = new Map<any, any>(
       st.members.map((m: Record<string, any>) => [m.id, m]),
@@ -439,7 +458,7 @@ export class Lobby {
       shown[s].some((id: string | null) => isSeat(id)),
     );
     const sides = sidesOf(st.doc);
-    const plan = seatPlan(shown, sides, { unseated: !mySide });
+    const plan = seatPlan(shown, sides, { unseated: !mySide, most });
     // (the engine's own "Team A", which a side with no name has, in the player's language)
     const teamName = (s: string) => {
       const name = st.teamName?.(s);
@@ -518,6 +537,27 @@ export class Lobby {
           : seatOf(s.id, side, i, ids.length),
       );
     }
+    // a game with a lane each: one list, the people as they take their lanes, a place for
+    // whoever has none yet, then the computers that race in the rest
+    let list: any = null;
+    if (play?.hall) {
+      const seated = play.people.map((id: string, i: number) =>
+        seatOf(id, shown.A.includes(id) ? "A" : "B", i, play.people.length),
+      );
+      const side = shown.B.length < shown.A.length ? "B" : "A";
+      const room = shown[side].length < most;
+      list = [
+        ...seated,
+        ...(room ? [{ kind: "open", side, key: "open-hall" }] : []),
+        ...play.fill.map((p: Record<string, any>) => ({
+          kind: "fill",
+          key: p.id,
+          name: seatLabel(p.name) ?? botName(p.level),
+          face: st.faceOf ? { bot: p.level } : null,
+          line: L.bot,
+        })),
+      ];
+    }
     // Watching: everyone on the pitch with no seat (you first, when you have none)
     const watchers = watchersOf(st.members, shown)
       .sort((a, b) => (a.id === st.you ? -1 : b.id === st.you ? 1 : 0))
@@ -535,40 +575,48 @@ export class Lobby {
     // match's engine's, the values the room's. The Computer row's form: the empty
     // side's level, the Kid match switch (only to turn off one a document already
     // holds: docs/MULTIPLAYER.md "Kid matches"), or none.
-    const computerRow = emptySide
-      ? "empty"
-      : anySeat && options.computer === "kid"
-        ? "kid"
-        : null;
-    const scened = loaded && takesScene(engineConstants(mm));
+    const computerRow = play
+      ? null
+      : emptySide
+        ? "empty"
+        : anySeat && options.computer === "kid"
+          ? "kid"
+          : null;
+    const scened = !play && loaded && takesScene(engineConstants(mm));
     this.scene = scened ? sceneId(options.scene) : "day";
     let rows, unavailable;
     let newer: any[] = [];
-    try {
-      const card = optionRows(this.scene, mm);
-      rows = card.rows;
-      unavailable = card.unavailable;
-      newer = newerRows(st.doc, this.scene, mm, rows);
-    } catch {
-      rows = mm
-        ? engineConstants(mm).MATCH_OPTIONS
-        : loaded
-          ? MATCH_OPTIONS
-          : MATCH_OPTIONS.filter(([k]) => k in l.options);
-    }
+    if (play) rows = [];
+    else
+      try {
+        const card = optionRows(this.scene, mm);
+        rows = card.rows;
+        unavailable = card.unavailable;
+        newer = newerRows(st.doc, this.scene, mm, rows);
+      } catch {
+        rows = mm
+          ? engineConstants(mm).MATCH_OPTIONS
+          : loaded
+            ? MATCH_OPTIONS
+            : MATCH_OPTIONS.filter(([k]) => k in l.options);
+      }
     rows = withoutKid(rows.filter(([k]: any[]) => !HIDDEN_ROWS.has(k)));
     this.sceneChoices = rows!.find(([k]) => k === "scene")?.[2] ?? null;
-    const optRows = rows!
-      .filter(([k]) => k !== "scene")
-      .filter(([k]) => k !== "computer" || computerRow)
-      // no Throw for first row in a Kid match, where the engine skips it (togoUsed)
-      .filter(([k]) => k !== "togo" || togoUsed(options, computerRow != null))
-      .sort(
-        (a, b) =>
-          (LOBBY_ORDER.indexOf(a[0]) + 1 || 99) -
-          (LOBBY_ORDER.indexOf(b[0]) + 1 || 99),
-      )
-      .map(([k, label, choices]) => ({ k, label, choices }));
+    const optRows = play
+      ? play.rows
+      : rows!
+          .filter(([k]) => k !== "scene")
+          .filter(([k]) => k !== "computer" || computerRow)
+          // no Throw for first row in a Kid match, where the engine skips it (togoUsed)
+          .filter(
+            ([k]) => k !== "togo" || togoUsed(options, computerRow != null),
+          )
+          .sort(
+            (a, b) =>
+              (LOBBY_ORDER.indexOf(a[0]) + 1 || 99) -
+              (LOBBY_ORDER.indexOf(b[0]) + 1 || 99),
+          )
+          .map(([k, label, choices]) => ({ k, label, choices }));
     this.ownScene = !!st.ownScene && !l.started;
     // the pitch's name, else its tag; a Quick Pitch by its own words
     const pn = st.pitchName ?? null;
@@ -590,17 +638,20 @@ export class Lobby {
       teamNames: { A: teamName("A"), B: teamName("B") },
       seats,
       counts: { A: shown.A.length, B: shown.B.length },
-      openSeats: plan.open,
-      emptySides: plan.empty,
+      openSeats: list ? 0 : plan.open,
+      emptySides: list ? [] : plan.empty,
       sides,
-      sidesChoices: sidesChoices(shown),
+      sidesChoices: sidesChoices(shown, most),
+      seatMax: most,
+      list,
+      play: play && { name: play.name, beta: !!play.beta },
       watchers,
       watchingLine:
         watchers.length && watchers.every((w) => w.you)
           ? L.watchYou
           : watchingLine(watchers.filter((w) => !w.you).map((w) => w.name)),
       players,
-      options,
+      options: play ? play.values : options,
       optRows,
       unavailable: unavailable ?? null,
       // the newest engine's settings the next game's engine lacks (newerRows)
@@ -618,20 +669,28 @@ export class Lobby {
       throws,
       cardsOn,
       bots: !!st.bots,
-      emptyBot: botLevelName(options.computer),
-      gameLine: gameLine(options, {
-        sides,
-        seated: (mySide === "B" ? ["B", "A"] : ["A", "B"]).map(
-          (s) => shown[s].length,
-        ),
-      }),
+      emptyBot: play ? bot("Computer") : botLevelName(options.computer),
+      gameLine: [
+        play?.name,
+        list
+          ? null
+          : gameLine(play ? ({} as any) : options, {
+              sides,
+              seated: (mySide === "B" ? ["B", "A"] : ["A", "B"]).map(
+                (s) => shown[s].length,
+              ),
+            }),
+        play?.line,
+      ]
+        .filter(Boolean)
+        .join(" · "),
       hasProfile: !!st.cardOf,
     };
     // the pitch's games: their head's name and scene
     this.games.setPitch({
       record: st.pitchRecord,
       name: pn ?? st.pitchTag ?? null,
-      scene: sceneName(this.scene ?? "day"),
+      scene: play?.place ?? sceneName(this.scene ?? "day"),
     });
     this.draw();
     this.showScene();
@@ -649,8 +708,9 @@ export class Lobby {
     const quick = !!hd.quick;
     const title = quick ? L.quick : (b?.pitchName ?? b?.pitchTag ?? null);
     const scene = this.scene ?? "day";
+    const place = this.play?.place ?? sceneName(scene);
     const facts = headFacts({
-      scene: sceneName(scene),
+      scene: place,
       mode: hd.mode ?? null,
       pin: hd.pin,
       quick,
@@ -681,10 +741,10 @@ export class Lobby {
       followBusy: !!hd.followBusy,
       followSaid: hd.followSaid ?? "",
       ownScene: !!this.ownScene && !!this.sceneChoices,
-      sceneName: sceneName(scene),
+      sceneName: place,
       statusText: status,
-      note: this.noteText,
-      engineNote: this.engineText,
+      note: this.shutText ? "" : this.noteText,
+      engineNote: this.shutText || this.engineText,
       said: this.saidText,
       replayOn: this.replayOn,
       gamesOn: this.gamesOn,

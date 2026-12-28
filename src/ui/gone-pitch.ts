@@ -14,8 +14,15 @@
 //   -> { el, setRows(rows) }
 import { wordTable } from "../game/translate.ts";
 import { h, button, clear } from "./dom.ts";
+import { playedPicture } from "../modes/index.ts";
 import { scenePicture } from "./scene-picture.ts";
-import { rowTitle, rowLine, rowAction, PICK_WORDS } from "../net/pitch-list.ts";
+import {
+  pitchPath,
+  rowTitle,
+  rowLine,
+  rowAction,
+  PICK_WORDS,
+} from "../net/pitch-list.ts";
 
 export const GONE_TEXT = wordTable({
   back: "BACK",
@@ -49,7 +56,7 @@ export function goneCard({
   const row = (r: Record<string, any>) => {
     const t = rowTitle(r, house);
     const act = rowAction(r);
-    const href = act === "watch" ? `/p/${r.code}?observe=1` : `/p/${r.code}`;
+    const href = pitchPath(r, { observe: act === "watch" });
     const line = rowLine(r, { sceneName })
       .map((p) => (p?.pin ? PICK_WORDS.pin : p))
       .filter(Boolean)
@@ -60,7 +67,7 @@ export function goneCard({
       h(
         "a.pick-row-main",
         { href },
-        pic(r.scene),
+        pic(playedPicture(r)),
         h(
           "span.pick-row-text",
           h("b.pick-row-name", t.tag ? h("span.tag", t.text) : t.text),

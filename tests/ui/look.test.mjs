@@ -263,7 +263,10 @@ test("PLAY: hello, the Backyard to play or change, today's chips, three more way
     byTest(el, "look-chipline").textContent,
     "2 more chip games today",
   );
-  assert.equal(byTest(el, "look-friend").getAttribute("href"), "/p/abc?make=1");
+  assert.equal(
+    byTest(el, "look-friend").getAttribute("href"),
+    "/p/abc?make=1&friend=1",
+  );
   assert.equal(byTest(el, "look-practice").getAttribute("href"), "/practice/");
   assert.equal(byTest(el, "look-watch").getAttribute("href"), "/p/abc?watch=1");
   // a fresh pitch as it is pressed

@@ -79,12 +79,16 @@ export const LANES = [-2, -1, 0, 1, 2];
 const laneColour = (n: number) =>
   PAINT.lanes[n === 0 ? 0 : n === 1 ? 1 : n === -1 ? 2 : n === 2 ? 3 : 4];
 
-// The second game: the rival on the pitch beside yours, its lane's letter (n: -1 to your
-// left, 1 to your right), or null: nobody's pitch, or another game.
+// The rival on the pitch `n` from yours, its lane's letter (n: -1 to your left, 1 to your
+// right), or null: nobody's pitch, or a King Race of two, whose hall has its own colours.
 const rivalAt = (race: Record<string, any>, n: number) =>
-  race?.view?.many && Math.abs(n) === 1
-    ? (race.beside()[n === 1 ? 1 : 0] ?? null)
-    : null;
+  race?.view?.many
+    ? Math.abs(n) === 1
+      ? (race.beside()[n === 1 ? 1 : 0] ?? null)
+      : null
+    : race?.crowd
+      ? race.neighbour(n)
+      : null;
 
 // A pitch's colour: its rival's own where one plays on it, else the place's.
 function pitchColour(race: Record<string, any>, n: number) {
@@ -339,7 +343,8 @@ function drawHall(
       const L = n === 0 && race?.watch ? race.side : rivalAt(race, n);
       if (b.h * kx > 5 && L) {
         const them = race.view.lanes[L];
-        const inn = isIn(them);
+        // (a King Race's own finish is no way out: its board keeps the name)
+        const inn = isIn(them) || !them.out;
         ctx.fillStyle = inn ? "#ffffff" : PAINT.bulb.red;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -468,11 +473,8 @@ export function makeSpeedway({
       for (const n of LANES) {
         if (n === 0) continue;
         // the second game's two rivals beside yours; King Race's one, to your right
-        const L = many
-          ? rivalAt(race, n)
-          : n === 1 && race?.view
-            ? race.other
-            : null;
+        // (of more than two, whoever stands there)
+        const L = many ? rivalAt(race, n) : (race?.neighbour?.(n) ?? null);
         const beside = Math.abs(n) === 1;
         // (a pitch nobody plays on has none in the second game)
         let pieces = L

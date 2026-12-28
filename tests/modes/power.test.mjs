@@ -475,6 +475,32 @@ test("the end says how the king fell, as Kubb's end card does", () => {
   );
 });
 
+test("sides of several end in words for a side, not the engine's team names", () => {
+  const teams = { A: "Team A", B: "Team B" };
+  const names = { A: "Your side", B: "The other side" };
+  const end = (how, line) =>
+    endWords(
+      {
+        how,
+        teams,
+        winner: { winner: "A", turns: 3 },
+        lines: [
+          ...(line ? [line] : []),
+          "Team A: 40 power, 0 moves",
+          "Team B: 0 power, 0 moves",
+        ],
+      },
+      names,
+      "A",
+    );
+  assert.equal(end("resigned", "Team B resigned"), "The other side resigned");
+  assert.equal(end("Team A toppled the king"), null);
+  assert.equal(
+    end("Team B hit the king too soon"),
+    "The other side hit the king too soon on turn 3.",
+  );
+});
+
 test("a move used up says for how long: Bonus Baton is back next turn, Heal is not", () => {
   const used = (id) => whyNot({ id, ok: false, cost: 60, why: "used" }, 150);
   assert.equal(used("bonus"), "Used up for this turn");

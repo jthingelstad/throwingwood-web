@@ -125,7 +125,8 @@ export function makeField(
     // The pieces as this game shows them: a sent kubb in its sender's colour, in the air
     // until it lands. (world.ts `pieces`; the small map's too.)
     pieces(items: Record<string, any>[]) {
-      if (!race?.view?.many) return items;
+      // (King Race has a lane to watch too, and nothing sent)
+      if (!race?.view?.many && !race?.watch) return items;
       see();
       const now = performance.now();
       if (race.watch) return watched(items, now);

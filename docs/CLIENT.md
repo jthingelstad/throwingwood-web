@@ -107,7 +107,7 @@ the first paint and the Backyard works before anything loads; `mountPickPitch`
 (`src/ui/pick-pitch.ts`, mounted by `bootHome` in `src/main.ts`) fills it. Top to foot:
 
 - **The head**: "Pitches" and NEW PITCH in the sky band (`/p/?make=1`:
-  signed in it makes a pitch, signed out a Quick Pitch), then the field. Your face,
+  signed in it makes a pitch, signed out it asks to sign in), then the field. Your face,
   Sign in and the gear are in the tabs' bars. Wide, the list is one paper panel and
   its rows three a row. No logo.
 - **Push navigation** (Jamie, 2026-12-11: "The ui naturally feels like you
@@ -1761,7 +1761,7 @@ with the one go button. The words are `YOU_TEXT` (`src/ui/you.ts`), `ACCOUNT_TEX
   (`--layer-page`, `--layer-sheet`, `--layer-confirm` in `src/styles/game/base.css`). From `GET pitch/<code>`
   (maker, you, on and players inside `pitch`) with `GET pitch/<code>/players?sort=games`
   and, signed in, `GET account/watch`. The head: the scene's picture (`src/ui/scene-picture.ts`), the name (else
-  the tag: a pitch known by its tag shows it once), "<Scene> · <Invite|Open|Nearby>" and
+  the tag: a pitch known by its tag shows it once), "<Invite|Open|Nearby>" and
   a lock before PIN when it has one, the tag with COPY under a name and SHARE (none for a
   Quick Pitch), then "<n> games · last one <day> · <n> on now" ("you played <n>" in the
   second place on a pitch you did not make; "nobody on now"). Made by (not your own): the
@@ -1774,9 +1774,7 @@ with the one go button. The words are `YOU_TEXT` (`src/ui/you.ts`), `ACCOUNT_TEX
   pitch" / "Find it under Following on Pick a pitch." with FOLLOW (PUT or DELETE
   `account/watch/<code>`; "You follow 50 pitches, the most there can be. Unfollow one
   first."). A guest sees neither and nothing in its place; your own pitch and a Quick
-  Pitch have none. The owner's band, in wood: "You made this pitch", "Scene: <Scene>",
-  "A new scene starts with the next game." with CHANGE SCENE (a pitch made with 3.0),
-  "PIN <digits>" "Only you see it.", "Who can find it and the PIN were set when you made
+  Pitch have none. The owner's band, in wood: "You made this pitch", "PIN <digits>" "Only you see it.", "Who can find it and the PIN were set when you made
   it. A pitch fades after 90 days without a game." and PULL UP STAKES, which asks first:
   "Pull up stakes at <name>?", "The pitch, its link and its tag stop working. Nobody can
   join or watch.", "The <n> games played here stay in each player's game log.", CANCEL
@@ -1784,14 +1782,12 @@ with the one go button. The words are `YOU_TEXT` (`src/ui/you.ts`), `ACCOUNT_TEX
   "Nobody played here for 90 days." and, for its maker, OPEN AGAIN (`POST
 pitch/<code>/open-again`).
 - **Make a pitch** (the MakePitch board): "NEW PITCH", "Make your pitch", "Who can find it
-  and the PIN are set for good. The scene can change later.", the nine scenes as one
-  grid of flat pictures with names, "<Scene> · <Group>. <words>" under it, Name (you can
-  skip it) ("Like Lakeside Lawn"; "Leave it empty and the pitch goes by its tag. We check
-  every name is kind."), Who can find it (Invite, Open, Nearby, one size each, one line
-  under the bar), the place for Nearby, PIN to get in (Off / On, then four boxes:
-  "Anyone new needs the link and the PIN to play or watch, like a lock on the gate."),
-  CANCEL and MAKE THE PITCH. A guest's card is the scene grid and START A QUICK PITCH,
-  with SIGN IN for a lasting one.
+  and the PIN are set for good. You pick the game when you are there.", Name (you can skip it)
+  ("Like Lakeside Lawn"; "Leave it empty and the pitch goes by its tag. We check every name is
+  kind."), Who can find it (Invite, Open, Nearby, one size each, one line under the bar), the place
+  for Nearby, PIN to get in (Off / On, then four boxes: "Anyone new needs the link and the PIN to
+  play or watch, like a lock on the gate."), CANCEL and MAKE THE PITCH. A guest's card asks them to
+  sign in: "Your friends can play on it without an account."
 
 ## Finding a game
 

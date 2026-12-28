@@ -253,7 +253,7 @@ browserTest(
     await page.route("**/art/emotes/catalog.json", (r) => r.abort());
     await signIn(page, "gift-later", "Late Taker");
     const heard = page.waitForResponse((r) =>
-      r.url().endsWith("/api/account/news"),
+      r.url().endsWith("/api/account/home"),
     );
     await page.goto(HOME());
     await ready(page);
@@ -264,10 +264,11 @@ browserTest(
         document.dispatchEvent(new Event("visibilitychange")),
       );
     gifts = [EMOTE_GIFT()];
-    await page.clock.fastForward("06:00");
+    // (the page looks by itself too, every five minutes: whichever comes first)
     const asked = page.waitForResponse((r) =>
-      r.url().endsWith("/api/account/news"),
+      r.url().endsWith("/api/account/home"),
     );
+    await page.clock.fastForward("06:00");
     await back();
     await asked;
     await page.waitForTimeout(700);

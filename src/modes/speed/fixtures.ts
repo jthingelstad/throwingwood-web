@@ -146,6 +146,46 @@ const theirs = {
   H: { place: 1, left: 1 },
 };
 
+// King Race with more than two in it: yours the first lane, one racer finished, one out,
+// everybody else on the way.
+const NAMES = [
+  "Ada Birch",
+  "Rob Maple",
+  "Quiet Birch",
+  "Snappy Sycamore",
+  "Giddy Juniper",
+  "Bartholomew Ravenscrofts",
+  "Mossy Oak",
+  "Tall Aspen",
+  "Swift Cedar",
+  "Old Pine",
+  "Merry Willow",
+];
+const crowd = (n: number, over = false) => {
+  const times = [4100, 9300, 13900, 21000, 27300, 31900];
+  const lanes = Object.fromEntries(
+    [..."ABCDEFGHIJKL"].slice(0, n).map((L, i) => {
+      if (!i) return [L, lane(2, [6200, 11800, 17400], { batons: 14 })];
+      const down = i === 2 ? 6 : [4, 0, 2, 3, 1][i % 5];
+      return [
+        L,
+        lane(
+          Math.max(0, 5 - down),
+          times.slice(0, down).map((t) => t + i * 130),
+          {
+            name: NAMES[i - 1],
+            batons: 9 + i,
+            items: items(Math.min(5, down), down > 5),
+            ...(down > 5 ? { time: times[5] + i * 130 } : {}),
+            ...(i === 3 ? { out: "early", outAt: 15200 } : {}),
+          },
+        ),
+      ];
+    }),
+  );
+  return { ...base, at: 33000, ...(over ? { phase: "over" } : {}), lanes };
+};
+
 export default {
   steps: [
     {
@@ -277,6 +317,28 @@ export default {
         },
         events: [{ kind: "finish", lane: "B", t: 31900 }, { kind: "final" }],
       },
+    },
+    { label: "Three racing", view: crowd(3) },
+    { label: "Twelve racing", view: crowd(12) },
+    {
+      label: "Twelve, the end",
+      need: { kind: "over", winner: "C", how: "king" },
+      view: { ...crowd(12, true), winner: "C", how: "king" },
+    },
+    {
+      label: "Second game: twelve",
+      view: ((v: any) => ({
+        ...v,
+        lanes: {
+          ...v.lanes,
+          ...Object.fromEntries(
+            [..."IJKL"].map((L, i) => [
+              L,
+              lane8(L, { cpu: false, name: NAMES[i], place: 9 + i }),
+            ]),
+          ),
+        },
+      }))(eight(31000, { left: 3, place: 2, field: sent("H") }, theirs)),
     },
     {
       label: "Second game: calm",

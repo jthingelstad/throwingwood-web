@@ -87,11 +87,15 @@ export function webCalls() {
 // (src/modes/, docs/MODES.md "The engine") is their own engine's to answer, never Kubb's:
 // with `modes`, for that engine, it is checked like any other.
 const MODES = "src/modes/";
-// Calls made only in a match the pitch server plays (docs/MULTIPLAYER.md), and the first
-// engine it plays: optional on one before it, which never gets there. The engine does not
-// name these among its features, so has() is no way to ask.
-const SERVED = new Set(["take"]);
-const SERVED_FROM = 4.2;
+// Calls made only from the engine that has them, by name and that engine: `take` in a match
+// the pitch server plays (docs/MULTIPLAYER.md), `pitch.setGame` on a page that plays every
+// mode, which only a build with the 4.3 engine is (docs/MODES.md). Optional on one before
+// it, which never gets there. The engine does not name these among its features, so has()
+// is no way to ask.
+const FROM = new Map([
+  ["take", 4.2],
+  ["pitch.setGame", 4.3],
+]);
 export function checkCalls(
   engineJson,
   web = webCalls(),
@@ -106,7 +110,7 @@ export function checkCalls(
     if (listed.has(name)) continue;
     if (!modes && files.every((f) => f.startsWith(MODES))) continue;
     const early =
-      SERVED.has(name) && !(parseFloat(engineJson.version) >= SERVED_FROM);
+      FROM.has(name) && !(parseFloat(engineJson.version) >= FROM.get(name));
     (early || web.asked.has(name) ? optional : missing).push({ name, files });
   }
   return { checked: true, version: engineJson.version, missing, optional };

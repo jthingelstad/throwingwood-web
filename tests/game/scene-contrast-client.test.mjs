@@ -7,7 +7,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { chromium } from "playwright";
-import { addBot, open, serve, sit } from "./browser.mjs";
+import { addBot, open, serve, signIn, sit } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
 import { makePitchCode } from "../../src/net/pitch-client.ts";
 
@@ -22,7 +22,7 @@ let env, rooms;
 before(async () => {
   if (!available) return;
   rooms = await startPitchServer();
-  env = await serve({ stage4: true });
+  env = await serve({ stage4: true, api: rooms.httpUrl });
 });
 after(async () => {
   await env?.close();
@@ -88,6 +88,9 @@ const faint = (page, sel) =>
     return [...new Set(out)];
   }, sel);
 
+const PITCH = () =>
+  `/p/${makePitchCode()}?nohowto=1&social=accounts&pitchserver=${encodeURIComponent(rooms.url)}`;
+
 for (const scene of ["day", "night", "neon", "bw"])
   browserTest(
     `the lobby and the Backyard can be read in ${scene}`,
@@ -103,13 +106,17 @@ for (const scene of ["day", "night", "neon", "bw"])
           });
       };
       const LOBBY = "[data-test=lobby]";
-      const page = await open(
-        env,
-        `/p/${makePitchCode()}?nohowto=1&pitchserver=${encodeURIComponent(rooms.url)}&api=${encodeURIComponent(rooms.apiUrl)}`,
-        "portrait",
-        { prefs: { throwsMade: 1, testMakePitch: "on" } },
-      );
-      await page.click(`[data-test=make-pitch-scene-${scene}]`);
+      const page = await open(env, PITCH(), "portrait", {
+        prefs: {
+          throwsMade: 1,
+          testMakePitch: "on",
+          pitchOptions: { scene },
+        },
+      });
+      await read(page, "make as a guest", "[data-test=make-pitch]");
+      await signIn(page, env, rooms, `Reader ${scene}`);
+      await page.goto(env.base + PITCH());
+      await page.waitForSelector("[data-test=make-pitch-go]");
       await read(page, "make", "[data-test=make-pitch]");
       await page.click("[data-test=make-pitch-go]");
       await page.waitForFunction(

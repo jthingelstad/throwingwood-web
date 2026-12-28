@@ -6,7 +6,15 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { chromium } from "playwright";
-import { modesAnswer, serve, VIEWPORTS, played, sit } from "./browser.mjs";
+import {
+  modesAnswer,
+  makePitch,
+  modeGames,
+  play,
+  serve,
+  VIEWPORTS,
+  played,
+} from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
 
 const available = fs.existsSync(chromium.executablePath());
@@ -67,6 +75,8 @@ for (const variant of ["baseball", "power"])
         await host.goto(
           `${site.base}/p/k7m2qx4pz9ab?variant=${variant}&make=1${more}`,
         );
+
+        await makePitch(host);
         await joined(host);
         const code = await host.evaluate(() => window.__kubb.pitch.code);
         await guest.goto(`${site.base}/p/${code}?variant=${variant}${more}`);
@@ -114,6 +124,8 @@ browserTest(
       await host.goto(
         `${site.base}/p/k7m2qx4pz9ab?variant=power&make=1${MORE()}`,
       );
+
+      await makePitch(host);
       await joined(host);
       const code = await host.evaluate(() => window.__kubb.pitch.code);
       const link = `${site.base}/p/${code}?variant=power${MORE()}`;
@@ -138,6 +150,7 @@ browserTest(
       );
       await watcher.click("[data-test=welcome-watch]");
       await guest.click("[data-test=welcome-join]");
+      await play(host);
       for (const page of [host, guest, watcher]) await inMatch(page);
       assert.deepEqual([await seat(guest), await seat(watcher)], [true, false]);
       assert.deepEqual(
@@ -153,12 +166,14 @@ browserTest(
 browserTest(
   "one person alone starts a shared Kubb 99 against seven computers, and a START refused says so",
   async () => {
-    const host = await guestPage();
+    const host = await player("Birchgrove", true);
     try {
       await host.goto(`${site.base}/p/?make=1&variant=speed${MORE()}`);
+      // (the pitch first, then which of Speed Kubb's games)
+      await makePitch(host);
       await host.click("[data-test=game-many]");
       await joined(host);
-      const go = host.locator("[data-test=mode-start]");
+      const go = host.locator("[data-test=lobby-start]");
       await go.waitFor({ timeout: 15000 });
       // refused with a code the page has no words for: never a START that does nothing
       await host.evaluate(() => {
@@ -188,45 +203,51 @@ browserTest(
 );
 
 browserTest(
-  "guests alone: Play a friend from Home, a King Race on a Quick Pitch, then everyone on to Baseball",
+  "Play a friend from Home: a King Race in the player's Backyard with a guest, then both on to Baseball there",
   async () => {
-    const [host, guest] = [await guestPage(), await guestPage()];
+    const host = await player("Backyarder", true);
+    const guest = await guestPage();
     try {
-      await host.goto(`${site.base}/p/?make=1&variant=speed${MORE()}`);
+      await host.goto(`${site.base}/p/?make=1&friend=1&variant=speed${MORE()}`);
       // (Speed Kubb has two games to play with a friend, and asks which)
       await host.click("[data-test=game-kingrace]");
       await joined(host);
       const code = await host.evaluate(() => window.__kubb.pitch.code);
       assert.equal(
-        await host.evaluate(() => window.__kubb.pitch.record.quick),
+        await host.evaluate(() => window.__kubb.pitch.record.backyard),
         true,
       );
-      assert.match(
-        await host.locator("[data-test=mode-lobby]").innerText(),
-        /ends a day after everyone leaves/,
-      );
+      // nobody is here yet, so the link to send is up; it is closed for good
+      const link = host.locator("[data-test=share-link]");
+      await link.waitFor();
+      assert.match(await link.textContent(), new RegExp(`/p/${code}`));
+      await host.click("[data-test=share-close]");
       await guest.goto(`${site.base}/p/${code}?variant=speed${MORE()}`);
+      await play(host);
+      assert.equal(await link.count(), 0);
       for (const page of [host, guest]) await inMatch(page);
       assert.deepEqual([await seat(host), await seat(guest)], [true, true]);
 
       // over by giving up; the end card offers to sign in, and needs nothing
       for (const part of ["menu", "menu-resign", "resign-yes"])
         await guest.click(`[data-test=${part}]`);
-      const end = host.locator("[data-test=speed-end]");
-      await end
+      await guest
+        .locator("[data-test=speed-end]")
         .getByText("Sign in and games like this earn badges.")
         .waitFor({ timeout: 30000 });
+      const end = host.locator("[data-test=speed-end]");
       await end.getByRole("button", { name: /something else/i }).click();
       await host.click("[data-test=other-baseball]");
-      for (const page of [host, guest]) {
+      for (const page of [host, guest])
         await page.waitForURL(/variant=baseball/, { timeout: 30000 });
+      await play(host);
+      for (const page of [host, guest]) {
         await inMatch(page);
         assert.equal(await page.locator("[data-test=welcome]").count(), 0);
         assert.equal(await seat(page), true);
       }
       const next = await host.evaluate(() => window.__kubb.pitch.record);
-      assert.notEqual(next.code, code);
-      assert.equal(next.quick, true);
+      assert.equal(next.code, code, "the same pitch");
       assert.deepEqual([...host.errors, ...guest.errors], []);
     } finally {
       for (const page of [host, guest]) await page.context().close();
@@ -238,19 +259,25 @@ browserTest(
   "Play something else keeps the players playing and the host the host, however fast the third one's page is",
   async () => {
     const [host, seated, third] = [
-      await guestPage(),
+      await player("Hazelmove", true),
       await guestPage(),
       await guestPage(),
     ];
     const all = [host, seated, third];
     try {
       await host.goto(`${site.base}/p/?make=1&variant=power${MORE()}`);
+
+      await makePitch(host);
       await joined(host);
-      let code = await host.evaluate(() => window.__kubb.pitch.code);
-      for (const page of [seated, third]) {
-        await page.goto(`${site.base}/p/${code}?variant=power${MORE()}`);
-        await inMatch(page);
-      }
+      const code = await host.evaluate(() => window.__kubb.pitch.code);
+      // (the third one only watches: there is a place for everybody)
+      for (const [page, only] of [
+        [seated, ""],
+        [third, "&observe=1"],
+      ])
+        await page.goto(`${site.base}/p/${code}?variant=power${only}${MORE()}`);
+      await play(host);
+      for (const page of all) await inMatch(page);
       // from here on the players' pages are the slow ones
       for (const page of [host, seated])
         await page.route("**/p/*", async (route) => {
@@ -266,27 +293,30 @@ browserTest(
       const moveTo = async (id) => {
         await host.evaluate(() => window.__kubb.pitch.playOther()());
         await host.click(`[data-test=other-${id}]`);
-        for (const page of [seated, third])
-          await page.waitForSelector("[data-test=others-going]");
+        // the same pitch, and every page follows it
         for (const page of all)
           await page.waitForFunction(
-            (was) =>
-              window.__kubb?.pitch?.room?.status === "open" &&
-              window.__kubb.pitch.code !== was,
-            code,
+            ([id, code]) => {
+              const p = window.__kubb?.pitch;
+              return (
+                p?.room?.status === "open" &&
+                p.code === code &&
+                (p.variant ?? "kubb") === id &&
+                p.room.doc?.teams?.A?.length === 1 &&
+                p.room.doc.teams.B.length === 1
+              );
+            },
+            [id, code],
             { timeout: 30000 },
-          );
-        code = await host.evaluate(() => window.__kubb.pitch.code);
-        for (const page of all)
-          assert.equal(
-            await page.evaluate(() => window.__kubb.pitch.code),
-            code,
           );
         assert.deepEqual(await isHost(), [true, false, false]);
       };
 
       // the side to throw gives up, so the match ends there and then
       const giveUp = async () => {
+        // (the menu offers RESIGN once the page has the game itself)
+        for (const page of [host, seated])
+          await page.waitForFunction(() => window.__kubb.game.need?.setup);
         for (const page of [host, seated])
           if (await page.evaluate(() => window.__kubb.pitch.state().mayAct)) {
             for (const part of ["menu", "menu-resign", "resign-yes"])
@@ -303,15 +333,15 @@ browserTest(
       // between modes
       await giveUp();
       await moveTo("speed");
+      await play(host);
       for (const page of all) await inMatch(page);
       assert.deepEqual(await seats(), [true, true, false]);
 
       // back to Kubb, and from its lobby into a mode again
       await giveUp();
       await moveTo("kubb");
-      await sit(host, "A");
-      await sit(seated, "B");
       await moveTo("baseball");
+      await play(host);
       for (const page of all) await inMatch(page);
       assert.deepEqual(await seats(), [true, true, false]);
       assert.deepEqual(
@@ -332,6 +362,8 @@ browserTest("a link that lost its mode still opens the game", async () => {
     await host.goto(
       `${site.base}/p/k7m2qx4pz9ab?variant=baseball&make=1${more}`,
     );
+
+    await makePitch(host);
     await joined(host);
     const code = await host.evaluate(() => window.__kubb.pitch.code);
     await guest.goto(`${site.base}/p/${code}?1${more}`);
@@ -354,6 +386,7 @@ for (const variant of ["baseball", "power", "speed"])
         await host.goto(
           `${site.base}/p/k7m2qx4pz9ab?variant=${variant}&make=1${more}`,
         );
+        await makePitch(host);
         if (variant === "speed") await host.click("[data-test=game-kingrace]");
         await joined(host);
         const code = await host.evaluate(() => window.__kubb.pitch.code);
@@ -361,6 +394,7 @@ for (const variant of ["baseball", "power", "speed"])
         // (a device that has never played is welcomed, signed in too, as to a Kubb pitch)
         await guest.click("[data-test=welcome-join]");
         await joined(guest);
+        await play(host);
         await guest.waitForFunction(
           () => window.__kubb.pitch.state().mode === "match",
           null,
@@ -369,7 +403,7 @@ for (const variant of ["baseball", "power", "speed"])
 
         // from Home to the game's row, and by it into the same match
         const wayBack = async (page) => {
-          // (a reload keeps the Games tab, with the modes behind it)
+          // (a reload keeps the games, with the modes behind them)
           await page.waitForSelector("[data-test=modes]", {
             state: "attached",
             timeout: 15000,
@@ -381,7 +415,7 @@ for (const variant of ["baseball", "power", "speed"])
             if (now === variant) break;
             await page.click("[data-test=modes-next]");
           }
-          await page.click("[data-test=tab-games]");
+          await modeGames(page);
           const row = page.locator(`[data-test=mode-game][href*="${code}"]`);
           await row.waitFor({ timeout: 15000 });
           return row;
@@ -428,10 +462,13 @@ browserTest(
       await host.goto(
         `${site.base}/p/k7m2qx4pz9ab?variant=power&make=1${more}`,
       );
+
+      await makePitch(host);
       await joined(host);
       const code = await host.evaluate(() => window.__kubb.pitch.code);
       await guest.goto(`${site.base}/p/${code}?variant=power${more}`);
       await joined(guest);
+      await play(host);
       await guest.waitForFunction(
         () => window.__kubb.pitch.state().mode === "match",
         null,
@@ -457,10 +494,10 @@ browserTest(
       );
       await guest.click("[data-test=modes-all] [data-mode=power]");
       assert.equal(await guest.locator("[data-test=mode-friend]").count(), 0);
-      const play = guest.locator("[data-test=mode-play]");
-      assert.match(await play.getAttribute("href"), new RegExp(`/p/${code}`));
+      const playIt = guest.locator("[data-test=mode-play]");
+      assert.match(await playIt.getAttribute("href"), new RegExp(`/p/${code}`));
       await guest.goto(
-        new URL(await play.getAttribute("href"), site.base).href +
+        new URL(await playIt.getAttribute("href"), site.base).href +
           more.replace("&social=accounts", ""),
       );
       await joined(guest);

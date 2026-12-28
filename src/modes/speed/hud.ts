@@ -6,12 +6,16 @@
 //     0.8 s ahead               who leads, in kubbs or, level on kubbs, in seconds
 //   You   ▮▮▮▯▯ ♛  12           your five and the king, your batons
 //   Rob   ▮▮▯▯▯ ♛  14           theirs, smaller
+//
+// With more than two (up to twelve): theirs is the rival in front, your place goes before the
+// gap ("2nd of 5 · 0.8 s behind"), and a tile each under the two says how far everybody is.
 import type { ModeContext } from "../types.ts";
 import { phrase, sentence } from "../../game/translate.ts";
 import { h } from "../../ui/dom.ts";
 import { batonGlyph, kingGlyph, kubbGlyph } from "./glyphs.ts";
-import { WORDS, clock, progressOf, standing } from "./words.ts";
+import { WORDS, clock, progressOf, raceOrder, standing } from "./words.ts";
 import { laneName } from "./race.ts";
+import { ordinal, tagOf } from "./many-view.ts";
 import { countdown } from "./countdown.ts";
 import { pausedCard } from "./paused.ts";
 
@@ -86,9 +90,15 @@ export function makeHud(ctx: ModeContext, race: Record<string, any>) {
   const me = laneRow("me");
   const them = laneRow("them");
   const lanes = h("div.sp-lanes", me.row, them.row);
-  const top = h("div.sp-top", time, gap, lanes);
+  // of more than two, everybody else: a tile each, in the order of their lanes
+  const tiles = h("ol.sp-tiles", { "data-test": "speed-others", hidden: true });
+  const tileOf = new Map<string, any>();
+  const board = h("div.sp-board", lanes, tiles);
+  const top = h("div.sp-top", time, gap, board);
   const lights = countdown(ctx);
   root.append(top, lights.el);
+  race.shared = !!ctx.shared?.();
+  race.away = (L: any) => ctx.away?.(L) === true;
   // a race against the computer held while the page was away (paused.ts)
   const pause = pausedCard(ctx, root);
   ctx.root.append(root);
@@ -105,7 +115,12 @@ export function makeHud(ctx: ModeContext, race: Record<string, any>) {
   addEventListener("resize", aroundMenu);
 
   let raf = 0;
-  let told: any = null; // their lane as it was last told (race.theirs)
+  let told = ""; // the rivals as they were last told (race.field)
+
+  const toldNow = () =>
+    Object.values(race.field())
+      .map((l: any) => `${l.batons}/${l.left}/${l.time}/${l.out}`)
+      .join();
 
   function frame() {
     raf = requestAnimationFrame(frame);
@@ -118,7 +133,7 @@ export function makeHud(ctx: ModeContext, race: Record<string, any>) {
     const v = race.view;
     if (!v) return;
     // their baton has landed: what it did is told now
-    if (race.theirs !== told) paint(v);
+    if (race.look() || toldNow() !== told) paint(v);
     const t = race.now();
     time.textContent = clock(Math.max(0, t));
     time.classList.toggle("sp-stopped", race.mine?.time != null);
@@ -128,9 +143,10 @@ export function makeHud(ctx: ModeContext, race: Record<string, any>) {
   function update(view: any) {
     race.take(
       view,
-      ctx.mySide() ?? "A",
+      ctx.mySide(),
       ctx.lanes?.() ?? null,
       ctx.lanesFrame?.(),
+      ctx.items?.(),
     );
     paint(view);
     aroundMenu();
@@ -139,28 +155,72 @@ export function makeHud(ctx: ModeContext, race: Record<string, any>) {
 
   function paint(view: Record<string, any>) {
     const mine = race.mine;
-    const theirs = (told = race.theirs);
-    // A spectator watches the first lane without owning it.
+    told = toldNow();
+    const crowd = race.crowd;
+    const field = race.field();
+    const order = crowd ? raceOrder(view, field) : [];
+    const other = race.other;
+    const theirs = field[other] ?? null;
+    // A spectator watches the first lane without owning it; of more than two, the lane where
+    // something happens, as does a player who is out (race.ts look).
     me.update(
       mine,
       ctx.mySide() === race.side
         ? phrase("You")
         : laneName(ctx, mine, race.side, sentence`Lane ${race.side}`),
     );
-    them.update(theirs, laneName(ctx, theirs, race.other, phrase("Them")));
+    them.update(theirs, laneName(ctx, theirs, other, phrase("Them")));
+    if (crowd) {
+      them.row.style.setProperty("--c", race.colour(other));
+      me.row.style.setProperty("--c", race.colour(race.side));
+    }
+    paintTiles(crowd ? field : {});
     const s = standing(mine, theirs);
     const racing = view.phase === "race" || view.phase === "photo";
     // finished, waiting for the other lane to show it was not sooner: the photo
     const photo = view.phase === "photo";
+    const by =
+      racing && s && progressOf(mine) + progressOf(theirs) > 0 ? s.words : "";
+    const place = order.indexOf(race.side) + 1;
+    const gone = crowd && racing && !!view.lanes?.[race.own]?.out;
     gap.textContent = photo
       ? WORDS.photo
-      : racing && s && progressOf(mine) + progressOf(theirs) > 0
-        ? s.words
-        : "";
-    gap.dataset.lead = photo ? "photo" : s ? String(s.lead) : "0";
+      : gone
+        ? phrase("You're out")
+        : by && crowd
+          ? `${ordinal(place)} ${sentence`of ${order.length}`} · ${by}`
+          : by;
+    gap.dataset.lead = photo ? "photo" : s && !gone ? String(s.lead) : "0";
     root.dataset.phase = view.phase;
     // the race's words for a screen reader: the clock is too fast to read out
     root.setAttribute("aria-label", sentence`Speed Kubb, ${WORDS.game}`);
+  }
+
+  function paintTiles(field: Record<string, any>) {
+    const all = Object.keys(field).sort();
+    tiles.hidden = !all.length;
+    for (const L of all) {
+      const lane = field[L];
+      let t = tileOf.get(L);
+      if (!t) {
+        const tag = h("b.many-t-tag", { "aria-hidden": "true" });
+        const n = h("span.sp-t-n", { "aria-hidden": "true" });
+        const said = h("span.sp-sr");
+        t = { n, said, li: h("li.many-t", { "data-lane": L }, said, tag, n) };
+        tag.textContent = tagOf(lane, L);
+        tileOf.set(L, t);
+        tiles.append(t.li);
+      }
+      t.li.hidden = L === race.side;
+      t.li.style.setProperty("--c", race.colour(L));
+      const n = Math.min(5, progressOf(lane));
+      t.n.textContent = lane.time != null ? "♛" : lane.out ? "–" : `${n}/5`;
+      t.li.dataset.out = lane.out ? "1" : "";
+      t.said.textContent = laneWords(
+        laneName(ctx, lane, L, sentence`Lane ${L}`),
+        lane,
+      );
+    }
   }
 
   return {
