@@ -90,6 +90,7 @@ export class Menu {
   declare body: any;
   declare esc: any;
   declare alone: boolean;
+  declare looks: ReturnType<typeof setInterval> | undefined;
 
   // hooks: { game, sound, howto, home, resign?, scene?, sheet?, rules?, report?, view?, release?: { text, detail }, mode }
   // view: { get() -> "wide" | "thrower", set(v) }
@@ -127,13 +128,25 @@ export class Menu {
     });
     this.settings = null;
     this.asking = false;
+    const matchOn = () =>
+      game.mode === "match" && !!game.need && game.need.kind !== "over";
+    // (in a race, whoever is out or home has nothing left to give up)
+    const raced = () => {
+      const race = game.need?.variant;
+      const mine = race?.lanes?.[race.lane];
+      return !!mine?.out || mine?.time != null;
+    };
+    const mayResign = () =>
+      matchOn() && game.localSide !== null && !raced() && !!this.hooks.resign;
+    let offered = false;
     const render = () => {
       clear(body);
+      offered = mayResign();
       if (this.asking) return body.append(...this.resignCard());
       const n = game.need;
-      const inMatch = game.mode === "match" && n && n.kind !== "over";
+      const inMatch = matchOn();
       const plays = game.localSide != null || !!game.seat?.sides?.length;
-      const canResign = inMatch && game.localSide !== null && this.hooks.resign;
+      const canResign = offered;
       // (resignNext: said while others' actions wait here, sent after them)
       const resigning = !!(n?.resignPending || game.resignNext);
       // the release label, "0.2.0 (0.8.1)"
@@ -280,6 +293,17 @@ export class Menu {
     this.root.append(scrim);
     this.el = scrim;
     this.body = body;
+    // Opened as a match came in or ended behind it: what it offers follows.
+    clearInterval(this.looks);
+    this.looks = setInterval(() => {
+      if (this.settings || this.asking || mayResign() === offered) return;
+      const at = (document.activeElement as HTMLElement | null)?.dataset?.test;
+      render();
+      if (at)
+        body
+          .querySelector(`[data-test="${at}"]`)
+          ?.focus({ preventScroll: true });
+    }, 250);
     this.btn.setAttribute("aria-expanded", "true");
     this.esc = (e: any) => {
       if (!keyNamed("back", e)) return;
@@ -420,6 +444,7 @@ export class Menu {
   close() {
     this.alone = false;
     if (!this.el) return;
+    clearInterval(this.looks);
     this.el.remove();
     this.el = null;
     this.settings?.destroy?.();

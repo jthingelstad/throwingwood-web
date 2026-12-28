@@ -22,10 +22,12 @@ import {
   finish,
   finishes,
   keepBest,
-  otherOf,
   kubbsOf,
   progressOf,
+  raceOrder,
+  rivalOf,
 } from "./words.ts";
+import { finishPlace, tellApart } from "./many-view.ts";
 
 const glyph = (svg: string, cls = "") => {
   const el = h(`i.sp-g${cls}`);
@@ -47,7 +49,9 @@ function headline(
   const winner = need?.over?.winner ?? need?.winner ?? null;
   const how = need?.over?.how ?? need?.how ?? null;
   const won = winner != null && winner === side;
-  const other = otherOf(side);
+  const other = rivalOf(view, side);
+  const order = raceOrder(view);
+  const crowd = order.length > 2;
   const them = nameOf(other);
   const outOf = (X: string) => view?.lanes?.[X]?.out ?? null;
   const title =
@@ -63,6 +67,24 @@ function headline(
       title,
       why: sentence`Most kubbs down at ${clock(view?.limit ?? 300000, { tenths: false })}`,
     };
+  // of more than two: the last one in, or how far down you came
+  if (crowd) {
+    if (player && !won && outOf(side) === "early")
+      return {
+        won,
+        title: WORDS.early,
+        why: sentence`The king fell before your ${kubbsOf(view)} kubbs`,
+      };
+    if (how === "last" || how === "out")
+      if (won || !player) return { won, title, why: phrase("The last one in") };
+    if (player && !won)
+      return {
+        won,
+        title,
+        why: sentence`You came ${finishPlace(order.indexOf(side) + 1)} of ${order.length}`,
+      };
+    return { won, title, why: null };
+  }
   if (how === "last" || how === "out" || how === "early") {
     const mine = outOf(side);
     if (player && !won && (mine === "early" || how === "early"))
@@ -97,7 +119,7 @@ export function bigTime({
   player?: any;
   nameOf?: any;
 }) {
-  const other = otherOf(side);
+  const other = rivalOf(view, side);
   const me = view?.lanes?.[side] ?? {};
   const them = view?.lanes?.[other] ?? {};
   const over = need?.over ?? need;
@@ -196,27 +218,34 @@ export function end(ctx: ModeContext) {
         player ?? need?.over?.winner ?? need?.winner ?? view?.lane ?? "A";
       if (shown === view) return;
       shown = view;
-      const other = otherOf(side);
+      tellApart(view);
+      const crowd = Object.keys(view?.lanes ?? {}).length > 2;
+      // (two: yours first; more: as they finished)
+      const rows = crowd ? raceOrder(view) : [side, rivalOf(view, side)];
       const nameOf = (X: string | number) =>
         X === player
           ? phrase("You")
           : laneName(ctx, view?.lanes?.[X], X, sentence`Lane ${X}`);
       const me = view?.lanes?.[side] ?? {};
-      const them = view?.lanes?.[other] ?? {};
       const head = headline(need, view, side, nameOf, player);
 
       const { big, under } = bigTime({ need, view, side, player, nameOf });
 
-      // the splits: each kubb's time, and the king's, the faster of the two marked
+      // the splits: each kubb's time, and the king's, the fastest marked
       const cols = [0, 1, 2, 3, 4, 5];
       // the king's split is the lane's time (the race keeps the five kubbs' splits)
       const at = (lane: Record<string, any>, i: number) =>
         lane.splits?.[i] ?? (i === 5 ? lane.time : null);
-      const cell = (lane: any, i: number, mine: boolean) => {
-        const t = at(lane, i);
-        const o = at(mine ? them : me, i);
-        const faster = t != null && (o == null || t < o);
-        return h(`td${faster ? ".sp-fast" : ""}`, finishes(t, o)[0]);
+      const cell = (X: string, i: number) => {
+        const t = at(view?.lanes?.[X] ?? {}, i);
+        const others = rows
+          .filter((Y) => Y !== X)
+          .map((Y) => at(view?.lanes?.[Y] ?? {}, i))
+          .filter((o) => o != null);
+        const faster = t != null && others.every((o) => t < o);
+        // (in thousandths beside another that reads the same)
+        const same = others.find((o) => t != null && finish(o) === finish(t));
+        return h(`td${faster ? ".sp-fast" : ""}`, finishes(t, same ?? null)[0]);
       };
       // Both names can be long when watching. Let each wrap by word.
       const nameCell = (X: string) => {
@@ -233,7 +262,7 @@ export function end(ctx: ModeContext) {
         return h("th", { scope: "row" }, words);
       };
       const table = h(
-        "table.sp-splits",
+        `table.sp-splits${crowd ? ".sp-splits-crowd" : ""}`,
         h(
           "thead",
           h(
@@ -259,17 +288,13 @@ export function end(ctx: ModeContext) {
         ),
         h(
           "tbody",
-          h(
-            "tr.sp-me",
-            nameCell(side),
-            cols.map((i) => cell(me, i, true)),
-            h("td", String(me.batons ?? 0)),
-          ),
-          h(
-            "tr",
-            nameCell(other),
-            cols.map((i) => cell(them, i, false)),
-            h("td", String(them.batons ?? 0)),
+          ...rows.map((X) =>
+            h(
+              X === side ? "tr.sp-me" : "tr",
+              nameCell(X),
+              cols.map((i) => cell(X, i)),
+              h("td", String(view?.lanes?.[X]?.batons ?? 0)),
+            ),
           ),
         ),
       );
@@ -353,7 +378,7 @@ export function end(ctx: ModeContext) {
 // King Race's rules, one line each.
 export const kingRules = () => [
   phrase(
-    "You and your opponent each get a pitch of your own, side by side, and as many batons as you can throw.",
+    "Everyone gets a pitch of their own, side by side, and as many batons as they can throw.",
   ),
   phrase(
     "At GO, knock down your five baseline kubbs. Every throw is from your baseline.",

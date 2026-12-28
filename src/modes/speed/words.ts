@@ -86,6 +86,37 @@ export function standing(me: Record<string, any>, them: Record<string, any>) {
 // The other lane: in a race of two, the one that is not `side`.
 export const otherOf = (side: string) => (side === "B" ? "A" : "B");
 
+// The lanes of a King Race best first, as they stand: the engine's order once it is over,
+// else finished by time, then by kubbs down and when each got there, then the lanes out, the
+// later out first (race.lua _order). `lanes`: the lanes as they may be told now.
+export function raceOrder(
+  view: Record<string, any>,
+  lanes: Record<string, any> = view?.lanes ?? {},
+): string[] {
+  const all = Object.keys(lanes).sort();
+  const said = view?.order;
+  if (Array.isArray(said) && said.length === all.length) return said;
+  const key = (L: string) => {
+    const l = lanes[L];
+    if (l.time != null) return [0, l.time, 0];
+    if (l.out) return [2, -(l.outAt ?? 0), 0];
+    const n = progressOf(l);
+    return [1, -n, n ? (l.splits?.[n - 1] ?? 0) : 0];
+  };
+  return all.sort((a, b) => {
+    const [x, y] = [key(a), key(b)];
+    return x[0] - y[0] || x[1] - y[1] || x[2] - y[2] || (a < b ? -1 : 1);
+  });
+}
+
+// The lane an end card sets beside `side`: the other one of two; of more, the winner, or for
+// the winner whoever came second.
+export function rivalOf(view: Record<string, any>, side: string) {
+  if (Object.keys(view?.lanes ?? {}).length < 3) return otherOf(side);
+  const order = raceOrder(view);
+  return order[0] === side ? order[1] : order[0];
+}
+
 // This browser's best King Race, ms, kept where nothing else reads it. A best is a
 // finished race's time; a race lost to an early king or the clock is no time.
 const KEY = (game: string) => `tw.speed.best.${game || "kingrace"}`;
@@ -115,7 +146,7 @@ export const WORDS = wordTable({
   name: "Speed Kubb",
   game: "King Race",
   line: "Race to the king",
-  manyLine: "Last one standing of eight",
+  manyLine: "Last one standing",
   ready: "On your marks",
   go: "GO",
   open: "King's open",

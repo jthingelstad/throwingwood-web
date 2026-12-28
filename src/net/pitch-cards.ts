@@ -96,7 +96,7 @@ export class PitchCards {
     this.signedIn = !!token;
     // signed in, out or as someone else: whether this account owns the pitch (Codex
     // on #411)
-    this.loadOwned();
+    void this.loadRecord();
     // and its emotes for the picker, none of the last account's kept
     this.emoteMine = null;
     this.loadEmoteMine();
@@ -289,7 +289,7 @@ export class PitchCards {
       }
     }
     this.signedIn = signedIn;
-    this.loadOwned();
+    void this.loadRecord();
   }
 
   // The head's picture: the pitch's card, while the pitch has a lasting record. The
@@ -301,7 +301,7 @@ export class PitchCards {
       code: this.code,
       api: this.finding,
       game: this.game,
-      onChanged: () => this.loadOwned(),
+      onChanged: () => this.loadRecord(),
     });
   }
 

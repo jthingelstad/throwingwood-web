@@ -5,14 +5,26 @@ import type { Pitch } from "./pitch.ts";
 import { PITCH_CODE, REVISION_CARDS } from "./pitch-client.ts";
 import { findingApi, makerProof } from "./finding.ts";
 import { accountApi } from "./account.ts";
-import { pitchFixed, optionRows } from "./lobby.ts";
+import { pitchFixed } from "./lobby.ts";
 import { makePitchCard } from "../ui/make-pitch.ts";
 import { prefs } from "../game/prefs.ts";
-import { sceneId, sceneName } from "../render/scenes.ts";
+import { sceneId } from "../render/scenes.ts";
+import { wordTable } from "../game/translate.ts";
 import { spinPitchName } from "./pitch-names.ts";
 import { socialOn } from "./social.ts";
 import { pitchBody, makeError } from "./pitch-rules.ts";
 import { namesOn, previewOptions } from "./pitch-lines.ts";
+
+// PLAY A FRIEND: a game with a friend is played in your Backyard (Jamie, 2026-12-27).
+export const FRIEND_WORDS = wordTable({
+  title: "Play a friend",
+  text: "Sign in and you have a Backyard to invite friends to. They can play without an account.",
+  signIn: "SIGN IN",
+  failed: "Your Backyard did not open",
+  failedText: "Check your connection, then try again.",
+  again: "TRY AGAIN",
+  home: "HOME",
+});
 
 export class PitchMaking {
   // ---------- making a pitch (2.1.2, src/ui/make-pitch.ts) ----------
@@ -34,21 +46,101 @@ export class PitchMaking {
     );
   }
 
-  // The making card before the pitch exists: MAKE THE PITCH asks the api for it
-  // (POST pitches: a lasting pitch signed in, a Quick Pitch as a guest), then this page
-  // takes its code. Resolves true once made; CANCEL goes home.
-  makeRecord(this: Pitch) {
-    const saved = prefs.get("pitchOptions", {});
-    const scene = previewOptions(saved).scene;
-    const open = new URLSearchParams(location.search).get("open") === "1";
-    return new Promise((resolve) =>
-      this.showRecordCard({ scene, open, resolve }),
+  // The making card before the pitch exists: MAKE THE PITCH asks the api for it (POST
+  // pitches), then this page takes its code. Resolves true once made; CANCEL goes home.
+  // PLAY A FRIEND (`friend=1`) makes none: it goes to the player's own, their Backyard.
+  async makeRecord(this: Pitch): Promise<any> {
+    const q = new URLSearchParams(location.search);
+    if (q.get("friend") === "1") {
+      const there = await this.toBackyard();
+      if (there != null) return there;
+    }
+    const open = q.get("open") === "1";
+    return new Promise((resolve) => this.showRecordCard({ open, resolve }));
+  }
+
+  // The player's Backyard (API.md "Backyards"), theirs for as long as their account is. A
+  // guest has none and is asked to sign in first. Null for an account with no player card
+  // yet, which has none either: it makes a pitch.
+  async toBackyard(this: Pitch): Promise<boolean | null> {
+    const api = accountApi({
+      base: this.accountUrl,
+      ...(this.fetch ? { fetch: this.fetch } : {}),
+    });
+    let code: any;
+    try {
+      const account = await api.me();
+      if (this.mode === "gone") return false;
+      if (!account) return this.askSignIn();
+      code = (await api.backyard())?.code;
+    } catch (err) {
+      if (this.mode === "gone") return false;
+      if (err?.code === "no-card") return null;
+      const close = this.cards.notice({
+        title: FRIEND_WORDS.failed,
+        text: FRIEND_WORDS.failedText,
+        actions: [
+          [
+            FRIEND_WORDS.again,
+            () => {
+              close();
+              void this.begin();
+            },
+            "go",
+          ],
+          [FRIEND_WORDS.home, this.home],
+        ],
+        test: "friend-failed",
+      });
+      return false;
+    }
+    if (this.mode === "gone") return false;
+    if (!PITCH_CODE.test(code ?? "")) return null;
+    this.takeCode(code);
+    this.fixed = true;
+    this.wants = true;
+    this.inviting = true;
+    return true;
+  }
+  // PLAY A FRIEND came to a pitch with nobody else on it: the link to send is up at once.
+  // Asked once, so closing it is the end of it.
+  inviteFriend(this: Pitch) {
+    if (!this.inviting) return;
+    this.inviting = false;
+    const others = this.room.members.some(
+      (m: Record<string, any>) => m.connected && m.id !== this.you,
     );
+    if (this.mode === "lobby" && !others) this.share();
+  }
+  // A guest at PLAY A FRIEND: signed in, the page begins again as they are now.
+  askSignIn(this: Pitch) {
+    const close = this.cards.notice({
+      title: FRIEND_WORDS.title,
+      text: FRIEND_WORDS.text,
+      actions: [
+        ...(this.accounts && this.signIn
+          ? [
+              [
+                FRIEND_WORDS.signIn,
+                async () => {
+                  if (!(await this.signIn()) || this.mode === "gone") return;
+                  close();
+                  void this.begin();
+                },
+                "go",
+              ],
+            ]
+          : []),
+        [FRIEND_WORDS.home, this.home],
+      ],
+      test: "friend-sign-in",
+    });
+    return false;
   }
 
   async showRecordCard(
     this: Pitch,
-    { scene, open, resolve }: { scene?: any; open?: any; resolve?: any },
+    { open, resolve }: { open?: any; resolve?: any },
   ) {
     const api = findingApi({
       base: this.accountUrl,
@@ -58,15 +150,6 @@ export class PitchMaking {
       base: this.accountUrl,
       ...(this.fetch ? { fetch: this.fetch } : {}),
     });
-    let choices;
-    try {
-      choices = optionRows(sceneId(scene)).rows.find(
-        ([k]: any[]) => k === "scene",
-      )?.[2];
-    } catch {
-      choices = null;
-    }
-    choices ??= [[sceneId(scene), sceneName(sceneId(scene))]];
     let signedIn = false;
     try {
       signedIn = !!(await account.me());
@@ -75,20 +158,16 @@ export class PitchMaking {
     }
     if (this.mode !== "lobby") return;
     const card = makePitchCard({
-      choices,
-      scene: sceneId(scene),
       mode: open ? "open" : "invite",
-      game: this.game,
       nearby: true,
       signedIn,
       pin: true,
-      // a guest makes a Quick Pitch, or signs in here for a lasting one: the card
-      // comes back, signed in, on the scene picked
-      onSignIn: async (sc: any) => {
+      // a guest signs in here, and the card comes back
+      onSignIn: async () => {
         if (!(await this.signIn())) return false;
         if (this.mode !== "lobby") return true;
         closeCard();
-        await this.showRecordCard({ scene: sc, open, resolve });
+        await this.showRecordCard({ open, resolve });
         return true;
       },
       // 3.0: a lasting pitch's maker may type its name (the api judges it), or leave
@@ -97,50 +176,34 @@ export class PitchMaking {
       // this.names is set only after the record is made: the game's own door
       names: this.game.names,
       places: account,
-      onPreview: (sc: any) => this.game.showScene?.(sc),
       onCancel: () => this.home(),
       onMake: async ({
-        scene: sc,
         mode,
         name,
         pin,
         point,
       }: {
-        scene?: any;
         mode?: any;
         name?: any;
         pin?: any;
         point?: any;
       }) => {
-        // a typed name, or none: the pitch goes by its tag (a Quick Pitch has none)
-        const pitchName = !signedIn ? null : (name ?? null);
-        const quick = !signedIn;
-        const body = pitchBody({
-          quick,
-          name: pitchName,
-          scene: sc,
-          mode,
-          pin,
-          point,
-        });
+        const played = this.playsFirst();
         let rec;
         try {
-          rec = await api.makePitch(body);
+          rec = await api.makePitch(
+            pitchBody({ name: name ?? null, mode, pin, point, played }),
+          );
         } catch (err) {
           throw makeError(err);
         }
         if (!PITCH_CODE.test(rec?.code ?? "")) throw makeError(null);
-        // the scene this maker picks first next time
-        prefs.set("pitchOptions", {
-          ...prefs.get("pitchOptions", {}),
-          scene: sc,
-        });
         this.takeCode(rec.code);
         this.fixed = true;
-        this.madePin = quick ? null : pin || null;
+        this.madePin = pin || null;
         this.pinDigits = this.madePin;
         this.madeWith = {
-          scene: typeof rec.scene === "string" ? rec.scene : sc,
+          scene: typeof rec.scene === "string" ? rec.scene : played.scene,
           open: typeof rec.open === "boolean" ? rec.open : mode !== "invite",
           name: typeof rec.name === "string" ? rec.name : null,
           tag: typeof rec.tag === "string" ? rec.tag : null,
@@ -149,18 +212,24 @@ export class PitchMaking {
         resolve(true);
       },
     });
-    const closeCard = this.cards.show(card.el, this.game, {
-      onClose: () => card.close(),
-    });
+    const closeCard = this.cards.show(card.el, this.game);
+  }
+  // What a new pitch plays first: Kubb, in the scene this player last picked.
+  playsFirst(this: Pitch): Record<string, any> {
+    return {
+      scene: sceneId(previewOptions(prefs.get("pitchOptions", {})).scene),
+    };
   }
 
-  // The api's code becomes this page's: its address, /p/<code>, without make= and open=
+  // The api's code becomes this page's: its address, /p/<code>, without what it was opened to do
   takeCode(this: Pitch, code: string) {
     this.code = code;
     try {
       const q = new URLSearchParams(location.search);
       q.delete("make");
       q.delete("open");
+      q.delete("friend");
+      q.delete("pick");
       const rest = q.toString();
       history.replaceState(
         history.state,
@@ -175,8 +244,7 @@ export class PitchMaking {
   // The card over a new pitch's lobby, for its maker. MAKE THE PITCH lists it first
   // (Open, nearby: the place, from the maker's proof), then writes the document (the
   // scene, open or invite only, the name), then the PIN; a refused listing leaves the
-  // card up and nothing written. A guest's card makes a Quick Pitch (3.0): the scene
-  // only, Invite only, unless they sign in on it. The choices go into the document and
+  // card up and nothing written. A guest's card asks them to sign in. The choices go into the document and
   // the pitch server as today; the api's pitch record (a later step) takes them from
   // the same onMake.
   async showMaking(
@@ -187,15 +255,6 @@ export class PitchMaking {
     // the lobby waits under the card: nothing shows it until the pitch is made
     this.lobby.held = true;
     this.lobby.hide();
-    let choices;
-    try {
-      choices = optionRows(sceneId(options.scene)).rows.find(
-        ([k]: any[]) => k === "scene",
-      )?.[2];
-    } catch {
-      choices = null;
-    }
-    choices ??= [[sceneId(options.scene), sceneName(sceneId(options.scene))]];
     let signedIn = false;
     const nearby = !!(this.pitches && this.finding);
     if (this.accounts) {
@@ -211,22 +270,18 @@ export class PitchMaking {
     if (this.mode !== "lobby" || this.room !== room) return;
     // a place this card listed (Open, nearby) whose pitch was not yet made
     let listedAs: any = null;
+    const scene = sceneId(options.scene);
     const card = makePitchCard({
-      choices,
-      scene: sceneId(options.scene),
       mode: open ? "open" : "invite",
-      game: this.game,
       nearby,
       signedIn,
       // a PIN is set only over revision 3 (PROTOCOL.md 4c): with the pitches switch off
       // this page joins with 2, so the card offers none
       pin: (room.rev ?? 0) >= REVISION_CARDS,
-      // 3.0 (Jamie, 2026-12-10): a guest starts a Quick Pitch (Invite only, no PIN, never
-      // listed) or signs in here for a lasting one; the card comes back, signed in, on
-      // the scene picked
+      // a guest signs in here and the card comes back
       onSignIn:
         this.accounts && this.signIn
-          ? async (scene: string) => {
+          ? async () => {
               if (!(await this.signIn())) return false;
               if (this.mode !== "lobby" || this.room !== room) return true;
               closeCard();
@@ -240,11 +295,7 @@ export class PitchMaking {
                 this.findingOn = false;
                 await this.mountFinding();
               }
-              await this.showMaking({
-                options: { ...options, scene },
-                open,
-                made,
-              });
+              await this.showMaking({ options, open, made });
               return true;
             }
           : null,
@@ -254,16 +305,13 @@ export class PitchMaking {
         base: this.accountUrl,
         ...(this.fetch ? { fetch: this.fetch } : {}),
       }),
-      onPreview: (scene: string) => this.game.showScene?.(scene),
       onCancel: () => this.home(),
       onMake: async ({
-        scene,
         mode,
         name,
         pin,
         point,
       }: {
-        scene?: any;
         mode?: any;
         name?: any;
         pin?: any;
@@ -301,12 +349,6 @@ export class PitchMaking {
             // kept in listedAs: the next try unlists it first
           }
         }
-        // the scene this host picks first next time, as the lobby kept it before
-        if (ok)
-          prefs.set("pitchOptions", {
-            ...prefs.get("pitchOptions", {}),
-            scene,
-          });
         if (!ok) {
           const err: any = new Error("access");
           err.code = "access";
@@ -318,13 +360,11 @@ export class PitchMaking {
         this.lobby.held = false;
         this.lobby.show();
         this.renderLobby();
-        this.loadOwned();
+        void this.loadRecord();
         this.lookForReplay();
       },
     });
-    const closeCard = this.cards.show(card.el, this.game, {
-      onClose: () => card.close(),
-    });
+    const closeCard = this.cards.show(card.el, this.game);
     this.making = { close: closeCard };
   }
 

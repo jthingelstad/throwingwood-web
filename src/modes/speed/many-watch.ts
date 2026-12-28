@@ -1,6 +1,6 @@
-// Which lane somebody watching the second game sees large: a watcher, a room's screen, or a
+// Which lane somebody watching the second game, or a King Race of more than two, sees large: a watcher, a room's screen, or a
 // player who is out. It goes to where something happens: a crack about to come, one that just
-// came, a clear. While a person is still in, it is a person's lane, never a computer's, and
+// came, a clear; in King Race a kubb down. While a person is still in, it is a person's lane, never a computer's, and
 // never the empty pitch of somebody who is away while there is another to show.
 import { danger, isIn, lanesIn } from "./many-view.ts";
 
@@ -55,7 +55,9 @@ export class Watch {
             ? 4
             : (b.clears ?? 0) > (a.clears ?? 0)
               ? 3
-              : 0;
+              : !view.many && b.left < a.left
+                ? 2
+                : 0;
       if (worth) this.hot[L] = { at: now, worth };
     }
   }

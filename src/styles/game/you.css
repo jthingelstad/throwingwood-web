@@ -1137,9 +1137,6 @@ button.you-row {
 .make-pitch-step > .make-pitch-name-row {
   display: grid;
   gap: 6px;
-  margin-top: 6px;
-  padding-top: 12px;
-  border-top: 2px solid #ecd09a;
 }
 /* PIN to get in: the label and Off / On on one line, the boxes and the note under */
 .make-pitch-step[data-test="make-pitch-pin-row"] {

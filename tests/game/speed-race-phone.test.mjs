@@ -4,7 +4,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { chromium } from "playwright";
-import { serve } from "./browser.mjs";
+import { modeGames, serve } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
 
 let available = false;
@@ -292,7 +292,7 @@ browserTest(
     await page.goto(`${site.base}/play/?social=accounts`);
     await page.evaluate(() => localStorage.setItem("kubb:mode", '"speed"'));
     await page.reload();
-    await page.locator("[data-tab=games]").click({ timeout: 60000 });
+    await modeGames(page);
     const row = page.locator("[data-test=mode-game]").first();
     assert.equal(
       await row.locator("b").textContent(),

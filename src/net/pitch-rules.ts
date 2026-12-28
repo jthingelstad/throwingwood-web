@@ -91,28 +91,27 @@ export const FADED_WORDS = wordTable({
   text: "No games here for 90 days. Its games are kept, but no new game starts here. Start a pitch of your own.",
 });
 
-// POST pitches' body (API.md "The pitch record"): a Quick Pitch is its name and scene
-// alone; a lasting one its mode, a point only when nearby, a PIN only when given
+// POST pitches' body (API.md "What a pitch plays"): who can find it, a name, a point only
+// when nearby, a PIN only when given. A pitch is tied to no game: `played` is only what is
+// played there first.
 export function pitchBody({
-  quick,
   name,
-  scene,
   mode,
   pin = null,
   point = null,
+  played = {},
 }: {
-  quick?: any;
   name?: any;
-  scene?: any;
   mode?: any;
   pin?: any;
   point?: any;
+  played?: Record<string, any>;
 }) {
-  if (quick) return { name, scene, quick: true };
   return {
+    any: true,
     name,
-    scene,
     mode,
+    ...played,
     ...(mode === "nearby" && point
       ? { point: { lat: point.lat, lon: point.lon } }
       : {}),

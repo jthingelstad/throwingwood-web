@@ -37,7 +37,6 @@ import { keyNamed } from "../game/inputs.ts";
 import { h, button } from "./dom.ts";
 import { typedNameField } from "./typed-name.ts";
 import { segBar } from "./seg.ts";
-import { sceneTiles } from "./scene-tiles.ts";
 import { citySearch } from "./account.ts";
 import { isPin } from "./pin.ts";
 import { FIND_WORDS as W } from "../net/finding.ts";
@@ -46,8 +45,7 @@ import { locate as deviceLocation } from "../net/where.ts";
 export const MAKE_WORDS = wordTable({
   kicker: "NEW PITCH",
   title: "Make your pitch",
-  lead: "Who can find it and the PIN are set for good. The scene can change later.",
-  scene: "Scene",
+  lead: "Who can find it and the PIN are set for good. You pick the game when you are there.",
   name: "Name",
   skip: "(you can skip it)",
   namePlaceholder: "Like Lakeside Lawn",
@@ -81,12 +79,10 @@ export const MAKE_WORDS = wordTable({
   making: "MAKING…",
   cancel: "CANCEL",
   failed: "Could not reach the server. Check the connection and try again.",
-  quick: "Quick Pitch",
-  quickGo: "START A QUICK PITCH",
-  quickNote:
-    "For the friends you send the link to. It ends a day after everyone leaves. Sign in to make a pitch that lasts: open to others, nearby, or with a PIN.",
   signIn: "SIGN IN",
-  notSignedIn: "Not signed in. You can still start a Quick Pitch.",
+  guest:
+    "Sign in to make a pitch. Your friends can play on it without an account.",
+  notSignedIn: "Not signed in.",
   // the api's answers to MAKE THE PITCH (3.0, POST pitches) the card says itself
   errors: wordTable({
     "make-signed-out": "You were signed out. Sign in again to make this pitch.",
@@ -99,8 +95,6 @@ export const MAKE_WORDS = wordTable({
 const M = MAKE_WORDS;
 
 export function makePitchCard({
-  choices,
-  scene = "day",
   mode = "invite",
   game = null,
   nearby = false,
@@ -111,20 +105,15 @@ export function makePitchCard({
   names = null,
   places = null,
   locate = deviceLocation,
-  onPreview = null,
   onMake,
   onCancel,
 }: any) {
-  let picked = choices.some(([v]: any[]) => v === scene)
-    ? scene
-    : choices[0][0];
   const modes = nearby
     ? M.modes
     : M.modes.filter(([v]: any[]) => v !== "nearby");
-  // a guest's pitch is a Quick Pitch: Invite only, no PIN, nothing listed
-  const quick = !signedIn && !!onSignIn;
-  let chosen =
-    !quick && modes.some(([v]: any[]) => v === mode) ? mode : "invite";
+  // a guest has none of their own: the card asks them to sign in
+  const guest = !signedIn && !!onSignIn;
+  let chosen = modes.some(([v]: any[]) => v === mode) ? mode : "invite";
   let point: any = null;
 
   const said = h("p.make-said", {
@@ -132,23 +121,9 @@ export function makePitchCard({
     "data-test": "make-pitch-said",
   });
 
-  // the scene first: the grouped tiles and the picked scene's line
-  const tiles = sceneTiles({
-    choices,
-    value: picked,
-    flat: true,
-    labelledBy: "make-scene-label",
-    test: "make-pitch-scene",
-    onPick: (v: any) => {
-      picked = v;
-      onPreview?.(v);
-    },
-  });
-  picked = tiles.value();
-
   // the name: typed, or none (a lasting pitch only, while typing is on)
   const field =
-    typed && names && !quick
+    typed && names && !guest
       ? typedNameField({
           names,
           kind: "pitch",
@@ -289,8 +264,7 @@ export function makePitchCard({
     },
   });
 
-  // a guest: the Quick Pitch's note, and SIGN IN for a lasting one
-  const signInBtn = quick
+  const signInBtn = guest
     ? button(
         M.signIn,
         async () => {
@@ -300,7 +274,7 @@ export function makePitchCard({
           said.textContent = "";
           let ok = false;
           try {
-            ok = !!(await onSignIn(picked));
+            ok = !!(await onSignIn());
           } catch {
             ok = false;
           }
@@ -309,13 +283,13 @@ export function makePitchCard({
           drawMode();
           if (!ok) said.textContent = M.notSignedIn;
         },
-        "",
-        { "data-test": "make-pitch-sign-in-go" },
+        "go",
+        { "data-default": true, "data-test": "make-pitch-sign-in-go" },
       )
     : null;
 
   let busy = false;
-  const makeBtn = button(quick ? M.quickGo : M.make, () => make(), "go", {
+  const makeBtn = button(M.make, () => make(), "go", {
     "data-default": true,
     "data-test": "make-pitch-go",
   });
@@ -332,22 +306,11 @@ export function makePitchCard({
       "data-test": "make-pitch",
     },
     h("h2.display", { id: "make-pitch-title" }, M.title),
-    h("p.opt-note.make-pitch-lead", M.lead),
-    h(
-      "section.make-pitch-step",
-      h("h3.opt-label", { id: "make-scene-label" }, M.scene),
-      tiles.el,
-      nameRow,
-    ),
-    quick
-      ? h(
-          "section.make-pitch-step",
-          { "data-test": "make-pitch-quick" },
-          h("h3.opt-label", M.quick),
-          h("p.opt-note", M.quickNote),
-          signInBtn,
-        )
+    h("p.opt-note.make-pitch-lead", guest ? M.guest : M.lead),
+    guest
+      ? null
       : [
+          nameRow && h("section.make-pitch-step", nameRow),
           h(
             "section.make-pitch-step",
             h("h3.opt-label", { id: "make-mode-label" }, M.mode),
@@ -366,14 +329,14 @@ export function makePitchCard({
             ),
         ],
     said,
-    h("div.card-foot", cancelBtn, makeBtn),
+    h("div.card-foot", cancelBtn, signInBtn ?? makeBtn),
   );
 
   async function make() {
-    if (busy) return;
+    if (busy || guest) return;
     said.textContent = "";
-    const pin = quick || !pinOffered || !pinOn ? "" : pinInput.value;
-    if ((pinOn && !quick && pinOffered && !pin) || (pin && !isPin(pin))) {
+    const pin = !pinOffered || !pinOn ? "" : pinInput.value;
+    if ((pinOn && pinOffered && !pin) || (pin && !isPin(pin))) {
       said.textContent = M.badPin;
       return;
     }
@@ -393,7 +356,6 @@ export function makePitchCard({
     makeBtn.textContent = M.making;
     try {
       await onMake({
-        scene: picked,
         mode: chosen,
         name: typedName ? typedName.text : null,
         pin: pin || null,
@@ -408,15 +370,11 @@ export function makePitchCard({
         (err?.code === "access" ? W.visFailed : M.failed);
     } finally {
       busy = false;
-      makeBtn.textContent = quick ? M.quickGo : M.make;
+      makeBtn.textContent = M.make;
       drawMode();
     }
   }
 
   drawMode();
-  onPreview?.(picked);
-  return {
-    el,
-    close: () => tiles.stop(),
-  };
+  return { el };
 }

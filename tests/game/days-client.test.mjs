@@ -5,7 +5,14 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { chromium } from "playwright";
-import { serve, VIEWPORTS, signedOutAsk, played } from "./browser.mjs";
+import {
+  makePitch,
+  play,
+  serve,
+  VIEWPORTS,
+  signedOutAsk,
+  played,
+} from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
 
 let available = false;
@@ -71,6 +78,7 @@ const q = () =>
   `variant=baseball&nohowto=1&social=accounts&pitchserver=${encodeURIComponent(local.url)}`;
 async function made(page) {
   await page.goto(site.base + `/p/?make=1&${q()}`);
+  await makePitch(page);
   const code = await page.waitForFunction(
     () => window.__kubb?.pitch?.record?.code,
     null,
@@ -122,6 +130,7 @@ browserTest(
     );
     // the friend comes, and the game is between the two of them
     await b.page.goto(link);
+    await play(page);
     for (const p of [page, b.page]) await matched(p);
     assert.deepEqual(
       await b.page.evaluate(() => {
@@ -168,6 +177,7 @@ browserTest(
     const code = await made(a.page);
     const link = site.base + `/p/${code}?${q()}`;
     await b.page.goto(link);
+    await play(a.page);
     for (const { page } of [a, b]) await matched(page);
     const side = await b.page.evaluate(
       () => window.__kubb.pitch.state().playing,

@@ -85,6 +85,7 @@ test("a room's display is on the pitch and in no list of who watches", async () 
     },
     { id: "bo", role: "observer", me: { screen: "yes" } },
     { id: "cy", role: "player" },
+    { id: "gone", role: "player", connected: false },
   ].map((m) => ({ connected: true, ...m }));
   const teams = { A: ["ann"], B: [] };
   assert.deepEqual(

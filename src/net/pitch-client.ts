@@ -331,7 +331,6 @@ export class PitchClient {
   declare claim: any;
   declare elsewhere: boolean;
   declare actBucket: any;
-  declare moving: any;
 
   // url: the server's origin (wss://...); pitch: the code; member: the member id;
   // role: "player" or "observer"; me: the member's own fields (name, level, engines);
@@ -1391,7 +1390,6 @@ export class PitchClient {
   }
 
   onOk(m: Record<string, any>) {
-    if (m.re === "move") return this.moved(m.id, null, m);
     if (m.re === "act") {
       if (!m.dup) this.stampOwn(m.s);
       const p = this.pending.find((x: Record<string, any>) => x.id === m.id);
@@ -1628,8 +1626,6 @@ export class PitchClient {
   }
 
   onError(m: Record<string, any>) {
-    if (m.re === "move" && this.moved(m.id, new PitchError(m.code, m.message)))
-      return;
     if (m.code === "replaced") return this.replaced(m.why === "kicked");
     // another device of the account became the one in use (server 42, PROTOCOL.md
     // section 5 "release"): a joined player stops here for good, as a replaced one
@@ -1814,16 +1810,6 @@ export class PitchClient {
   }
 
   /**
-   * Ask the pitch to read its record again (revision 3, server 32: PROTOCOL.md section
-   * 5 `record`), after the owner changed its scene. Not answered: the new scene comes
-   * as a `doc`. A pitch server before 32 answers `bad-message`, which changes nothing.
-   */
-  askRecord() {
-    if (this.rev < REVISION_CARDS || this.role !== "player") return false;
-    return this.send({ t: "record" });
-  }
-
-  /**
    * Take a member off the pitch for good (the host, revision 2): it is closed and
    * refused whenever it joins again. Not answered; everyone gets `left` with `kicked`.
    */
@@ -1975,44 +1961,6 @@ export class PitchClient {
     if (this.rev < REVISION_CARDS || !this.emotesOn()) return false;
     if (typeof id !== "string" || !id) return false;
     return this.send({ t: "emote", id });
-  }
-
-  /** The host's: everyone here to the pitch `to`, in mode `variant` (null: Kubb) and,
-   * for a mode of several, its `game` (null: its first). It
-   * resolves once the pitch has told them, and rejects with a PitchError. */
-  move(to: any, variant: any = null, game: any = null) {
-    return this.askMove({ to, variant, ...(game ? { game } : {}) });
-  }
-  /** The member ids here who could not follow to a pitch in mode `variant`. Nobody is told
-   * and nobody moves (a pitch server before this refuses the question). */
-  async whoStays(variant: any = null, game: any = null) {
-    const m = await this.askMove({
-      variant,
-      ...(game ? { game } : {}),
-      ask: true,
-    });
-    return Array.isArray(m?.who) ? m.who : [];
-  }
-  askMove(ask: Record<string, any>) {
-    return new Promise<any>((resolve, reject) => {
-      const id = randomString(12, ID_ALPHABET);
-      const timer = setTimeout(
-        () => this.moved(id, new PitchError("timeout", "No answer.")),
-        pitchTune.answerMs,
-      );
-      this.moving = { id, resolve, reject, timer };
-      if (!this.send({ t: "move", id, ...ask }))
-        this.moved(id, new PitchError("closed", "Not on the pitch."));
-    });
-  }
-  moved(id: string, err: PitchError | null, m: any = null) {
-    const asked = this.moving;
-    if (!asked || asked.id !== id) return false;
-    this.moving = null;
-    clearTimeout(asked.timer);
-    if (err) asked.reject(err);
-    else asked.resolve(m);
-    return true;
   }
 
   /** Aim to the other players; `all` reaches observers unthinned. A player only: the

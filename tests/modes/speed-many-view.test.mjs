@@ -86,7 +86,7 @@ test("every rival has a colour and a number of its own", () => {
   assert.equal(new Set(L.map((X) => colourOf(calm, X))).size, 7);
   assert.deepEqual(
     L.map((X) => colourOf(calm, X)),
-    RIVALS,
+    RIVALS.slice(0, 7),
   );
   assert.equal(colourOf(calm, "A"), MINE);
   assert.equal(shortName(calm.lanes.E, "E"), "Bot 4");

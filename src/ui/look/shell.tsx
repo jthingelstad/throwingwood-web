@@ -196,10 +196,12 @@ function PitchLink({
 // A mode's ways to play: its game with a friend, and its rules.
 function ModeTiles({
   mode,
+  here = false,
   pitchHref,
   onHow,
 }: {
   mode?: any;
+  here?: boolean; // the player has a pitch of their own for it
   pitchHref?: any;
   onHow?: any;
 }) {
@@ -207,8 +209,9 @@ function ModeTiles({
     <nav class="lk-tiles lk-tiles-two" aria-label={PLAY_TEXT.more}>
       <Tile
         id="friend"
-        query={`make=1&variant=${mode.id}`}
+        query={`make=1&friend=1&variant=${mode.id}`}
         pitchHref={pitchHref}
+        line={here ? PLAY_TEXT.friendHere : undefined}
         test="mode-friend"
       />
       {mode.how ? (
@@ -356,7 +359,12 @@ export function PlayScreen({
             }
           />
           {!now.resumeOnly ? (
-            <ModeTiles mode={now} pitchHref={pitchHref} onHow={onHow} />
+            <ModeTiles
+              mode={now}
+              here={!!backyard}
+              pitchHref={pitchHref}
+              onHow={onHow}
+            />
           ) : null}
         </div>
       ) : null}
@@ -398,7 +406,7 @@ export function PlayScreen({
         <nav class="lk-tiles" aria-label={PLAY_TEXT.more}>
           <Tile
             id="friend"
-            query="make=1"
+            query="make=1&friend=1"
             pitchHref={pitchHref}
             href={backyard ?? undefined}
             line={backyard ? PLAY_TEXT.friendHere : undefined}
@@ -433,7 +441,7 @@ export const TAB_HASH = {
   locker: "#locker",
   badges: "#badges",
   you: "#you",
-  // a game mode's Games, in Pitches' place
+  // a game mode's Games, a screen of the Pitches tab
   games: "#mode-games",
 };
 export const SETTINGS_HASH = "#settings";
@@ -529,11 +537,11 @@ export function mountShell(
   let settingsPushed = false; // Settings has a history entry of its own
   let opening = 0; // the newest tab asked for, so a late screen is dropped
 
-  // in a game mode, its Games stand where Pitches do
-  const tabs = () =>
-    (state.tabs ?? tabsFor(state.who.state)).map((id: string) =>
-      id === "pitches" && state.mode && !lockedNow() ? "games" : id,
-    );
+  // the bar's tabs, the same in every mode
+  const tabs = (): string[] => state.tabs ?? tabsFor(state.who.state);
+  // what an address may show: a mode's Games are a screen of the Pitches tab
+  const screens = () =>
+    state.mode && !lockedNow() ? [...tabs(), "games"] : tabs();
   const lockedNow = () =>
     !!state.modes.find((m: Record<string, any>) => m.id === state.mode)?.locked;
   // a tab not shown yet that may still come: the account not heard, or this player has
@@ -567,7 +575,7 @@ export function mountShell(
     if (settings) shell.dataset.page = "settings";
     else delete shell.dataset.page;
     const bar = {
-      active: state.tab,
+      active: state.tab === "games" ? "pitches" : state.tab,
       who: state.who,
       chips: state.chips,
       tabs: tabs(),
@@ -724,7 +732,7 @@ export function mountShell(
     extra: any = {},
     { push = true }: { push?: boolean } = {},
   ) {
-    if (!tabs().includes(id)) id = "play";
+    if (!screens().includes(id)) id = "play";
     want = null;
     const over = !!settings;
     closeSettings("tab");
@@ -779,7 +787,7 @@ export function mountShell(
     }
     if (settings) closeSettings("back");
     const id = tabFromHash(hash);
-    if (!tabs().includes(id)) {
+    if (!screens().includes(id)) {
       // not there yet (the account or its switches not heard): wait for it; never
       // there (signed out): PLAY, in this same step
       if (mayCome(id)) want = id;
@@ -791,7 +799,7 @@ export function mountShell(
 
   function set(next: any) {
     Object.assign(state, next);
-    if (want && tabs().includes(want)) {
+    if (want && screens().includes(want)) {
       const id = want;
       want = null;
       show(id, {}, { push: false });
@@ -802,7 +810,7 @@ export function mountShell(
       want = null;
       address((TAB_HASH as Record<string, any>)[state.tab], { push: false });
     }
-    if (!tabs().includes(state.tab)) {
+    if (!screens().includes(state.tab)) {
       if (settings) {
         // signed out from Settings: Settings stays, PLAY goes under it
         closeScreen();

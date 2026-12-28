@@ -2,13 +2,18 @@
 // Play something else, who watches which lane, the end for a watcher, and a player who is away.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fakeDom, byTest } from "../ui/fake-dom.mjs";
+import { fakeDom } from "../ui/fake-dom.mjs";
 import "../net/room-engine.mjs";
 import { ModePitch, freeSide, pitchHref } from "../../src/modes/pitch.ts";
-import { HallLobby, hallPeople } from "../../src/modes/hall-lobby.ts";
-import { gameRows, moveEveryone, rowOf } from "../../src/modes/other.ts";
+import { gameRows, rowOf } from "../../src/modes/other.ts";
 import { onlineRows } from "../../src/modes/online-games.ts";
-import { hallIn, optionsIn } from "../../src/modes/options.ts";
+import {
+  hallIn,
+  hallPeople,
+  optionsIn,
+  pitchOptionsIn,
+  seatsIn,
+} from "../../src/modes/options.ts";
 import { manyHead } from "../../src/modes/speed/many-end.ts";
 import {
   callouts,
@@ -20,7 +25,6 @@ import {
 import { Watch, WATCH } from "../../src/modes/speed/many-watch.ts";
 import { Race } from "../../src/modes/speed/race.ts";
 import { sidesIn } from "../../src/net/sides.ts";
-import { language } from "../../src/game/language.ts";
 import fixtures from "../../src/modes/speed/fixtures.ts";
 
 const calm = () =>
@@ -58,79 +62,6 @@ test("eight people take places on the side with fewer; a ninth watches", () => {
   assert.deepEqual(sidesIn({ C: [], H: [], x: [] }), ["A", "B", "C", "H"]);
 });
 
-test("the lobby is one list of eight; the host starts it with whoever is here", () => {
-  const cpu = (n) => [{ id: `cpu:${n}`, name: `Bot ${n}`, cpu: true }];
-  const lobby = new HallLobby(
-    { show() {} },
-    { name: "Speed Kubb" },
-    {
-      hall: () => ({ seats: 4, lanes: 8 }),
-      gameName: () => "Kubb 99",
-      lineup: () => ({
-        players: { A: [{ id: "ann" }], C: cpu(1), D: cpu(2), E: cpu(3) },
-      }),
-    },
-  );
-  const draw = (you, d, gone = []) => {
-    lobby.update({
-      you,
-      host: "ann",
-      status: "open",
-      nameOf: (id) => id,
-      members: ["ann", "bo", "cy"].map((id) => ({
-        id,
-        connected: !gone.includes(id),
-      })),
-      doc: d,
-    });
-    return lobby.places.children.map((li) => li.textContent);
-  };
-  const two = doc(["ann"], ["bo"]);
-  const rows = draw("ann", two, ["bo"]);
-  assert.equal(rows.length, 5);
-  assert.match(rows[0], /ann/);
-  assert.match(rows[1], /bo \(away\)/);
-  assert.deepEqual(rows.slice(2), ["Bot 1", "Bot 2", "Bot 3"]);
-  const start = byTest(lobby.el, "mode-start");
-  assert.equal(start.hidden, false);
-  draw("bo", two);
-  assert.equal(start.hidden, true);
-  assert.equal(lobby.title.textContent, "Waiting for ann to start");
-  draw("cy", two);
-  assert.equal(lobby.title.textContent, "You are watching");
-});
-
-test("the lobby names its computers in the player's language", () => {
-  language.deviceChanged(["de"]);
-  const lobby = new HallLobby(
-    { show() {} },
-    { name: "Speed Kubb" },
-    {
-      hall: () => ({ seats: 1, lanes: 3 }),
-      gameName: () => "Kubb 99",
-      lineup: () => ({
-        players: {
-          B: [
-            { id: "cpu:1", name: "Beginner Bot", level: "beginner", cpu: true },
-          ],
-          C: [{ id: "cpu:2", name: "Club Bot 2", level: "club", cpu: true }],
-        },
-      }),
-    },
-  );
-  lobby.update({
-    you: "ann",
-    host: "ann",
-    status: "open",
-    nameOf: (id) => id,
-    members: [{ id: "ann", connected: true }],
-    doc: doc(["ann"], []),
-  });
-  const rows = lobby.places.children.map((li) => li.textContent);
-  language.deviceChanged(["en-US"]);
-  assert.deepEqual(rows.slice(1), ["Anfängerbot", "Vereinsbot 2"]);
-});
-
 test("the engine says which games are played in lanes, and their options", () => {
   const pitch = { seats: 4, lanes: 8, options: [{ id: "level" }] };
   const modes = [
@@ -138,9 +69,21 @@ test("the engine says which games are played in lanes, and their options", () =>
   ];
   const engine = { call: () => ({ modes }) };
   assert.equal(hallIn(engine, "speed", "many").seats, 4);
-  assert.deepEqual(optionsIn(engine, "speed", "many"), pitch.options);
+  assert.deepEqual(pitchOptionsIn(engine, "speed", "many"), pitch.options);
+  assert.deepEqual(pitchOptionsIn(engine, "speed", "kingrace"), []);
+  // a game on this device has the mode's own, never its pitch's
+  const first = {
+    call: () => ({
+      modes: [{ id: "speed", games: [{ id: "kingrace", pitch }] }],
+    }),
+  };
+  assert.deepEqual(pitchOptionsIn(first, "speed", null), pitch.options);
+  assert.deepEqual(optionsIn(first, "speed"), []);
   assert.equal(hallIn(engine, "speed", "kingrace"), null);
   assert.equal(hallIn(engine, "speed", null), null);
+  assert.equal(seatsIn(engine, "speed", "many"), 4);
+  // an engine from before teams in modes says nothing: one a side
+  assert.equal(seatsIn(engine, "speed", "kingrace"), 1);
 });
 
 test("Play something else has a row for each of a mode's games but this one", async () => {
@@ -158,19 +101,7 @@ test("Play something else has a row for each of a mode's games but this one", as
   assert.deepEqual(names({ variant: "speed", game: null }), ["Kubb 99"]);
   assert.deepEqual(rowOf("speed/many"), { variant: "speed", game: "many" });
   assert.deepEqual(rowOf("speed"), { variant: "speed", game: null });
-  // the pitch is made for the game, and the address and the move name it
-  const asked = [];
-  const told = [];
-  await moveEveryone({
-    room: { move: async (...a) => told.push(a) },
-    api: {
-      makePitch: async (b) => (asked.push(b), { code: "k7m2qx4p" }),
-    },
-    variant: "speed",
-    game: "many",
-  });
-  assert.deepEqual(asked, [{ mode: "invite", variant: "speed", game: "many" }]);
-  assert.deepEqual(told, [["k7m2qx4p", "speed", "many"]]);
+  // and the address names it
   assert.match(
     pitchHref("k7m2qx4p", "speed", { here: { search: "" }, game: "many" }),
     /variant=speed.*game=many/,

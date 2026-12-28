@@ -4,13 +4,15 @@
 // card, every scene picker, Make a pitch, the lobby, the welcome and Playing now.
 //
 // Each scene's postcard (src/render/postcard.ts) is drawn once a page, one scene a
-// frame, and kept as an image every picture of that scene then shows. Until it is drawn,
+// frame, and kept as an image every picture of that scene then shows. Where a game mode is
+// played its id stands for the scene (playedPicture, src/modes/index.ts). Until it is drawn,
 // or where nothing can draw, the picture is the scene's sky over its ground
 // (`.scene-pic` in src/styles/game/).
 //
 //   scenePicture(id, { cls }) -> span.scene-pic[data-scene] (img inside once drawn)
 //   fillScenePicture(el)      -> draws into a page's own span (the Backyard row)
 import { h } from "./dom.ts";
+import { hasMode, loadMode } from "../modes/index.ts";
 import { drawPostcard } from "../render/postcard.ts";
 
 // CSS px of the one drawing, at 2x; every picture shows it cut to its own box
@@ -39,6 +41,13 @@ function drawNext() {
 }
 
 function whenDrawn(id: string, call: (...args: any[]) => any) {
+  // a mode's place is a picture its module has
+  if (hasMode(id)) {
+    loadMode(id)
+      .then((m: Record<string, any>) => call(m.home?.scenery?.src))
+      .catch(() => {});
+    return;
+  }
   if (drawn.has(id)) return call(drawn.get(id));
   if (
     typeof document === "undefined" ||

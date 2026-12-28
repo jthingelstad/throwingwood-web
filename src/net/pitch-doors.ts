@@ -415,7 +415,14 @@ export class PitchDoors {
     });
     this.cards.show(card.el, this.game, { modal: true });
     if (mine || !base) return;
-    apiCall({ base, call: "pitches/list", query: listQuery({ filter: "all" }) })
+    apiCall({
+      base,
+      call: "pitches/list",
+      query: listQuery({
+        filter: "all",
+        modes: this.pitches && !!this.others?.any?.(),
+      }),
+    })
       .then((answer) => card.setRows(readList(answer).pitches))
       .catch(() => {});
   }

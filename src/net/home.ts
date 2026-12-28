@@ -31,7 +31,6 @@ const once = (load: () => Promise<any>) => {
   let got: Promise<any> | null = null;
   return () => (got ??= load());
 };
-const PITCHES_MOST = 50; // backend/api/API.md "account/pitches"
 type Parts = Omit<Home, "account" | "modes">;
 
 export function homeCall({
@@ -62,16 +61,18 @@ export function homeCall({
     throw err;
   };
 
-  // The You tab's pitches, those where Kubb is played now. The home's list is of every
-  // mode's and stops at 50: a full one may have left some of Kubb's out
-  async function kubbPitches(answer: Promise<Home | null>) {
+  // The You tab's pitches, whatever is played on them
+  async function pitchesOf(answer: Promise<Home | null>) {
     const home = await answer;
     if (home && !home.account) return [];
-    const list = home?.pitches;
-    if (list && list.length < PITCHES_MOST)
-      return list.filter((p) => !p.variant && isPitchCode(p.code));
-    const r = await own<"GET /account/pitches">("account/pitches");
-    return (r.pitches ?? []).filter((p) => isPitchCode(p?.code));
+    const list =
+      home?.pitches ??
+      (
+        await own<"GET /account/pitches">("account/pitches", {
+          variant: "any",
+        })
+      ).pitches;
+    return (list ?? []).filter((p) => isPitchCode(p?.code));
   }
 
   function ask() {
@@ -122,7 +123,7 @@ export function homeCall({
         () => readPart("chips", "account/chips", { variant: "any" }),
       ],
       ["account/badges", () => readPart("badges", "account/badges")],
-      ["account/pitches", () => kubbPitches(answer)],
+      ["account/pitches", () => pitchesOf(answer)],
     ];
     cache.prime(
       "account",

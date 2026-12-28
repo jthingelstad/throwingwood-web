@@ -7,7 +7,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { chromium } from "playwright";
-import { serve, VIEWPORTS } from "./browser.mjs";
+import { makePitch, play, serve, VIEWPORTS } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
 
 let available = false;
@@ -116,14 +116,19 @@ browserTest(
 );
 
 browserTest(
-  "SHARE sends the mode's own words, and its sheet goes when the friend comes",
+  "SHARE sends the mode's own words, and its sheet stays for the next friend",
   async (t) => {
     const a = await player("Ada Birch", "ada2@example.test");
     const b = await player("Bo Ash", "bo2@example.test");
     t.after(() => a.ctx.close());
     t.after(() => b.ctx.close());
     await a.page.goto(`${site.base}/p/?make=1&variant=power&${q()}`);
-    await a.page.click("[data-test=mode-share]", { timeout: 30000 });
+    await makePitch(a.page);
+    const share = async () => {
+      await a.page.click("[data-test=lobby-menu]", { timeout: 30000 });
+      await a.page.click("[data-test=share]");
+    };
+    await share();
     const words = (await a.page.innerText("[data-test=share-message]")).split(
       "\n",
     )[0];
@@ -134,22 +139,27 @@ browserTest(
     assert.match(sent.url, /variant=power/);
 
     // open again, and still open when the friend arrives
-    await a.page.click("[data-test=mode-share]");
+    await share();
     await a.page.waitForSelector("[data-test=share-pitch]");
     assert.deepEqual(await blueButtons(a.page), []);
     const code = await a.page.evaluate(() => window.__kubb.pitch.code);
     await b.page.goto(`${site.base}/p/${code}?variant=power&${q()}`);
     // a browser nobody has thrown in asks first, by the profile's name
     await b.page.click("[data-test=welcome-join]", { timeout: 30000 });
+    // more may be on their way (a pitch has twelve places): the sheet is the host's to close
+    await b.page.waitForSelector("[data-test=lobby]");
+    assert.equal(await a.page.locator("[data-test=share-pitch]").count(), 1);
+    await a.page.keyboard.press("Escape");
+    await a.page.waitForSelector("[data-test=share-pitch]", {
+      state: "detached",
+    });
+    await play(a.page);
     for (const { page } of [a, b])
       await page.waitForFunction(
         () => window.__kubb?.pitch?.mode === "match",
         null,
         { timeout: 30000 },
       );
-    await a.page.waitForSelector("[data-test=share-pitch]", {
-      state: "detached",
-    });
     assert.equal(
       await a.page.evaluate(() => document.querySelectorAll("[inert]").length),
       0,

@@ -4,7 +4,7 @@
 // src/ui/pick-pitch.js. The server ranks; this never reorders a row. The Backyard, the
 // device's own pitch, is the client's row, first under All only.
 //
-//   listQuery({ filter, q, scene, level, point, cursor })   the call's query
+//   listQuery({ filter, q, scene, level, point, cursor, modes })   the call's query
 //   readList(answer)          { pitches, next, total, fallback }, rows checked
 //   rowTitle(row, house)      { text, tag }: the name, else the house's name, else the tag
 //   rowLine(row, opts)        the line under the name, as parts ({ pin } is the lock)
@@ -15,6 +15,7 @@
 //
 // The words are PICK_WORDS, in one place: the iPhone and TV say the same
 // (docs/MULTIPLAYER.md "What the iPhone app mirrors").
+import { hasMode, playedName } from "../modes/index.ts";
 import type { ListedPitch } from "./api-answers.ts";
 import {
   localeFor,
@@ -181,6 +182,7 @@ export function listQuery({
   level = null,
   point = null,
   cursor = null,
+  modes = false, // this page plays every mode: pitches where one is played are listed too
 }: {
   filter?: string;
   q?: string;
@@ -188,8 +190,10 @@ export function listQuery({
   level?: any;
   point?: any;
   cursor?: any;
+  modes?: boolean;
 } = {}) {
   const query: Record<string, any> = {};
+  if (modes) query.variant = "any";
   const f = filter === "scene" ? "all" : filter;
   if (f && f !== "all") query.filter = f;
   const text = String(q ?? "").trim();
@@ -219,6 +223,8 @@ const num = (v: number | undefined) =>
 export function readRow(r: Record<string, any> | null) {
   if (!r || typeof r !== "object" || !PITCH_CODE.test(r.code ?? ""))
     return null;
+  // a mode this page does not have: nothing it could join
+  if (r.variant && !hasMode(r.variant)) return null;
   const friends = Array.isArray(r.friends)
     ? r.friends
         .filter(
@@ -232,6 +238,9 @@ export function readRow(r: Record<string, any> | null) {
     tag: str(r.tag),
     name: str(r.name),
     scene: str(r.scene) ?? "day",
+    // the mode played there now, and which of its games; null where Kubb is
+    variant: str(r.variant),
+    game: str(r.variant && r.game),
     mode: str(r.mode),
     // a house: the api says house true and its level (API.md "The list of pitches");
     // kept here as the house's level
@@ -288,6 +297,19 @@ export function readList(answer: Record<string, any> | null) {
 }
 
 // ---------- a row ----------
+
+// The way in: the link names the mode played there, so its page opens at once.
+export function pitchPath(
+  row: Record<string, any>,
+  { observe = false }: { observe?: boolean } = {},
+) {
+  const q = [
+    row.variant && `variant=${row.variant}`,
+    row.variant && row.game && `game=${row.game}`,
+    observe && "observe=1",
+  ].filter(Boolean);
+  return `/p/${row.code}${q.length ? `?${q.join("&")}` : ""}`;
+}
 
 // What a row goes by (Jamie, 2026-12-10: a pitch is its name, else its tag; never a spun
 // name): the typed name, a house pitch's name from the engine (pitch.houseNames), else
@@ -349,7 +371,8 @@ const fadeDays = (row: Record<string, any>, now: number) => {
 const friendNames = (row: Record<string, any>) =>
   row.friends.map((f: Record<string, any>) => f.name).join(", ");
 
-// The line under a row's name (the Pitches and Filters boards): the scene's name first,
+// The line under a row's name (the Pitches and Filters boards): what is played there first,
+// the mode's game or Kubb's scene,
 // then a lock and PIN on a pitch with one, then House and its level on a house pitch,
 // then why the row is here (the api's `why`), from what the row carries. Parts are
 // strings, and { pin: true } where the lock and "PIN" go. `filter` near adds the
@@ -363,9 +386,11 @@ export function rowLine(
   }: { sceneName?: any; now?: number; filter?: any } = {},
 ) {
   // a Backyard goes by its player's name: the line says what it is
-  const parts = [
-    row.backyard ? PICK_WORDS.backyard : (sceneName?.(row.scene) ?? row.scene),
-  ];
+  const parts: any[] = [
+    row.backyard ? PICK_WORDS.backyard : null,
+    playedName(row) ??
+      (row.backyard ? null : (sceneName?.(row.scene) ?? row.scene)),
+  ].filter(Boolean);
   if (row.pin) parts.push({ pin: true });
   if (row.house) parts.push(PICK_WORDS.house, LEVEL[row.house as any]);
   const W = PICK_WORDS;

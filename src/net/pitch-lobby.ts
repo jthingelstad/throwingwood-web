@@ -185,7 +185,7 @@ export class PitchLobby {
 
   async pickTeam(this: Pitch, side: string) {
     const doc = this.room.doc;
-    const full = side && lobbyOf(doc).teams[side].length >= 6;
+    const full = side && lobbyOf(doc).teams[side].length >= this.seatsMost;
     const r = await this.write((d) => joinTeam(d, this.you, side));
     if (!r && full) this.lobby.say(sentence`Team ${side} is full.`);
     this.renderLobby();
@@ -210,7 +210,7 @@ export class PitchLobby {
       return out;
     });
     if (!r) {
-      if (lobbyOf(this.room.doc).teams[side]?.length >= 6)
+      if (lobbyOf(this.room.doc).teams[side]?.length >= this.seatsMost)
         this.lobby.say(sentence`Team ${side} is full.`);
       return;
     }
@@ -582,6 +582,8 @@ export class PitchLobby {
     if (this.welcoming) this.welcomeHost();
     this.lobby.setHead?.(this.headOf());
     this.lobby.update({
+      // a game mode's own rows and places, null for Kubb
+      play: this.playFacts(),
       you: r.you,
       host: r.host,
       members: r.members,
@@ -609,7 +611,7 @@ export class PitchLobby {
       // the next match's engine: its options are the rows (the computer's level on 0.9)
       engine: this.roomEngine().engine,
       // the owner may change the scene between games (3.0, server 32)
-      ownScene: !!this.owned,
+      ownScene: this.picksGame(),
     });
     this.lobbyEngine();
     this.rollTeamNames();

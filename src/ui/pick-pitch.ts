@@ -19,12 +19,14 @@ import { seatLabel } from "./bot-words.ts";
 //
 //   mountPickPitch(root, { base, carry, sceneName, saved, level, signedIn, onSignIn,
 //                          openCard, go, fetch, locate, online })
-//     -> { setSignedIn(bool), setHouse(names), refresh(), stop() }
+//     -> { setSignedIn(bool), setHouse(names), setMode(id, line), refresh(),
+//          stop() }
 import { language } from "../game/language.ts";
 import { phrase } from "../game/translate.ts";
 import { keyNamed } from "../game/inputs.ts";
 import { h, button } from "./dom.ts";
 import { lockIcon } from "./pin.ts";
+import { playedPicture } from "../modes/index.ts";
 import { fillScenePicture, scenePicture } from "./scene-picture.ts";
 import type { ApiAnswers } from "../net/api-answers.ts";
 import { apiCall } from "../net/api.ts";
@@ -44,6 +46,7 @@ import {
   emptyWords,
   fieldIntent,
   listQuery,
+  pitchPath,
   readList,
   rowAction,
   rowCard,
@@ -106,6 +109,8 @@ export function mountPickPitch(
     cache = reads(),
     // false while its tab is not the one shown: nothing is asked until setShown(true)
     shown = true,
+    // this page plays every mode, so the list has the pitches of all of them
+    modes = false,
   }: {
     base?: any;
     carry?: string;
@@ -122,6 +127,7 @@ export function mountPickPitch(
     everyMs?: number;
     cache?: any;
     shown?: boolean;
+    modes?: boolean;
   } = {},
 ) {
   const list = root.querySelector("[data-pick-list]");
@@ -147,6 +153,28 @@ export function mountPickPitch(
     for (const a of backyard.querySelectorAll("a[href]"))
       if (carry && !a.dataset.pitch) a.href = link(a.getAttribute("href"));
   }
+  // It plays the mode picked on PLAY, as that tab does: Kubb with the lineup set there, a
+  // mode against its bot
+  let modeLine: string | null = null;
+  function drawBackyard() {
+    if (!backyard) return;
+    const pic = backyard.querySelector("[data-backyard-pic]");
+    const at = playedPicture({ variant: mode, scene: saved?.scene });
+    if (pic && pic.dataset.scene !== at) {
+      pic.dataset.scene = at;
+      fillScenePicture(pic);
+    }
+    const line = backyard.querySelector("[data-backyard-line]");
+    if (line) line.textContent = modeLine ?? backyardLine(saved, sceneName);
+    const now = mode ? `&variant=${mode}` : "";
+    for (const a of backyard.querySelectorAll("a[data-pitch]")) {
+      const play = (q: string) =>
+        q.replace(/&variant=\w+/, "").replace("solo=1", `solo=1${now}`);
+      a.setAttribute("href", play(a.getAttribute("href")));
+      // (public/js/start.js points the link again from this as it is pressed)
+      a.dataset.pitch = play(a.dataset.pitch);
+    }
+  }
 
   // Signed in, the row has the way to play a friend there too: the player's own pitch
   // (API.md "Backyards"), which is this row and so not one of the list's as well
@@ -157,6 +185,10 @@ export function mountPickPitch(
     W.invite,
   );
   backyard?.append(inviteEl);
+
+  // the mode picked on PLAY: what a new pitch plays first, and whose games the foot opens
+  let mode: string | null = null;
+  const newHref = () => link(`/p/?make=1${mode ? `&variant=${mode}` : ""}`);
 
   let filter = "all";
   let scene: any = null;
@@ -197,10 +229,7 @@ export function mountPickPitch(
   ) => {
     const t = rowTitle(row, house);
     const act = rowAction(row);
-    const href =
-      act === "watch"
-        ? link(`/p/${row.code}?observe=1`)
-        : link(`/p/${row.code}`);
+    const href = link(pitchPath(row, { observe: act === "watch" }));
     const title = t.tag
       ? h("b.pick-row-name", h("span.tag", t.text))
       : h("b.pick-row-name", t.text);
@@ -234,13 +263,13 @@ export function mountPickPitch(
               "data-test": "pick-row-open",
               onclick: () => openCard(row),
             },
-            pic(row.scene),
+            pic(playedPicture(row)),
             h("span.pick-row-text", title, lineEl(row), facts),
           )
         : h(
             "a.pick-row-main",
             { href, "data-test": "pick-row-open" },
-            pic(row.scene),
+            pic(playedPicture(row)),
             h("span.pick-row-text", title, lineEl(row), facts),
           );
     const action =
@@ -383,7 +412,7 @@ export function mountPickPitch(
                     h(
                       "a.btn",
                       {
-                        href: link("/p/?make=1"),
+                        href: newHref(),
                         "data-test": "pick-empty-new",
                       },
                       W.newPitch,
@@ -460,7 +489,15 @@ export function mountPickPitch(
       draw();
       return;
     }
-    const query = listQuery({ filter, q, scene, level, point, cursor });
+    const query = listQuery({
+      filter,
+      q,
+      scene,
+      level,
+      point,
+      cursor,
+      modes,
+    });
     // a filter's first page as it was last heard, shown at once and asked for again
     // behind it (no search and no place: those are asked each time)
     const key =
@@ -745,8 +782,7 @@ export function mountPickPitch(
       const b = filtersEl?.querySelector(`[data-filter="${id}"]`);
       if (b) b.textContent = label;
     }
-    const line = backyard?.querySelector("[data-backyard-line]");
-    if (line) line.textContent = backyardLine(saved, sceneName);
+    drawBackyard();
     moreWord = phrase("More");
     if (moreBtn)
       moreBtn.textContent = shownFilters.has(filter)
@@ -793,6 +829,20 @@ export function mountPickPitch(
       else if (paged) return;
       else if (Date.now() - heard >= everyMs) void ask({ quiet: true });
       else schedule();
+    },
+    // line: what the Backyard's row says of the mode ("Ballpark · you vs Club Bot")
+    setMode(id: string | null, line: string | null = null) {
+      if (id === mode && line === modeLine) return;
+      mode = id;
+      modeLine = line;
+      drawBackyard();
+      root
+        .querySelector("[data-test=pick-new]")
+        ?.setAttribute("href", newHref());
+      root
+        .querySelector("[data-test=home-games]")
+        ?.setAttribute("href", mode ? "#mode-games" : "#games");
+      if (state === "ready") draw();
     },
     refresh: () => ask(),
     filters: () => FILTERS,

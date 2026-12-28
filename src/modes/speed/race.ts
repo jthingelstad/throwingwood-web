@@ -3,7 +3,7 @@
 // here: ms since GO, from the game's race clock where it has one (ctx.clock, the start's
 // stamp on a shared pitch), else counted on from the last view's `at`.
 import type { ModeContext } from "../types.ts";
-import { otherOf } from "./words.ts";
+import { otherOf, raceOrder } from "./words.ts";
 import {
   besides,
   colourOf,
@@ -71,7 +71,7 @@ export class Race {
   ) {
     const before = this.view;
     this.view = tellApart(view);
-    this.own = view?.lane || side || (view?.many ? null : "A");
+    this.own = view?.lane || side || (view?.many || this.crowd ? null : "A");
     const now = performance.now();
     this.look(now);
     const land = view?.many
@@ -107,7 +107,8 @@ export class Race {
   look(now = performance.now()) {
     const v = this.view;
     const out = !!v?.lanes?.[this.own]?.out;
-    const watching = !!v?.many && (!this.own || (this.shared && out));
+    const watching =
+      (!!v?.many || this.crowd) && (!this.own || (this.shared && out));
     if (!watching) this.watch = null;
     else if (!this.watch) {
       this.watch = new Watch();
@@ -132,6 +133,22 @@ export class Race {
   get mine() {
     return this.view?.lanes?.[this.side] ?? null;
   }
+  // King Race with more than two in it.
+  get crowd() {
+    return !this.view?.many && Object.keys(this.view?.lanes ?? {}).length > 2;
+  }
+  // Its lanes as they are seen: a rival's baton in the air has changed nothing yet.
+  field(): Record<string, any> {
+    const lanes = this.view?.lanes ?? {};
+    if (this.view?.phase === "over") return lanes;
+    const clock = this.clock();
+    return Object.fromEntries(
+      Object.keys(lanes).map((L) => [
+        L,
+        L === this.side ? lanes[L] : (this.rivals.told(L, clock) ?? lanes[L]),
+      ]),
+    );
+  }
   // King Race's other lane, as it is seen: its baton in the air has changed nothing yet.
   get theirs() {
     const lane = this.view?.lanes?.[this.other] ?? null;
@@ -144,8 +161,23 @@ export class Race {
       ? 0
       : this.rivals.unseen(X, this.clock());
   }
+  // The other lane: of more than two, the rival in front.
   get other() {
-    return otherOf(this.side);
+    if (!this.crowd) return otherOf(this.side);
+    return raceOrder(this.view, this.field()).find((L) => L !== this.side)!;
+  }
+
+  // Whose pitch stands `n` places from yours in King Race (1 to the right, -1 to the left),
+  // or null. Everybody keeps the same neighbours: a race of two has one, to the right.
+  neighbour(n: number): string | null {
+    if (!n || !this.view || this.view.many) return null;
+    if (!this.crowd) return n === 1 ? otherOf(this.side) : null;
+    const all = Object.keys(this.view.lanes).sort();
+    // right, left, two to the right, two to the left, while there is somebody left
+    const nth = Math.abs(n) * 2 - (n > 0 ? 1 : 0);
+    if (nth >= all.length) return null;
+    const at = all.indexOf(this.side) + n;
+    return all[((at % all.length) + all.length) % all.length];
   }
 
   // The second game's view as the page may tell it: your own throw changes the state as you

@@ -46,7 +46,8 @@ import { namesOf } from "./game/names.ts";
 import { showHowto, shouldShowHowto } from "./ui/howto.ts";
 import { kidStart } from "./game/kid-mode.ts";
 import { h, button } from "./ui/dom.ts";
-import { startPitch, tune as pitchTune } from "./net/pitch.ts";
+import { type Pitch, startPitch, tune as pitchTune } from "./net/pitch.ts";
+import { previewOptions } from "./net/pitch-lines.ts";
 import { keepPosition } from "./net/positions.ts";
 import { WatchView } from "./ui/watch-view.ts";
 import { openReport } from "./ui/report.ts";
@@ -71,6 +72,7 @@ import { startEmbed, embedCode } from "./embed/embed.ts";
 import { gameInHash } from "./replay/games.ts";
 import { mountYourGames } from "./ui/your-games.ts";
 import { mountPickPitch, backyardLine } from "./ui/pick-pitch.ts";
+import { PICK_WORDS } from "./net/pitch-list.ts";
 import { openPitchCard } from "./ui/pitch-card.ts";
 import { findingApi, houseNames } from "./net/finding.ts";
 import {
@@ -159,7 +161,7 @@ import { availability } from "./modes/availability.ts";
 import { openDoor } from "./modes/door.ts";
 import { openHow } from "./modes/how.ts";
 import { allOptions, withOptions } from "./modes/options.ts";
-import { gameRows, moveEveryone, openOther, rowOf } from "./modes/other.ts";
+import { gameRows, openOther, rowOf } from "./modes/other.ts";
 import { teachHand } from "./game/hand-lesson.tsx";
 import { lessonHref } from "./game/hand.ts";
 import { startModeSolo } from "./modes/solo.ts";
@@ -737,12 +739,15 @@ async function bootTag() {
   document.body.dataset.ready = "1";
 }
 
-// The local test overrides a link on this page carries on (127.0.0.1 and localhost).
-function carryLocal() {
-  if (!testing) return "";
-  const carry = ["pitchserver", "api", "social"]
-    .filter((k) => params.get(k))
-    .map((k) => `${k}=${encodeURIComponent(params.get(k)!)}`)
+// A link's query: `query`, and the local test overrides this page carries on (127.0.0.1 and localhost).
+function carryLocal(query = "") {
+  const carry = [
+    query,
+    ...["pitchserver", "api", "social"]
+      .filter((k) => testing && params.get(k))
+      .map((k) => `${k}=${encodeURIComponent(params.get(k)!)}`),
+  ]
+    .filter(Boolean)
     .join("&");
   return carry ? `?${carry}` : "";
 }
@@ -780,6 +785,7 @@ async function bootHome() {
         carry,
         // asked, and asked again every half minute, only while its tab shows
         shown: false,
+        modes: !!config.modeEngine?.modes?.length,
         sceneName: (id) => sceneName(id) ?? id,
         saved: solo,
         level: solo?.computer ?? null,
@@ -843,7 +849,10 @@ async function bootHome() {
       if (!looking) pickMode(id);
       showModes();
     },
-    onModeLevel: (id: string, level: string) => setModeLevel(id, level),
+    onModeLevel: (id: string, level: string) => {
+      setModeLevel(id, level);
+      showModes();
+    },
     onHow: (mode: Record<string, any>) =>
       openHow(
         mode.mod,
@@ -1162,6 +1171,12 @@ async function bootHome() {
       looking = null;
     }
     const now = modes.find((m) => m.id === shownMode()) ?? null;
+    if (now && !now.locked && now.id)
+      pick?.setMode(
+        now.id,
+        `${now.home?.place ?? now.name} · ${now.home?.line ?? PICK_WORDS.youVs(botName(modeLevel(now.mod)) ?? "")}`,
+      );
+    else pick?.setMode(null);
     shell.set({
       modes,
       mode: now?.id ?? null,
@@ -1545,7 +1560,7 @@ async function bootHome() {
       yardOf = yard;
       pick?.setBackyard(yard?.code ?? null);
       shell.set({
-        backyard: yard ? `/p/${yard.code}${carryLocal()}` : null,
+        backyard: yard ? `/p/${yard.code}${carryLocal("pick=1")}` : null,
       });
     };
     // The You and Badges tabs' answers, asked once the home has drawn and the
@@ -1718,17 +1733,18 @@ async function openMode(code: string) {
 }
 
 // "Play something else" on a pitch (src/modes/other.ts): the modes this build plays, and
-// Kubb. Any host's: a guest's next pitch is a Quick Pitch, as the one they made.
+// Kubb.
 const others = {
   ids: () => (apiUrl() ? modesHere({ modes: profileModes() }) : []),
-  on: () => others.ids().length > 0,
+  // whether this build plays whatever a pitch may play: it carries the game modes
+  any: () => !!apiUrl() && !!config.modeEngine?.modes?.length,
   // `after`: ms to wait first (Pitch.followTo)
   go: (code: string, id: string | null, { after = 0, ...opts } = {}) =>
     after
       ? goLater(pitchHref(code, id, opts), after)
       : goTo(pitchHref(code, id, opts)),
-  async open(pitch: Record<string, any>) {
-    const here = { variant: pitch.variant ?? null, game: pitch.gameId ?? null };
+  async open(pitch: Pitch) {
+    const here = { variant: pitch.variant, game: pitch.gameId };
     const mods = await Promise.all(
       others.ids().map((id) => loadMode(id).catch(() => null)),
     );
@@ -1736,31 +1752,18 @@ const others = {
       .filter(Boolean)
       .map(access.present)
       .flatMap((mod) => gameRows(mod, here));
-    // where a row goes: Kubb, a mode, or one of its games
-    const at = (id: any) =>
-      id === KUBB_MODE.id ? { variant: null, game: null } : rowOf(id);
     openOther(ui, [...(here.variant ? [KUBB_MODE] : []), ...games], {
-      move: (id: any) =>
-        moveEveryone({
-          room: pitch.room,
-          api: findingApi({ base: apiUrl() }),
-          ...at(id),
-          quick: profileSignedIn() !== true,
-        }),
-      staying: async (id) => {
-        const { variant, game } = at(id);
-        return (await pitch.room.whoStays(variant, game)).map((m: any) =>
-          pitch.nameOf(m),
-        );
-      },
-      href: (code: string, id: any) => {
-        const { variant, game } = at(id);
-        return pitchHref(code, variant, {
-          game,
-          moved: true,
-          late: !pitch.placed(),
-        });
-      },
+      // a row is Kubb, a mode, or one of its games
+      play: (id: any) =>
+        pitch.playNext(
+          id === KUBB_MODE.id
+            ? {
+                variant: "kubb",
+                scene: previewOptions(prefs.get("pitchOptions", {})).scene,
+              }
+            : rowOf(id),
+        ),
+      staying: () => pitch.leftBehind(),
     });
   },
 };
@@ -2177,7 +2180,6 @@ async function boot() {
         ? {
             mod,
             games: () => goTo(modeGamesUrl()),
-            paused: () => access.refresh().then(() => access.disabled(mod.id)),
           }
         : { openMode }),
       game,

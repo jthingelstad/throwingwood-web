@@ -39,6 +39,8 @@ test("a code opens in its own mode, and Kubb's with none", () => {
   );
 });
 
+// a pitch asks the engine what its mode is; this one knows no such mode: two sides
+const game = { engine: { call: () => ({ value: null }) } };
 const doc = (A, B, more) => ({ variant: "one", teams: { A, B }, ...more });
 test("whoever comes takes the free side; a third watches", () => {
   assert.equal(freeSide(doc([], []), "ann"), "A");
@@ -55,41 +57,66 @@ test("a match takes the blind throw to go, and the mode's own options", () => {
   assert.deepEqual(opts, { seed: 1, togoBlind: true, raising: "auto" });
 });
 
-test("a guest makes a Quick Pitch of the mode, an account one that lasts", async (t) => {
-  t.after(() => setProfile(null));
-  const make = async (answer) => {
+// The page's address, for as long as the test runs.
+function at(t, search) {
+  const had = globalThis.location;
+  globalThis.location = { search, hash: "", pathname: "/p/abc" };
+  t.after(() => (globalThis.location = had));
+}
+
+test("PLAY A FRIEND goes to the player's own pitch, and a guest signs in first", async (t) => {
+  at(t, "?make=1&friend=1&variant=one");
+  const answer = (status, body) => ({
+    ok: status < 400,
+    status,
+    headers: { get: () => null },
+    json: async () => body,
+    text: async () => JSON.stringify(body),
+  });
+  const go = async (account, backyard) => {
+    const notices = [];
     const asked = [];
-    const stopped = [];
     const p = Object.create(ModePitch.prototype);
     Object.assign(p, {
       variant: "one",
-      mod: { name: "One Kubb" },
-      cards: { notice: () => () => {} },
-      api: () => ({ makePitch: async (b) => (asked.push(b), answer()) }),
-      takeCode: (code) => (p.code = code),
-      stop: (card) => stopped.push(card),
+      mode: "lobby",
+      mod: { id: "one", name: "One Kubb" },
+      accounts: true,
+      signIn: async () => false,
+      accountUrl: "http://127.0.0.1/api",
+      cards: { notice: (n) => (notices.push(n.test), () => {}) },
+      fetch: async (url) => {
+        const call = String(url).split("/api/")[1];
+        asked.push(call);
+        return call === "account" ? answer(200, { account }) : backyard();
+      },
+      showRecordCard: async ({ resolve }) => (
+        notices.push("card"),
+        resolve(false)
+      ),
     });
-    return { p, asked, stopped, ok: await p.makeRecord() };
+    const ok = await p.makeRecord();
+    return { p, ok, notices, asked };
   };
-  const made = () => ({ code: "k7m2qx4p", quick: true });
-  setProfile(null);
-  const guest = await make(made);
-  assert.equal(guest.ok, true);
-  assert.deepEqual(guest.asked, [{ quick: true, variant: "one" }]);
-  // whoever made it is not welcomed to it
-  assert.deepEqual([guest.p.code, guest.p.welcomes], ["k7m2qx4p", false]);
-  // signed in, with no profile yet
-  setProfile({ id: "u_1" });
-  assert.deepEqual((await make(made)).asked, [
-    { mode: "invite", variant: "one" },
-  ]);
-  // the mode was paused meanwhile: trying again would not help
-  const paused = await make(() => {
-    throw Object.assign(new Error("no"), { code: "variant" });
-  });
-  assert.equal(paused.ok, false);
-  assert.equal(paused.stopped[0].text, "This mode is currently unavailable.");
-  assert.equal(paused.stopped[0].again, false);
+  const guest = await go(null, () => assert.fail("a guest has no Backyard"));
+  assert.deepEqual([guest.ok, guest.notices], [false, ["friend-sign-in"]]);
+
+  const mine = await go({ id: "u_1", card: {} }, () =>
+    answer(200, { backyard: { code: "k7m2qx4p" } }),
+  );
+  assert.deepEqual([mine.ok, mine.notices], [true, []]);
+  assert.deepEqual([mine.p.code, mine.p.wants], ["k7m2qx4p", true]);
+
+  // signed in with no card there is no Backyard yet: the card makes a pitch
+  const cardless = await go({ id: "u_1" }, () =>
+    answer(409, { error: "no-card" }),
+  );
+  assert.deepEqual([cardless.ok, cardless.notices], [false, ["card"]]);
+
+  const down = await go({ id: "u_1", card: {} }, () =>
+    answer(503, { error: "unavailable" }),
+  );
+  assert.deepEqual([down.ok, down.notices], [false, ["friend-failed"]]);
 });
 
 test("a visitor with no card opens the pitch, and takes a side only once they say so", async () => {
@@ -109,9 +136,10 @@ test("a visitor with no card opens the pitch, and takes a side only once they sa
       art: "one.svg",
       home: { place: "Hall" },
     },
+    game,
     variant: "one",
     code: "k7m2qx4p",
-    finding: { pitchRecord: async () => ({ variant: "one", quick: true }) },
+    finding: { pitchRecord: async () => ({ variant: "one" }) },
     room,
     mode: "lobby",
     ready: true,
@@ -184,24 +212,21 @@ test("a move is followed in the order that keeps the players playing, and once",
   assert.ok(MOVE_AFTER.placed < MOVE_AFTER.unplaced);
 });
 
-test("a host who had no place goes first and sits last", async (t) => {
+test("who sat out the last game sits out the next, until they take a place", async (t) => {
   const was = globalThis.location;
   t.after(() => (globalThis.location = was));
   const at = (href) => (globalThis.location = new URL(href, "https://x.test"));
-  at("/p/k7m2qx4q");
+  at("/p/k7m2qx4p");
   const href = (more) => pitchHref("k7m2qx4p", "one", { moved: true, ...more });
-  assert.equal(href({ late: false }), "/p/k7m2qx4p?moved=1&variant=one");
-  assert.equal(href({ late: true }), "/p/k7m2qx4p?moved=1&late=1&variant=one");
+  assert.equal(href({ out: false }), "/p/k7m2qx4p?moved=1&variant=one");
+  assert.equal(href({ out: true }), "/p/k7m2qx4p?moved=1&out=1&variant=one");
   // Kubb seats nobody by itself, and a page's own mark goes no further
   assert.equal(
-    pitchHref("k7m2qx4p", null, { moved: true, late: true }),
+    pitchHref("k7m2qx4p", null, { moved: true, out: true }),
     "/p/k7m2qx4p?moved=1",
   );
-  at(href({ late: true }));
-  assert.equal(href(), "/p/k7m2qx4p?variant=one&moved=1");
-
-  t.mock.timers.enable({ apis: ["setTimeout", "Date"] });
-  const arrive = () => {
+  const arrive = async (more) => {
+    at(href(more));
     const p = Object.create(ModePitch.prototype);
     const room = {
       you: "ann",
@@ -211,6 +236,7 @@ test("a host who had no place goes first and sits last", async (t) => {
     };
     Object.assign(p, {
       mod: { id: "one" },
+      game,
       variant: "one",
       ready: true,
       mode: "lobby",
@@ -218,23 +244,36 @@ test("a host who had no place goes first and sits last", async (t) => {
       write: async (f) => (room.doc = f(room.doc) ?? room.doc),
       renderLobby() {},
     });
-    return p;
+    await p.fill();
+    return room.doc.teams;
   };
-  const p = arrive();
-  await p.fill();
-  assert.deepEqual(p.room.doc.teams, { A: [], B: [] });
-  // the players came: nothing is left, and nothing is taken
-  p.room.doc = doc(["bo"], ["cy"]);
-  t.mock.timers.tick(MOVE_AFTER.unplaced);
-  await p.fill();
-  assert.deepEqual(p.room.doc.teams, { A: ["bo"], B: ["cy"] });
-  // nobody came: the place is theirs, with nothing else happening on the pitch
-  const q = arrive();
-  await q.fill();
-  t.mock.timers.tick(MOVE_AFTER.unplaced - 1);
-  assert.deepEqual(q.room.doc.teams, { A: [], B: [] });
-  t.mock.timers.tick(1);
-  assert.deepEqual(q.room.doc.teams, { A: ["ann"], B: [] });
+  assert.deepEqual(await arrive({ out: true }), { A: [], B: [] });
+  assert.equal(href(), "/p/k7m2qx4p?variant=one&moved=1");
+  assert.deepEqual(await arrive(), { A: ["ann"], B: [] });
+});
+
+test("the host's pick before the first game gives everyone a place; later, who sat out stays out", () => {
+  const went = (n, more = {}) => {
+    const p = Object.create(ModePitch.prototype);
+    let out;
+    Object.assign(p, {
+      mode: "lobby",
+      variant: "one",
+      room: { you: "ann" },
+      pitches: true,
+      code: "k7m2qx4p",
+      ui: document.createElement("div"),
+      shut() {},
+      others: { any: () => true, go: (_c, _v, o) => (out = o.out) },
+      ...more,
+    });
+    assert.equal(p.followGame({ ...doc([], ["bo"]), variant: "two", n }), true);
+    return out;
+  };
+  fakeDom();
+  assert.equal(went(0), false, "only just come");
+  assert.equal(went(0, { sat: true }), true, "gave their place up");
+  assert.equal(went(3), true, "watched the last game");
 });
 
 test("the end card: a guest is asked to sign in, nobody is asked for a row they cannot have", (t) => {
@@ -385,44 +424,56 @@ test("the same rules out of step is Kubb's card, not the mode's", () => {
   assert.equal(none.changedRules(), false);
 });
 
-test("a race begins once both racers are here; a mode that takes turns does not wait", async () => {
-  const began = [];
-  const make = (pace) => {
+test("nothing begins by itself: with both here the host's PLAY does, in any mode", async () => {
+  for (const pace of ["race", undefined]) {
     const p = Object.create(ModePitch.prototype);
-    const room = {
-      you: "ann",
-      status: "open",
-      doc: doc(["ann"], ["bo"]),
-      members: [
-        { id: "ann", connected: true },
-        { id: "bo", connected: false },
-      ],
-      isHost: () => true,
-    };
-    const lobby = { title: {}, line: {}, startBtn: {}, shareBtn: {} };
     Object.assign(p, {
       mod: { id: "one", pace },
       variant: "one",
+      game,
       ready: true,
       mode: "lobby",
-      room,
-      lobby,
-      nameOf: () => "Bo Ash",
-      start: async () => began.push(pace ?? "turns"),
+      room: {
+        you: "ann",
+        status: "open",
+        doc: doc(["ann"], ["bo"]),
+        members: ["ann", "bo"].map((id) => ({ id, connected: true })),
+        isHost: () => true,
+      },
+      lobby: {},
+      start: () => assert.fail("the lobby began a game"),
     });
-    return p;
+    await p.fill();
+    await p.fill();
+    assert.deepEqual(p.missing(), []);
+  }
+});
+
+test("somebody who gave up their place is not put back on it", async () => {
+  const p = Object.create(ModePitch.prototype);
+  const room = {
+    you: "bo",
+    status: "open",
+    doc: doc(["ann"], []),
+    members: [],
+    isHost: () => false,
   };
-  const race = make("race");
-  await race.fill();
-  race.showMissing();
-  assert.deepEqual(began, []);
-  assert.equal(race.lobby.title.textContent, "Waiting for Bo Ash");
-  assert.equal(race.lobby.shareBtn.hidden, false);
-  race.room.members[1].connected = true;
-  await race.fill();
-  assert.deepEqual(began, ["race"]);
-  await make().fill();
-  assert.deepEqual(began, ["race", "turns"]);
+  Object.assign(p, {
+    mod: { id: "one" },
+    variant: "one",
+    game,
+    ready: true,
+    mode: "lobby",
+    room,
+    write: async (f) => (room.doc = f(room.doc) ?? room.doc),
+    renderLobby() {},
+  });
+  await p.fill();
+  assert.deepEqual(room.doc.teams, { A: ["ann"], B: ["bo"] });
+  await p.fill();
+  room.doc = doc(["ann"], []); // SIT OUT
+  await p.fill();
+  assert.deepEqual(room.doc.teams, { A: ["ann"], B: [] });
 });
 
 test("a page left open since the last action asks a day later when it may end the game", (t) => {
@@ -499,48 +550,41 @@ test("the pitch server's refusals are said in the player's language", () => {
   assert.equal(new Set(Object.values(seen).flat()).size, 8);
 });
 
-test("a mode paused as its next game would start: the host and the friend are both told", async (t) => {
-  t.mock.timers.enable({ apis: ["setTimeout"] });
-  const make = (host, paused) => {
-    const p = Object.create(ModePitch.prototype);
-    const shut = [];
+test("a mode paused as its next game would start: the lobby says so until a game begins", () => {
+  const p = Object.create(ModePitch.prototype);
+  const shut = [];
+  Object.assign(p, { lobby: { shut: (text) => shut.push(text) } });
+  assert.equal(p.startStopped("away"), false);
+  assert.deepEqual(shut, []);
+  assert.equal(p.startStopped("variant"), true);
+  assert.deepEqual(shut, ["This mode is currently unavailable."]);
+  assert.equal(p.stopped, true);
+});
+
+test("a bot's turn in a team is never somebody away", () => {
+  const p = Object.create(ModePitch.prototype);
+  const line = (thrower, cpu) => {
+    const need = { kind: "throw", side: "B", cpu, setup: { thrower } };
+    const players = {
+      A: [{ id: "ann", key: "ann" }],
+      B: [
+        { id: "bo", key: "bo" },
+        { id: "cpu:1", key: "cpu:1", cpu: true },
+      ],
+    };
     Object.assign(p, {
-      mod: { id: "one" },
-      variant: "one",
-      ready: true,
-      mode: "lobby",
-      paused: async () => paused,
-      room: {
-        you: host ? "ann" : "bo",
-        status: "open",
-        doc: doc(["ann"], ["bo"]),
-        members: [],
-        isHost: () => host,
-      },
-      lobby: {
-        title: {},
-        line: {},
-        startBtn: { hidden: true },
-        shareBtn: {},
-        shut: (text) => shut.push(text),
-      },
-      start: async () => p.startStopped("variant"),
+      mode: "match",
+      ctx: () => ({ players, cpu: null, connected: ["ann"], host: "bo" }),
+      ctxHere: ["ann"],
+      longDue: () => false,
+      nameOf: () => "Bo Ash",
     });
-    return { p, shut };
+    Object.defineProperty(p, "you", { value: "ann", configurable: true });
+    return p.awayLine(need);
   };
-  const words = ["This mode is currently unavailable."];
-  const host = make(true, true);
-  await host.p.fill();
-  assert.deepEqual(host.shut, words);
-  assert.equal(host.p.lobby.startBtn.hidden, true);
-  // the friend's page starts nothing, so it asks once the start is late
-  for (const paused of [true, false]) {
-    const friend = make(false, paused);
-    await friend.p.fill();
-    await friend.p.fill();
-    assert.deepEqual(friend.shut, []);
-    t.mock.timers.tick(5000);
-    await new Promise((r) => setImmediate(r));
-    assert.deepEqual(friend.shut, paused ? words : []);
-  }
+  assert.equal(line({ id: "x", key: "cpu:1", cpu: true }, true), "");
+  assert.equal(
+    line({ id: "x", key: "bo" }),
+    "Bo Ash is away. It is their turn: it keeps for a week.",
+  );
 });

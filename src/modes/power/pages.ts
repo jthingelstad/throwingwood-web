@@ -52,15 +52,16 @@ export function bestWords(
 
 // How it ended when the king did not simply fall at the end ("Ole's bomb took the king too
 // soon", "Ole resigned"): the engine's line that is neither the best move nor a side's
-// totals, which this page draws itself. `bot` is the name shown for the side the engine
+// totals, which this page draws itself. A name is a string, or [the engine's, the one
+// shown]. `bot` is the name shown for the side the engine
 // calls "Computer".
 export function howWords(
   lines: string[] | undefined,
-  names: string[],
+  names: (string | string[])[],
   bot: any = null,
 ) {
   const said = [
-    ...names.map((n: string) => [n, n]),
+    ...names.map((n) => (typeof n === "string" ? [n, n] : n)),
     ...(bot ? [["Computer", bot]] : []),
   ];
   // Filter the engine's original lines, then translate for display.
@@ -88,7 +89,17 @@ export const endWords = (
   me: string,
   bot: any = null,
 ) =>
-  howWords(need.lines, [names.A, names.B], bot) ||
+  howWords(
+    need.lines,
+    // the engine's lines have a side of several by its team name
+    (["A", "B"] as const).flatMap((X) => [
+      names[X],
+      ...(need.teams?.[X] && need.teams[X] !== names[X]
+        ? [[need.teams[X], names[X]]]
+        : []),
+    ]),
+    bot,
+  ) ||
   (need.how?.endsWith?.(" hit the king too soon")
     ? endSentence(need, { names, me })
     : null);
@@ -98,13 +109,15 @@ export function end(ctx: ModeContext) {
     show(need: Record<string, any>, view: Record<string, any>) {
       const me = ctx.mySide();
       const nameOf = (X: string) => ctx.side(X)?.name ?? sentence`Team ${X}`;
+      // in a sentence
+      const saying = (X: string) => ctx.side(X)?.said ?? nameOf(X);
       const won = need.winner?.winner ?? need.winner;
       const T = view?.totals;
       const best = T?.best;
-      const words = bestWords(best, me, nameOf);
+      const words = bestWords(best, me, saying);
       const ended = endWords(
         need,
-        { A: nameOf("A"), B: nameOf("B") },
+        { A: saying("A"), B: saying("B") },
         me,
         ["A", "B"].filter((X) => ctx.side(X)?.face?.bot).map(nameOf)[0],
       );
@@ -113,7 +126,7 @@ export function end(ctx: ModeContext) {
           ? phrase("Game over")
           : won === me
             ? phrase("You win")
-            : sentence`${nameOf(won)} wins`;
+            : sentence`${saying(won)} wins`;
       const order = me === "B" ? ["B", "A"] : ["A", "B"];
       const most = T?.A && T?.B ? Math.max(1, T.A.earned, T.B.earned) : 0;
       const card = endCard(
@@ -158,8 +171,7 @@ export function end(ctx: ModeContext) {
               )
             : null,
           ctx.actions?.paid?.() ?? null,
-          other,
-          h("footer", home, games, again),
+          h("footer", home, games, other, again),
         ],
       );
       clear(ctx.root).append(

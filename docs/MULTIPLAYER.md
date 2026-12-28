@@ -81,7 +81,7 @@ the class Pitch drives `src/ui/lobby.ts`, its words and seat rules
 - **BACK** (a round button, home) at the left and the **pitch menu** (three lines) at
   the right.
 - **The head**: the pitch's name in the pop face (none for a pitch with no name), then
-  one pill of facts: `Park · Open pitch · 🔒 PIN · #K2M8QXRT` (the scene, the record's
+  one pill of facts: `Park · Open pitch · 🔒 PIN · #K2M8QXRT` (the scene being played, the record's
   mode Invite only, Open pitch or Nearby, a lock before "PIN" when it has one, the tag of
   a lasting pitch). A house pitch reads `Park · House · Beginner`; a Quick Pitch is
   titled "Quick Pitch" over `Park · today only`, and a guest reads "Sign in to make a
@@ -130,9 +130,8 @@ bottom), one at a time, over the lobby; Escape, its × or a tap outside closes i
   REMOVE BOT.
 - **The pitch menu** (LMenu): titled the pitch's name ("Pitch menu" with none), its mode,
   maker and tag under it. Rows: **Share** (SHARE: `navigator.share`, else the clipboard),
-  **Options** (EDIT for the host, VIEW for everyone else), **Change scene** (the owner's,
-  CHANGE: the nine tiles, "Starts with the next game.", kept by PUT
-  `pitch/<code>/scene`), **PIN** (shown when the pitch has one, set when it was made,
+  **Options** (EDIT for the host, VIEW for everyone else), **Change scene** (the host's, between
+  matches: Kubb's nine tiles; a mode has its own), **PIN** (shown when the pitch has one, set when it was made,
   never changed here), **Shuffle teams** (the host's, with people on both sides: the
   same players and bots dealt again at random, each side keeping its size), **Last game** (its line and tonight's score;
   GAMES opens the pitch's games, else REPLAY), and **This pitch** (the pitch's card,
@@ -143,8 +142,8 @@ bottom), one at a time, over the lobby; Escape, its × or a tap outside closes i
   already holds is off), First turns **2-4-6 | 6 batons**, Raising **By hand | Auto**,
   Wind **Off | Light | Strong**, Throw for first **On | Off**, the empty side's bot
   level while one is empty, Kid match, and the name a side of several plays as. Everyone
-  else reads the same rows and "<host> sets these.", and DONE. The scene, who can find the
-  pitch and its PIN are the pitch's, fixed when it is made.
+  else reads the same rows and "<host> sets these.", and DONE. Who can find the pitch and
+  its PIN are the pitch's, fixed when it is made.
 - **Who is watching**: "Watching · 6", a row each that opens that person's card.
 
 On a screen at least 1100 px wide and 600 px tall (LTablet) the box is 760 px wide, centred,
@@ -158,44 +157,31 @@ document key, `sides`, that only the web reads and writes (`setSides` in
 `src/net/lobby.ts`); the engine's reducers keep it. MOVE TO THEM is the engine's
 `joinTeam`, nothing new.
 
-**Making a pitch** (Jamie, 2026-12-10: "the pitch and the game are
-different. The pitch is the scene, its mode, a possible PIN code. Those are not
-changeable. A game (progressive open, auto Kubb raise) are per game and changeable by
-the players."). The maker of a new pitch (its host at `v` 0, not a house pitch, not an
-observer) sees one card over the pitch before its lobby (`src/ui/make-pitch.ts`), with
-the kicker NEW PITCH, the title "Make your pitch" and the line "Pick these once. They
-stay with the pitch. The game's options are in the lobby." In order:
+**Making a pitch** (Jamie, 2026-12-27: "pitches are where games are played, the modes are what
+game is played, and the settings are how the game is played."). A pitch holds nothing that belongs
+to a game: no scene, no mode, no options. A signed-in player who opens NEW PITCH sees one card
+(`src/ui/make-pitch.ts`), "Make your pitch", over "Who can find it and the PIN are set for good.
+You pick the game when you are there.":
 
-1. **Scene**: the nine tiles in their three labelled rows and the picked scene's line,
-   as the scene picker draws them; the pitch behind the card shows each pick. The first
-   pick is the host's last scene (`kubb:pitchOptions`), else Park. Under them, for a
-   lasting pitch while typed names are on, **Name (optional)**: a box to type one, with
-   "Leave it empty and the pitch goes by its tag." under it. Nothing is spun (Jamie,
-   2026-12-10: "the pitches should either be known by their tag, or a name given to them.
-   Never the name generator."). A Quick Pitch has no name: it goes by its tag.
-2. **Who can find it**: Invite only (the default), Open, or Open, nearby (offered only
-   with the pitches switch on), with its note under it (the lobby's words). Open, nearby
-   needs a signed-in maker and where the pitch is: USE MY LOCATION, or "Or pick a town"
-   (the city search), and "Its spot is kept to about 1 km. Others see only how far away
-   it is." Signed out, it says "Sign in to put this pitch in Pitches near me." and MAKE
-   waits.
-3. **PIN to get in (optional)**: four numbers, or empty for none, with "Leave it empty
-   and anyone with the link gets in. With four numbers here, anyone new needs the link
-   and the PIN." Offered only over
-   revision 3 (the pitches switch on): revision 2 cannot set a PIN.
+1. **Name (optional)**, while typed names are on. Left empty, the pitch goes by its tag. Nothing
+   is spun.
+2. **Who can find it**: Invite only (the default), Open, or Open, nearby (offered only with the
+   pitches switch on), with its note under it. Open, nearby needs where the pitch is: USE MY
+   LOCATION, or a town from the city search. "Its spot is kept to about 1 km. Others see only how
+   far away it is."
+3. **PIN to get in (optional)**: four numbers, or empty for none. Offered only over revision 3.
 
-**Two kinds of pitch** (3.0; Jamie, 2026-12-10). With accounts on, a signed-in maker
-makes a **lasting pitch**: every step above. A guest is never stopped at a sign-in wall:
-their card makes a **Quick Pitch** (Jamie, 2026-12-10: "lets officially call ephemeral
-pitches "Quick Pitch". Drop the couch term."), the
-scene and its name only, then "Quick Pitch" with "For the friends you send the link to.
-It ends a day after everyone leaves. Sign in to make a pitch that lasts: open to others,
-nearby, or with a PIN." and SIGN IN. A Quick Pitch is Invite only, never
-listed, with no place and no PIN. SIGN IN opens the sign-in sheet; signed in, the card
-comes back with every step, on the scene picked; closed, it says "Not signed in. You can
-still start a Quick Pitch." With accounts off there is no sign-in and the card asks
-every step it can. How long a Quick Pitch lasts is the pitch server's
-(24 hours after the last person leaves, PROTOCOL.md 4d).
+A guest makes none: the card asks them to sign in, and says that friends can play there without an
+account. **Play a friend** makes none either: it opens the player's Backyard (API.md "Backyards"),
+which every account with a player card has, and has it play the mode it was tapped in.
+
+**What is played there** is the host's pick, between matches, and nobody leaves for it (PROTOCOL.md
+4f; `playNext` in `src/net/pitch.ts`, `src/modes/other.ts`). The scene is picked with the game, by
+the host. Someone whose app lacks the mode is told to update.
+
+**Quick Pitches** (made by a guest, gone 24 hours after the last person left) are no longer made
+here since 2026-12-27. Older apps still make them, so a `quick` record still opens, is titled
+"Quick Pitch" and is never listed.
 
 **The pitch record** (API.md "The pitch record", PROTOCOL.md 4d). START A
 PITCH links go to `/p/?make=1` (the home's buttons, Playing now's, a join error's), and
@@ -675,21 +661,34 @@ Speed Kubb's second game is a race of eight lanes (PROTOCOL.md sections 4e and 5
 
 - **Making one.** Play a friend asks which game, King Race or Kubb 99. Play something else has a
   row for each. The link says `game=many`; the pitch's record decides.
-- **The lobby** (`src/modes/hall-lobby.ts`) is one list of eight places: the people in the order
-  they came, then the computers that will fill in. Whoever opens the link takes a place by
-  themselves. The host has the computers' level and START, with one person here or eight; it never
-  starts by itself. Somebody with a place who is away at START gives it to a computer, and has it
-  back in the next one.
+- **The lobby** is Kubb's with one list of places (docs/MODES.md "A game in lanes"): the people in
+  the order of their lanes, then the bots that fill in up to eight. Whoever opens the link takes a
+  place by themselves, twelve at the most. The host has the bots' level and PLAY, with one person
+  here or twelve; it never starts by itself. Somebody with a place who is away at PLAY gives it
+  up, and may have one in the next game.
 - **The race** is Home's (`src/modes/speed/many-*.js`), each person's own colour gold. A person's
   tile has their two letters, their name where there is room, and says when they are away.
-- **Away for 30 seconds is out.** The host's page sends the `leave` (`ModePitch.putOutAway`).
+- **Away for 30 seconds is out.** The pitch says so where it plays the race; elsewhere the
+  host's page sends the `leave` (`ModePitch.putOutAway`).
 - **Out, late or watching.** One lane is large and the others are tiles. It goes to where
   something happens, a person's lane while any person is in and here
   (`src/modes/speed/many-watch.ts`).
 - **Two people with one name** are told apart in the order of the lanes, in the lobby and the race
   alike: "Lucky Larch II", with "L2" on the tile (`tellApart`, `src/modes/speed/many-view.ts`).
-- **The end** has all eight in order. PLAY AGAIN is the host's and opens the lobby with everybody
+- **The end** has everybody in order. PLAY AGAIN is the host's and opens the lobby with everybody
   in it; the others read who can start the next one. If the host goes, the next host has it.
+
+### King Race with more than two
+
+People only, up to twelve, a lane each; one bot when somebody is alone. Everybody throws at
+once. What the web shows (`src/modes/speed/race.ts` `crowd`), and the apps follow:
+
+- **Your place and the front runner**: "2nd of 5", with the leader's kubbs and time beside yours,
+  and a tile for each of the others. The pitches to your left and right are your neighbours'.
+- **Out or watching**, the large lane goes to where something happens, as in Kubb 99.
+- **The end** has everybody in order, with their kubbs, batons and time.
+
+Two racers see what they did before: the other's pitch beside theirs.
 
 ## Reconnecting
 
@@ -934,27 +933,22 @@ the game says "computer" until that rename is made everywhere.
 - **Your pitches** (signed in; the YourPitches board): the pitches the player made, plays on and follows (`GET
 /api/account/pitches`, at most 50; faded pitches leave it), from the profile's SEE ALL,
   in three groups, Made by you, Played on and Following, 10 each then SHOW <n> MORE. Rows
-  carry no buttons: a row opens the pitch's card, where OPEN, UNFOLLOW, CHANGE SCENE and
+  carry no buttons: a row opens the pitch's card, where OPEN, UNFOLLOW and
   PULL UP STAKES are. A signed-out player sees no list.
 - **A pitch's card** (the 3.0 polish's PitchCard board, `src/ui/pitch-card.ts`; docs/CLIENT.md "You, other players and the pitch card"
   has its words), a page of its own with a history entry (back and DONE return to Pick a
   pitch at its scroll and filter; who played here is a page under it), built from `GET /api/pitch/<code>` and `GET
-/api/pitch/<code>/players`: the scene's picture, the name, "<Scene> · <Mode>", the
+/api/pitch/<code>/players`: the picture of what is played there now, the name, who can find it, the
+  modes played there ("Kubb 12 · Speed Kubb 5"), the
   facts, Made by, Played here (top 4, SEE ALL), Following (signed in) and OPEN. The
-  owner alone (`mine`) sees the band: the scene with CHANGE SCENE, the PIN's digits
+  owner alone (`mine`) sees the band: the PIN's digits
   ("Only you see it.") and PULL UP STAKES, which asks first ("Pull up stakes at
   <name>?") with CANCEL the default and PULL UP STAKES plain; then `DELETE
 /api/pitch/<code>`, and the card says the pitch has faded (OPEN AGAIN for its maker)
   and the list lets it go at once. A 404 is no record, whatever its body.
-- **The owner changes the scene** (pitch server 32; Jamie, 2026-12-11: "the
-  owner of a pitch should be able to change its scene."): CHANGE SCENE on the owner's
-  pitch card, and CHANGE SCENE under the lobby's head line for the owner between games
-  (`mine` from `GET /api/pitch/<code>`, asked on arriving). The card opens the scene
-  picker, the lobby the Change scene sheet (the Pickers board); then `PUT /api/pitch/<code>/scene`; the lobby then sends the pitch server `{
-"t": "record" }`, and the new scene comes as the pitch's own `doc`. A match being
-  played keeps its scene; the next game uses the new one (PROTOCOL.md "The pitch
-  record"). Everyone else sees the scene read only. A lobby whose scene is
-  not the owner's record's yet asks the pitch to read it once a visit.
+- **The scene** goes with the game, so the host picks it in the lobby between matches (Jamie,
+  2026-12-27: "you're not associating a scene with a pitch"). `PUT /api/pitch/<code>/scene` stays
+  for the apps that still let an owner change it (PROTOCOL.md "The pitch record").
 - **Pitches on a profile**: your own profile (Settings' Account rows) shows
   PITCHES YOU PLAY ON MOST, your top three by your games there (`plays` on
   account/pitches). Another player's whole profile (VIEW PROFILE) shows PLAYS MOST ON,
@@ -1234,7 +1228,7 @@ keep these the same, or the two disagree on screen:
   end card; the
   pitch card from `GET /api/pitch/<code>` (maker, you, on and players inside `pitch`) and
   `GET /api/pitch/<code>/players?sort=games|last&cursor=` (top 4, SEE ALL, 20 a page),
-  the owner's band (CHANGE SCENE, the PIN's digits, PULL UP STAKES asking first) and OPEN
+  the owner's band (the PIN's digits, PULL UP STAKES asking first) and OPEN
   AGAIN on a faded pitch for its maker (`POST /api/pitch/<code>/open-again`). FOLLOW and
   UNFOLLOW live on the pitch card only, and only for a signed-in player: a guest sees
   neither and no sign-in prompt in its place (the api answers 401 without a session).
@@ -1242,9 +1236,7 @@ keep these the same, or the two disagree on screen:
   default and the act plain. The profile editor types the name while typed names are on
   (no picker), shows the 28 avatars in one sideways row and takes City (you can skip it);
   a signed-in player changes their name there only.
-- The owner changes the scene: `PUT /api/pitch/<code>/scene` from the
-  owner's card and lobby, then `{ "t": "record" }` to the pitch (server 32), which writes
-  the new scene into the lobby once no match runs (API.md and PROTOCOL.md "The pitch
+- The host changes the scene in the lobby, as part of picking the game (PROTOCOL.md 4f, "The pitch
   record").
 - Making a pitch ("Making a pitch" under "The lobby"): one card for the new
   pitch's maker, in this order: the scene (the grouped tiles, then Name (optional), typed
@@ -1253,9 +1245,8 @@ keep these the same, or the two disagree on screen:
   town, signed in), PIN to get in (optional); MAKE THE PITCH lists the place first, then
   writes the document and the PIN. In the lobby the scene plate (no CHANGE), Who can find
   it and the PIN are read only for everyone, the host too; the PIN's SHOW and HIDE only on
-  the device that set it. The game's options stay the host's. A guest's card makes a
-  Quick Pitch: the scene only, Invite only, no PIN, with SIGN IN for a lasting one (the
-  card comes back with every step). The document is made with `setOptions` (the game's
+  the device that set it. The game's options stay the host's. A guest is asked to sign
+  in. The document is made with `setOptions` (the game's
   options, no scene) and `pitch.setPitch { scene, open, name }` (engine 3.0), read back
   with `pitch.pitchOf`; no `setAccess`, and no scene in a later `setOptions`.
 - What a pitch says when a member is too old to share an engine (docs/VERSIONS.md "What a

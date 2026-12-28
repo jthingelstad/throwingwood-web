@@ -41,8 +41,7 @@ export const MODES_TEXT = wordTable({
   how: "How it plays",
   howLine: "What changes from Kubb",
   games: "Games",
-  gamesOpen: (n: any) =>
-    n ? sentence`Games: ${n} to finish` : phrase("Games"),
+  pitchesOpen: (n: any) => sentence`Pitches: ${n} to finish`,
   open: "To finish",
   done: "Finished",
   resume: "RESUME",

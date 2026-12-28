@@ -5,7 +5,7 @@ import { phrase, sentence } from "../../game/translate.ts";
 import { button, clear, h } from "../../ui/dom.ts";
 import { endCard } from "../end-card.ts";
 import { BOX_KEY, boxTable, lineTable } from "./score.ts";
-import { finish, inningsOf, status } from "./words.ts";
+import { finish, inningsOf, saidOf, status } from "./words.ts";
 
 const scores = (ctx: Record<string, any>, view: any) => [
   h("div.bb-board", lineTable(view, ctx.side)),
@@ -37,10 +37,7 @@ export function boxCard(
         "header",
         h("p.bb-eyebrow", "Baseball Kubb"),
         h("h2", phrase("Box score")),
-        h(
-          "p",
-          status(view, null, (X) => ctx.side(X).name),
-        ),
+        h("p", status(view, null, saidOf(ctx))),
       ),
       h("div.bb-body", { "data-scroll": true }, scores(ctx, view)),
       h("footer", button(phrase("Back to the game"), close, "go")),
@@ -51,8 +48,7 @@ export function boxCard(
 export function end(ctx: ModeContext) {
   return {
     show(need: Record<string, any>, view: Record<string, any>) {
-      const name = (X: any) => ctx.side(X).name;
-      const said = finish(need, view, name, ctx.mySide());
+      const said = finish(need, view, saidOf(ctx), ctx.mySide());
       const card = endCard(
         ctx,
         "div.bb-page",
@@ -79,9 +75,8 @@ export function end(ctx: ModeContext) {
             { "data-scroll": true },
             scores(ctx, view),
             ctx.actions?.paid?.() ?? null,
-            other,
           ),
-          h("footer", home, games, again),
+          h("footer", home, games, other, again),
         ],
       );
       clear(ctx.root).append(h("div.bb-sheet", card.el));

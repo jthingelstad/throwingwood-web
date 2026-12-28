@@ -1747,6 +1747,12 @@ does not compare `h`: the server's game has not got it yet.
 In a race a resignation sent in the count before GO is taken as of GO (server 77). Anything else
 sent before GO is refused.
 
+**Only bots left (server 79).** In Kubb 99, once every person is out and two bots or more play on,
+nobody waits for them: 3 s after the last person went out the server plays the bots' rest ahead of
+its time, up to 16 `act`s every quarter of a second, to the end. They are the actions the race would
+have had, with their own `a.t`, so `a.t` and `nextAt` run ahead of the race's clock while `ts` does
+not. King Race keeps its clock.
+
 **The throw to go, both at once (server 76).** A match whose options have `togo` and `togoTogether`
 (engine 4.3) opens with one count for both sides, and nothing is sealed. The server says when, and
 holds each baton until every side's is in:

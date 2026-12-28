@@ -163,7 +163,7 @@ function privacy({
 </section>
 <section class="frame prose" aria-labelledby="account">
   <h2 class="display" id="account">If you make an account</h2>
-  <p>An account is optional. You can play as a guest and start a Quick Pitch. Sign in to make a lasting pitch. You make one on the website or in the iPhone, iPad and Mac app (an Apple TV signs in with a code you confirm on a signed-in phone): you type your email address, and the game sends a link and a six-digit code to it; both work for 15 minutes. The mail is sent through Amazon’s email service (Amazon SES). On the website, before any mail is sent, Cloudflare Turnstile checks that a person is asking, not a program. The game keeps your address only to sign you in, and for the newsletter if you tick its box. No other player ever sees it.</p>
+  <p>An account is optional. You can play against the bots and join a friend’s pitch as a guest. Sign in to have a Backyard of your own and to make pitches. You make an account on the website or in the iPhone, iPad and Mac app (an Apple TV signs in with a code you confirm on a signed-in phone): you type your email address, and the game sends a link and a six-digit code to it; both work for 15 minutes. The mail is sent through Amazon’s email service (Amazon SES). On the website, before any mail is sent, Cloudflare Turnstile checks that a person is asking, not a program. The game keeps your address only to sign you in, and for the newsletter if you tick its box. No other player ever sees it.</p>
   ${social.appleSignIn || social.appleLink ? `<p>If you use Sign in with Apple, Apple gives the game an identifier and may share your email address. Hide My Email gives the game a forwarding address. The game keeps a coded form of the identifier to find your player and an encrypted token to revoke access when you disconnect Apple or delete your account. The app keeps the identifier with your Apple session in Keychain. Apple tells the game if forwarding changes or you withdraw access. Linking Apple keeps your original sign-in address and newsletter choice.</p>` : ""}
   ${social.accountRecovery ? `<p>If you add a recovery email, the game verifies it with a code and keeps it as another way to sign in to the same player. Adding it does not subscribe you to the newsletter.</p>` : ""}
   ${
@@ -292,7 +292,7 @@ function support({
       : ""
   }
   <h3>Do I need an account?</h3>
-  <p>No. You can play as a guest and start a Quick Pitch. Sign in to make a lasting pitch. An account also keeps your profile, games and badges. Press SIGN IN at the top of the game’s home, on the web or in the ${appOn()} app, and enter your email; the game sends a link and a six-digit code.</p>
+  <p>No. You can play against the bots and join a friend’s pitch as a guest. Sign in to invite friends to your Backyard and to make pitches. An account also keeps your profile, games and badges. Press SIGN IN at the top of the game’s home, on the web or in the ${appOn()} app, and enter your email; the game sends a link and a six-digit code.</p>
   ${
     social.appleLink
       ? `<h3>How do I link Apple to my player?</h3>

@@ -8,6 +8,7 @@ import {
   PITCH_CARD_TEXT,
   pitchFacts,
   pitchLine,
+  pitchModes,
 } from "../../src/ui/pitch-card.ts";
 import {
   YOU_TEXT,
@@ -112,10 +113,17 @@ test("another player's card: the pitches they play on most, names only, three at
   assert.equal("pitches" in cardOf(member("Acorn Field")), false);
 });
 
-test("a pitch's card: its scene and mode, its facts, never a code", () => {
-  assert.equal(pitchLine({ scene: "beach", mode: "nearby" }), "Beach · Nearby");
+test("a pitch's card: who finds it, what was played there, its facts, never a code", () => {
+  assert.equal(pitchLine({ scene: "beach", mode: "nearby" }), "Nearby");
   assert.equal(pitchLine({ scene: "moon", mode: "invite" }), "Invite");
-  assert.equal(pitchLine({ scene: "day", quick: true }), "Park · Quick Pitch");
+  assert.equal(pitchLine({ scene: "day", quick: true }), "Quick Pitch");
+  // the modes played there, once there is more to say than the pitch's own count
+  assert.equal(pitchModes({ modes: { kubb: 12 } }), "");
+  assert.equal(
+    pitchModes({ modes: { kubb: 12, speed: 5, gone: 2 } }),
+    "Kubb 12 · Speed Kubb 5",
+  );
+  assert.equal(pitchModes({ modes: { power: 3 } }), "Power Kubb 3");
   assert.equal(PITCH_CARD_TEXT.games(1), "1 game");
   assert.equal(PITCH_CARD_TEXT.games(12), "12 games");
   // your own pitch: when the last one was; another's: your own games there; how many

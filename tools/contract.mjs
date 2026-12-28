@@ -157,7 +157,6 @@ const SAMPLES = {
     [6, 4],
   ],
   "pitchCard.showMore": [[5]],
-  "pitchCard.scene": [["{name}"]],
   "pitchCard.pinDigits": [["{digits}"]],
   "pitchCard.stakesTitle": [["{name}"]],
   "pitchCard.stakesStays": [[0], [1], [4]],

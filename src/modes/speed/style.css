@@ -95,6 +95,35 @@
   border-radius: 12px;
   background: rgb(22 19 15 / 0.8);
 }
+/* more than two in it: everybody else in a tile each, two rows of them when there are many */
+.sp-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+  max-width: 220px;
+  margin: 4px auto 0;
+  padding: 0;
+  list-style: none;
+}
+.sp-tiles .many-t {
+  --many-slate: rgb(22 19 15 / 0.86);
+  flex: none;
+  width: 33px;
+}
+.sp-tiles .many-t[hidden] {
+  display: none;
+}
+.sp-tiles .many-t-tag {
+  font-size: 15px;
+  line-height: 17px;
+}
+.sp-t-n {
+  color: #fff;
+  font: 700 13px/17px var(--body, sans-serif);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
 .sp-lane {
   display: contents;
 }
@@ -486,6 +515,17 @@
   width: clamp(4.6em, 16vw, 9em);
   line-height: 1.15;
 }
+/* more than two: a name to a line, so twelve of them fit a phone */
+.sp-splits-crowd tbody th {
+  max-width: clamp(6.5em, 24vw, 14em);
+  width: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sp-splits-crowd .sp-name-word {
+  display: inline;
+}
 .sp-name-word {
   display: inline-block;
   max-width: clamp(4.6em, 16vw, 9em);
@@ -677,11 +717,23 @@
     -webkit-text-stroke-width: 4px;
     justify-self: start;
   }
-  .sp-lanes {
+  .sp-board {
     grid-column: 3;
     justify-self: start;
     grid-row: 1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sp-lanes {
     margin: 0;
+  }
+  .sp-tiles {
+    max-width: 160px;
+    margin: 0;
+  }
+  .sp-tiles .many-t {
+    width: 24px;
   }
   .sp-lights {
     top: 40%;
@@ -841,7 +893,7 @@
 
 /* Over: the end page has the splits, and the hall's board the time; the lanes here
    would sit over the board and say it again */
-.sp[data-phase="over"] .sp-lanes,
+.sp[data-phase="over"] .sp-board,
 .sp[data-phase="over"] .sp-gap {
   visibility: hidden;
 }
@@ -1253,6 +1305,17 @@
   .many-t .many-crack {
     width: 7px;
     height: 7px;
+  }
+  /* (nine players or more) */
+  .many-tiles[data-crowd="1"] .many-t-tag {
+    font-size: 15px;
+  }
+  .many-tiles[data-crowd="1"] .many-t-cracks {
+    gap: 1px;
+  }
+  .many-tiles[data-crowd="1"] .many-crack {
+    width: 6px;
+    height: 6px;
   }
   .many-plate {
     width: 100%;

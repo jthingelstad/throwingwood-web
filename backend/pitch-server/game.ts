@@ -46,6 +46,15 @@ export const TOGO = Object.freeze({ first: 2000, late: 8000 });
 const CHOICE_MS = 700;
 // A race's GO is this long after its start, ms (the engine's modes/speed/mode.lua).
 const RACE_COUNTDOWN = 3000;
+// Kubb 99 once every person is out: the computers' rest is played ahead of its time, so
+// that nobody waits minutes for it (PROTOCOL.md section 5c, "Only bots left"). ms: before
+// it begins, for the last person's end to be seen, and between one lot of actions and the
+// next. `ahead` is past the end of any race.
+export const RUSH = Object.freeze({
+  after: 3000,
+  every: 250,
+  ahead: 3_600_000,
+});
 
 // An id no member has (a member's has eight characters or more): in a race nobody but a
 // lane's own person throws in it, the host too.
@@ -82,6 +91,8 @@ export class Game {
   flight = 0;
   private readonly engine: Engine;
   private readonly go: number;
+  // only computers are left in it, and their rest is played at once
+  private rush = false;
 
   // `snap`: the start, or the head it goes on from (a pitch that slept). `at`: when the
   // match started. `due`: what was due when it was last kept.
@@ -114,6 +125,7 @@ export class Game {
     this.over = need.kind === "over";
     if (this.race) {
       engine.call("setControl", { server: true });
+      this.rush = this.onlyComputers();
       this.due = this.over ? null : now;
     } else {
       engine.call("setControl", { sides: [], cpu: true });
@@ -192,12 +204,28 @@ export class Game {
     this.due = !this.over && this.computers() ? now + this.wait(seconds) : null;
   }
 
-  private raced(out: Fields, more: Fields = {}): Answer {
+  // Every person of a Kubb 99 is out, and computers play on. (King Race's photo finish says
+  // so too, and has its own time.)
+  private onlyComputers() {
+    const view = this.engine.call("need").variant;
+    return view?.computersOnly === true && Boolean(view.many);
+  }
+
+  private raced(out: Fields, now: number, more: Fields = {}): Answer {
     this.over = out.over === true;
+    // (the view is the whole race's: asked for only when a lane may have just gone out)
+    const began =
+      !this.over &&
+      !this.rush &&
+      (out.acts ?? []).some((x: Fields) => /"out":/.test(x.state ?? "")) &&
+      this.onlyComputers();
+    this.rush ||= began;
     this.due =
       this.over || typeof out.next !== "number"
         ? null
-        : Math.ceil(this.go + out.next);
+        : this.rush
+          ? now + (began ? RUSH.after : RUSH.every)
+          : Math.ceil(this.go + out.next);
     return {
       ok: out.ok !== false,
       acts: (out.acts ?? []).map(told),
@@ -231,6 +259,7 @@ export class Game {
       });
       return this.raced(
         out,
+        now,
         out.ok ? {} : { lane: out.lane, state: out.state },
       );
     }
@@ -257,8 +286,10 @@ export class Game {
   // What is due by itself: the computer's next throw, or all a race has had happen in it.
   serve(now: number): Played[] {
     if (this.over || this.due === null || now < this.due) return [];
-    if (this.race)
-      return this.raced(this.engine.call("serve", { now: now - this.go })).acts;
+    if (this.race) {
+      const at = this.rush ? RUSH.ahead : now - this.go;
+      return this.raced(this.engine.call("serve", { now: at }), now).acts;
+    }
     const { steps } = this.engine.call("cpuPlay", {
       most: 1,
       recordings: false,
@@ -270,7 +301,7 @@ export class Game {
   // The person of a race's lane has been away too long: they are out.
   gone(lane: string, now: number): Played[] {
     const out = this.engine.call("serveGone", { lane, now: now - this.go });
-    return this.raced(out).acts;
+    return this.raced(out, now).acts;
   }
 
   close() {

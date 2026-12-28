@@ -181,8 +181,27 @@ function api({
         }
         if (path === "pitches/list")
           return json(route, 200, { pitches: [], next: null, total: 0 });
-        if (path === "account/news")
-          return json(route, 200, { news: [], balance: 0 });
+        if (path === "account/pitches")
+          return json(route, 200, { pitches: [] });
+        // the home's one call (src/net/home.ts)
+        if (path === "account/home")
+          return json(
+            route,
+            200,
+            signedIn
+              ? {
+                  account,
+                  here: null,
+                  modes: { modes: [], until: null },
+                  backyard: null,
+                  chips: { balance: 0, news: [] },
+                  badges: { badges: {}, earned: {} },
+                  modeBadges: { badges: [] },
+                  pitches: { pitches: [] },
+                  games: { games: [] },
+                }
+              : { account: null, modes: { modes: [], until: null } },
+          );
         if (path === "account/games") {
           if (gamesFail > 0) {
             gamesFail -= 1;

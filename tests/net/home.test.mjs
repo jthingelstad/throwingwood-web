@@ -69,10 +69,10 @@ test("one call answers every part of the home", async () => {
   s.home.follow("a1");
   assert.equal((await s.chips()).balance, 70);
   assert.ok(await s.badges());
-  // the You tab's are Kubb's
+  // the You tab's, whatever is played on them
   assert.deepEqual(
     (await s.pitches()).map((p) => p.code),
-    ["k7m2qx4p"],
+    ["k7m2qx4p", "b7m2qx4p", "c7m2qx4p"],
   );
   assert.deepEqual(await s.home.modes(never), HOME.modes);
   const whose = { whose: "a1" };
@@ -136,10 +136,9 @@ test("a sign-in asks once more, for the account that is here now", async () => {
   assert.deepEqual(s.asked, ["account/home", "account/home"]);
 });
 
-test("a part the api could not read, or a full list of pitches, is asked for by itself", async () => {
-  const full = Array.from({ length: 50 }, () => pitch("b7m2qx4p"));
+test("a part the api could not read is asked for by itself", async () => {
   const s = setUp({
-    "account/home": { ...HOME, chips: null, pitches: full },
+    "account/home": { ...HOME, chips: null, pitches: null },
     "account/chips": { balance: 8 },
     "account/pitches": { pitches: [pitch("k7m2qx4p")] },
   });

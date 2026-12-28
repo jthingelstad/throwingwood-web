@@ -24,14 +24,16 @@ export const amongPeople = (view: Record<string, any>) =>
   Object.values(view?.lanes ?? {}).filter((l) => !l.cpu).length > 1;
 
 // Whether a race that is over could be found too close (the engine's tooCloseLate): two
-// people or more in it, and in King Race both kings down, both out, or the time up with
-// both still in; in the second game, nobody left in.
+// people or more in it, and in King Race two people's kings down, everybody out, or the time up
+// with two people still in; in the second game, nobody left in.
 export function mayBeTooClose(view: Record<string, any>) {
   const lanes = Object.values(view?.lanes ?? {});
   if (!amongPeople(view)) return false;
   if (view.many || view.how === "out") return lanes.every((l) => l.out);
-  if (view.how === "time") return lanes.every((l) => !l.out);
-  return lanes.every((l) => l.time != null);
+  const two = (is: (lane: Record<string, any>) => boolean) =>
+    lanes.filter((l) => !l.cpu && is(l)).length > 1;
+  if (view.how === "time") return two((l) => !l.out);
+  return two((l) => l.time != null);
 }
 
 // What the card says of one too close to call: `place` for a player of the second game who

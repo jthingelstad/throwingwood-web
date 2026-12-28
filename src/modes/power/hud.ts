@@ -719,7 +719,7 @@ function makePanel({
           "p",
           own
             ? doesOf(m ?? { id: e.move })
-            : sentence`${ctx.side(e.side)?.name ?? phrase("The other side")} spent ${e.cost}`,
+            : sentence`${ctx.side(e.side)?.said ?? ctx.side(e.side)?.name ?? phrase("The other side")} spent ${e.cost}`,
         ),
         h("div.pw-word", phrase(m?.name) ?? phrase("Power")),
       ),

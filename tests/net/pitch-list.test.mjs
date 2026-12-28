@@ -10,6 +10,7 @@ import {
   emptyWords,
   fieldIntent,
   listQuery,
+  pitchPath,
   readList,
   rowAction,
   rowCard,
@@ -381,4 +382,19 @@ test("a Backyard says so, and is somewhere to go while its player is about", () 
   assert.equal(rowAction(yard({ here: false })), "open");
   // `here` says nothing of any other pitch
   assert.equal(rowAction(yard({ backyard: false })), "open");
+});
+
+test("a pitch where a mode is played: asked for, named by the game, opened in it", () => {
+  assert.equal(listQuery({ modes: true }).variant, "any");
+  assert.equal(listQuery({}).variant, undefined);
+  const race = { variant: "speed", game: "kingrace", scene: "speedway" };
+  assert.match(line(race), /^King Race · /);
+  assert.match(line({ variant: "power", scene: "forge" }), /^Power Kubb · /);
+  assert.equal(
+    pitchPath(row(race), { observe: true }),
+    "/p/abcdefgh23?variant=speed&game=kingrace&observe=1",
+  );
+  assert.equal(pitchPath(row({ scene: "beach" })), "/p/abcdefgh23");
+  // a mode this page does not have is not a row
+  assert.equal(row({ variant: "croquet" }), undefined);
 });

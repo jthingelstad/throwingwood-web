@@ -110,7 +110,11 @@ test("a call an engine lacks fails, unless the web asks for it first", () => {
     r.missing.map((c) => c.name),
     ["new"],
   );
-  assert.deepEqual(r.optional.map((c) => c.name).sort(), ["rebuild", "take"]);
+  assert.deepEqual(r.optional.map((c) => c.name).sort(), [
+    "pitch.setGame",
+    "rebuild",
+    "take",
+  ]);
   assert.deepEqual(checkCalls({ version: "3.3.0" }, web), {
     checked: false,
     version: "3.3.0",

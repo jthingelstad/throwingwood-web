@@ -164,14 +164,29 @@ export class WatchCard {
     this.games.setPitch({
       record: st.pitchRecord,
       name: st.pitchName ?? st.pitchTag ?? null,
-      scene: sceneName(scene),
+      scene: st.play?.place ?? sceneName(scene),
     });
-    this.scene = scene;
+    // (a mode's place is its own, and is there already)
+    this.scene = st.play ? null : scene;
     this.showScene();
     const byId = new Map(st.members.map((m: Record<string, any>) => [m.id, m]));
     clear(this.teamsBox);
     let players = 0;
-    for (const side of ["A", "B"]) {
+    // a game with a lane for each player has no sides: everyone in it, in one line
+    const race: string[] | null = st.play?.hall ? st.play.people : null;
+    if (race) {
+      players = race.length;
+      this.teamsBox.append(
+        h(
+          "p.watch-team",
+          { "data-test": "watch-racers" },
+          race.length
+            ? race.map((id) => st.nameOf(id)).join(", ")
+            : phrase("nobody yet"),
+        ),
+      );
+    }
+    for (const side of race ? [] : ["A", "B"]) {
       // members by their names, and a computer seat by its own (a seat is no member)
       const names = l.teams[side]
         .map((id: string) =>

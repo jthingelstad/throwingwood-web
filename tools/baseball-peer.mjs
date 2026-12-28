@@ -66,11 +66,13 @@ function readState() {
     s.rebuildWait ||
     g.engine.job;
   const variant = p.variant ?? "kubb";
-  // The ordinary Kubb lobby starts at the host's tap after both players sit.
+  if (active) window.__peerPlayed = true;
+  // The lobby starts at the host's tap, once for each game the pitch moves to, when both players have a place (a race has a
+  // side each, A and B among them).
   if (
-    variant === "kubb" &&
     s.mode === "lobby" &&
-    !p.room.doc?.n &&
+    !window.__peerPlayed &&
+    !p.movingOn &&
     p.room.isHost() &&
     !p.starting &&
     ["A", "B"].every((k) => p.room.doc?.teams?.[k]?.length === 1)
@@ -219,10 +221,16 @@ export function baseballPeer(sharedSite) {
     if (site !== sharedSite) await site?.close();
     site = null;
   }
-  async function ready() {
-    await page.waitForFunction(
-      () => window.__kubb?.pitch?.room?.status === "open",
-    );
+  // On the page of the mode the pitch plays: a link that names no mode opens on Kubb's
+  // first, and goes on to the mode's own once it has the pitch.
+  async function ready(variant) {
+    await page.waitForFunction((variant) => {
+      const p = window.__kubb?.pitch;
+      return (
+        p?.room?.status === "open" &&
+        (!variant || (p.variant ?? "kubb") === variant)
+      );
+    }, variant);
     await page.evaluate(() => {
       if (window.__kubb.pitch.variant !== "speed")
         window.__kubb.game.timeScale = 6;
@@ -341,9 +349,8 @@ export function baseballPeer(sharedSite) {
     if (!host && bare) url.searchParams.delete("variant");
     if (op === "watch") url.searchParams.set("observe", "1");
     await page.goto(url.href);
-    if (host && variant === "kubb")
-      await page.click("[data-test=make-pitch-go]");
-    await ready();
+    if (host) await page.click("[data-test=make-pitch-go]");
+    await ready(variant);
     if (variant === "kubb" && op !== "watch") {
       const seat = host ? "A" : "B";
       const s = await page.evaluate(readState);
@@ -351,7 +358,11 @@ export function baseballPeer(sharedSite) {
         await sit(page, seat, { autoStart: !host });
     }
     if (host && variant === "baseball") {
-      await page.click(`[data-test=mode-options] [data-value='${innings}']`);
+      await page.click("[data-test=lobby-menu]");
+      await page.click("[data-test=lobby-options-open]");
+      await page.click(
+        `[data-test=lobby-opt-innings] [data-value='${innings}']`,
+      );
       await page.waitForFunction(
         // A six-inning game omits the default, as a saved six-inning game does.
         (n) => {
@@ -363,6 +374,7 @@ export function baseballPeer(sharedSite) {
         },
         innings,
       );
+      await page.click("[data-test=lobby-options-done]");
     }
     return page.evaluate(() => {
       const p = window.__kubb.pitch;
@@ -401,14 +413,8 @@ export function baseballPeer(sharedSite) {
       throw Error("Expected a different shared mode");
     const kubb = s.variant === "kubb";
     const lobby = s.mode === "lobby";
-    if (lobby && kubb) await page.click("[data-test=lobby-menu]");
-    const open = lobby
-      ? kubb
-        ? "lobby-other"
-        : "mode-other-open"
-      : kubb
-        ? "winner-other"
-        : "end-other";
+    if (lobby) await page.click("[data-test=lobby-menu]");
+    const open = lobby ? "lobby-other" : kubb ? "winner-other" : "end-other";
     await page.click(`[data-test=${open}]`);
     await page.click(`[data-test=other-${variant}]`);
     await page.waitForFunction(
@@ -416,7 +422,7 @@ export function baseballPeer(sharedSite) {
         const p = window.__kubb?.pitch;
         return (
           p?.room?.status === "open" &&
-          p.code !== code &&
+          p.code === code &&
           (p.variant ?? "kubb") === variant
         );
       },

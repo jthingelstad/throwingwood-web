@@ -1153,7 +1153,7 @@ test("/privacy/ and /support/: accounts, optional, no age question", () => {
   assert.doesNotMatch(privacy, /never the digits|never sent|never names/);
   assert.match(
     support,
-    /<h3>Do I need an account\?<\/h3>\s*<p>No\. You can play as a guest and start a Quick Pitch\./,
+    /<h3>Do I need an account\?<\/h3>\s*<p>No\. You can play against the bots and join a friend’s pitch as a guest\./,
   );
   assert.match(support, /<h3>How do I delete my account\?<\/h3>/);
   assert.match(support, /Press DELETE ACCOUNT and confirm/);

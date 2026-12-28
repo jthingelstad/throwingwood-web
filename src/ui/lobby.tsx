@@ -33,7 +33,6 @@ import {
   COMPUTER_ROW,
   KID_SWITCH,
   LEVEL_WORD,
-  TEAM_MAX,
 } from "./lobby-words.ts";
 
 const other = (s: any) => (s === "A" ? "B" : "A");
@@ -100,7 +99,16 @@ export function LobbyScreen({
         </div>
         <Head v={v} act={act} />
         <section class="lb-box" data-test="lobby-seats">
-          {order.map((side, i) => (
+          {v.list ? (
+            <div class="lb-side lb-us lb-all" data-test="lobby-places">
+              <div class="lb-seats">
+                {v.list.map((s: any) => (
+                  <Seat key={s.id ?? s.key} s={s} v={v} act={act} ring="us" />
+                ))}
+              </div>
+            </div>
+          ) : null}
+          {(v.list ? [] : order).map((side, i) => (
             <div
               class={`lb-side ${i === 0 ? "lb-us" : "lb-them"}`}
               data-test={`team-${side}`}
@@ -293,7 +301,13 @@ function Seat({
         type="button"
         class="lb-seat lb-seat-open"
         data-test={`seat-open-${s.side}`}
-        aria-label={`${v.word[s.side]}: ${v.mySide ? L.fill : L.sit}`}
+        aria-label={
+          v.list
+            ? v.mySide
+              ? L.fill
+              : L.sit
+            : `${v.word[s.side]}: ${v.mySide ? L.fill : L.sit}`
+        }
         onClick={() => act.open({ kind: "open", side: s.side })}
       >
         <span class="lb-plus" aria-hidden="true">
@@ -301,6 +315,15 @@ function Seat({
         </span>
         <span class="lb-fill">{v.mySide ? L.fill : L.sit}</span>
       </button>
+    );
+  // a computer the race takes along: nobody's to change here (its level is the game's)
+  if (s.kind === "fill")
+    return (
+      <div class="lb-seat lb-seat-taken lb-seat-fill" data-test="seat-fill">
+        <Face who={s.face} name={s.name} px={56} />
+        <span class="lb-seat-name">{s.name}</span>
+        <span class="lb-seat-line">{s.line}</span>
+      </div>
     );
   const attrs =
     s.kind === "bot"
@@ -414,6 +437,7 @@ export function hintOf(v: any) {
   }
   if (!v.players) return L.tapSeat;
   if (v.openSeats) return L.openSeats(v.openSeats);
+  if (v.list?.some((s: any) => s.kind === "fill")) return L.fills;
   if (v.emptySides.length)
     return L.emptySide(v.word[v.emptySides[0]], v.emptyBot);
   const ready = ["A", "B"]
@@ -450,16 +474,16 @@ function Gone({ act }: { act?: any }) {
 
 // LSeatOpen: sit here, invite by link, or (the host's) a bot.
 function OpenSeatCard({ side, v, act }: { side?: any; v?: any; act?: any }) {
-  const room = v.counts[side] < TEAM_MAX;
-  const sit = v.open && room && v.mySide !== side;
-  const bots = v.isHost && v.open && room;
+  const room = v.counts[side] < v.seatMax;
+  const sit = v.open && room && (v.list ? !v.mySide : v.mySide !== side);
+  const bots = v.isHost && v.open && room && !v.list;
   // only where the tag lets a friend in: an Invite pitch's page has no JOIN (API.md)
   const found = v.mode === "open" || v.mode === "nearby";
   const tag = found && !v.quick && !v.houseOn ? v.pitchTag : null;
   return (
     <Card
       title={L.fillTitle}
-      sub={v.word[side]}
+      sub={v.list ? null : v.word[side]}
       onClose={act.close}
       test="lobby-seat-open"
     >
@@ -491,6 +515,7 @@ function OpenSeatCard({ side, v, act }: { side?: any; v?: any; act?: any }) {
           <div class="lb-bot-row" data-test="add-bot" data-side={side}>
             {BOT_LEVELS.map(([lv, word]) => (
               <button
+                key={lv}
                 type="button"
                 class="lb-bot-btn"
                 data-value={lv}
@@ -546,12 +571,12 @@ function PersonCard({ s, v, act }: { s?: any; v?: any; act?: any }) {
     s.about,
     s.tag,
     s.guest ? L.guest : s.throw ? L.throwLine(s.throw) : null,
-    side ? L.withSide(v.word[side], !!v.mySide) : L.watching,
+    side ? (v.list ? null : L.withSide(v.word[side], !!v.mySide)) : L.watching,
   ]
     .filter(Boolean)
     .join(" · ");
   const host = v.isHost && v.open;
-  const to = side ? other(side) : null;
+  const to = side && !v.list ? other(side) : null;
   return (
     <Card onClose={act.close} test="lobby-person" label={s.name}>
       <WhoHead s={s} line={line} ring={ringOf(v, side)} />
@@ -597,11 +622,11 @@ function PersonCard({ s, v, act }: { s?: any; v?: any; act?: any }) {
 // Your own seat: your name (a guest's NEW NAME), your throw, the other side, SIT OUT.
 function YouCard({ s, v, act }: { s?: any; v?: any; act?: any }) {
   const side = v.mySide;
-  const to = side ? other(side) : null;
-  const room = to ? v.counts[to] < TEAM_MAX : false;
+  const to = side && !v.list ? other(side) : null;
+  const room = to ? v.counts[to] < v.seatMax : false;
   const line = [
     v.guestYou && v.cardsOn ? L.guest : null,
-    side ? L.withSide(v.word[side], !!v.mySide) : L.watching,
+    side ? (v.list ? null : L.withSide(v.word[side], !!v.mySide)) : L.watching,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -768,7 +793,7 @@ function MenuCard({ v, act }: { v?: any; act?: any }) {
     .filter(Boolean)
     .join(" · ");
   const shuffle =
-    v.isHost && v.open && v.players >= 2 && v.counts.A && v.counts.B;
+    !v.list && v.isHost && v.open && v.players >= 2 && v.counts.A && v.counts.B;
   const last = v.replayOn || v.gamesOn || v.lastText || v.tonightText;
   return (
     <Card
@@ -865,22 +890,30 @@ function OptionsCard({ v, act }: { v?: any; act?: any }) {
     >
       <div class="lobby-options" data-test="lobby-options">
         {v.unavailable ? <p class="opt-note">{v.unavailable}</p> : null}
-        <Row
-          k="sides"
-          name={L.sides}
-          host={host}
-          choices={v.sidesChoices.map(([n, w]: any[]) => [n, w])}
-          off={v.sidesChoices
-            .filter(([, , o]: any[]) => o)
-            .map(([n]: any[]) => n)}
-          value={v.sides}
-          onPick={act.sides}
-        />
+        {v.play?.beta ? (
+          <p class="opt-note" data-test="lobby-preview">
+            {phrase("Preview")}. {phrase("Moves and balance may change.")}
+          </p>
+        ) : null}
+        {v.list ? null : (
+          <Row
+            k="sides"
+            name={L.sides}
+            host={host}
+            choices={v.sidesChoices.map(([n, w]: any[]) => [n, w])}
+            off={v.sidesChoices
+              .filter(([, , o]: any[]) => o)
+              .map(([n]: any[]) => n)}
+            value={v.sides}
+            onPick={act.sides}
+          />
+        )}
         {v.optRows.map((r: any) =>
           r.k === "computer" ? (
-            <ComputerRow r={r} v={v} host={host} act={act} />
+            <ComputerRow key={r.k} r={r} v={v} host={host} act={act} />
           ) : (
             <Row
+              key={r.k}
               k={r.k}
               name={L.rows[r.k] ?? r.label}
               host={host}
@@ -905,7 +938,7 @@ function OptionsCard({ v, act }: { v?: any; act?: any }) {
             <p class="opt-note">{L.newerNote(v.newerVersion)}</p>
           </div>
         ))}
-        {["A", "B"]
+        {(v.list ? [] : ["A", "B"])
           .filter((s) => v.counts[s] > 1)
           .map((s) => (
             <TeamName key={s} side={s} v={v} host={host} act={act} />
@@ -1058,6 +1091,7 @@ function TeamName({
             onChange: (t: any) => act.teamName(side, t),
           })
         : null,
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- a new row would drop the typing; the effect below hands it the name
     [host, valid, side],
   );
   useEffect(() => {

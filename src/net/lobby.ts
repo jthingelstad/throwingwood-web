@@ -194,6 +194,20 @@ export function gameOptions(
   void _drop;
   return pitchFixed(mm) ? game : { ...game, scene };
 }
+// What the pitch plays next (engine 4.3, PROTOCOL.md section 4f): { variant?, game?, scene? },
+// `variant` a mode's id or "kubb". Undefined where nothing would change, or this engine or
+// the teams as they are do not allow it.
+export const setGame = (
+  doc: Doc | null,
+  game: Record<string, any>,
+  mm?: string,
+) => write("setGame", { doc, game }, mm);
+// What `doc` says is played: { variant, game }, each null when it names none (Kubb, and a
+// mode's first game).
+export const gameIn = (doc: Doc | null) => ({
+  variant: typeof doc?.variant === "string" ? doc.variant : null,
+  game: typeof doc?.game === "string" ? doc.game : null,
+});
 export const pruneTeams = (doc: Doc, present: string[]) =>
   write("pruneTeams", { doc, present });
 

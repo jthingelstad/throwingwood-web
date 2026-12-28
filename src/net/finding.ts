@@ -503,7 +503,9 @@ export function findingApi({
       cache = reads(),
     }: { cached?: boolean; onFresh?: any; cache?: any } = {}) {
       const ask = async () => {
-        const r = await call<"GET /account/pitches">("account/pitches");
+        const r = await call<"GET /account/pitches">("account/pitches", {
+          query: { variant: "any" },
+        });
         return Array.isArray(r.pitches)
           ? r.pitches.filter((p) => CODE.test(p?.code ?? ""))
           : [];
@@ -563,21 +565,6 @@ export function findingApi({
       return call<"GET /account/badges">("account/badges", {
         query: { variant: "any" },
       });
-    },
-    // PUT pitch/<code>/scene (3.0): the owner changes the pitch's scene -> the pitch
-    // as its owner reads it
-    async setScene(code: string, scene: string) {
-      return (
-        (
-          await call<"PUT /pitch/{code}/scene">(
-            `pitch/${encodeURIComponent(code)}/scene`,
-            {
-              method: "PUT",
-              body: { scene },
-            },
-          )
-        ).pitch ?? null
-      );
     },
     // DELETE pitch/<code> (3.0): the owner pulls up stakes. The pitch fades at once;
     // its games stay.

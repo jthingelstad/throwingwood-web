@@ -7,7 +7,15 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { chromium } from "playwright";
-import { serve, VIEWPORTS, played, sit, signedOutAsk } from "./browser.mjs";
+import {
+  makePitch,
+  play,
+  serve,
+  VIEWPORTS,
+  played,
+  sit,
+  signedOutAsk,
+} from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
 import { makePitchCode } from "../../src/net/pitch-client.ts";
 
@@ -79,11 +87,13 @@ async function match(variant) {
   const isOpen = () => window.__kubb?.pitch?.state().status === "open";
   if (variant) {
     await a.open(`/p/?make=1&variant=${variant}`);
+    await makePitch(a.page);
     a.code = await (
       await waitFor(a.page, () => window.__kubb?.pitch?.record?.code)
     ).jsonValue();
     a.path = `/p/${a.code}?variant=${variant}`;
     await b.open(a.path);
+    await play(a.page);
   } else {
     a.code = makePitchCode();
     a.path = `/p/${a.code}`;

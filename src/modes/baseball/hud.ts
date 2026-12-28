@@ -12,12 +12,20 @@ import {
   homeOf,
   inningsOf,
   lagSays,
+  saidOf,
   status,
 } from "./words.ts";
+import { seatLabel } from "../../ui/bot-words.ts";
 import { flashEl } from "./moments.ts";
 
 export function hud(ctx: ModeContext, park: Record<string, any>) {
   const name = (X: string) => ctx.side(X).name;
+  const said = saidOf(ctx);
+  // whose throw it is, on a side of several
+  const batter = (need: Record<string, any> | null, view: any) =>
+    ctx.side(batting(view)).said
+      ? seatLabel(need?.setup?.thrower?.name)
+      : undefined;
   const table = h("div.bb-table");
   const foot = h("div.bb-foot");
   const plate = h("div.bb-plate", { "data-test": "line-score" }, table, foot);
@@ -130,7 +138,7 @@ export function hud(ctx: ModeContext, park: Record<string, any>) {
               "bb-bump",
             );
     }
-    const words = status(view, need, name);
+    const words = status(view, need, said, batter(need, view));
     if (pill.textContent !== words) pill.textContent = words;
     const red = firstLine(view, need);
     if (first.textContent !== red) first.textContent = red;
@@ -145,7 +153,7 @@ export function hud(ctx: ModeContext, park: Record<string, any>) {
         opening?.remove();
         opening = flashEl(ctx, {
           word: phrase("Play ball!"),
-          sub: lagSays(was.chooser, view, name),
+          sub: lagSays(was.chooser, view, said),
           tone: "good",
           ms: 2600,
         });
@@ -161,8 +169,9 @@ export function hud(ctx: ModeContext, park: Record<string, any>) {
     need: Record<string, any> | null,
   ) {
     const chooser = view.chooser;
-    const mine = chooser && ctx.mySide() === chooser && !need?.cpu;
-    const open = mine ? "mine" : sentence`theirs ${name(chooser ?? "A")}`;
+    const mine =
+      chooser && ctx.mySide() === chooser && !need?.cpu && ctx.myTurn();
+    const open = mine ? "mine" : sentence`theirs ${said(chooser ?? "A")}`;
     if (ask.dataset.open === open) return;
     ask.dataset.open = open;
     clear(ask);
@@ -174,7 +183,7 @@ export function hud(ctx: ModeContext, park: Record<string, any>) {
           h("p.bb-eyebrow", phrase("The lag")),
           h(
             "p",
-            sentence`${name(chooser ?? "A")} is choosing to bat first or last.`,
+            sentence`${said(chooser ?? "A")} is choosing to bat first or last.`,
           ),
         ),
       );
@@ -221,7 +230,6 @@ export function hud(ctx: ModeContext, park: Record<string, any>) {
         },
         h("p.bb-eyebrow", phrase("The lag")),
         h("h2", phrase("You won the lag")),
-        h("p", phrase("Your baton came to rest closest to the king.")),
         h("div.bb-bats", first, last),
         h(
           "p.bb-small",
