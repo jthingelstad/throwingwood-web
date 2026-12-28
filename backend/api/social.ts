@@ -2719,7 +2719,9 @@ export function createSocial({
       "made#",
       "played#",
       "emote-use",
-      ...(modes ? ["mode-made#", "mode-played#"] : []),
+      // for every client: a pitch they only played modes on may be on Kubb now
+      "mode-made#",
+      "mode-played#",
     );
     const row = (sk: string) => rows.find((r) => r.sk === sk) ?? null;
     const mail = row("email");
