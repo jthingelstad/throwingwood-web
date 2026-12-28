@@ -1,6 +1,16 @@
 [
   {
     "part": "web",
+    "version": "4.0.38",
+    "date": "2026-12-28",
+    "engine": "4.3.4",
+    "notes": [
+      "Kubb 99 pays more chips, and the higher you finish the more you get.",
+      "Your first 10 games of Kubb 99 each day pay."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.37",
     "date": "2026-12-28",
     "engine": "4.3.4",

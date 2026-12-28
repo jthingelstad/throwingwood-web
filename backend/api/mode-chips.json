@@ -1,5 +1,5 @@
 {
-  "about": "What a finished game of each game mode pays (API.md \"Modes\", \"Chips\"). One entry a mode, in chips.json's own shape: `perDay` is how many of its games pay in the player's day, null for no limit, and no mode uses another's. The numbers are the starting ones for the preview (Jamie, 2026-12-21): Power as Kubb, Baseball double, Speed a quarter in whole chips. `resign.minActions`: a win by the other side resigning in fewer actions than this pays `played` alone, as Kubb's before its fourth turn.",
+  "about": "What a finished game of each game mode pays (API.md \"Modes\", \"Chips\"). One entry a mode, in chips.json's own shape: `perDay` is how many of its games pay in the player's day, null for no limit, and no mode uses another's. The numbers are the starting ones for the preview (Jamie, 2026-12-21): Power as Kubb, Baseball double, Speed a quarter in whole chips. `games`: a game of the mode that pays by its own entry, with its own day and run of wins (Kubb 99, `many`; Jamie, 2026-12-28): `ahead` is what each player finished ahead of adds. `resign.minActions`: a win by the other side resigning in fewer actions than this pays `played` alone, as Kubb's before its fourth turn.",
   "baseball": {
     "perDay": 2,
     "played": 20,
@@ -19,6 +19,16 @@
     "played": 3,
     "win": { "beginner": 1, "club": 3, "pro": 5, "person": 5 },
     "streak": { "step": 1, "cap": 6, "capAtWin": true },
-    "resign": { "minActions": 6 }
+    "resign": { "minActions": 6 },
+    "games": {
+      "many": {
+        "perDay": 10,
+        "played": 5,
+        "win": { "beginner": 5, "club": 10, "pro": 20, "person": 20 },
+        "ahead": { "beginner": 1, "club": 2, "pro": 3, "person": 3 },
+        "streak": { "step": 1, "cap": 6, "capAtWin": true },
+        "resign": { "minActions": 6 }
+      }
+    }
   }
 }

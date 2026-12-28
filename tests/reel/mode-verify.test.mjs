@@ -87,7 +87,10 @@ test("every mode has its own chip rules", () => {
   const { about: _, ...rules } = MODE_CHIPS;
   assert.deepEqual(Object.keys(rules).sort(), [...VARIANTS].sort());
   const whole = (x) => Number.isInteger(x) && x > 0;
-  for (const own of Object.values(rules)) {
+  const games = Object.values(rules).flatMap((r) =>
+    Object.values(r.games ?? {}),
+  );
+  for (const own of [...Object.values(rules), ...games]) {
     assert.ok(own.perDay === null || whole(own.perDay));
     for (const x of [
       own.played,

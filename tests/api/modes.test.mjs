@@ -18,7 +18,7 @@ import {
 } from "../../backend/api/modes-flag.ts";
 import { LIMITS, shareProblem, startsMode } from "../../backend/api/checks.ts";
 import { SOCIAL_LIMITS } from "../../backend/api/social.ts";
-import { MODE_CHIPS } from "../../backend/api/mode-chips.ts";
+import { MODE_CHIPS, placeChips } from "../../backend/api/mode-chips.ts";
 import { seatCommitment, seatProof } from "../../backend/api/badges.ts";
 import { MODES } from "../../backend/pitch-server/variants.ts";
 import { OPEN_MODES } from "../open-modes.mjs";
@@ -1158,20 +1158,29 @@ for (const [name, people, order, won] of [
         ...OVER,
         race: { ...OVER, winner: order[0], how: "last" },
       });
-      await m.keep();
+      const throws = Array.from({ length: 40 }, (_, k) => ({
+        a: { type: "throw" },
+        h: `h${k + 1}`,
+        ts: s.now(),
+      }));
+      await m.keep({ log: throws });
       reel.seats = manyFacts([...order], people);
       try {
         assert.deepEqual(await s.verify(), ["ok"]);
       } finally {
         reel.seats = null;
       }
-      const S = MODE_CHIPS.speed;
+      const S = MODE_CHIPS.speed.games.many;
       for (const L of LANES8.slice(0, people)) {
         const [g] = await games(who[L]);
         assert.equal(g.won, L === won, L);
         const win = people > 1 ? S.win.person : S.win.pro;
-        assert.equal(g.chips, S.played + (L === won ? win : 0), L);
         const [row] = await s.store.query(`acct#${who[L].id}`, "mode-game#");
+        const { place, lanes } = row.facts;
+        assert.equal(lanes, 8);
+        const ahead =
+          (lanes - place) * (people > 1 ? S.ahead.person : S.ahead.pro);
+        assert.equal(g.chips, S.played + (L === won ? win : 0) + ahead, L);
         assert.equal("rivalDown" in row.facts, false);
         assert.equal(row.facts.vsBot, people > 1 ? undefined : "pro");
       }
@@ -2099,6 +2108,81 @@ both(
     assert.deepEqual(
       [other.check, other.line.checked, other.line.chips],
       ["refused", false, 0],
+    );
+  },
+  () => checking(),
+);
+
+test("Kubb 99 pays by place", () => {
+  const own = MODE_CHIPS.speed.games.many;
+  const at = (place, more = {}, lanes = 8, actions = 40) =>
+    placeChips({ result: "lost", place, lanes, ...more }, actions, own);
+  assert.deepEqual(
+    [1, 2, 4, 8].map((p) => at(p)),
+    [21, 18, 12, 0],
+  );
+  assert.deepEqual(
+    ["club", "beginner", "pro"].map((vsBot) => at(1, { vsBot })),
+    [14, 7, 21],
+  );
+  assert.equal(at(1, {}, 12), 33);
+  // a dead heat: both at the top are second
+  assert.equal(at(1, { result: "tied" }), at(2, { result: "tied" }));
+  assert.equal(at(2, { resigned: true }), 0);
+  assert.equal(at(1, {}, 8, own.resign.minActions - 1), 0);
+  // a game with no such entry, and facts with no place
+  assert.equal(placeChips({ place: 1, lanes: 8 }, 40, MODE_CHIPS.speed), 0);
+  assert.equal(at(undefined), 0);
+});
+
+both(
+  "Kubb 99 has its own pay and day, and King Race keeps its own",
+  async (s) => {
+    const { a } = await two(s);
+    await grantModes(s.store, a.id, ["speed"], { now: s.now });
+    const { games, ...king } = MODE_CHIPS.speed;
+    const own = games.many;
+    const play = async (seed, game) => {
+      const g = homeGame({
+        seed,
+        variant: "speed",
+        game,
+        over: null,
+        variantOptions: {
+          players: LANES8.map((_, i) =>
+            i
+              ? { name: "Club Bot", level: "club", cpu: true }
+              : { name: "Brave Birch" },
+          ),
+        },
+      });
+      const { id } = (await sendHome(s, a, g)).json;
+      assert.deepEqual(await s.checkDevices(), ["ok"]);
+      return (await listHome(s, a, "speed")).find((x) => x.id === id).chips;
+    };
+    // the person is second of eight, in lane A
+    const facts = { how: "last", ownClock: true, lanes: 8, vsBot: "club" };
+    reel.seats = Object.fromEntries(
+      LANES8.map((L, i) => [
+        L,
+        {
+          ...facts,
+          result: L === "B" ? "won" : "lost",
+          place: [2, 1][i] ?? i + 1,
+          ...(L === "A" ? {} : { cpu: true }),
+        },
+      ]),
+    );
+    const second = own.played + 6 * own.ahead.club;
+    for (let i = 1; i <= own.perDay; i++)
+      assert.equal(await play(i, "many"), second);
+    assert.equal(await play(50, "many"), 0);
+    // King Race's day is untouched, and a place in it pays nothing more
+    assert.equal(await play(51, "kingrace"), king.played);
+    const answer = await chipsOf(s, a, "variant=speed");
+    assert.deepEqual(
+      [answer.today.paid, answer.today.of],
+      [own.perDay + 1, own.perDay + king.perDay],
     );
   },
   () => checking(),

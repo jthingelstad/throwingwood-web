@@ -19,10 +19,10 @@
     "throw-locked.json": "b9474aafb25432a462d84573bc083671e434bbe950d1a38ce5e74d47e4bce9dc"
   },
   "references": {
-    "backend/api/API.md": "02821fd32ddb013b543110a5d94fe04ea7038d526fedbf363eae8c2bd32b1ee4",
+    "backend/api/API.md": "a3b8de1adcd77ac853e0dd6b750faf2746a6d9ce17f97db4a77a0dd4d893035b",
     "backend/pitch-server/PROTOCOL.md": "ae81ac01c8658ad121c912a3a20b1e49ba85cdd104f9a1092396dfa17d23df7d",
     "contract/about.json": "db243f3ef80c971ef80401d807e4208dadf0365947e52fbb608ab8ab5cbf232a",
-    "contract/api-exchanges.json": "fb9bc4ad82fafaf47d2718625ba14dc59feb706290cb69df53dbf770a44b382f",
+    "contract/api-exchanges.json": "3822ff3a080b670004a683aad4a4be741fc2fa902fc4bf00c10279d96ac0060c",
     "tests/fixtures/baseball-hand.json": "87cca0d7d664d7526ce6516d9e42b3a2632582dda8627a658a0d2c1fe13198d7",
     "tests/fixtures/pitch-transition.json": "871090bc8d116c7fe51a79daa76eb3fecf4941023781d2a2c9bb5fe6005f830c",
     "tests/fixtures/replay-north-south.json": "067288505ea7375b888c7f1ba54e658fa30fbe8438ccd3a6218fd10fb183ef0f",
