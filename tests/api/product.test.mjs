@@ -63,6 +63,8 @@ test("the whole list: every action and the fields it may carry", () => {
       "steam-pair": ["step", "outcome"],
       "pitch-place": ["listed", "first"],
       "pitch-make": ["kind", "pin"],
+      "backyard-make": [],
+      "backyard-hide": ["hidden"],
       "pitch-stakes": [],
       "pitch-reopen": [],
       "pitches-list": ["filter", "n"],

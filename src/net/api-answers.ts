@@ -177,6 +177,9 @@ export type PitchPlayer = {
 };
 // A pitch's own row, as every route that answers one gives it.
 export type PitchRow = {
+  // a player's Backyard, and whether they are in the game now
+  backyard?: boolean;
+  here?: boolean;
   code: string;
   faded: number | null;
   games: number;
@@ -206,9 +209,13 @@ export type PitchRecord = PitchRow & {
   playersHidden?: boolean;
   you?: { games: number };
 };
+// The player's own Backyard (API.md "Backyards").
+export type Backyard = PitchRow & { hidden: boolean };
 export type OwnPitch = PitchRow & {
   fadesAt: number | null;
   followed: boolean;
+  // how many each mode takes, on a call that names a mode ("What a pitch plays")
+  modes?: Record<string, number>;
   played: boolean;
   plays: number;
 };
@@ -235,6 +242,8 @@ export type NearPitch = {
   tag: string | null;
 };
 export type ListedPitch = {
+  backyard?: boolean;
+  here?: boolean;
   code: string;
   faded: boolean;
   fadesAt: number | null;
@@ -360,6 +369,7 @@ export type TaggedPitch = {
 };
 export type TaggedPlayer = {
   adorn?: number;
+  backyard?: { code: string; here: boolean; tag: string | null };
   // a badge's id to what is known of it: levels, or a place in a line
   badges?: Record<string, (string | number)[]>;
   city?: { name: string; region: string | null };
@@ -398,6 +408,27 @@ export type PairStart = {
   poll: string;
 };
 
+export type Modes = {
+  beta: string[];
+  disabled: string[];
+  engine: string;
+  public: string[];
+};
+export type GamesPage = { games: OwnGame[]; next: string | null };
+// What Home shows, in one call: signed out it is `account` and `modes` alone, and a part
+// that could not be read is null (API.md "Home in one call").
+export type Home = {
+  account: Account | null;
+  backyard?: Backyard | null;
+  badges?: Badges | null;
+  chips?: Chips | null;
+  games?: Record<string, GamesPage> | null;
+  here?: boolean;
+  modeBadges?: Badges | null;
+  modes: Modes;
+  pitches?: OwnPitch[] | null;
+};
+
 export type ApiAnswers = {
   "GET /account": { account: Account; here: boolean };
   "GET /account/badges": Badges;
@@ -406,19 +437,15 @@ export type ApiAnswers = {
   "GET /account/emotes": Emotes;
   // the whole of what is kept, for a file the player saves: read by nobody here
   "GET /account/export": Record<string, any>;
-  "GET /account/games": { games: OwnGame[]; next: string | null };
+  "GET /account/games": GamesPage;
+  "GET /account/home": Home;
   "GET /account/link": { email: string };
   "GET /account/news": News;
   "GET /account/pitches": { pitches: OwnPitch[] };
   "GET /account/sheet": { name: string; tag: string; text: string };
   "GET /account/watch": { watching: Watched[] };
   "GET /health": { bundle: string | null; commit: string | null; ok: boolean };
-  "GET /modes": {
-    beta: string[];
-    disabled: string[];
-    engine: string;
-    public: string[];
-  };
+  "GET /modes": Modes;
   "GET /pitch/{code}": { pitch: PitchRecord };
   "GET /pitch/{code}/place": { place: Place };
   "GET /pitch/{code}/players": {
@@ -471,6 +498,7 @@ export type ApiAnswers = {
   "POST /account/disconnect/check": { ready: boolean; reason?: string };
   "POST /account/emotes/buy": Emotes & { bought: boolean };
   "POST /account/news/seen": News;
+  "POST /account/games/match": { game: OwnGame | null };
   "POST /account/recovery/start": { sent: boolean };
   "POST /account/recovery/verify": AccountAnswer;
   "POST /account/start": { sent: boolean };
@@ -520,6 +548,7 @@ export type ApiAnswers = {
   "POST /reel": { pitch: string; reel: null; v: number; why: string };
   "POST /report": { ok: boolean };
   "POST /share": { code: string | null; tag?: string; v: number; why?: string };
+  "PUT /account/backyard": { backyard: Backyard };
   "PUT /account/card": AccountAnswer;
   "PUT /account/emotes/fav": Emotes;
   "PUT /account/language": AccountAnswer;

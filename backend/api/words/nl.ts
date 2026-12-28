@@ -19,6 +19,9 @@ export default {
   },
   turn: (name: string | null) =>
     `Je bent aan de beurt${name ? ` op ${name}` : ""}. Tik om te spelen.`,
+  // a player's Backyard in the two above: theirs by name, or the reader's own
+  backyard: (name: string | null) =>
+    name ? `de achtertuin van ${name}` : "je achtertuin",
   mail: {
     subject: "Inloggen bij Throwing Wood",
     greeting: "Hej! Zo log je in.",

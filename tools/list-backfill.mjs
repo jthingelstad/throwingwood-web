@@ -16,7 +16,7 @@ import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { indexRow } from "../backend/api/pitch-list.ts";
 import { listedMode } from "../backend/api/social.ts";
-import { shownPitchName } from "../backend/pitch-shown.ts";
+import { shownNameOf } from "../backend/pitch-shown.ts";
 
 // rows: an async iterable of the accounts table's pitch records. Answers the counts:
 // `listed` (written, or on a dry run would be), `skipped` (Invite only, a Quick Pitch,
@@ -43,9 +43,7 @@ export async function backfillList({
     }
     try {
       if (write)
-        await store.put(
-          indexRow(code, row, { shownName: shownPitchName, mode }),
-        );
+        await store.put(indexRow(code, row, { shownName: shownNameOf, mode }));
       counts.listed++;
     } catch (error) {
       counts.failed++;

@@ -13,6 +13,7 @@
     "GET /account/emotes",
     "GET /account/export",
     "GET /account/games",
+    "GET /account/home",
     "GET /account/link",
     "GET /account/news",
     "GET /account/pitches",
@@ -41,6 +42,7 @@
     "POST /account/disconnect",
     "POST /account/disconnect/check",
     "POST /account/emotes/buy",
+    "POST /account/games/match",
     "POST /account/news/seen",
     "POST /account/recovery/start",
     "POST /account/recovery/verify",
@@ -65,6 +67,7 @@
     "POST /reel",
     "POST /report",
     "POST /share",
+    "PUT /account/backyard",
     "PUT /account/card",
     "PUT /account/device",
     "PUT /account/emotes/fav",
@@ -6246,6 +6249,687 @@
         "body": {
           "error": "not-found",
           "message": "There is nothing here."
+        }
+      }
+    },
+    {
+      "id": "account-home",
+      "route": "GET /account/home",
+      "about": "Everything Anna's Home shows, in one call. Her Backyard is open while she is in the game.",
+      "request": {
+        "method": "GET",
+        "path": "/api/account/home",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "account": {
+            "id": "TAWReTBLC7J_w6H8",
+            "tag": "#GP7A7ES4",
+            "email": "anna@example.test",
+            "linked": [
+              "apple"
+            ],
+            "newsletter": true,
+            "card": {
+              "name": "Brave Birch",
+              "king": "day",
+              "city": {
+                "name": "Minneapolis",
+                "region": "Minnesota",
+                "country": "United States",
+                "lat": 45,
+                "lon": -93.3
+              }
+            },
+            "modes": [
+              "baseball"
+            ],
+            "turnNotices": true,
+            "created": 1797789600000,
+            "emotes": []
+          },
+          "here": true,
+          "modes": {
+            "engine": "4.1",
+            "public": [
+              "baseball",
+              "power",
+              "speed"
+            ],
+            "disabled": [],
+            "beta": [
+              "power"
+            ]
+          },
+          "backyard": {
+            "code": "g7dxyju4dx63",
+            "tag": "#QK6WAMEG",
+            "name": "Brave Birch",
+            "scene": "day",
+            "mode": "open",
+            "open": true,
+            "quick": false,
+            "backyard": true,
+            "here": true,
+            "listed": false,
+            "pin": false,
+            "point": null,
+            "made": 1797962460000,
+            "last": null,
+            "games": 0,
+            "regulars": 0,
+            "faded": null,
+            "mine": true,
+            "hidden": false
+          },
+          "chips": {
+            "balance": 941,
+            "today": {
+              "paid": 0,
+              "of": 5,
+              "until": null
+            },
+            "streak": 2,
+            "zone": "America/Chicago",
+            "recent": [
+              {
+                "at": 1797876060000,
+                "kind": "gift",
+                "amount": 1000,
+                "gift": "welcome-2026",
+                "emote": null
+              },
+              {
+                "at": 1797876060000,
+                "kind": "emote",
+                "amount": -250,
+                "emote": "side-eye-king"
+              },
+              {
+                "at": 1797789660000,
+                "kind": "match",
+                "amount": 18,
+                "parts": {
+                  "played": 10,
+                  "won": 5,
+                  "standing": 3,
+                  "streak": 0
+                },
+                "opponent": null,
+                "won": true,
+                "standing": 3,
+                "pitch": "xwbj934egw2g",
+                "n": 1
+              },
+              {
+                "at": 1797789660000,
+                "kind": "match",
+                "amount": 23,
+                "parts": {
+                  "played": 10,
+                  "won": 5,
+                  "standing": 3,
+                  "streak": 5
+                },
+                "opponent": null,
+                "won": true,
+                "standing": 3
+              },
+              {
+                "at": 1797789660000,
+                "kind": "badge",
+                "amount": 25,
+                "badge": "played",
+                "level": "beginner"
+              },
+              {
+                "at": 1797789600001,
+                "kind": "badge",
+                "amount": 25,
+                "badge": "pitchMaker",
+                "level": "beginner"
+              },
+              {
+                "at": 1797789600000,
+                "kind": "badge",
+                "amount": 50,
+                "badge": "firstMakers",
+                "level": "one"
+              },
+              {
+                "at": 1797789600000,
+                "kind": "badge",
+                "amount": 50,
+                "badge": "firstHundred",
+                "level": "one"
+              }
+            ],
+            "preview": false,
+            "news": [],
+            "modes": [
+              {
+                "variant": "baseball",
+                "today": {
+                  "paid": 0,
+                  "of": 2,
+                  "until": null
+                },
+                "streak": 0
+              }
+            ],
+            "payments": [
+              {
+                "at": 1797876060000,
+                "kind": "gift",
+                "amount": 1000,
+                "gift": "welcome-2026",
+                "emote": null
+              },
+              {
+                "at": 1797876060000,
+                "kind": "emote",
+                "amount": -250,
+                "emote": "side-eye-king"
+              },
+              {
+                "at": 1797789660000,
+                "kind": "match",
+                "amount": 18,
+                "parts": {
+                  "played": 10,
+                  "won": 5,
+                  "standing": 3,
+                  "streak": 0
+                },
+                "opponent": null,
+                "won": true,
+                "standing": 3,
+                "pitch": "xwbj934egw2g",
+                "n": 1
+              },
+              {
+                "at": 1797789660000,
+                "kind": "match",
+                "amount": 23,
+                "parts": {
+                  "played": 10,
+                  "won": 5,
+                  "standing": 3,
+                  "streak": 5
+                },
+                "opponent": null,
+                "won": true,
+                "standing": 3
+              },
+              {
+                "at": 1797789660000,
+                "kind": "badge",
+                "amount": 25,
+                "badge": "played",
+                "level": "beginner"
+              },
+              {
+                "at": 1797789600001,
+                "kind": "badge",
+                "amount": 25,
+                "badge": "pitchMaker",
+                "level": "beginner"
+              },
+              {
+                "at": 1797789600000,
+                "kind": "badge",
+                "amount": 50,
+                "badge": "firstMakers",
+                "level": "one"
+              },
+              {
+                "at": 1797789600000,
+                "kind": "badge",
+                "amount": 50,
+                "badge": "firstHundred",
+                "level": "one"
+              }
+            ]
+          },
+          "badges": {
+            "badges": [
+              {
+                "id": "firstHundred",
+                "count": 1,
+                "level": "one",
+                "earned": {
+                  "one": 1797789600
+                }
+              },
+              {
+                "id": "firstMakers",
+                "count": 1,
+                "level": "one",
+                "earned": {
+                  "one": 1797789600
+                }
+              },
+              {
+                "id": "pitchHopper",
+                "count": 1,
+                "level": null,
+                "earned": {}
+              },
+              {
+                "id": "pitchMaker",
+                "count": 2,
+                "level": "beginner",
+                "earned": {
+                  "beginner": 1797789600
+                }
+              },
+              {
+                "id": "played",
+                "count": 2,
+                "level": "beginner",
+                "earned": {
+                  "beginner": 1797789660
+                }
+              }
+            ],
+            "levels": 4,
+            "adornment": 0
+          },
+          "modeBadges": {
+            "groups": [
+              {
+                "id": "baseball",
+                "name": "Baseball Kubb",
+                "variant": "baseball"
+              },
+              {
+                "id": "across",
+                "name": "Across the modes"
+              }
+            ],
+            "badges": [
+              {
+                "id": "baseballPlayed",
+                "group": "baseball",
+                "name": "Play ball",
+                "words": "Play a game to its end.",
+                "levels": {
+                  "beginner": 1,
+                  "club": 10,
+                  "pro": 50
+                },
+                "icon": "/art/modes/baseballPlayed-{level}-{size}.png",
+                "count": null,
+                "level": null,
+                "earned": {}
+              },
+              {
+                "id": "baseballWon",
+                "group": "baseball",
+                "name": "Ball game",
+                "words": "Win a game.",
+                "levels": {
+                  "beginner": 1,
+                  "club": 10,
+                  "pro": 40
+                },
+                "icon": "/art/modes/baseballWon-{level}-{size}.png",
+                "count": null,
+                "level": null,
+                "earned": {}
+              },
+              {
+                "id": "bigInning",
+                "group": "baseball",
+                "name": "Big inning",
+                "words": "Score five runs or more in one inning.",
+                "levels": {
+                  "beginner": 1,
+                  "club": 10,
+                  "pro": 40
+                },
+                "icon": "/art/modes/bigInning-{level}-{size}.png",
+                "count": null,
+                "level": null,
+                "earned": {}
+              },
+              {
+                "id": "walkOff",
+                "group": "baseball",
+                "name": "Walk-off",
+                "words": "Win in the bottom of the last inning, on the last throw.",
+                "levels": {
+                  "beginner": 1,
+                  "club": 5,
+                  "pro": 20
+                },
+                "icon": "/art/modes/walkOff-{level}-{size}.png",
+                "count": null,
+                "level": null,
+                "earned": {}
+              },
+              {
+                "id": "shutout",
+                "group": "baseball",
+                "name": "Shutout",
+                "words": "Win without giving up a run.",
+                "levels": {
+                  "beginner": 1,
+                  "club": 5,
+                  "pro": 20
+                },
+                "icon": "/art/modes/shutout-{level}-{size}.png",
+                "count": null,
+                "level": null,
+                "earned": {}
+              },
+              {
+                "id": "rally",
+                "group": "baseball",
+                "name": "Rally",
+                "words": "Win after trailing by three runs.",
+                "levels": {
+                  "beginner": 1,
+                  "club": 5,
+                  "pro": 20
+                },
+                "icon": "/art/modes/rally-{level}-{size}.png",
+                "count": null,
+                "level": null,
+                "earned": {}
+              },
+              {
+                "id": "allRounder",
+                "group": "across",
+                "name": "All-rounder",
+                "words": "Finish a game in different modes.",
+                "levels": {
+                  "beginner": 2,
+                  "club": 3,
+                  "pro": 4
+                },
+                "icon": "/art/modes/allRounder-{level}-{size}.png",
+                "count": null,
+                "level": null,
+                "earned": {}
+              },
+              {
+                "id": "grandSlam",
+                "group": "across",
+                "name": "Grand slam",
+                "words": "Win a game in different modes.",
+                "levels": {
+                  "beginner": 2,
+                  "club": 3,
+                  "pro": 4
+                },
+                "icon": "/art/modes/grandSlam-{level}-{size}.png",
+                "count": 1,
+                "level": null,
+                "earned": {}
+              },
+              {
+                "id": "gameNight",
+                "group": "across",
+                "name": "Game night",
+                "words": "Finish a game in different modes in one day.",
+                "levels": {
+                  "beginner": 2,
+                  "club": 3,
+                  "pro": 4
+                },
+                "icon": "/art/modes/gameNight-{level}-{size}.png",
+                "count": null,
+                "level": null,
+                "earned": {}
+              },
+              {
+                "id": "bestOfFriends",
+                "group": "across",
+                "name": "Best of friends",
+                "words": "Finish a game with one person in different modes.",
+                "levels": {
+                  "beginner": 2,
+                  "club": 3,
+                  "pro": 4
+                },
+                "icon": "/art/modes/bestOfFriends-{level}-{size}.png",
+                "count": null,
+                "level": null,
+                "earned": {}
+              },
+              {
+                "id": "giantKiller",
+                "group": "across",
+                "name": "Giant killer",
+                "words": "Beat the Pro bot in different modes.",
+                "levels": {
+                  "beginner": 2,
+                  "club": 3,
+                  "pro": 4
+                },
+                "icon": "/art/modes/giantKiller-{level}-{size}.png",
+                "count": null,
+                "level": null,
+                "earned": {}
+              }
+            ],
+            "levels": 0
+          },
+          "pitches": [
+            {
+              "code": "xwbj934egw2g",
+              "tag": "#DCRYHAV9",
+              "name": null,
+              "scene": "day",
+              "mode": "nearby",
+              "open": true,
+              "quick": false,
+              "listed": true,
+              "pin": true,
+              "pinCode": "2468",
+              "point": {
+                "lat": 44.98,
+                "lon": -93.27
+              },
+              "made": 1797789600000,
+              "last": 1797789660000,
+              "games": 1,
+              "regulars": 1,
+              "faded": null,
+              "mine": true,
+              "modes": {
+                "kubb": 1
+              },
+              "played": true,
+              "followed": false,
+              "plays": 1,
+              "fadesAt": 1805738460000
+            },
+            {
+              "code": "k7mpq2rstw",
+              "tag": null,
+              "name": null,
+              "scene": "beach",
+              "mode": "nearby",
+              "open": true,
+              "quick": false,
+              "listed": true,
+              "pin": false,
+              "point": {
+                "lat": 44.98,
+                "lon": -93.27
+              },
+              "made": null,
+              "last": null,
+              "games": 0,
+              "regulars": 0,
+              "faded": null,
+              "mine": true,
+              "played": false,
+              "followed": false,
+              "plays": 0,
+              "fadesAt": 1805565600000
+            }
+          ],
+          "games": {
+            "kubb": {
+              "games": [
+                {
+                  "tag": "#XSY7T398",
+                  "at": 1797789660000,
+                  "kind": "pitch",
+                  "won": true,
+                  "pitch": {
+                    "tag": "#DCRYHAV9",
+                    "name": null,
+                    "scene": "day",
+                    "code": "xwbj934egw2g",
+                    "faded": false
+                  },
+                  "with": [],
+                  "vs": [
+                    {
+                      "name": null,
+                      "king": null,
+                      "tag": "#MQ3A25EZ",
+                      "bot": null,
+                      "gone": false
+                    }
+                  ]
+                },
+                {
+                  "tag": "#MZGHH7AM",
+                  "at": 1797789660000,
+                  "kind": "device",
+                  "won": true,
+                  "pitch": null,
+                  "with": [],
+                  "vs": [
+                    {
+                      "name": "Club Bot",
+                      "king": null,
+                      "tag": null,
+                      "bot": "club",
+                      "gone": false
+                    }
+                  ]
+                }
+              ],
+              "next": null
+            },
+            "baseball": {
+              "games": [],
+              "next": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "account-home-signed-out",
+      "route": "GET /account/home",
+      "about": "Signed out, the game modes alone.",
+      "request": {
+        "method": "GET",
+        "path": "/api/account/home",
+        "headers": {
+          "origin": "https://play.throwingwood.com"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "account": null,
+          "modes": {
+            "engine": "4.1",
+            "public": [
+              "baseball",
+              "power",
+              "speed"
+            ],
+            "disabled": [],
+            "beta": [
+              "power"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "account-backyard-hide",
+      "route": "PUT /account/backyard",
+      "about": "Anna hides her Backyard: it is on no list, and only who has its link comes.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/account/backyard",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "hidden": true
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "backyard": {
+            "code": "g7dxyju4dx63",
+            "tag": "#QK6WAMEG",
+            "name": "Brave Birch",
+            "scene": "day",
+            "mode": "invite",
+            "open": false,
+            "quick": false,
+            "backyard": true,
+            "here": false,
+            "listed": false,
+            "pin": false,
+            "point": null,
+            "made": 1797962460000,
+            "last": null,
+            "games": 0,
+            "regulars": 0,
+            "faded": null,
+            "mine": true,
+            "hidden": true
+          }
+        }
+      }
+    },
+    {
+      "id": "account-games-match-none",
+      "route": "POST /account/games/match",
+      "about": "An end screen asks what one match paid. This one is not there yet.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/games/match",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "variant": "baseball",
+          "pitch": "aaaaaaaa",
+          "n": 1
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "game": null
         }
       }
     },

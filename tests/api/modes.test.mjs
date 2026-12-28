@@ -415,6 +415,12 @@ both(
     );
     assert.deepEqual([g.pitch.code, g.pitch.faded], [code, false]);
     assert.deepEqual([g.with.length, g.vs.length], [0, 1]);
+    // the one match by itself is the same row
+    const one = await s.call("POST", "/account/games/match", {
+      cookie: b.cookie,
+      body: { variant: "baseball", pitch: code, n: 1 },
+    });
+    assert.deepEqual(one.json.game, g);
     assert.match(g.vs[0].tag, /^#/);
     // who joined it finds the pitch too
     const mine = await s.call("GET", "/account/pitches", {

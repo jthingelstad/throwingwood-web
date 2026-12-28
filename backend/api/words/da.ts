@@ -19,6 +19,9 @@ export default {
   },
   turn: (name: string | null) =>
     `Det er din tur${name ? ` på ${name}` : ""}. Tryk for at spille.`,
+  // a player's Backyard in the two above: theirs by name, or the reader's own
+  backyard: (name: string | null) =>
+    name ? `${name}s baghave` : "din baghave",
   mail: {
     subject: "Log ind på Throwing Wood",
     greeting: "Hej! Sådan logger du ind.",

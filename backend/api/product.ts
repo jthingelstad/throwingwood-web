@@ -173,6 +173,9 @@ export const PRODUCT_FIELDS = Object.freeze({
     kind: oneOf(["quick", "invite", "open", "nearby"]),
     pin: flag,
   },
+  // a player's Backyard was made (API.md "Backyards"), and hidden or shown again
+  "backyard-make": {},
+  "backyard-hide": { hidden: flag },
   // a pitch's owner pulled up stakes (`DELETE pitch/<code>`)
   "pitch-stakes": {},
   // an owner opened a faded pitch again (`POST pitch/<code>/open-again`)

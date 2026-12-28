@@ -45,6 +45,8 @@ const SOCIAL_TEMPLATES = [
   ["GET", "/account/pitches"],
   ["GET", "/account/watch"],
   ["GET", "/account/games"],
+  ["POST", "/account/games/match"],
+  ["PUT", "/account/backyard"],
   ["PUT", "/account/device"],
   ["DELETE", "/account/device"],
   ["GET", "/account/device/web-key"],
@@ -2278,6 +2280,34 @@ async function story(w) {
     404,
   );
   await grantModes(w.store, annaId, ["baseball"], { now: w.now });
+  await ex(
+    "account-home",
+    "Everything Anna's Home shows, in one call. Her Backyard is open while she is in the game.",
+    GET("/account/home", { cookie: annaCookie }),
+    200,
+  );
+  await ex(
+    "account-home-signed-out",
+    "Signed out, the game modes alone.",
+    GET("/account/home"),
+    200,
+  );
+  await ex(
+    "account-backyard-hide",
+    "Anna hides her Backyard: it is on no list, and only who has its link comes.",
+    PUT("/account/backyard", { hidden: true }, { cookie: annaCookie }),
+    200,
+  );
+  await ex(
+    "account-games-match-none",
+    "An end screen asks what one match paid. This one is not there yet.",
+    POST(
+      "/account/games/match",
+      { variant: "baseball", pitch: "aaaaaaaa", n: 1 },
+      { cookie: annaCookie },
+    ),
+    200,
+  );
   await ex(
     "account-turn-notices",
     'Anna turns the "your turn" notices off.',

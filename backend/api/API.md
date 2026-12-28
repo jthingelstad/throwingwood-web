@@ -724,11 +724,13 @@ apps call none of them before 2.1.
 | `account/verify`       | POST   | `{ token }` or `{ email, code }`, `app?`               | `200 { account, made }` and the cookie                            |
 | `account/create`       | POST   | `{ email, proof }`                                     | `200 { account, made: true }` and the cookie                      |
 | `account`              | GET    |                                                        | `200 { account, here }`                                           |
+| `account/home`         | GET    |                                                        | `200`, what Home shows ("Home in one call")                       |
 | `account/card`         | PUT    | `{ name, king, city }`                                 | `200 { account }`                                                 |
 | `account/card-token`   | POST   | (no body), or `{ pitch?, watch? }`                     | `200 { card, expires }`                                           |
 | `account/use-here`     | POST   | (no body)                                              | `200 { here: true }`                                              |
 | `account/language`     | PUT    | `{ account, language?, deviceLanguage? }`              | `200 { account }`                                                 |
 | `account/newsletter`   | PUT    | `{ on }`                                               | `200 { account }`                                                 |
+| `account/backyard`     | PUT    | `{ hidden }`                                           | `200 { backyard }`; `409 no-card` ("Backyards")                   |
 | `account/turn-notices` | PUT    | `{ on }`                                               | `200 { account }`; `404` without a mode ("Your turn")             |
 | `account/signout`      | POST   | `{ everywhere? }` (or no body)                         | `204`, the cookie cleared                                         |
 | `account/tv`           | POST   | (no body)                                              | `201 { code, poll, expires, every }`                              |
@@ -1308,6 +1310,8 @@ that cannot be written lets the request in.
 | TV codes one account confirms or tries                                                               | 10 an hour   |
 | TV polls from one network                                                                            | 1500 an hour |
 | score sheets one account asks for (`account/sheet`)                                                  | 120 an hour  |
+| `account/home` reads one account makes                                                               | 240 an hour  |
+| one match one account asks for (`account/games/match`)                                               | 240 an hour  |
 | gift news one account reads or marks seen (`account/news`)                                           | 120 an hour  |
 | wrong codes a login takes                                                                            | 5            |
 
@@ -2373,6 +2377,62 @@ its record has `mode` `nearby` when listed and null otherwise (its lobby keeps s
 open or not), and it fades from its last game. A place with no maker, and a code with no
 place, stay rooms from before 3.0.
 
+## Backyards
+
+Every player has a Backyard: a pitch named after them, made for them (Jamie, 2026-12-27:
+"as long as the player exists on Throwing Wood their backyard pitch exists"). To play with
+a friend is to have them come to it. `backyard.ts`.
+
+- **It is a lasting pitch** in every way, with `backyard: true` on its answers and `here`,
+  whether its player is in the game now. It has a code, a tag and a record, plays any mode
+  and keeps who played there. It takes no PIN and no other name, and it never fades. It
+  cannot be pulled up (`409 fixed`).
+- **When.** It is made the first time an account with a player card asks for
+  `account/home`, which only a client that knows Backyards (and can hide one) does. It
+  follows the name on the card.
+- **Open while its player is in the game.** `account/home`, asked for with the player's
+  session, opens it, and `pitches/list` keeps it open. It is then on the list for anybody, until 10
+  minutes after the last of those calls or a sign-out, and for as long as somebody is
+  playing there. A Backyard nobody is in is on no list, but its link always works.
+- **Hidden.** `PUT account/backyard { hidden: true }` makes it Invite only, for whoever has
+  its link: on no profile and on nobody's list but its player's own, `account/pitches` and
+  `account/watch` of those who played there or follow it among them, and a follower is told
+  nothing. `{ hidden: false }` opens it again.
+- **On the list** a row has `backyard` and `here`. `why` is `here` for one whose player has
+  shared a game with the reader and is in the game: it comes after the pitches where friends
+  are playing. A client from before this shows it as any Open pitch.
+- **Its player is told** when somebody comes to it, as a follower is ("Watch a pitch"),
+  with no follow of their own.
+- `tag/<TAG>` of a player, for a client that names a `variant`, has `backyard`
+  `{ code, tag, here }` unless it is hidden. The pitches on a card leave Backyards out.
+- **Deleted with the account.** The pitch loses its name and is on no list, and its games
+  stay with those who played them. The export has it as `backyard`.
+
+## Home in one call
+
+`GET account/home` answers what a client's Home shows. It takes the place of a call for each
+part and each mode, which made 13 or more. Each part is what its own call answers, and is
+null when it could not be read: a client then keeps what it had.
+
+| Part              | As                                                                 |
+| ----------------- | ------------------------------------------------------------------ |
+| `account`, `here` | `account`                                                          |
+| `modes`           | `modes`                                                            |
+| `backyard`        | the pitch, with `hidden`; null without a player card               |
+| `chips`           | `account/chips?variant=any`, with its `news`                       |
+| `badges`          | `account/badges`                                                   |
+| `modeBadges`      | `account/badges?variant=any`; null for an account with no mode     |
+| `pitches`         | `account/pitches?variant=any`                                      |
+| `games`           | `{ kubb, <mode>: { games, next } }`, the first page of each's list |
+
+Signed out it is `200 { account: null, modes }`. A `next` goes to `account/games` with its
+`variant`. The list of pitches is a call of its own.
+
+**What one match paid.** `POST account/games/match` with `{ variant, pitch, n }`, or
+`{ variant, id }` for a match from Home, answers `{ game }`: that match's row of
+`account/games`, or null when it is not there yet. An end screen asks this and not for
+pages of every game.
+
 ## Tags
 
 The plan's "Tags" (Jamie, 2026-12-10: names "can be changed and are not unique", so each
@@ -2420,8 +2480,8 @@ pitches, pitchList, pitchesTotal, withYou? } }`, what the card already shows the
   owner, 2026-12-23: a city is optional, and seen by everyone in the game); saving the card with `city` null removes it; `earned`, `{ <badge id>: ms }`,
   when each badge reached the level `badges` shows; `pitchList`, the same Open and Open
   nearby pitches whole, `{ tag, name, scene, games, made, code }` (`games` the player's
-  there, `made` true for one they made), their most games first, at most 3, never one
-  that faded; `pitchesTotal`, how many there are; and `withYou` (absent signed out, for
+  there in every mode, `made` true for one they made), their most games first, at most 3,
+  never one that faded and never a Backyard; `pitchesTotal`, how many there are; and `withYou` (absent signed out, for
   the player themself, or 0).
 - `pitch`: `{ pitch }`, its card (`pitch/<code>`'s, without `code`, `point` and `mine`)
   with `join`, true for an Open or Open nearby pitch that has not faded, and `players`.
@@ -2868,6 +2928,7 @@ without `exp` never expires. Hashes are sha256, hex, of a kind and the value
 | `acct#<id>`           | `sheet#<TAG>`                                          | `{ tag, name, text, at }`: a game's score sheet, cached ("A game's score sheet")                                                                                                                                                                                        |
 | `acct#<id>`           | `unwatched#<code>`                                     | `{ at }`: a pitch the account stopped watching; playing there does not watch it again                                                                                                                                                                                   |
 | `acct#<id>`           | `device#<hash>`                                        | `{ token, platform, sandbox, at }`: a device's push token, by its hash                                                                                                                                                                                                  |
+| `acct#<id>`           | `backyard`                                             | `{ code, name, at }`: the account's Backyard, and the name it has ("Backyards")                                                                                                                                                                                         |
 | `acct#<id>`           | `made#<code>`                                          | `{ at }`: a pitch the account made (3.0), or whose place it made                                                                                                                                                                                                        |
 | `acct#<id>`           | `played#<code>`                                        | `{ at }`: a pitch the account is a regular on                                                                                                                                                                                                                           |
 | `acct#<id>`           | `match#<code>#<made>#<n>`, `match#device#<id>`         | `{ rec, at, t }`: a kept match's seat record, `t` when the match ended (since 2026-12-10) (the engine's `badges.facts`, the member id taken out) ("Badges")                                                                                                             |
@@ -3245,6 +3306,8 @@ list. Adding a field is a decision made there.
 | `pitch-place`    | a pitch's place was set (`PUT pitch/<code>/place`)  | `listed`, `first` (its maker's first claim)                                                                                                                      |
 | `watch`          | a pitch was watched, or no longer                   | `on`                                                                                                                                                             |
 | `pitch-make`     | a pitch was made (`POST pitches`)                   | `kind` (`quick`, `invite`, `open`, `nearby`), `pin`                                                                                                              |
+| `backyard-make`  | a player's Backyard was made ("Backyards")          | none                                                                                                                                                             |
+| `backyard-hide`  | a player hid their Backyard, or showed it again     | `hidden`                                                                                                                                                         |
 | `pitch-stakes`   | an owner pulled up stakes (`DELETE pitch/<code>`)   | none                                                                                                                                                             |
 | `pitch-reopen`   | an owner opened a faded pitch again                 | none                                                                                                                                                             |
 | `pitches-list`   | the list of pitches was read (`pitches/list`)       | `filter`, `n` (the rows on the page)                                                                                                                             |

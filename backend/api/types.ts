@@ -340,6 +340,9 @@ export type FactsRow = Kept & {
   seats: SeatFacts[];
 };
 export type PlaceRow = Kept & {
+  // a player's own pitch (backyard.ts), and when they were last in the game
+  backyard?: boolean;
+  seen?: number;
   area?: string | null;
   changed?: number;
   faded?: number;

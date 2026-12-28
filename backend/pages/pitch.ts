@@ -16,7 +16,7 @@ import type { Pose, Sides } from "../../src/engine/answers.ts";
 import { gunzipSync } from "node:zlib";
 import { NAMES } from "../pitch-server/names.ts";
 import { typedShown } from "../typed-shown.ts";
-import { shownPitchName } from "../pitch-shown.ts";
+import { shownNameOf } from "../pitch-shown.ts";
 import { replayOpen } from "../../src/replay/window.ts";
 import { botName, botTeam } from "../bot-name.ts";
 
@@ -261,7 +261,7 @@ function openOf(
 // pulled up (`faded`), or not text a card can show (one line, at most 40 characters).
 export function placeName(place: Record<string, any> | null) {
   if (!place || Number.isSafeInteger(place.faded)) return null;
-  const t = shownPitchName(place.name);
+  const t = shownNameOf(place);
   if (
     typeof t === "string" &&
     t.trim() === t &&

@@ -136,7 +136,7 @@ export function indexRow(
     mode,
   }: { shownName: (...args: any[]) => any; tag?: string | null; mode: string },
 ) {
-  const name = shownName(row.name);
+  const name = shownName(row);
   return {
     pk: "list#open",
     sk: `pitch#${code}`,
@@ -158,6 +158,17 @@ export function indexRow(
     // what is played there now, when it is not Kubb (API.md "What a pitch plays")
     ...(row.variant ? { variant: row.variant } : {}),
     ...(row.game ? { game: row.game } : {}),
+    // a player's Backyard: listed while its owner is about (backyard.ts)
+    // Its row outlasts that, for a game that goes on there, and then goes by itself.
+    // Who it is a friend of is worked out from `owner`, which is never answered
+    ...(row.backyard
+      ? {
+          backyard: true,
+          seen: row.seen ?? null,
+          owner: row.maker ?? null,
+          exp: Math.floor((row.seen ?? 0) / 1000) + 12 * 3600,
+        }
+      : {}),
   };
 }
 
@@ -166,6 +177,8 @@ const onOf = (r: Record<string, any>) => (r.players ?? 0) + (r.watchers ?? 0);
 // The tier of a row for a session (1 first) and why it is there.
 function sessionTier(r: Record<string, any>, level: string) {
   if (r.friends.length) return [1, "friends"];
+  // the Backyard of somebody they have played with, who is in the game now
+  if (r.friend && r.here) return [2, "here"];
   if ((r.mine || r.followed) && onOf(r) > 0)
     return [2, r.mine ? "yours" : "following"];
   if (
