@@ -845,16 +845,17 @@ const connRev = (st: PitchState, conn: string) =>
   st.conns.get(conn)?.rev ?? REVISION;
 
 // A frame that shows members (`frameFor(rev)`, built with that revision's views) sent
-// to `conns`: one frame to all when nothing in it differs by revision (`carded` false:
-// no member it shows has a card), else the revision 2 frame to revision 2 connections
+// to `conns`: one frame to all when nothing in it differs by revision (`differs` false:
+// byRevision of the member it shows), else the revision 2 frame to revision 2 connections
 // and the revision 3 frame to the rest, both with the same stamp.
+const byRevision = (m: Member) => Boolean(m.card || m.any);
 function sendViews(
   cx: Context,
   conns: string[],
-  carded: boolean,
+  differs: boolean,
   frameFor: (rev: number) => Frame,
 ) {
-  if (!carded) return send(cx, conns, frameFor(REVISION));
+  if (!differs) return send(cx, conns, frameFor(REVISION));
   const old = conns.filter((c) => connRev(cx.st, c) < CARD_REVISION);
   const neu = conns.filter((c) => connRev(cx.st, c) >= CARD_REVISION);
   send(cx, old, frameFor(REVISION));
@@ -2164,7 +2165,7 @@ function onJoin(cx: Context, conn: string, c: Conn, msg: Message) {
       ...stamp(cx),
     });
   const told = stamp(cx);
-  sendViews(cx, joinedConns(st, { except: conn }), Boolean(m.card), (r) => ({
+  sendViews(cx, joinedConns(st, { except: conn }), byRevision(m), (r) => ({
     t: "member",
     member: memberView(st, id, m, r),
     host: st.host,
@@ -2230,7 +2231,7 @@ function onMe(cx: Context, c: Conn, who: Who, msg: Message) {
 
 function tellMe(cx: Context, id: string, m: Member) {
   const t = stamp(cx);
-  sendViews(cx, joinedConns(cx.st), Boolean(m.card), (r) => ({
+  sendViews(cx, joinedConns(cx.st), byRevision(m), (r) => ({
     t: "member",
     member: memberView(cx.st, id, m, r),
     host: cx.st.host,
@@ -2317,7 +2318,7 @@ function onRelease(
     markGone(cx);
     cx.dirty.members = true;
     const t = stamp(cx);
-    sendViews(cx, joinedConns(st), Boolean(m.card), (r) => ({
+    sendViews(cx, joinedConns(st), byRevision(m), (r) => ({
       t: "member",
       member: memberView(st, id, m, r),
       host: st.host,
@@ -2757,7 +2758,7 @@ function onClose(cx: Context, conn: string) {
   markGone(cx);
   cx.dirty.members = true;
   const t = stamp(cx);
-  sendViews(cx, joinedConns(st), Boolean(m.card), (r) => ({
+  sendViews(cx, joinedConns(st), byRevision(m), (r) => ({
     t: "member",
     member: memberView(st, c.member!, m, r),
     host: st.host,
@@ -5887,7 +5888,7 @@ export function rebuildPitch(
     if (id === st.host) st.hostAway = now;
     cx.dirty.members = true;
     const t = stamp(cx);
-    sendViews(cx, joinedConns(st), Boolean(m.card), (r) => ({
+    sendViews(cx, joinedConns(st), byRevision(m), (r) => ({
       t: "member",
       member: memberView(st, id, m, r),
       host: st.host,

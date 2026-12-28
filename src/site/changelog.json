@@ -1,6 +1,24 @@
 [
   {
     "part": "web",
+    "version": "4.0.29",
+    "date": "2026-12-27",
+    "engine": "4.3.3",
+    "notes": [
+      "Big games of Kubb 99 run lighter, on the pitch and on your device."
+    ]
+  },
+  {
+    "part": "engine",
+    "version": "4.3.3",
+    "date": "2026-12-27",
+    "throws": "same",
+    "notes": [
+      "Crowded throws and full games of Kubb 99 take less work and less memory. Every throw lands as it did."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.28",
     "date": "2026-12-27",
     "engine": "4.3.0",

@@ -1801,7 +1801,7 @@ local function setOut(s, L, how)
 	-- another piece, folded to a line (throw.arrivalOf); read from the world, never set
 	local arrival = nil
 	local adx, ady = math.sin(L.swivel), math.cos(L.swivel)
-	w.onContact = function(time, a, other, impulse)
+	local function onContact(time, a, other, impulse)
 		if other and not arrival and not kubb and (a == b or other == b) then
 			arrival = throw.arrivalOf(b, adx, ady)
 		end
@@ -1810,6 +1810,8 @@ local function setOut(s, L, how)
 			if a == b and a.kind == "baton" then
 				if not batonLanding then
 					batonLanding = { t = time, surface = s.surface, strength = strength }
+					-- C delivers all points in this step before checking the opt-out.
+					w.skipLandingFor = onContact
 				elseif batonLanding.t == time then
 					batonLanding.strength = max(batonLanding.strength, strength)
 				end
@@ -1826,6 +1828,8 @@ local function setOut(s, L, how)
 			e.strength = max(e.strength, strength)
 		end
 	end
+	w.onContact = onContact
+	if kubb then w.skipLandingFor = onContact end
 	-- ground impacts, only when asked (throw.impacts): for a scene that rings, puffs or
 	-- sprays where something meets the ground. One per piece per strike: the touches
 	-- within impactGap of its first make one, at the strongest point. In the throw's
@@ -1888,6 +1892,7 @@ function throw.fire(s, L, how, info)
 	slice.rest(pb)
 	s.flight = nil
 	w.onContact = nil
+	w.skipLandingFor = nil
 	w.onGround = nil
 	local batonLanding, arrival = A.seen()
 	if impacts then

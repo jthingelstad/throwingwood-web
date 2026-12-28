@@ -297,7 +297,10 @@ local function throwProblem(a)
 end
 session.throwProblem = throwProblem
 
-session.fnv = tw.web.fnv
+do
+	local native = rawget(_G, "kubbPhysics")
+	session.fnv = (native and native.fnv) or tw.web.fnv
+end
 
 local function viewPose(side, p)
 	if not p then return nil end

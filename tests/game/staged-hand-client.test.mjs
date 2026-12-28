@@ -160,7 +160,7 @@ browserTest(
           config.engines["4.3"].luaUrl === config.modeEngine.luaUrl,
         ];
       }),
-      ["4.3.0", ["4.3", "4.1", "4.0"], "4.0.18", true],
+      ["4.3.3", ["4.3", "4.1", "4.0"], "4.0.18", true],
     );
     const button = await hint.boundingBox(),
       next = await skip.boundingBox();
@@ -230,7 +230,7 @@ browserTest(
       ),
       ["action:hand_lesson_done"],
     );
-    await resume(page, baseball, "4.3.0", save.hashes);
+    await resume(page, baseball, "4.3.3", save.hashes);
   },
 );
 
@@ -252,7 +252,7 @@ browserTest(
           g.activeThrowLevel,
         ];
       }),
-      ["4.3.0", ["4.3", "4.1", "3.3", "3.2"], 8, "easy"],
+      ["4.3.3", ["4.3", "4.1", "3.3", "3.2"], 8, "easy"],
     );
     const counts = () =>
       page.evaluate(() =>
@@ -288,7 +288,7 @@ browserTest(
       JSON.parse(localStorage.getItem("kubb:soloMatch")),
     );
     assert.equal(save.engine, "4.3");
-    await resume(page, kubb, "4.3.0", save.hashes);
+    await resume(page, kubb, "4.3.3", save.hashes);
   },
 );
 
@@ -494,7 +494,7 @@ browserTest(
       ),
     );
     assert.deepEqual(hashes[0], hashes[1]);
-    assert.equal(hashes[0][0], "4.3.0");
+    assert.equal(hashes[0][0], "4.3.3");
     assert.ok(hashes[0][1] && hashes[0][1] === hashes[0][2]);
     assert.deepEqual(
       await watcher.evaluate(() => {
@@ -571,7 +571,7 @@ browserTest(
               v.seq === seq &&
               v.n === n &&
               v.innings === 9 &&
-              v.engine === "4.3.0",
+              v.engine === "4.3.3",
           ) &&
           expected(views)
         ) {
@@ -651,7 +651,7 @@ browserTest(
     ).json();
     assert.equal(variant, "baseball");
     assert.equal(replay.hash, ended[0].hash);
-    assert.equal(replay.version, "4.3.0");
+    assert.equal(replay.version, "4.3.3");
     assert.equal(replay.setup.variantOptions.innings, 9);
     assert.equal(replay.setup.togoTogether, true);
     assert.deepEqual(
