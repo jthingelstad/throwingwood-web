@@ -1,6 +1,17 @@
 [
   {
     "part": "web",
+    "version": "4.0.32",
+    "date": "2026-12-27",
+    "engine": "4.3.4",
+    "notes": [
+      "After a Kubb 99, King Race, Baseball or Power game on a pitch, the end screen says it is counting your chips, then shows the chips and badges you earned.",
+      "Counting is much faster after a long game.",
+      "The throwing lesson opens by itself only before a new player's first game, never when you make a pitch."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.31",
     "date": "2026-12-27",
     "engine": "4.3.4",

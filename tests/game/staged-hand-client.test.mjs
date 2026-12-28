@@ -295,6 +295,48 @@ browserTest(
 );
 
 browserTest(
+  "the lesson never opens by itself on a new pitch, nor for somebody who has played",
+  async (t) => {
+    // a signed-in player who never saw the lesson makes a pitch: the card, no lesson
+    const page = await player(t, VIEWPORTS.desktop);
+    await signIn(page, "Rowan");
+    await page.goto(site.base + "/p/?make=1");
+    await page.waitForSelector("[data-test=make-pitch-go]");
+    assert.equal(
+      await page.evaluate(() => window.__kubb?.game?.lesson ?? null),
+      null,
+    );
+    // a device that has thrown, but never went through the lesson
+    const thrown = await player(t, VIEWPORTS.desktop);
+    await thrown.addInitScript(() =>
+      localStorage.setItem("kubb:throwsMade", "5"),
+    );
+    await thrown.goto(site.base + "/practice/");
+    await stage(thrown, null);
+    // a new device, and an account with games: the account is asked
+    const back = await player(t, VIEWPORTS.desktop);
+    await signIn(back, "Alder");
+    await back.route("**/api/account/home", async (route) => {
+      const r = await route.fetch();
+      const body = await r.json();
+      body.games = { kubb: { games: [{ id: "g1" }], next: null } };
+      await route.fulfill({ response: r, json: body });
+    });
+    await back.goto(site.base + "/practice/");
+    await stage(back, null);
+    assert.equal(
+      await back.evaluate(() => localStorage.getItem("kubb:playedMatch")),
+      "true",
+    );
+    // and an account with none, on a new device, learns first
+    const fresh = await player(t, VIEWPORTS.desktop);
+    await signIn(fresh, "Hazel");
+    await fresh.goto(site.base + "/practice/");
+    await stage(fresh, "guided");
+  },
+);
+
+browserTest(
   "a 4.0 preview save stays on its own engine when the staged page resumes it",
   async (t) => {
     const page = await player(t, VIEWPORTS.desktop);

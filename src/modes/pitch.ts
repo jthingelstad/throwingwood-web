@@ -151,6 +151,8 @@ export class ModePitch extends ServedPitch {
   declare gameId: string | null;
   declare hallFor: string | null;
   declare hallHere: any;
+  // the end card's line of what match n paid
+  declare paidShown: { n: number; el: any } | null;
   declare goneSince: Map<string, number>;
   declare cardWaitMs: number;
   declare game: any;
@@ -235,11 +237,28 @@ export class ModePitch extends ServedPitch {
       return this.accounts && this.signIn
         ? guestLine({ signIn: this.signIn })
         : null;
-    return paidLine(this.api(), {
-      variant: this.variant,
-      code: this.code,
-      n: this.local.n,
+    // one line a match: an end card drawn again keeps it, and what it has found out
+    const { n } = this.local;
+    const had = this.paidShown;
+    if (had && had.n === n) return had.el;
+    const el = paidLine(
+      this.api(),
+      { variant: this.variant, code: this.code, n },
+      { played: profileSignedIn() === true && this.playedHere() },
+    );
+    const shown = (this.paidShown = { n, el });
+    // (one whose card went before the answer came is asked for again)
+    el.row.then((row: Record<string, any> | null) => {
+      if (!row && !el.isConnected && this.paidShown === shown)
+        this.paidShown = null;
     });
+    return el;
+  }
+  // Whether this player had a place in the match shown.
+  playedHere() {
+    return Object.values(this.match?.players ?? {})
+      .flat()
+      .some((p: any) => p?.id === this.you);
   }
 
   // A game of lanes that bots fill up (Kubb 99) goes back to the lobby after each one, where

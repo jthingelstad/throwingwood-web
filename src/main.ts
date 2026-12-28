@@ -1710,6 +1710,26 @@ function loadProfileOnce() {
   return profileAsked;
 }
 
+// Whether nobody here has played before: not on this device, nor the account signed in,
+// which is asked once and only where the device knows of no throw. No answer in time is no
+// reason to teach somebody who is signed in.
+async function newPlayer() {
+  if (!firstVisit(prefs) || access.returning()) return false;
+  const soon = <T>(asked: Promise<T>) =>
+    Promise.race([
+      asked.catch(() => undefined),
+      new Promise<undefined>((done) =>
+        setTimeout(() => done(undefined), switchWaitMs),
+      ),
+    ]);
+  await soon(loadProfileOnce());
+  if (!profileSignedIn()) return true;
+  const games = await soon(accountApi({ base: apiUrl() }).everPlayed());
+  if (games === false) return true;
+  if (games) prefs.set("playedMatch", true);
+  return false;
+}
+
 // A code that is no Kubb pitch: a mode's pitch whose link lost its `variant` opens in the
 // mode. True when the page is on its way there.
 async function openMode(code: string) {
@@ -2033,18 +2053,15 @@ async function boot() {
         }).start();
   if (testing) window.__kubb.emotes = emotes;
 
-  // Teach once, before setting up a new solo game or making a pitch.
-  // Joining a live pitch and resuming a game must never wait on the guide.
-  const newGame =
-    !observing &&
-    !params.has("resume") &&
-    (mode === "solo" || (mode === "pitch" && params.get("make") === "1"));
+  // The lesson opens by itself only before a new player's first game on their own, or
+  // their first practice (Jamie, 2026-12-27): never on a pitch, made or joined, nor for
+  // anybody who has thrown before or has games on their account.
+  const newGame = !observing && !params.has("resume") && mode === "solo";
   // A plain Backyard link may offer a kept game without a resume query.
   // Never delay its recovery, a live join or a spectator behind a lesson.
   const kept =
     game.hand4 &&
     newGame &&
-    mode === "solo" &&
     (mod
       ? (keptModeGame(mod.id) ?? raceResult(mod.id))
       : prefs.get(SAVE_KEY, null));
@@ -2054,7 +2071,8 @@ async function boot() {
     (lessonPage ||
       ((newGame || mode === "practice") &&
         !kept &&
-        !prefs.get("handTaught", false)))
+        !prefs.get("handTaught", false) &&
+        (await newPlayer())))
   ) {
     await teachHand(game, ui);
   }
