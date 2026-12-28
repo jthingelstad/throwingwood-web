@@ -49,6 +49,7 @@ test("the package carries one bundle per engine, newest first, the same bytes ev
   assert.equal(reelEngines(), "3.3,3.2");
   assert.deepEqual(devReelEngines(), ["3.3", "3.2"]);
   assert.deepEqual(devReelEngines(undefined, { stage4: true }), [
+    "4.3",
     "4.1",
     "3.3",
     "3.2",

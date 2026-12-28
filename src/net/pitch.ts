@@ -92,7 +92,7 @@ import { askReplay, lookupReplay, replayFrom } from "../replay/fetch.ts";
 import { gameInHash, gameLines } from "../replay/games.ts";
 import { gameStarted } from "./history.ts";
 import { KID, levelShown } from "../game/kid-mode.ts";
-import { majorMinor } from "../engine/registry.ts";
+import { compareMinor, majorMinor } from "../engine/registry.ts";
 import { UPDATE_WORDS } from "./update-words.ts";
 import { sceneId } from "../render/scenes.ts";
 import { goTo, reload } from "../game/leave-guard.ts";
@@ -104,6 +104,8 @@ import { crumb } from "./crumbs.ts";
 import { engineHasBadges } from "../game/badge-flow.ts";
 
 const SNAPSHOT_BYTES = 64 * 1024; // the existing pitch wire limit
+// The first engine whose matches the pitch plays itself (PROTOCOL.md 5c).
+const SERVED_FROM = "4.3";
 const utf8 = new TextEncoder();
 
 // The line under the status pill when the member whose turn it is has gone (awayLine):
@@ -181,6 +183,7 @@ export class Pitch {
   declare linkPin: string | null;
   declare newestEngine: any;
   declare matchMm: any;
+  declare served: boolean; // the pitch plays the running match itself
   declare engineWait: any;
   declare engineFailed: any;
   declare mode: any;
@@ -380,6 +383,7 @@ export class Pitch {
     // the page's newest engine, the Game's at the start: the lobby, practice behind it,
     // and a match this browser may not play are drawn from it (docs/ENGINES.md)
     this.newestEngine = env.game?.engine ?? null;
+    this.served = false;
     this.matchMm = undefined; // the running match's major.minor, when this page plays it
     this.engineWait = null; // a match's engine loading: the pitch's news waits for it
     this.engineFailed = null; // a match's engine that did not load
@@ -624,6 +628,8 @@ export class Pitch {
     game.remoteFeed = () => this.remoteAim();
     // how many actions others made wait behind the one playing (a watcher catches up)
     game.backlogOf = () => this.queue.length;
+    game.togoClock = () => this.togoClock();
+    game.sendTogo = (a: any) => this.sendTogo(a);
     game.onRelease = (pre: any) => this.castRelease(pre);
     // a blind baton's reveal, kept on the device with the match (keepBlind)
     game.onBlindKept = (kept: any) => this.keepBlind(kept);
@@ -1678,6 +1684,12 @@ export class Pitch {
     // has it (mayPlay), and the option is in the start, so every member's engine plays
     // commit and reveal. An older match engine plays the open form.
     if (opts.togo && pitchFeatures(mm).togoBlind) opts.togoBlind = true;
+    // where the pitch plays the match, both throw at once on its count, and it keeps each
+    // baton until both are in: nothing to seal (src/game/togo-count.ts)
+    if (compareMinor(mm, SERVED_FROM) >= 0) {
+      delete opts.togoBlind;
+      opts.togoTogether = true;
+    }
     // a side of several plays under the team name the host picked in the lobby (or
     // one rolled now); a side of one under its player's name (matchOptions)
     for (const s of ["A", "B"]) {
@@ -1693,6 +1705,9 @@ export class Pitch {
     this.match = { players: lu.players, cpu: lu.cpu };
     this.matchMm = mm;
     this.refused = null;
+    // until the pitch answers: it plays every match it has the engine for, and then the
+    // computers' throws are not this page's
+    this.served = !!mm && compareMinor(mm, SERVED_FROM) >= 0;
     this.clearOutOfStep();
     this.game.forgetBlind?.();
     this.local = { n, seq: 0 };
@@ -1785,6 +1800,8 @@ export class Pitch {
       room.resync();
       return;
     }
+    if (this.mode === "match" && this.local.n === n)
+      this.takeServed(!!r.served);
     if (lanes) this.lanesAnswered(n, r.lanes ?? null);
     // the host's own start is not entered from the pitch's news: counted here
     if (this.mode === "match" && this.local.n === n)
@@ -1924,12 +1941,29 @@ export class Pitch {
     return ctx;
   }
 
+  // The pitch's answer to a start: whether it plays the match itself (PROTOCOL.md 5c).
+  // If it does not, this page is the host as ever, the computer's throws its own.
+  takeServed(served: boolean) {
+    if (this.served === served) return;
+    this.served = served;
+    this.control = this.controlHere();
+    this.game.setSeat(this.seatFor(this.control));
+    if (this.control?.cpu && this.game.need?.cpu)
+      this.game.adopt(this.game.engine.snapshot());
+  }
+
   // This browser's control: none while its engine may not play this match (mayPlay).
   controlHere(n: any = this.game?.need) {
     // a throw to go's need says whose baton this browser throws (engine 1.4)
     return this.refused || this.observe || this.outOfStep || this.rebuildWait
       ? NO_CONTROL
-      : controlFor(this.ctx(), this.you, n?.kind === "togo" ? n : null);
+      : this.controlOf(n?.kind === "togo" ? n : null);
+  }
+
+  // (a computer in a match the pitch plays is the pitch's, whoever is host)
+  controlOf(togo: any) {
+    const c = controlFor(this.ctx(), this.you, togo);
+    return this.served && c.cpu ? { ...c, cpu: false } : c;
   }
 
   seatFor(control: Record<string, any>) {
@@ -1941,6 +1975,8 @@ export class Pitch {
     return {
       sides: racer ? control.sides : [],
       cpu: control.cpu,
+      // (whatever is on the pitch now: a race's seat is made before the race is)
+      ...(this.served ? { served: true } : {}),
       // this member, for a race: its lane is the seat whose key this is (docs/MODES.md)
       me: this.you,
       ...(Array.isArray(control.togo) ? { togo: control.togo } : {}),
@@ -2087,6 +2123,28 @@ export class Pitch {
     if (action?.type === "togo") this.togoSent = { n, seq, a: action };
   }
 
+  // The count of a throw to go both sides make at once, in a match the pitch plays, on
+  // this page's clock; null in any other (Game.togo).
+  togoClock() {
+    if (this.mode !== "match" || !this.served) return null;
+    const { match } = this.room;
+    const t = match?.n === this.local.n ? match.togo : null;
+    if (!t) return { round: null, at: null, held: [] };
+    const at =
+      t.at === null ? null : performance.now() + t.at - this.room.serverNow();
+    return { ...t, at };
+  }
+
+  // This side's baton in it, or its miss: to the pitch alone, which sends it back with the
+  // other side's. Nothing is played here before that. Whether it went.
+  sendTogo(a: any) {
+    if (!this.togoClock()) return false;
+    const { n, seq } = this.local;
+    this.room.act({ n, seq: seq + 1, a, unplayed: true });
+    this.note("togo", a.type, a.side);
+    return true;
+  }
+
   // A snapshot as the pitch takes it: compact where whole it is too large.
   wireSnap(snap: string) {
     const engine = this.game.engine;
@@ -2097,8 +2155,29 @@ export class Pitch {
       : snap;
   }
 
-  onOk({ seq, dup }: { seq?: any; dup?: any }) {
+  onOk({
+    seq,
+    dup,
+    served,
+    was,
+    own,
+    h,
+  }: {
+    seq?: any;
+    dup?: any;
+    served?: boolean;
+    was?: any;
+    own?: any;
+    h?: any;
+  }) {
     this.note("ok", seq, dup ? "dup" : "");
+    // a match the pitch plays: ours went in after somebody else's (a resignation and a
+    // baton to go are taken wherever they come), or came out otherwise there. The pitch's
+    // is the match.
+    if (served && (was !== seq || (h != null && own != null && h !== own))) {
+      this.note("differs", was, seq);
+      this.room.resync();
+    }
     if (this.raceSent)
       this.raceSent = this.raceSent.filter(
         (x: Record<string, any>) => x.seq > seq,
@@ -2117,6 +2196,7 @@ export class Pitch {
     // again here once the pitch's state is in (retryTogo), not lost
     const t = this.togoSent;
     if (t && t.n === this.local.n && seq <= t.seq) this.togoRetry = t;
+    this.game.togo?.sent.clear(); // (one the pitch did not take is thrown again)
     this.togoSent = null;
     // a race's own actions from this seq on wait for the pitch's state (retryRace); one
     // refused because the race is over is dropped there (the engine refuses it too)
@@ -2297,7 +2377,7 @@ export class Pitch {
     for (const p of mine) {
       if (p.seq !== seq + 1) return [];
       seq = p.seq;
-      out.push({ seq: p.seq, h: p.msg?.h });
+      out.push({ seq: p.seq, h: p.h ?? p.msg?.h });
     }
     return out;
   }
@@ -2328,6 +2408,7 @@ export class Pitch {
     snap,
     meta,
     lanes,
+    served,
   }: {
     doc?: any;
     n?: any;
@@ -2335,6 +2416,7 @@ export class Pitch {
     snap?: any;
     meta?: any;
     lanes?: any;
+    served?: boolean;
   }) {
     if (this.mode === "gone" || this.mode === "sealed") return;
     if (this.mode === "replay" || this.engineWait) {
@@ -2357,6 +2439,7 @@ export class Pitch {
       snap,
       over: false,
       fresh: true,
+      served,
     });
   }
 
@@ -2461,7 +2544,13 @@ export class Pitch {
       const trusted = this.trusted();
       // a match this page does not check move by move (refused): the sender is
       // checked here first (senderMay over pitch.mayAct)
-      if (!trusted && this.matchMm !== undefined && this.senderRefused(e))
+      // (the pitch checked every one of a match it plays)
+      if (
+        !trusted &&
+        !this.served &&
+        this.matchMm !== undefined &&
+        this.senderRefused(e)
+      )
         return;
       let r;
       try {
@@ -2499,7 +2588,14 @@ export class Pitch {
       });
       return false;
     }
-    const ok = r && r.ok !== false && game.engine.hash().hash === e.hash;
+    // (one of ours on its way that the pitch takes after this one: its answer says)
+    const ours =
+      this.served &&
+      this.room.pending?.some(
+        (p: Record<string, any>) => p.anywhere && p.n === this.local.n,
+      );
+    const ok =
+      r && r.ok !== false && (ours || game.engine.hash().hash === e.hash);
     this.note("apply", e.seq, ok ? "ok" : "resync");
     if (!ok) {
       this.queue.length = 0;
@@ -2533,6 +2629,7 @@ export class Pitch {
       this.restoreBlind(m.n);
     }
     this.mode = "match";
+    this.served = !!m.served;
     this.arrivedOver = m.over ? m.n : null;
     this.match = {
       players: m.players,
@@ -2607,7 +2704,10 @@ export class Pitch {
       this.rebuildMatch(m);
       if (this.mode !== "match") return;
       if (!m.fresh) this.coverRebuild();
-    } else if (!this.adoptSnap(m.snap, m.n)) return;
+    } else {
+      if (!this.adoptSnap(m.snap, m.n)) return;
+      if (this.served && !m.fresh && !m.over) this.takeLeft(m.n);
+    }
     // a match that ended with no `over` on its last action: the engine says so, after
     // the winner card went up, so it goes up again as an arrival's
     if (
@@ -2768,11 +2868,17 @@ export class Pitch {
     // the throw to go (engine 1.4): this browser's own baton, else the teams still
     // owing theirs (Game.drawStill says the same while it waits)
     if (need.kind === "togo") {
-      if (need.side && this.game.mayAct(need))
+      const togo = need.together ? this.game.togo : null;
+      const here = need.side && !togo?.done(need) && this.game.mayAct(need);
+      // (its count waits for whoever is away)
+      if (here && !(togo && this.togoClock()?.at === null))
         return { text: phrase("YOUR THROW TO GO"), mine: true };
-      const owe = (need.owe || []).map((s) =>
-        (need.teams?.[s as Side] || sentence`Team ${s}`).toUpperCase(),
-      );
+      const away = (togo?.owe(need) ?? need.owe ?? []) as string[];
+      const owe = away
+        .filter((s) => !here || s !== need.side)
+        .map((s) =>
+          (need.teams?.[s as Side] || sentence`Team ${s}`).toUpperCase(),
+        );
       return owe.length
         ? {
             text: sentence`WAITING FOR ${owe.join(phrase(" AND "))}`,

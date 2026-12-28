@@ -337,6 +337,12 @@
     top: calc(var(--safe-top) + 178px);
   }
 }
+/* a phone on its side too, whatever Emotes.fit chose before the instruction came up */
+@media (orientation: landscape) and (max-height: 520px) {
+  #ui:has(> .hand-cue:not([hidden])) .emote-place[data-place="far"] {
+    top: calc(var(--cue-b, 0px) + 4px) !important;
+  }
+}
 /* and upright, at the left there, clear of the king in the middle */
 @media (max-aspect-ratio: 20/21) and (max-width: 899.98px) {
   #ui:has(> .hand-cue:not([hidden])) .emote-place[data-place="far"] {

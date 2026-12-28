@@ -153,6 +153,8 @@ export function captureReport({
   win?: any;
   now?: (...args: any[]) => any;
 }) {
+  // (a race the pitch plays keeps no snapshot after each action: taken now)
+  if (game.servedRace && game.trail) game.trail.now = game.engine.snapshot();
   const trail = game.trail;
   const engine = game.engine;
   let view: any = null;

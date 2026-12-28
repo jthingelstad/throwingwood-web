@@ -63,8 +63,8 @@ export function stagedEngine(vendorDir = path.join(root, "vendor")) {
   return { mm: majorMinor(version), version, dir };
 }
 
-// The engine the pitch server plays shared matches with (docs/SERVER-GAMES.md), which
-// the checker carries and no page is built with: { mm, version, dir }, or null while none is vendored.
+// The engine the pitch server plays shared matches with (docs/SERVER-GAMES.md), and the
+// 4.x page's newest: { mm, version, dir }, or null while none is vendored.
 export function servedEngine(vendorDir = path.join(root, "vendor")) {
   const dir = path.join(vendorDir, "engine-served");
   if (!fs.existsSync(dir)) return null;
@@ -77,7 +77,10 @@ export function clientEngines(vendorDir, { stage4 = false } = {}) {
   if (!stage4) return live;
   const staged = stagedEngine(vendorDir);
   if (!staged) throw new Error("no staged engine pinned");
-  return [staged, ...live];
+  const served = servedEngine(vendorDir);
+  return served && served.mm !== staged.mm
+    ? [served, staged, ...live]
+    : [staged, ...live];
 }
 
 // The checker needs both the live game and preview, plus the staged minor and the pitch
@@ -163,10 +166,12 @@ function main() {
   }
   const modes = modesEngine();
   const staged = stagedEngine();
+  const served = servedEngine();
   for (const { mm, version, dir } of [
     ...carriedEngines(),
     ...(modes ? [{ ...modes, mm: "modes" }] : []),
     ...(staged ? [staged] : []),
+    ...(served && served.mm !== staged?.mm ? [served] : []),
   ]) {
     const { text, sha256 } = bundleText(dir);
     const target = path.resolve(root, bundleFile(outDir, mm));

@@ -129,7 +129,7 @@ import { homeLog, homePositions } from "./sections.ts";
 import { engineOf, frontOf, gameFacts, productLine } from "./product.ts";
 import { errorLine, logLine } from "../log.ts";
 import { MODE_POLICY } from "../pitch-server/mode-policy.ts";
-import { majorMinor } from "../reels/tag.ts";
+import { atLeast, majorMinor } from "../reels/tag.ts";
 import { resultOfKept } from "./kept.ts";
 import { deviceGameTarget, pitchGameTarget } from "./tags.ts";
 import { replayOpen } from "../../src/replay/window.ts";
@@ -672,7 +672,9 @@ export function createApi({
     if (
       !acct ||
       !(await (
-        majorMinor(g.engine) === policy.client.engine ? supported : account
+        atLeast(majorMinor(g.engine), policy.client.engine)
+          ? supported
+          : account
       )!.mayKeepHome(
         acct,
         from ?? {

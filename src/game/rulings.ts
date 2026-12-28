@@ -77,6 +77,7 @@ export function togoWords(
   else flag = won(name(r.first)).toUpperCase();
   const one = (s: string) => {
     const x = r[s] || {};
+    if (x.missed) return sentence`${name(s)} missed`; // (never swung, engine 4.3)
     if (x.toppled) return sentence`${name(s)} hit the king`;
     if (typeof x.mm === "number")
       return `${name(s)} ${decimal((x.mm / 1000).toFixed(2))} m`;

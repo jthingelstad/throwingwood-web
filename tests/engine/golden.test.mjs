@@ -22,7 +22,11 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { Worker } from "node:worker_threads";
-import { carriedEngines, stagedEngine } from "../../tools/lua-bundle.mjs";
+import {
+  carriedEngines,
+  servedEngine,
+  stagedEngine,
+} from "../../tools/lua-bundle.mjs";
 import { dealShard } from "./golden-play.mjs";
 
 const manifest = JSON.parse(
@@ -56,7 +60,7 @@ const corpusOf = (dir) =>
 const shard = process.env.KUBB_GOLDEN_SHARD;
 
 test("the engine's golden corpus, every hash, in the Lua the site ships", async () => {
-  const carried = [...carriedEngines(), stagedEngine()];
+  const carried = [...carriedEngines(), stagedEngine(), servedEngine()];
   assert.equal(carried[0].version, manifest.version);
   let played;
   if (shard) {
@@ -85,7 +89,7 @@ test("the engine's golden corpus, every hash, in the Lua the site ships", async 
         await playInWorker(dir),
       ]),
     );
-  // The staged 4.1 engine plays its 1,335 actions in the same Lua.
+  // 4.3, whose physics is C here, and 4.1, whose physics is Lua: the same Lua plays both.
   // 3.3 (35 matches, 1251 actions) and, live beside it, 3.2 (32 matches, 1150 actions)
   // for the App Store's 3.2.0 apps (Jamie, 2026-12-20; docs/ENGINES.md "Engines 3.2 and
   // 3.3 together"). Earlier engines' counts are in this file's git log.
@@ -93,8 +97,8 @@ test("the engine's golden corpus, every hash, in the Lua the site ships", async 
     played,
     carried.map(({ version }) => [
       version,
-      version.startsWith("4.1.")
-        ? 1335
+      version.startsWith("4.")
+        ? { 4.1: 1335, 4.3: 1335 }[version.slice(0, 3)]
         : version.startsWith("3.2.")
           ? 1150
           : 1251,
@@ -102,6 +106,6 @@ test("the engine's golden corpus, every hash, in the Lua the site ships", async 
   );
   assert.deepEqual(
     carried.map(({ version }) => version.split(".").slice(0, 2).join(".")),
-    ["3.3", "3.2", "4.1"],
+    ["3.3", "3.2", "4.1", "4.3"],
   );
 });

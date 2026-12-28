@@ -87,6 +87,11 @@ export function webCalls() {
 // (src/modes/, docs/MODES.md "The engine") is their own engine's to answer, never Kubb's:
 // with `modes`, for that engine, it is checked like any other.
 const MODES = "src/modes/";
+// Calls made only in a match the pitch server plays (docs/MULTIPLAYER.md), and the first
+// engine it plays: optional on one before it, which never gets there. The engine does not
+// name these among its features, so has() is no way to ask.
+const SERVED = new Set(["take"]);
+const SERVED_FROM = 4.2;
 export function checkCalls(
   engineJson,
   web = webCalls(),
@@ -100,7 +105,9 @@ export function checkCalls(
   for (const [name, files] of web.calls) {
     if (listed.has(name)) continue;
     if (!modes && files.every((f) => f.startsWith(MODES))) continue;
-    (web.asked.has(name) ? optional : missing).push({ name, files });
+    const early =
+      SERVED.has(name) && !(parseFloat(engineJson.version) >= SERVED_FROM);
+    (early || web.asked.has(name) ? optional : missing).push({ name, files });
   }
   return { checked: true, version: engineJson.version, missing, optional };
 }
@@ -115,8 +122,9 @@ export function carriedEngineJsons() {
       out.push({ dir: `vendor/engines/${mm}` });
   if (fs.existsSync(path.join(ROOT, "vendor/engine-modes/engine.json")))
     out.push({ dir: "vendor/engine-modes", modes: true });
-  if (fs.existsSync(path.join(ROOT, "vendor/engine-staged/engine.json")))
-    out.push({ dir: "vendor/engine-staged", modes: true });
+  for (const dir of ["vendor/engine-staged", "vendor/engine-served"])
+    if (fs.existsSync(path.join(ROOT, dir, "engine.json")))
+      out.push({ dir, modes: true });
   return out.map(({ dir, modes = false }) => ({
     dir,
     modes,

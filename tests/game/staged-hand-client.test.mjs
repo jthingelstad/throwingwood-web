@@ -101,9 +101,16 @@ const stage = (page, lesson) =>
   }, lesson);
 const stroke = async (page, id) => {
   const sampleStroke = sample.strokes.find((s) => s.id === id);
-  const result = await page.evaluate(({ pressesMs, lagMs }) => {
+  const result = await page.evaluate(async ({ pressesMs, lagMs }) => {
     const g = window.__kubb.game;
-    return pressesMs.map((ms) => g.throwButton(ms / 1000, lagMs / 1000));
+    const press = (ms) => g.throwButton(ms / 1000, lagMs / 1000);
+    if (!g.need?.together) return pressesMs.map(press);
+    // the throw to go: its swing starts by itself, on the count
+    while (g.need?.together && !g.timedSwing)
+      await new Promise((done) => setTimeout(done, 10));
+    const go = g.timedSwing.t0 * 1000 + lagMs;
+    const rest = pressesMs.slice(1).map((ms) => go + ms - pressesMs[0]);
+    return [true, ...rest.map(press)];
   }, sampleStroke);
   assert.deepEqual(result, [true, true, true]);
 };
@@ -150,10 +157,10 @@ browserTest(
           g.engine.version,
           engines.live(),
           config.modePreview.version,
-          config.engines["4.1"].luaUrl === config.modeEngine.luaUrl,
+          config.engines["4.3"].luaUrl === config.modeEngine.luaUrl,
         ];
       }),
-      ["4.1.8", ["4.1", "4.0"], "4.0.18", true],
+      ["4.3.0", ["4.3", "4.1", "4.0"], "4.0.18", true],
     );
     const button = await hint.boundingBox(),
       next = await skip.boundingBox();
@@ -207,7 +214,7 @@ browserTest(
     const save = await page.evaluate(() =>
       JSON.parse(localStorage.getItem("kubb:mode:baseball:game")),
     );
-    assert.equal(save.engine, "4.1");
+    assert.equal(save.engine, "4.3");
     assert.deepEqual(
       save.actions.slice(0, 3).map((a) => a.type),
       ["togo", "variant", "throw"],
@@ -223,7 +230,7 @@ browserTest(
       ),
       ["action:hand_lesson_done"],
     );
-    await resume(page, baseball, "4.1.8", save.hashes);
+    await resume(page, baseball, "4.3.0", save.hashes);
   },
 );
 
@@ -245,7 +252,7 @@ browserTest(
           g.activeThrowLevel,
         ];
       }),
-      ["4.1.8", ["4.1", "3.3", "3.2"], 8, "easy"],
+      ["4.3.0", ["4.3", "4.1", "3.3", "3.2"], 8, "easy"],
     );
     const counts = () =>
       page.evaluate(() =>
@@ -280,8 +287,8 @@ browserTest(
     const save = await page.evaluate(() =>
       JSON.parse(localStorage.getItem("kubb:soloMatch")),
     );
-    assert.equal(save.engine, "4.1");
-    await resume(page, kubb, "4.1.8", save.hashes);
+    assert.equal(save.engine, "4.3");
+    await resume(page, kubb, "4.3.0", save.hashes);
   },
 );
 
@@ -470,13 +477,13 @@ browserTest(
     );
     for (const p of [host, guest]) await checkThrows(p, "easy");
     await aiming(host);
-    await stroke(host, "opening");
+    await Promise.all([host, guest].map((p) => stroke(p, "opening")));
     for (const p of [host, guest, watcher])
-      await p.waitForFunction(() => window.__kubb.pitch.state().docSeq === 1);
+      await p.waitForFunction(() => window.__kubb.pitch.state().docSeq === 2);
     await watcher.evaluate(() => window.__kubb.pitch.room.resync());
     await guest.reload();
     await guest.waitForFunction(
-      () => window.__kubb?.pitch?.state().local.seq === 1,
+      () => window.__kubb?.pitch?.state().local.seq === 2,
     );
     const hashes = await Promise.all(
       [host, guest].map((p) =>
@@ -487,7 +494,7 @@ browserTest(
       ),
     );
     assert.deepEqual(hashes[0], hashes[1]);
-    assert.equal(hashes[0][0], "4.1.8");
+    assert.equal(hashes[0][0], "4.3.0");
     assert.ok(hashes[0][1] && hashes[0][1] === hashes[0][2]);
     assert.deepEqual(
       await watcher.evaluate(() => {
@@ -527,7 +534,7 @@ async function participant(t, name, locale) {
 }
 
 browserTest(
-  "Baseball Kubb shares a blind lag, choice, hand, reconnect, result, replay and rematch with a watcher",
+  "Baseball Kubb shares a lag thrown together, a choice, hand, reconnect, result, replay and rematch with a watcher",
   async (t) => {
     const host = await participant(t, "Oak", "en");
     const guest = await participant(t, "Rowan", "sv");
@@ -544,7 +551,6 @@ browserTest(
     assert.equal((await host("state")).innings, 6);
     await host("close");
     const { code, invite } = await host("host", { innings: 9 });
-    const hostPage = site.browser.contexts().at(-1).pages()[0];
     assert.equal(invite, "/p/" + code + "?variant=baseball");
     await guest("join", { code });
     const guestPage = site.browser.contexts().at(-1).pages()[0];
@@ -565,7 +571,7 @@ browserTest(
               v.seq === seq &&
               v.n === n &&
               v.innings === 9 &&
-              v.engine === "4.1.8",
+              v.engine === "4.3.0",
           ) &&
           expected(views)
         ) {
@@ -596,12 +602,9 @@ browserTest(
     );
     await assert.rejects(watch("throw"), /No player seat/);
     await host("throw");
-    await synced((v) => v[0].seq === 1 && !v[0].mayAct && v[1].mayAct);
-    // Reload after committing but before the other side throws. The reveal
-    // must survive this reload and must not survive the rematch below.
+    // Reload with the baton in and the other side's still to come. The pitch has it, and
+    // the guest, who lets the swing go by, misses.
     await host("reconnect");
-    await synced((v) => v[0].seq === 1 && !v[0].mayAct && v[1].mayAct);
-    await guest("throw", { miss: true });
     const acting = async (kind) => {
       const v = await synced(
         (v) => v.every((s) => s.kind === kind) && v.some((s) => s.mayAct),
@@ -609,13 +612,14 @@ browserTest(
       return peers[v.findIndex((s) => s.mayAct)];
     };
     const winnerOfLag = await acting("variant");
+    assert.equal(winnerOfLag, host);
     await winnerOfLag("choose");
     assert.equal(await acting("throw"), winnerOfLag);
     await winnerOfLag("throw");
-    await synced((v) => v[0].seq === 6 && v.some((s) => s.mayAct));
+    await synced((v) => v[0].seq === 4 && v.some((s) => s.mayAct));
     // coming back does not play the last throw's moment again, nor hold the next one up
     await guest("reconnect");
-    await synced((v) => v[0].seq === 6 && v.some((s) => s.mayAct));
+    await synced((v) => v[0].seq === 4 && v.some((s) => s.mayAct));
     assert.deepEqual(
       await guestPage.evaluate(() => {
         const g = window.__kubb.game;
@@ -647,60 +651,17 @@ browserTest(
     ).json();
     assert.equal(variant, "baseball");
     assert.equal(replay.hash, ended[0].hash);
-    assert.equal(replay.version, "4.1.8");
+    assert.equal(replay.version, "4.3.0");
     assert.equal(replay.setup.variantOptions.innings, 9);
-    assert.equal(replay.setup.togoBlind, true);
+    assert.equal(replay.setup.togoTogether, true);
     assert.deepEqual(
       replay.log.map((e) => e.a.type),
-      [
-        "togoCommit",
-        "togoCommit",
-        "togoReveal",
-        "togoReveal",
-        "variant",
-        "throw",
-        "resign",
-      ],
+      ["togo", "togoMiss", "variant", "throw", "resign"],
     );
-    assert.ok(replay.log[5].a.swing.back > 0);
+    assert.ok(replay.log[3].a.swing.back > 0);
     await guest("rematch");
     const next = await lag(2);
     assert.equal(next[0].seq, 0);
-    // Losing a committed throw must not fabricate a second throw or
-    // reveal. The room follows the existing no-result resignation path.
-    await host("reconnect");
-    await lag(2);
-    await host("throw");
-    await synced((v) => v[0].seq === 1 && !v[0].mayAct && v[1].mayAct);
-    await hostPage.evaluate(
-      (code) => localStorage.removeItem("kubb.blind." + code),
-      code,
-    );
-    await host("reconnect");
-    await synced((v) => v[0].seq === 1 && !v[0].mayAct && v[1].mayAct);
-    await guest("throw");
-    // the throw may only be on the device it was made on: HOME, which keeps the game, is
-    // the main button, and giving the game up the other
-    const card = hostPage.locator("[data-test=opening-lost]");
-    await card.waitFor();
-    assert.match(await card.innerText(), /on another device/);
-    assert.match(await card.innerText(), /the device you threw on/);
-    assert.deepEqual(await card.locator("button").allInnerTexts(), [
-      "HOME",
-      "END THE GAME",
-    ]);
-    await card.getByRole("button", { name: "END THE GAME" }).click();
-    // no turn will end it: both read that the game has no result (the guest in Swedish)
-    for (const page of [hostPage, guestPage])
-      await page.waitForFunction(() =>
-        /no result|inget resultat/.test(
-          document.querySelector(".net")?.textContent,
-        ),
-      );
-    await hostPage.waitForSelector("[data-test=mode-lobby]", {
-      timeout: 25000,
-    });
-    assert.equal((await host("state")).mode, "lobby");
   },
 );
 
@@ -773,7 +734,7 @@ browserTest(
         JSON.parse(localStorage.getItem("kubb:mode:baseball:game")),
       );
     const before = await kept();
-    assert.equal(before.engine, "4.1");
+    assert.equal(before.engine, "4.3");
     assert.equal(before.owner, null, "no reward account for a guest game");
     settings = { ...settings, disabled: ["baseball"] };
     await p.goto(site.base + baseball + "&resume=1");
@@ -908,7 +869,7 @@ browserTest(
     assert.equal(save.owner, null);
     assert.equal(save.actions[0].type, "throw");
     assert.ok(save.actions[0].swing);
-    assert.equal(save.engine, "4.1");
+    assert.equal(save.engine, "4.3");
     await p.reload();
     await p.waitForSelector("[data-test=mode-resume]");
     assert.equal(

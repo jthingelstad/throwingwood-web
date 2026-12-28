@@ -15,7 +15,7 @@ import {
   carriedEngines,
   packagedEngines,
 } from "../../tools/lua-bundle.mjs";
-import { ENGINE } from "../../vendor/engine-staged/native/web/runtime.mjs";
+import { ENGINE } from "../../vendor/engine-served/native/web/runtime.mjs";
 import { sync } from "../../tools/vendor.mjs";
 import { makeEngineRepo, makeVendorRoot } from "./engine-fixture.mjs";
 import { playGolden } from "./golden-play.mjs";

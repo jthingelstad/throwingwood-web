@@ -139,15 +139,12 @@ for (const [w, h, large] of [
       const full = viewOf("full, a crack coming");
       const cracked = viewOf("cracked, one left");
       // (the page's own clock runs: due long since, and never down)
-      full.lanes.A.waiting[0].at = -1;
+      full.lanes.A.next[0].at = -1;
       const most = structuredClone(full);
-      most.lanes.A.waiting = [
-        { from: "H", n: 17, at: -1 },
-        { from: "E", n: 12, at: 9e9 },
-      ];
+      most.lanes.A.incoming = 29;
       for (const [views, coming, warn] of [
-        [[full], "Next throw: crack", ""],
-        [[most], "Next throw: crack15 wait, 12 in air", ""],
+        [[full], "Crack in 01 more", ""],
+        [[most], "Crack in 028 more", ""],
         [[full, cracked], "0 of 5", "One crack left"],
       ]) {
         const got = await page.evaluate(measure, { views });
@@ -189,10 +186,8 @@ for (const [language, w, h] of [
       const lang = await page.evaluate(() => document.documentElement.lang);
       assert.match(lang, new RegExp(`^${language}`));
       const full = viewOf("full, a crack coming");
-      full.lanes.A.waiting = [
-        { from: "H", n: 17, at: -1 },
-        { from: "E", n: 12, at: 9e9 },
-      ];
+      full.lanes.A.next[0].at = -1;
+      full.lanes.A.incoming = 29;
       const got = await page.evaluate(measure, { views: [full] });
       const { field, plate } = got.parts;
       assert.ok(field[2] <= plate[2], `${got.coming}: ${field} past ${plate}`);

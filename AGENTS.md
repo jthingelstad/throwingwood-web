@@ -47,7 +47,7 @@ citing `AGENTS.md` "<section>" for a section not here means the same heading the
   (`applyFrom`, `rebuild`, the blind throw to go: `docs/MULTIPLAYER.md`).
 - **The thrower's view frame everywhere.** JavaScript never flips the pitch; the wide view
   is un-turned in Lua (`session/wide.lua`).
-- **The Lua is the engine's own** (`native/web/` in `vendor/engine-staged/`, with that engine's
+- **The Lua is the engine's own** (`native/web/` in `vendor/engine-served/`, with that engine's
   physics in C): it comes with the tag and is never edited or built here (`docs/ENGINE.md`
   "The Lua").
 - Dev servers bind to 127.0.0.1 and are stopped when the work is done.

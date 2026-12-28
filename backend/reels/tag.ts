@@ -18,6 +18,13 @@ export function parseEngines(text: string | undefined) {
     .filter(Boolean);
 }
 
+// Whether a major.minor is `from` or a later one. Null, an engine nobody named, is not.
+export function atLeast(mm: string | null | undefined, from: string) {
+  const parts = (v: string) => /^(\d+)\.(\d+)$/.exec(v)?.slice(1).map(Number);
+  const [a, b] = [parts(String(mm ?? "")), parts(from)];
+  return !!a && !!b && (a[0] > b[0] || (a[0] === b[0] && a[1] >= b[1]));
+}
+
 // Whether an engine major.minor has badges (engine 2.1.0, the social release: its
 // badges.* calls; backend/api/API.md "Badges"). Pure, for the api function too.
 export function hasBadges(mm: string) {

@@ -464,8 +464,8 @@ export async function startModeSolo({
       : picked;
     if (raceResult(mod.id)) showRaceResult(null);
     ownerId = account();
-    game.newMatch(
-      soloMatch({
+    game.newMatch({
+      ...soloMatch({
         mod,
         name,
         level,
@@ -473,7 +473,9 @@ export async function startModeSolo({
         pro: game.level,
         variantOptions,
       }),
-    );
+      // (a mode that opens with a throw to go: both throw at once, on a count)
+      ...(game.engine.has("togoTogether") ? { togoTogether: true } : {}),
+    });
     const id = matchId(game.trail?.start);
     unsure = isKnown() ? null : id;
     if (!id) return unlock();

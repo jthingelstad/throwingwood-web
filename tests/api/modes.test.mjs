@@ -319,8 +319,11 @@ both("deleting the account lets its mode pitches go", async (s) => {
 
 const DAY = 24 * 3600 * 1000;
 // (a race's snapshot is another shape: `race`)
-const snap = ({ race, ...game }) =>
-  JSON.stringify(race ? { race } : { save: { game } });
+const snap = ({ race, engine, ...game }) =>
+  JSON.stringify({
+    ...(engine ? { engine: { match: engine } } : {}),
+    ...(race ? { race } : { save: { game } }),
+  });
 const META = {
   engine: "4.0.0",
   setup: {
@@ -2581,3 +2584,72 @@ both(
     return { senders: { ios: heard.ios, android: heard.android } };
   },
 );
+
+// Everyone's modes came with engine 4.1, and every engine since has them: 4.3 is one of
+// them, and so is one with two figures.
+both(
+  "a public mode's match from Home is taken on engine 4.1 and every later one",
+  async (s) => {
+    const a = await s.signIn("a@example.com");
+    for (const [engine, status] of [
+      ["4.0.2", 403],
+      ["3.9.9", 403],
+      ["4.1.8", 200],
+      ["4.3.0", 200],
+      ["4.10.0", 200],
+    ]) {
+      const g = { ...homeGame({ seed: 7 }), engine };
+      const sent = await sendHome(s, a, g, { forAccount: a.id });
+      assert.equal(sent.status, status, engine);
+    }
+  },
+  () => ({ ...checking(), policy: modePolicy({ publicModes: ["baseball"] }) }),
+);
+
+both(
+  "a public mode's turn is told on engine 4.1 and every later one",
+  async (s) => {
+    const { code, ids } = await strangers(s);
+    let n = 0;
+    for (const [mm, told] of [
+      ["4.0", 0],
+      ["4.1", 1],
+      ["4.3", 1],
+    ]) {
+      n++;
+      const m = match(s, code, { A: [ids[0]], B: [ids[1]] }, { n });
+      await m.start();
+      await m.act(1, { phase: "batons", attacker: "B", engine: mm });
+      heard.sent.length = 0;
+      const body = { n, seq: 1, head: 1, side: "B", variant: "baseball" };
+      const pushed = await s.push(
+        "turn",
+        code,
+        { ...body, accounts: [ids[1]] },
+        { k: `turn:${n}:1` },
+      );
+      assert.equal(pushed.status, 200);
+      assert.equal(heard.sent.length, told, mm);
+    }
+  },
+  () => {
+    heard = senders();
+    return {
+      senders: { ios: heard.ios, android: heard.android },
+      policy: modePolicy({ publicModes: ["baseball"] }),
+    };
+  },
+);
+
+// Two players nobody gave a mode to, the second with a phone that opens modes.
+async function strangers(s) {
+  const a = await s.signIn("a@example.com");
+  const b = await s.signIn("b@example.com");
+  const { code } = (await s.make(a.cookie, { variant: "baseball" })).json.pitch;
+  const device = await s.call("PUT", "/account/device", {
+    cookie: b.cookie,
+    body: { platform: "ios", token: "a".repeat(64), modeTurns: true },
+  });
+  assert.equal(device.status, 204);
+  return { code, ids: [a.id, b.id] };
+}

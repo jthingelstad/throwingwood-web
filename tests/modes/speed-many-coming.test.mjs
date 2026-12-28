@@ -207,3 +207,47 @@ test("before the grace is over, a kubb a full field has no room for is not a blo
   const { blocked, landed, cracked } = landing(was, now);
   assert.deepEqual([blocked, landed, cracked], [1, 1, 0]);
 });
+
+// Engine 4.2 on: each kubb sent lands by itself (`many.landGap`; the lane's `next`).
+const lands = (n, next, more = {}) => {
+  const lane = { field: Array(n).fill({}), cracks: 0, next, ...more };
+  return { v: { lane: "A", many: { landGap: 900 }, lanes: { A: lane } }, lane };
+};
+
+test("where kubbs land by themselves, the line counts down to the next one", () => {
+  const next = [
+    { at: 5000, from: "B" },
+    { at: 5900, from: "C", cracks: true },
+  ];
+  const { v, lane } = lands(4, next, { incoming: 3 });
+  assert.deepEqual(nextBaton(v, lane, 2100), {
+    lands: 1,
+    crack: false,
+    wait: 0,
+    air: 0,
+  });
+  assert.deepEqual(comingWords(v, lane, 2100), {
+    line: "Kubb in 3",
+    more: "2 more",
+  });
+  const full = lands(5, next.slice(1), { incoming: 1 });
+  assert.equal(nextBaton(full.v, full.lane, 5000).crack, true);
+  assert.deepEqual(comingWords(full.v, full.lane, 5000), {
+    line: "Crack in 1",
+    more: "",
+  });
+  assert.deepEqual(comingWords(lands(2, []).v, lands(2, []).lane), {
+    line: "",
+    more: "",
+  });
+});
+
+test("where kubbs land by themselves, a baton in the air does not stop the count", () => {
+  const { v } = lands(2, [], { last: { t: 1000 } });
+  const race = Object.create(Race.prototype);
+  Object.defineProperty(race, "mine", { get: () => v.lanes.A });
+  Object.assign(race, { view: v, told: null, race: () => 4000 });
+  assert.equal(race.dueAt(), 4000);
+  delete v.many.landGap;
+  assert.equal(race.dueAt(), 1000);
+});

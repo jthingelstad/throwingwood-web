@@ -24,7 +24,7 @@ export function nextPatch(version) {
 // The engine the site ships new games on: a 4.x web plays the pins' staged one, as
 // tests/site/changelog.test.mjs holds the entry to.
 export function shippedEngine(pins, version) {
-  const pin = version.startsWith("4.") ? pins.staged : pins;
+  const pin = version.startsWith("4.") ? (pins.served ?? pins.staged) : pins;
   return pin.tag.replace(/^v/, "");
 }
 

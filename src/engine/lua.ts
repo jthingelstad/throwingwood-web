@@ -8,10 +8,10 @@
 import {
   openLua,
   type Lua,
-} from "../../vendor/engine-staged/native/web/runtime.mjs";
+} from "../../vendor/engine-served/native/web/runtime.mjs";
 
 export type { Lua };
-export const WASM_FILE = "vendor/engine-staged/native/web/kubb.wasm";
+export const WASM_FILE = "vendor/engine-served/native/web/kubb.wasm";
 
 const modules = new Map<string, Promise<WebAssembly.Module>>();
 

@@ -88,7 +88,8 @@ function readState() {
     : ["togo", "throw"].includes(n?.kind) &&
       g.phase === "aim" &&
       !g.modal &&
-      !g.timedSwing &&
+      // (a throw to go together starts its own swing, on the count)
+      (n?.together ? !g.togo.done(n) : !g.timedSwing) &&
       !g.pendingHand &&
       (g.hand4 ? g.out?.dial?.timing : g.out?.aim?.plan);
   return {
@@ -175,15 +176,21 @@ async function stroke({ miss, short }) {
     return;
   }
   const t = g.out.dial.timing;
-  const at = performance.now() / 1000;
+  const lag = !!g.need?.together;
+  for (const until = performance.now() + 20000; lag && !g.timedSwing;) {
+    if (performance.now() > until || !g.need?.together)
+      throw new Error("The count never came");
+    await new Promise((done) => setTimeout(done, 10));
+  }
+  const at = lag ? g.timedSwing.t0 : performance.now() / 1000;
   const back = short ? 31 : t.back;
   const power = at + back / t.descent;
   // The release must still cross the bottom of the arc to count as a throw.
   const stop = miss ? Math.max(2, t.stop - 0.2 * t.sweep) : t.stop;
   const release = power + (back + stop) / t.sweep;
-  for (const time of [at, power, release]) {
+  for (const time of lag ? [power, release] : [at, power, release]) {
     // A race must pay for the whole swing on the server's clock.
-    if (g.racing && time !== at)
+    if ((g.racing || lag) && time !== at)
       await new Promise((done) =>
         setTimeout(done, Math.max(0, time * 1000 - performance.now())),
       );
@@ -195,7 +202,7 @@ async function stroke({ miss, short }) {
 }
 
 // A browser context per seat, including an observer. A reconnect reloads the same
-// pitch in that tab, retaining the issued member/key and any blind commitment.
+// pitch in that tab, retaining the issued member/key.
 export function baseballPeer(sharedSite) {
   let site,
     api,

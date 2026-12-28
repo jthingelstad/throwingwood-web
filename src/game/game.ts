@@ -47,6 +47,7 @@ import type {
 } from "../engine/answers.ts";
 import type { RaiseNeed, Stroke } from "./types.ts";
 import { decimal, phrase, sentence } from "./translate.ts";
+import { TogoCount, type TogoClock } from "./togo-count.ts";
 import { language } from "./language.ts";
 import { atMark, handCue, correction, handLine, say } from "./hand.ts";
 import { kingMoment } from "./king-moment.ts";
@@ -333,10 +334,8 @@ export function randomSalt() {
   return [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
-function togoWaiting(n: Record<string, any>) {
-  const owe = (n.owe || []).map(
-    (s: string) => n.teams?.[s] || sentence`Team ${s}`,
-  );
+function togoWaiting(n: Record<string, any>, left: string[] = n.owe || []) {
+  const owe = left.map((s: string) => n.teams?.[s] || sentence`Team ${s}`);
   return {
     text: owe.length
       ? sentence`WAITING FOR ${owe.join(phrase(" AND ")).toUpperCase()}`
@@ -362,6 +361,9 @@ export class Game {
   declare ctx: any;
   declare ui: any;
   declare sound: any;
+  declare togo: TogoCount; // the count of a throw to go both sides make at once
+  declare togoClock: (() => TogoClock | null) | null; // a pitch's (src/net/pitch.ts)
+  declare sendTogo: ((a: Action) => boolean) | null; // the same
   declare seat: any;
   declare onAction: any;
   declare modeHost: any;
@@ -575,6 +577,7 @@ export class Game {
     this.seat = seat;
     this.onAction = onAction;
     this.modeHost = null; // a game mode's parts (useMode), null in Kubb
+    this.togo = new TogoCount(this);
     this.cards = cards; // the card host (src/ui/cards.ts), set by main
     this.mode = null; // "practice" | "match"
     // what the page's corner row holds (layout.ts cornerRow):
@@ -1252,6 +1255,7 @@ export class Game {
   // Kept in memory beside the match (a pitch's, never in the snapshot): the commitment
   // is sent at the release, the reveal once every person's side has committed.
   forgetBlind() {
+    this.togo.forget();
     this.blindKept = new Map<any, any>();
   }
 
@@ -1332,6 +1336,14 @@ export class Game {
     }
     if (r?.ok !== false) land(r);
     return r;
+  }
+
+  // A baton to go made here, or its miss, where both sides throw at once (togo-count.ts):
+  // to the pitch, and played once it comes back with the other side's; with no pitch, now.
+  sendBaton(action: Action) {
+    this.togo.sent.add(`${action.round}:${action.side}`);
+    if (this.sendTogo?.(action)) this.enter(this.engine.view());
+    else this.applyOwn(action);
   }
 
   // The other side's baton to go came in while this browser aims its own (both throw at
@@ -1533,6 +1545,7 @@ export class Game {
   // at once, engine 4.0.6), else the engine's as it stands
   emit(action: any, own: any = null) {
     if (!action) return;
+    if (this.servedRace) return this.onAction?.(action, null, null);
     const snap = this.track(action, own);
     if (!this.onAction) return;
     const hash =
@@ -1562,6 +1575,8 @@ export class Game {
     crumb("play", action?.type);
     const t = this.trail;
     if (!t) return null;
+    // (a race the pitch plays: its trail is what the pitch says, raceTake)
+    if (this.servedRace) return null;
     if (t.kind === "practice") {
       t.ops.push(action);
       return null;
@@ -1874,7 +1889,7 @@ export class Game {
     // none of its own to throw it waits for the others' (nothing of a baton already
     // thrown is shown until both are in)
     const togo = n.kind === "togo";
-    const aimTogo = togo && !!n.side && this.mayAct();
+    const aimTogo = togo && !!n.side && this.mayAct() && !this.togo.done(n);
     // where its aim camera puts the far baseline (frame y), so a tall canvas fits
     // that line at layout.ts anchorAt whoever throws from where (worldFit)
     if (n.kind === "throw" || aimTogo) this.farFrameY = farFrameOf(view.camera);
@@ -2097,6 +2112,7 @@ export class Game {
     else if (this.phase === "lift")
       this.liftFrame(dt * (this.liftState?.cpu ? this.cpuFactor() : 1));
     else this.drawStill();
+    this.togo.tick();
     this.variantCpuTick(dt);
     this.autoRaiseTick(dt);
     if (this.result) this.result.age += dt;
@@ -2188,9 +2204,11 @@ export class Game {
         if (may && this.nudgeEnd) this.nudgeThrown();
         if (may) this.onRelease?.(pre);
         this.startPlayback(out.recording, may, out);
+        if (out.landed) this.raceSeen();
         return;
       }
-      if (out.actions.length || this.raceMoved(out.need)) this.raceSeen();
+      if (out.actions.length || out.landed || this.raceMoved(out.need))
+        this.raceSeen();
       if (this.phase !== "aim") return;
     }
     if (out.action && out.event !== "release") {
@@ -2216,6 +2234,7 @@ export class Game {
         this.startPlayback(null, may, out);
         return;
       }
+      if (this.need?.together) return this.sendBaton(out.action);
       this.emit(out.action);
       // a baton to go with the other side's still to come: nothing plays yet
       if (out.recording) this.startPlayback(out.recording, may, out);
@@ -2847,7 +2866,7 @@ export class Game {
     acts.forEach((a: Action, i: number) =>
       this.emit(a, out.hashes?.[i] || null),
     );
-    if (acts.length || this.raceMoved(out.need)) this.raceSeen();
+    if (acts.length || out.landed || this.raceMoved(out.need)) this.raceSeen();
   }
 
   // The rush's next stretch of the race, in slices of the frames to come (tick; whole in a
@@ -2890,6 +2909,33 @@ export class Game {
     this.track(action);
     this.raceSeen();
     return r;
+  }
+
+  // A race the pitch plays (src/modes/served.ts): this page has its own lane's throws, and
+  // is told the rest.
+  get servedRace() {
+    return !!this.seat?.served && this.racing;
+  }
+
+  // One of the pitch's acts, or a lane as it is after a refusal. The view is read again
+  // only when it changed something: an answer to a throw made here seldom does. One that
+  // comes while a throw is worked out waits in the engine until it is (raceLanded).
+  raceTake(act: Record<string, any>) {
+    const r = this.engine.take(act);
+    if (act.a && this.trail?.kind === "match") {
+      crumb("play", act.a.type);
+      this.trail.actions.push(act.a);
+      this.trail.hashes.push(null);
+    }
+    if (r?.changed) this.raceSeen();
+    return r;
+  }
+
+  // A throw of this page's the pitch has not answered, on the state just taken from it.
+  raceAgain(action: Action) {
+    if (this.engine.job) return;
+    const r = this.engine.apply(action);
+    if (r?.ok !== false) this.raceSeen();
   }
 
   // This device's own race action the pitch refused for its seq, applied again
@@ -4864,7 +4910,7 @@ export class Game {
         n.kind === "togo"
           ? this.replayed
             ? { text: "", mine: false } // a replay waits for nobody
-            : togoWaiting(n)
+            : togoWaiting(n, n.together ? this.togo.owe(n) : undefined)
           : (this.whoActs?.(n) ??
             // a game mode's question to the player, on their own device
             (n.kind === "variant" &&
@@ -5482,7 +5528,9 @@ export class Game {
   }
 
   // THROW with the timed power (timed.ts beginDescent): the ring starts down.
-  startDescent(t: number) {
+  // `count`: started by the count of a throw to go (togo-count.ts), which nothing else starts.
+  startDescent(t: number, count = false) {
+    if (!count && this.togo.waits()) return false;
     // a let-down's half second: the fumbled swing's next tap starts nothing
     if (!timedRearmed(this.timedLast, performance.now())) return false;
     this.cancelSwipe();

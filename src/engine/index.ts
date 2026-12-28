@@ -54,6 +54,7 @@ const FLIGHT_OK = new Set([
   "replayInfo",
   "checkStart",
   "renameStart",
+  "take", // (a served race keeps what comes until the throw is done)
 ]);
 const FLIGHT_DROPS = new Set([
   "new",
@@ -564,6 +565,11 @@ export class Engine {
   // ---- a match among browsers ----
   setControl(control: Record<string, any>) {
     return this.call("setControl", control);
+  }
+  // One of a server's acts in a race it plays, or a lane as it is after a refusal (4.2.0,
+  // its docs/SESSION.md "A race on a server"): { ok, changed?, held? }.
+  take(act: Record<string, any>) {
+    return this.call("take", act);
   }
   aimState() {
     return this.call("aimState");

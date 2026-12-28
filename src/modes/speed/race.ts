@@ -4,7 +4,14 @@
 // stamp on a shared pitch), else counted on from the last view's `at`.
 import type { ModeContext } from "../types.ts";
 import { otherOf } from "./words.ts";
-import { besides, colourOf, isIn, landing, tellApart } from "./many-view.ts";
+import {
+  besides,
+  colourOf,
+  isIn,
+  landing,
+  landsAlone,
+  tellApart,
+} from "./many-view.ts";
 import { Rivals } from "./rivals.ts";
 import { Watch } from "./many-watch.ts";
 
@@ -166,6 +173,7 @@ export class Race {
   seeCrack(was: Record<string, any> | null, v: Record<string, any>) {
     const { batons, out } = v?.lanes?.[this.side] ?? {};
     if (this.watch) return;
+    if (landsAlone(v)) return this.seeLanding(was, v);
     if (!v?.many || !was || was.lanes?.[this.side]?.batons === batons) return;
     const l = landing(was, v, this.side);
     this.crack = null;
@@ -186,22 +194,38 @@ export class Race {
     };
   }
 
+  // The same where kubbs land by themselves: the engine's lane says what its last one did, and
+  // the field it found full.
+  seeLanding(was: Record<string, any> | null, v: Record<string, any>) {
+    const { landing: l, out } = v.lanes?.[this.side] ?? {};
+    const old = was?.lanes?.[this.side];
+    if (!l?.cracked || out || !old || old.landing?.t === l.t) return;
+    this.crack = {
+      at: performance.now(),
+      batons: null,
+      cracks: old.cracks ?? 0,
+      field: (l.full ?? []).map((k: any) => ({ ...k, new: false })),
+    };
+  }
+
   // Your field cracking now: { field, cracks, age, stage }, or null. `field`: the kubbs in it
   // ({ from, id, x, y, new }), `cracks` you had before; stage 0: they land, 1: it cracks.
-  // Over with your next baton.
+  // Over with your next baton, when it was a baton's (`batons`).
   cracking(now = performance.now()) {
     const c = this.crack;
     if (!c) return null;
     const age = now - c.at;
-    if (age >= CRACK_SHOW.swept || this.mine?.batons !== c.batons)
-      return (this.crack = null);
+    const next = c.batons != null && this.mine?.batons !== c.batons;
+    if (age >= CRACK_SHOW.swept || next) return (this.crack = null);
     return { ...c, age, stage: age < CRACK_SHOW.cracks ? 0 : 1 };
   }
 
   // The time what lands next on your pitch is judged at, ms since GO: now, or while your baton
-  // is in the air its release (a kubb due since then lands after the next one).
+  // is in the air its release (a kubb due since then lands after the next one). Where kubbs
+  // land by themselves a baton holds none of them up.
   dueAt() {
     const t = this.race();
+    if (landsAlone(this.view)) return t;
     const thrown = this.told !== this.view ? this.mine?.last?.t : null;
     return thrown == null ? t : Math.min(t, thrown);
   }

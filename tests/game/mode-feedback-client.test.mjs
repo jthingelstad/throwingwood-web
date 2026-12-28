@@ -109,7 +109,7 @@ for (const [variant, game, words] of [
         [kept.kind, kept.mode, kept.variant, kept.game ?? null, kept.text],
         ["feedback", "solo", variant, game, "More of this, please."],
       );
-      assert.match(kept.engine, /^4\.1\./);
+      assert.match(kept.engine, /^4\.3\./);
       await page.click("[data-test=report-done]");
       assert.equal(await page.locator("[data-test=report-card]").count(), 0);
       if (game) {

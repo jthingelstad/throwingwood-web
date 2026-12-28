@@ -368,7 +368,7 @@ test("an installed 4.x build has all mode modules, art and engines before the fi
     assert(!build.files.some((f) => f.startsWith("/api/")));
     assert.equal(
       build.files.filter((f) => f.includes("/lua-sources-")).length,
-      4,
+      5,
     );
     for (const name of ["art", "home-background"])
       assert.equal(
