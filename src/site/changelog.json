@@ -1,6 +1,16 @@
 [
   {
     "part": "web",
+    "version": "4.0.39",
+    "date": "2026-12-28",
+    "engine": "4.3.4",
+    "notes": [
+      "The game opens with less loading once it has your emotes.",
+      "Home shows a change you just made right away."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.38",
     "date": "2026-12-28",
     "engine": "4.3.4",

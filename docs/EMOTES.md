@@ -132,6 +132,8 @@ preload (`src/net/preload.ts`) at start:
   own cache, `kubb-<version>`, goes with the build). A file is fetched once, and again
   only under a new name, when its art changes. Each catalog read prunes the cache to the
   files it and the index name (`pruneArt`; the sounds only with the index in hand).
+  A later page asks for none of what is already there (`notKept`), except the quick
+  eight, which play from memory.
 
 ### Where the art lives
 
