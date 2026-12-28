@@ -369,9 +369,9 @@ export const messages = {
   "active.failed": label(
     "Moving play to this device failed",
     ACTIVE_TEXT.failed,
-    "Det gick inte. Försök igen om en stund.",
-    "Das hat nicht geklappt. Versuche es gleich noch einmal.",
-    "No funcionó. Vuelve a intentarlo en un momento.",
+    "Det gick inte. Försök igen.",
+    "Das hat nicht geklappt. Versuch es noch einmal.",
+    "No funcionó. Inténtalo de nuevo.",
   ),
 };
 

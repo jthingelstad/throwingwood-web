@@ -3,7 +3,7 @@
 // Every player-facing string of the two is here and nowhere else: the iPhone app shows
 // the same words (its docs/ONLINE.md), so a change here is a change there.
 //
-// Out of step: an action from another member was refused by the engine (who sent it, or a
+// Match stuck: an action from another member was refused by the engine (who sent it, or a
 // throw the dial cannot make), or the match could not be made again from the pitch's log
 // (a head that is not the rebuilt one). The card is calm and accuses nobody: the match
 // stays where it last agreed, this browser sends nothing more for it, and the host may
@@ -12,16 +12,16 @@ import { sentence, wordTable } from "../game/translate.ts";
 import { h } from "./dom.ts";
 
 export const OUT_OF_STEP_WORDS = wordTable({
-  title: "Out of step",
-  text: "This match is out of step. Wait for the host, or leave the pitch.",
-  host: "This match is out of step. You can take a player off this pitch, start a new match, or leave.",
+  title: "Match stuck",
+  text: "Wait for the host, or leave.",
+  host: "Take a player off, start a new match, or leave.",
   leave: "LEAVE THE PITCH",
   wait: "WAIT",
   newMatch: "NEW MATCH",
   // the host's button for the member whose action was refused
   takeOff: (name: string) => sentence`TAKE OFF ${String(name).toUpperCase()}`,
   // the status line over the pitch while the card is closed
-  line: "THIS MATCH IS OUT OF STEP.",
+  line: "MATCH STUCK.",
 });
 
 // The host's control on a member's row in the lobby, and its question.
@@ -30,7 +30,7 @@ export const KICK_WORDS = wordTable({
   label: (name: any) => sentence`Take ${name} off this pitch`,
   title: (name: any) => sentence`Remove ${name}?`,
   text: (name: any) =>
-    sentence`${name} leaves this pitch and cannot join it again. Anyone else can still join with the link.`,
+    sentence`${name} leaves this pitch and can't join it again. Anyone else can still join with the link.`,
   // the act is plain, never marigold; Cancel is the quiet word on the left (the
   // Confirms board)
   yes: "REMOVE FROM PITCH",

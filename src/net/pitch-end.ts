@@ -377,7 +377,7 @@ export class PitchEnd {
     this.note("replay-refused", why);
     const close = this.cards.notice({
       kicker: sentence`PITCH ${this.code}`,
-      title: phrase("Cannot replay this match"),
+      title: phrase("Can't replay this match"),
       text: problemText(why),
       actions: [
         [

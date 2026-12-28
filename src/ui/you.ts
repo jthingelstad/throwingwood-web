@@ -56,7 +56,7 @@ export const YOU_TEXT = wordTable({
   badgesTheirs: (n: number) => sentence`${n} · newest first`,
   all: "ALL",
   noBadgesOwn: "No badges yet. Win a game to earn your first one.",
-  noBadgesTheirs: "No badges yet. Every game counts toward one.",
+  noBadgesTheirs: "No badges yet.",
   pitches: "Pitches",
   playsOn: "Plays on",
   pitchCount: (n: number) =>
@@ -91,9 +91,9 @@ export const YOU_TEXT = wordTable({
   lastGameCap: (when: string) => sentence`Last game ${when}`,
   noGamesCap: "No games yet",
   fadesIn: (d: number) =>
-    d <= 1 ? phrase("Fades in 1 day") : sentence`Fades in ${d} days`,
+    d <= 1 ? phrase("Closes in 1 day") : sentence`Closes in ${d} days`,
   withoutGame: "without a game",
-  faded: "Faded",
+  faded: "Closed",
   pin: "PIN",
 });
 const T = YOU_TEXT;

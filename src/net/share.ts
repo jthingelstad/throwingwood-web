@@ -41,19 +41,15 @@ export const SHARE_LIMITS = Object.freeze({
 export const SHARE_WORDS = Object.freeze(
   wordTable({
     title: "Share this match",
-    about:
-      "Sharing sends this match to throwingwood.com, where it gets its own link. Anyone with the link can watch the replay for 28 days and see the result for a year.",
+    about: "Anyone with the link can watch for 28 days.",
     label: "Name on the replay",
-    sides:
-      "Your side is shown by this name. The other side is the bot. Nothing else about you is sent.",
-    when: "The score sheet shows the day and time the match was played.",
     share: "GET THE LINK",
     notNow: "NOT NOW",
     checking: "CHECKING THE MATCH",
     checkingText: "This takes a few seconds.",
     link: "The link:",
-    failed: "This match could not be shared.",
-    notThisTime: "This match could not be shared. Not this time.",
+    failed: "This match couldn't be shared.",
+    notThisTime: "This match couldn't be shared. Not this time.",
     offline: "No connection.",
     name: wordTable({
       pick: "Pick a name for your side.",
@@ -68,12 +64,12 @@ export const SHARE_WORDS = Object.freeze(
     why: wordTable({
       name: "Pick a name for your side.",
       engine:
-        "This match was played on another version of the game, so it cannot be shared.",
+        "This match was played on another version of the game, so it can't be shared.",
       "does-not-replay":
-        "This match did not pass the check, so it cannot be shared.",
+        "This match didn't pass the check, so it can't be shared.",
       busy: "Sharing is busy right now. Try again later.",
       "too-long": "This match is too long to share.",
-      unavailable: "Matches cannot be shared right now.",
+      unavailable: "Matches can't be shared right now.",
       "too-many": "Too many matches shared at once. Try again later.",
     }),
   }),

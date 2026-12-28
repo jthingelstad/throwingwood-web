@@ -70,8 +70,8 @@ export function pitchPlace({
   });
   const watchNote = h(
     "p.opt-note",
-    { "data-test": "pitch-watch-note", hidden: house },
-    signedIn ? W.watchPitchNote : W.followSignedOut,
+    { "data-test": "pitch-watch-note", hidden: house || signedIn },
+    signedIn ? "" : W.followSignedOut,
   );
   // Who can find it, the same read-only row for everyone
   const visBox = h("div.opt.pitch-vis", {
@@ -153,7 +153,7 @@ export function pitchPlace({
       said.textContent =
         W.placeWords[err?.code] ??
         phrase(
-          "Could not reach the server. Check the connection and try again.",
+          "Couldn't reach the server. Check the connection and try again.",
         );
     } finally {
       watchBtn.disabled = false;

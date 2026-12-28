@@ -154,7 +154,7 @@ async function makePitch(
       (el) =>
         innerHeight < 600 || el.getBoundingClientRect().bottom <= innerHeight,
     ),
-    "MAKE THE PITCH is in view",
+    "MAKE is in view",
   );
   await page.click(`.make-pitch .seg [data-value="${mode}"]`);
   if (mode === "nearby") {
@@ -727,7 +727,7 @@ browserTest(
       );
       await maker.click("[data-test=make-pitch-go]");
       await maker.waitForFunction(() =>
-        /Could not reach/.test(
+        /Couldn't reach/.test(
           document.querySelector("[data-test=make-pitch-said]")?.textContent ??
             "",
         ),
@@ -1060,7 +1060,7 @@ browserTest(
       await maker.waitForSelector("[data-test=lobby-bot]");
       assert.match(
         await maker.textContent("[data-test=lobby-bot]"),
-        /Club Bot.*Hits its share/,
+        /Club Bot.*A fair fight/,
       );
       await maker.keyboard.press("Escape");
       await maker.waitForSelector("[data-test=lobby-bot]", {
@@ -1161,7 +1161,7 @@ browserTest(
       await guest.waitForSelector("[data-test=pin-said]:not([hidden])");
       assert.match(
         await guest.textContent("[data-test=pin-said]"),
-        /^That is not it\.$/,
+        /^Wrong PIN\.$/,
       );
       assert.equal(await guest.textContent("[data-test=pin-boxes]"), "1111");
       // Enter on a focused BACK is BACK's, never JOIN
@@ -1351,11 +1351,11 @@ browserTest(
       );
       assert.match(
         await maker.textContent("[data-test=make-pitch-name]"),
-        /Name\s*\(you can skip it\)/,
+        /Name\s*\(optional\)/,
       );
       assert.equal(
         await maker.textContent("[data-test=make-pitch-name-typed-said]"),
-        "Leave it empty and the pitch goes by its tag. We check every name is kind.",
+        "No name? It goes by its tag.",
       );
       await maker.fill("[data-test=make-pitch-name-typed]", "Ab");
       assert.equal(
@@ -1433,7 +1433,7 @@ browserTest(
 );
 
 browserTest(
-  "the pitch record (3.0): START A PITCH asks the api for the pitch, then joins its code",
+  "the pitch record (3.0): NEW PITCH asks the api for the pitch, then joins its code",
   async () => {
     const from = makePitchCode();
     const maker = await newPage("Mighty Maple", { scene: "night" });
@@ -1537,7 +1537,7 @@ async function letIn(page, code) {
 }
 
 browserTest(
-  "your pitches (3.0): Yours on Pick a pitch, a pitch's card, the owner's PIN and PULL UP STAKES",
+  "your pitches (3.0): Yours on Pick a pitch, a pitch's card, the owner's PIN and DELETE PITCH",
   async () => {
     const maker = await newPage("Mighty Maple");
     const other = await newPage("Bold Birch");
@@ -1668,7 +1668,7 @@ browserTest(
       );
       await maker.click(`${row} [data-test=pick-row-card]`);
       await maker.waitForSelector("[data-test=pitch-card-pin]");
-      // PULL UP STAKES asks first; KEEP IT goes back
+      // DELETE PITCH asks first; KEEP IT goes back
       await maker.click("[data-test=pitch-card-stakes]");
       await maker.waitForSelector("[data-test=stakes-title]");
       // the focus moves on the next frame
@@ -1761,7 +1761,7 @@ browserTest(
 );
 
 browserTest(
-  "your pitches (3.0): a pitch you follow, from Following: its card has no PIN and no PULL UP STAKES",
+  "your pitches (3.0): a pitch you follow, from Following: its card has no PIN and no DELETE PITCH",
   async () => {
     const maker = await newPage("Mighty Maple");
     const other = await newPage("Bold Birch");

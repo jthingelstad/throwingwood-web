@@ -92,8 +92,8 @@ test("a pitch's line on your profile and in Your pitches", () => {
     "made",
     NOW,
   );
-  assert.equal(soon.fades, "Fades in 9 days");
-  assert.equal(soon.text, "Park · Fades in 9 days without a game");
+  assert.equal(soon.fades, "Closes in 9 days");
+  assert.equal(soon.text, "Park · Closes in 9 days without a game");
 });
 
 test("another player's card: the pitches they play on most, names only, three at most", () => {
@@ -138,11 +138,8 @@ test("a pitch's card: who finds it, what was played there, its facts, never a co
   });
   assert.deepEqual(pitchFacts({ games: 3, on: null }, NOW).rest, []);
   // the risky choice is never the gold one (the Confirms board)
-  assert.equal(PITCH_CARD_TEXT.stakes, "PULL UP STAKES");
-  assert.equal(
-    PITCH_CARD_TEXT.stakesTitle("Kelp Cove"),
-    "Pull up stakes at Kelp Cove?",
-  );
+  assert.equal(PITCH_CARD_TEXT.stakes, "DELETE PITCH");
+  assert.equal(PITCH_CARD_TEXT.stakesTitle("Kelp Cove"), "Delete Kelp Cove?");
   assert.equal(PITCH_CARD_TEXT.follow, "FOLLOW");
   assert.equal(PITCH_CARD_TEXT.unfollow, "UNFOLLOW");
   // a profile, never a card: the word stays off the screen

@@ -72,15 +72,12 @@ test("the host is told who is left out before the game changes", async () => {
   at("other-two").dispatch("click");
   await settle();
   assert.deepEqual(played, []);
-  assert.match(
-    note(),
-    /^Cannot come along: Olga, Per\. That takes the newest version of the game\.$/,
-  );
+  assert.match(note(), /^Needs an update: Olga, Per\.$/);
   // the pitch did not take it: said so, and it can be picked again
   at("other-without").dispatch("click");
   await settle();
   assert.deepEqual(played, ["two"]);
-  assert.match(note(), /^That did not work/);
+  assert.match(note(), /^That didn't work/);
   assert.equal(at("other-two").disabled, false);
   card.close();
 

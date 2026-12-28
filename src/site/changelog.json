@@ -1,6 +1,17 @@
 [
   {
     "part": "web",
+    "version": "4.0.34",
+    "date": "2026-12-28",
+    "engine": "4.3.4",
+    "notes": [
+      "The game says less. Many captions are gone, and the rest are shorter and plainer, in all seven languages.",
+      "To remove a pitch you made, choose DELETE PITCH. A pitch nobody plays on is now closed.",
+      "The website has the right team sizes for every mode."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.33",
     "date": "2026-12-28",
     "engine": "4.3.4",

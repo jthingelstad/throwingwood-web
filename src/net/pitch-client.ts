@@ -627,10 +627,7 @@ export class PitchClient {
     this.ws = null;
     this.joined = false;
     this.waitState = false;
-    this.failWrites(
-      "uncertain",
-      phrase("The connection dropped before the answer."),
-    );
+    this.failWrites("uncertain", phrase("Connection dropped."));
     if (code === 4001) return this.replaced();
     if (this.status === "closed" || this.status === "replaced") return;
     this.setStatus(this.ever ? "reconnecting" : "connecting");
@@ -1049,7 +1046,7 @@ export class PitchClient {
     this.ws = null;
     this.joined = false;
     this.waitState = false;
-    this.failWrites("uncertain", phrase("Joined again before the answer."));
+    this.failWrites("uncertain", phrase("Connection dropped."));
     try {
       ws?.close();
     } catch {}

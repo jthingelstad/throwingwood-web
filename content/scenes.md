@@ -8,7 +8,7 @@ lede: A scene is where you play. Each has its own ground, its own kubb set and i
 
 You play Kubb in these scenes. The other [game modes](/modes/) each have a place of their own.
 
-Pick a scene before a match, or in the lobby of a pitch. They come in three rows: everyday places, demanding ones, and a few that could never be real. Each clip is the highlights of a match against a bot in that scene, played on its own ground. The pictures are the watcher's view of each pitch.
+Pick a scene before a match, or in the lobby of a pitch. Some are everyday, some are hard, and some aren't real. Each clip is the highlights of a match against a bot in that scene, played on its own ground. The pictures are the watcher's view of each pitch.
 
 ## Everyday
 
@@ -16,7 +16,7 @@ Pick a scene before a match, or in the lobby of a pitch. They come in three rows
 
 ![Highlights of a match against a bot in the Park scene, about half a minute.](/landing/video/day.mp4)
 
-A grassy pitch on an ordinary afternoon. This is the game at its plainest, and the place to learn.
+A grassy pitch on an ordinary afternoon. Start here.
 
 ![The Park scene: a grass pitch seen from above one side, the kubbs on both baselines and the king in the middle.](/landing/scene-day.webp)
 

@@ -14,7 +14,7 @@ import { openSignIn } from "./account.ts";
 
 export const TV_TEXT = wordTable({
   title: "Sign in a TV",
-  off: "Signing in is not open yet.",
+  off: "Signing in isn't open yet.",
   checking: "Checking...",
   type: "Type the code your TV shows.",
   field: "TV code",
@@ -23,13 +23,13 @@ export const TV_TEXT = wordTable({
   signIn: "SIGN IN",
   ask: (name: string) => sentence`Sign in the Apple TV as ${name}?`,
   you: "you",
-  note: "Only do this for a TV in front of you. It can then make and host pitches as you.",
+  note: "Only for a TV in front of you.",
   confirm: "SIGN IN THE TV",
   notNow: "NOT NOW",
   home: "HOME",
   busy: "Signing in the TV...",
   done: "Done. Your TV is signed in.",
-  bad: "That is not a TV code. It has 8 letters and numbers.",
+  bad: "That isn't a TV code. It has 8 letters and numbers.",
 });
 const T = TV_TEXT;
 

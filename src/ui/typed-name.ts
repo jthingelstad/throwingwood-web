@@ -10,7 +10,7 @@
 //     no links or handles, not the game's own names. It says what to change, in the
 //     same words the api uses (TYPED_WORDS, held to backend/api/typed-names.ts by a
 //     test).
-//   * the api's verdict, on SAVE or MAKE THE PITCH (backend/api/API.md "Typed names"): a
+//   * the api's verdict, on SAVE or MAKE (backend/api/API.md "Typed names"): a
 //     word list and Claude Haiku. A refusal (`bad-name`, with `why`, `suggestions` and
 //     `picker`) is said under the field, with up to three family-friendly names close to
 //     it as buttons to take; `picker` true (no suggestion passed, the check could not
@@ -39,8 +39,8 @@ export const TYPED_WORDS = wordTable({
     player: "Type your name",
     pitch: "Type a name for the pitch",
   }),
-  hint: "Up to 24 letters. Every name is checked to keep the game family friendly.",
-  ok: "Looks good. It is checked when you save.",
+  hint: "Up to 24 letters. Keep it friendly.",
+  ok: "Looks good.",
   suggest: "Try one of these:",
   take: (name: any) => sentence`Use ${name}`,
   why: wordTable({
@@ -50,7 +50,7 @@ export const TYPED_WORDS = wordTable({
     link: "A name cannot be a link.",
     character: "Use letters, numbers, spaces and ' - . & only.",
     letter: "A name needs a letter.",
-    digits: "That is a lot of numbers for a name.",
+    digits: "Too many numbers.",
     punctuation: "Put ' - . & between letters.",
     clean: "Take out the extra spaces.",
     text: "That is not a name.",

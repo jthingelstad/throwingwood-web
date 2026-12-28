@@ -267,7 +267,6 @@ export function welcomeCard({
 
 export const JOIN_WORDS = wordTable({
   title: "Join with a code",
-  lead: "The code at the end of the host's link, or paste the whole link.",
   label: "Pitch code or link",
   join: "JOIN",
   cancel: "CANCEL",
@@ -332,7 +331,6 @@ export function openJoinCode(
         "data-test": "join-code-cancel",
       }),
     ),
-    h("p", W.lead),
     field,
     said,
     joinBtn,

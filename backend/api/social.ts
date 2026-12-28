@@ -1413,7 +1413,7 @@ export function createSocial({
     if (!Number.isSafeInteger(row.made) || row.picked != null)
       fail("not-made", "This pitch's scene is its lobby's.", 409);
     if (fadedAt(row, now(), limits.fadeMs) !== null)
-      fail("faded", "This pitch has faded.", 409);
+      fail("faded", "This pitch is closed.", 409);
     let kept = row;
     if (row.scene !== msg.scene) {
       const at = now();
@@ -1423,7 +1423,7 @@ export function createSocial({
         { set: { scene: msg.scene, changed: at } },
         { equals: { maker: id }, missing: ["faded"] },
       );
-      if (!done) fail("faded", "This pitch has faded.", 409);
+      if (!done) fail("faded", "This pitch is closed.", 409);
       kept = { ...done.old!, scene: msg.scene, changed: at };
       await indexed(code, kept, await tagOfPitch(code, kept));
     }

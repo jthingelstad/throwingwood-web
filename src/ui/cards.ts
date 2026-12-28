@@ -756,7 +756,7 @@ export function openShareCard(
       await navigator.clipboard.writeText(link);
       status.textContent = phrase("Copied the link.");
     } catch {
-      status.textContent = phrase("Could not copy. The link is shown to copy.");
+      status.textContent = phrase("Couldn't copy. The link is shown to copy.");
     }
   };
   const close = () => {

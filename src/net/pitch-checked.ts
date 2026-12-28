@@ -44,7 +44,7 @@ export function pruneBlind(storage: any, keep: string, now = Date.now()) {
 }
 
 const TOGO_STUCK =
-  "The throw for first could not be finished, so that game has no result.";
+  "The throw for first couldn't be finished, so that game has no result.";
 
 // Whether `need` is a blind throw to go with a resignation waiting, every side's baton
 // committed, and one still not shown.
@@ -330,7 +330,7 @@ export class PitchChecked {
       if (++wait.tries > tune.logTries) {
         this.cancelRebuildWait();
         return this.goOutOfStep({
-          why: "the match's log did not come",
+          why: "the match's log didn't come",
           refused: null,
           seq: wait.m.seq,
           from: null,
@@ -718,7 +718,7 @@ export class PitchChecked {
     this.lobby?.hide();
     this.cards.notice({
       kicker: sentence`PITCH ${this.code}`,
-      title: phrase("Cannot show this match"),
+      title: phrase("Can't show this match"),
       text: phrase(NAMES_REPLAY),
       actions: [[phrase("HOME"), this.home, "go"]],
       test: "names-refused",

@@ -109,11 +109,11 @@ browserTest("the menu's rows say what they set and show it", async () => {
     const device = await page.$$eval("[data-test=settings] .opt-label", (els) =>
       els.map((e) => e.textContent),
     );
-    // the 3.0 polish's Settings board: "Your name for now" with SHUFFLE over the
+    // the 3.0 polish's Settings board: "Your name" with SHUFFLE over the
     // rows (no word pickers), then This device's rows; SIGN IN leads the card
     assert.equal(
       await page.textContent("[data-test=settings-name-row] .you-label"),
-      "Your name for now",
+      "Your name",
     );
     // no Hollers row: emotes are on (/versions.json's social.emotes, web 3.0.25) and
     // they replace the Holler, its setting too (docs/EMOTES.md "No more Holler")

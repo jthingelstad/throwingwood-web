@@ -667,9 +667,6 @@ body.embed .replay-controls {
 .share-name + .share-text {
   margin-top: 10px;
 }
-.share-when {
-  font-size: 14px;
-}
 .share-say {
   min-height: 1.45em;
   margin: 4px 0 0;

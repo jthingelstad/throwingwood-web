@@ -12,7 +12,7 @@
 //   line "Beach · Nearby · PIN"; the tag chip with COPY and SHARE (the pitch's link; a
 //   Quick Pitch shows no tag); the facts, "27 games · last one today · 2 on now" (or
 //   "you played 4" in place of the last game when you played there and did not make it).
-// - A faded pitch says so in a wood box, "This pitch has faded." and why.
+// - A faded pitch says so in a wood box, "This pitch is closed." and why.
 // - Made by (not on your own pitch): the maker's face and name, "made it in March"; a
 //   tap opens their profile (src/ui/you.ts openPlayer).
 // - Played here: "28 players", the top 4 (the maker first), your own row "You"; each
@@ -20,12 +20,12 @@
 //   played, 20 more at a time.
 // - Following (signed in only, Jamie 2026-12-11: "you can only follow a pitch if you have
 //   an account"; not on your own pitch, not on a Quick Pitch or a faded one): FOLLOW, or
-//   "Following. Find it under Following." with UNFOLLOW (account/watch PUT / DELETE).
+//   "Following" with UNFOLLOW (account/watch PUT / DELETE).
 //   A guest sees neither. Whether the player follows it comes from GET account/watch,
 //   which answers 401 signed out: that is how the card knows a guest.
 // - The owner's wood band: "You made this pitch", the PIN's digits ("Only you see it."), what is
-//   fixed and when a pitch fades, PULL UP STAKES (quiet). It asks first (src/ui/you.ts confirmSheet):
-//   CANCEL quiet, PULL UP STAKES plain, never marigold. onFaded(code) runs after.
+//   fixed and when a pitch fades, DELETE PITCH (quiet). It asks first (src/ui/you.ts confirmSheet):
+//   CANCEL quiet, DELETE PITCH plain, never marigold. onFaded(code) runs after.
 // - The foot: OPEN, the go button; on a faded pitch OPEN AGAIN for its maker alone
 //   (POST pitch/<code>/open-again), and nothing for anyone else.
 //
@@ -98,14 +98,12 @@ export const PITCH_CARD_TEXT = wordTable({
   back: "BACK",
   // following
   following: "Following",
-  followingNote: "Find it under Following.",
   notFollowing: "Follow this pitch",
-  notFollowingNote: "Find it under Following on Pitches.",
   follow: "FOLLOW",
   unfollow: "UNFOLLOW",
   followTooMany:
     "You follow 50 pitches, the most there can be. Unfollow one first.",
-  followFailed: "Couldn't do that. Try again.",
+  followFailed: "That didn't work. Try again.",
   followPin: "This pitch has a PIN. Play here first, then follow it.",
   followOff: "The host took you off this pitch, so you can't follow it.",
   // the owner's band
@@ -113,10 +111,10 @@ export const PITCH_CARD_TEXT = wordTable({
   pinDigits: (d: string) => sentence`PIN ${d}`,
   pinNote: "Only you see it.",
   fixed:
-    "Who can find it and the PIN were set when you made it. A pitch fades after 90 days without a game.",
-  stakes: "PULL UP STAKES",
+    "You can't change who can join or the PIN. It closes after 90 days with no games.",
+  stakes: "DELETE PITCH",
   // asking first (the Confirms board)
-  stakesTitle: (name: string) => sentence`Pull up stakes at ${name}?`,
+  stakesTitle: (name: string) => sentence`Delete ${name}?`,
   stakesStops:
     "The pitch, its link and its tag stop working. Nobody can join or watch.",
   stakesStays: (n: any) =>
@@ -125,12 +123,12 @@ export const PITCH_CARD_TEXT = wordTable({
       : n > 0
         ? sentence`The ${n} games played here stay in each player's game log.`
         : phrase("Nothing is lost from anyone's game log."),
-  stakesFailed: "Couldn't pull up stakes. Try again.",
-  stakesNotOwner: "Only the player who made this pitch can pull up stakes.",
-  stakesDone: "You pulled up stakes. Its games stay in each player's game log.",
+  stakesFailed: "Couldn't delete the pitch. Try again.",
+  stakesNotOwner: "Only the player who made this pitch can delete it.",
+  stakesDone: "Pitch deleted. Its games stay in each player's game log.",
   // faded
-  fadedTitle: "This pitch has faded.",
-  fadedText: "Nobody played here for 90 days.",
+  fadedTitle: "This pitch is closed.",
+  fadedText: "Closed after 90 days with no games.",
   againFailed: "Couldn't open it again. Try again.",
 });
 const T = PITCH_CARD_TEXT;
@@ -459,10 +457,7 @@ export function openPitchCard(
       h(
         "span.you-row-words",
         h("b", follows ? T.following : T.notFollowing),
-        h(
-          "span.you-muted",
-          follows ? T.followingNote : shut ? T.followPin : T.notFollowingNote,
-        ),
+        shut && !follows ? h("span.you-muted", T.followPin) : null,
         followSaid ? h("span.you-said", { role: "status" }, followSaid) : null,
       ),
       shut ? null : act,
@@ -492,7 +487,7 @@ export function openPitchCard(
     );
   }
 
-  // PULL UP STAKES asks first (the Confirms board)
+  // DELETE PITCH asks first (the Confirms board)
   function confirmStakes() {
     confirmSheet(root, {
       title: T.stakesTitle(pitchTitle(p)),

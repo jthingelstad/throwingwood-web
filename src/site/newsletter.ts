@@ -32,7 +32,7 @@ export const NEWSLETTER_PAGES = [
 
 const LEDE = {
   big: "Sign up and we’ll tell you when there is something new to throw. No spam. Just kubb.",
-  small: "Sign up and we’ll tell you when there is something new to throw.",
+  small: "Get an email when there’s something new. Unsubscribe any time.",
 };
 
 export function signup({ size = "small" }: { size?: string } = {}) {

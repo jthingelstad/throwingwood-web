@@ -292,8 +292,6 @@ export class Share {
     body.append(
       h("p.share-text", W.about),
       h("div.opt.share-name", h("span.opt-label", W.label), row.el),
-      h("p.share-text", W.sides),
-      h("p.share-text.share-when", W.when),
       say,
       h(
         "div.row",

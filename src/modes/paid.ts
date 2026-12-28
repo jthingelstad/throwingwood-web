@@ -16,7 +16,7 @@ export const PAID_WORDS = wordTable({
   none: "No chips for this one.",
   later: "Not counted yet. Any chips it pays go on your account.",
   unsent: "Not sent yet. It goes by itself the next time you are here online.",
-  refused: "This game could not be counted.",
+  refused: "This game couldn't be counted.",
   // a game the mode's rules changed under: the api settles it with `old: true`, no chips
   old: "The rules changed after this game began, so it pays no chips.",
   badges: "New badge levels",

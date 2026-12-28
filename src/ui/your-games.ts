@@ -47,7 +47,7 @@ export const GAMES_TEXT = wordTable({
   lost: "Lost",
   played: "Played",
   watched: "Watched",
-  empty: "Games you play or watch show here, with who was in them and where.",
+  empty: "No games yet.",
   play: "PLAY",
   you: "You",
   withYou: (n: number) =>
@@ -70,9 +70,9 @@ export const GAMES_TEXT = wordTable({
       ? phrase("Today's game comes with you.")
       : sentence`Today's ${NUMBER[n] ?? n} come with you.`,
   signIn: "SIGN IN",
-  failed: "Your games did not load. Try again in a moment.",
+  failed: "Your games didn't load. Try again in a moment.",
   tryAgain: "TRY AGAIN",
-  gone: "That game is not kept any more.",
+  gone: "That game isn't kept any more.",
   how: {
     king: (t: number) => sentence`king down on turn ${t}`,
     "king toppled early": (t: number) =>

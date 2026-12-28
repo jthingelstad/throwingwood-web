@@ -39,7 +39,6 @@ export const NAME_FIT = { text: 200, word: 120 };
 
 // The words, in one place (docs/SYSTEM.md "Words", names).
 export const NAME_TEXT = wordTable({
-  tapWord: "Tap a word to choose another.",
   orTake: "Or take one of these",
   shuffle: "SHUFFLE THESE",
   change: "CHANGE",
@@ -55,9 +54,9 @@ export const NAME_TEXT = wordTable({
     teams: "Team word",
   }),
   choose: wordTable({
-    adjectives: "Choose a describing word",
-    woods: "Choose a tree",
-    teams: "Choose a team word",
+    adjectives: "Pick a word",
+    woods: "Pick a word",
+    teams: "Pick a word",
   }),
   chooseWord: (what: string, word: string) =>
     sentence`${what}: ${word}. Choose another`,
@@ -222,7 +221,6 @@ export function namePicker({
     { role: "group", "aria-label": label, "data-test": key },
     h("div.name-head", shown),
     words,
-    h("p.opt-note.name-tap", NAME_TEXT.tapWord),
     h("p.opt-label.name-or", { "aria-hidden": "true" }, NAME_TEXT.orTake),
     offers,
     h("div.name-shuffle", shuffle),

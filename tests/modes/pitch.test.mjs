@@ -187,7 +187,7 @@ test("a move is followed in the order that keeps the players playing, and once",
     assert.deepEqual([to, variant], ["k7m2qx4p", "two"]);
     return { ...opts, says: ui.querySelector("h2")?.textContent };
   };
-  const says = "Taking everyone there…";
+  const says = "Changing the game…";
   const placed = { game: null, moved: true, after: MOVE_AFTER.placed, says };
   assert.deepEqual(follow(), placed);
   assert.deepEqual(follow({ you: "bo" }), placed);

@@ -1456,7 +1456,7 @@ browserTest(
     );
     assert.match(
       await page.textContent("[data-test=sheet-status]"),
-      /^(Copied the game file\.|Could not copy\. The file is selected to copy\.)$/,
+      /^(Copied the game file\.|Couldn't copy\. The file is selected to copy\.)$/,
     );
     await page.keyboard.press("Escape");
     assert.equal(await page.locator("[data-test=sheet-card]").count(), 0);
@@ -1929,7 +1929,7 @@ browserTest(
       );
       assert.match(
         await page.textContent("[data-test=report-card]"),
-        /kept privately and not published/,
+        /It stays private\./,
       );
       // paint on the pitch picture: two strokes, UNDO, CLEAR, then one to send
       const pad = page.locator("[data-test=report-paint]");
@@ -2150,7 +2150,7 @@ browserTest(
       );
       assert.match(
         await page.textContent("[data-test=report-card]"),
-        /What would you like to tell us\?A problem, an idea, something you liked or did not\. Anything\./,
+        /What would you like to tell us\?/,
       );
       // a real radio group a keyboard moves through
       const group = await page.evaluate(() => {
@@ -2983,7 +2983,7 @@ browserTest(
       await page.waitForFunction(
         () => localStorage.getItem("kubb:soloPending") === "{}",
       );
-      assert.ok(warnings.some((w) => /could not be recorded/.test(w)));
+      assert.ok(warnings.some((w) => /couldn't be recorded/.test(w)));
       assert.equal(games.kept.length, 2);
       assert.deepEqual(errors, []);
     } finally {

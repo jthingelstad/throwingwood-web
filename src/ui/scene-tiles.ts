@@ -38,7 +38,7 @@ export const SCENE_INFO = Object.freeze({
     {
       group: "everyday",
       short: "forgiving",
-      feel: "Forgiving and relaxed: a weekend pitch in the corner of the park.",
+      feel: "Grass on a nice afternoon. Start here.",
     },
     ["short", "feel"],
   ),
@@ -46,7 +46,7 @@ export const SCENE_INFO = Object.freeze({
     {
       group: "everyday",
       short: "casual",
-      feel: "Casual. Kubbs are easy to place, and a kubb that has settled into the sand is hard to topple.",
+      feel: "Loose sand. Thrown kubbs stop short.",
     },
     ["short", "feel"],
   ),
@@ -54,7 +54,7 @@ export const SCENE_INFO = Object.freeze({
     {
       group: "everyday",
       short: "magical",
-      feel: "Magical, and the trickiest of the everyday three.",
+      feel: "Moonlight, and a set that glows.",
     },
     ["short", "feel"],
   ),
@@ -62,7 +62,7 @@ export const SCENE_INFO = Object.freeze({
     {
       group: "demanding",
       short: "fair",
-      feel: "Fair. The pitch gives the least help and the least trouble.",
+      feel: "Mown grass, with matches all around you.",
     },
     ["short", "feel"],
   ),
@@ -70,7 +70,7 @@ export const SCENE_INFO = Object.freeze({
     {
       group: "demanding",
       short: "hard but readable",
-      feel: "The hardest real ground in the game, and the easiest to read.",
+      feel: "Foam on a hard floor. Wood can bounce off the boards.",
     },
     ["short", "feel"],
   ),
@@ -78,7 +78,7 @@ export const SCENE_INFO = Object.freeze({
     {
       group: "demanding",
       short: "changes as you play",
-      feel: "A pitch that is different at the end of the match from the start.",
+      feel: "Packed snow. Kubbs slide a long way.",
     },
     ["short", "feel"],
   ),
@@ -86,7 +86,7 @@ export const SCENE_INFO = Object.freeze({
     {
       group: "unreal",
       short: "the gentlest",
-      feel: "Simple, even, friendly. The gentlest scene.",
+      feel: "Black and white, like the Playdate.",
     },
     ["short", "feel"],
   ),
@@ -94,7 +94,7 @@ export const SCENE_INFO = Object.freeze({
     {
       group: "unreal",
       short: "wild",
-      feel: "Wild and unfamiliar: nothing learned on grass carries over.",
+      feel: "A dark floor and bright lights.",
     },
     ["short", "feel"],
   ),
@@ -102,7 +102,7 @@ export const SCENE_INFO = Object.freeze({
     {
       group: "unreal",
       short: "the hardest",
-      feel: "The strangest place to throw, and the last one to master.",
+      feel: "Low gravity. The wood hangs in the air.",
     },
     ["short", "feel"],
   ),
@@ -126,7 +126,7 @@ export function sceneShort(id: string, name: string) {
     ? `${name} · ${g} · ${(SCENE_INFO as Record<string, any>)[id].short}`
     : name;
 }
-// "Snow, Demanding. A pitch that is different at the end of the match from the start."
+// "Snow, Demanding. Packed snow. Kubbs slide a long way."
 export function sceneLine(id: string, name: string) {
   const g = groupWord(id);
   return g

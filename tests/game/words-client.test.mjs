@@ -144,7 +144,7 @@ browserTest(
     // refused again: it is asked for again, and says so again
     await swedish.click();
     await page.waitForFunction(
-      (sel) => /Saved on/.test(document.querySelector(sel)?.textContent),
+      (sel) => !/Couldn’t load/.test(document.querySelector(sel)?.textContent),
       NOTE,
     );
     await page.waitForFunction(

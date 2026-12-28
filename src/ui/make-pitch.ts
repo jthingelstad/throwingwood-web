@@ -6,7 +6,7 @@
 // scene (the grouped tiles, as the scene picker draws them), an optional typed name, who
 // can find it (Invite only, Open, or Open, nearby: the
 // listing for Pitches near me, which needs a signed-in maker and where the pitch is: USE
-// MY LOCATION or a town), and an optional PIN. MAKE THE PITCH writes them, and the lobby
+// MY LOCATION or a town), and an optional PIN. MAKE writes them, and the lobby
 // then shows them without a way to change them. The game's options stay in the lobby.
 //
 //   makePitchCard({ choices, scene, mode, game, nearby, signedIn, typed, names, places,
@@ -30,7 +30,7 @@
 // a name given to them. Never the name generator."): nothing is spun. A lasting pitch's
 // maker may type one (socialOn("typedNames"): `typed` true and `names`, the engine's
 // names door; the field is src/ui/typed-name.ts), or leave it empty, and the pitch goes
-// by its tag. The api judges a typed one on MAKE THE PITCH; a refusal is said under the
+// by its tag. The api judges a typed one on MAKE; a refusal is said under the
 // field with its suggestions. A Quick Pitch has no name: it goes by its tag.
 import { wordRows, wordTable } from "../game/translate.ts";
 import { keyNamed } from "../game/inputs.ts";
@@ -44,16 +44,15 @@ import { locate as deviceLocation } from "../net/where.ts";
 
 export const MAKE_WORDS = wordTable({
   kicker: "NEW PITCH",
-  title: "Make your pitch",
-  lead: "Who can find it and the PIN are set for good. You pick the game when you are there.",
+  title: "New pitch",
+  lead: "You can't change who can join or the PIN later.",
   name: "Name",
-  skip: "(you can skip it)",
+  skip: "(optional)",
   namePlaceholder: "Like Lakeside Lawn",
-  nameNote:
-    "Leave it empty and the pitch goes by its tag. We check every name is kind.",
+  nameNote: "No name? It goes by its tag.",
   // the api could not check a name, or typing is off: no name, its tag
   nameUnchecked:
-    "Names cannot be checked right now. Leave it empty and the pitch goes by its tag.",
+    "Names can't be checked right now. Leave it empty and the pitch goes by its tag.",
   mode: W.visTitle,
   // the three choices, one size each (the Make a pitch board)
   modes: wordRows([
@@ -72,18 +71,17 @@ export const MAKE_WORDS = wordTable({
     ["off", "Off"],
     ["on", "On"],
   ]),
-  pinNote:
-    "Anyone new needs the link and the PIN to play or watch, like a lock on the gate.",
+  pinNote: "Needed to play or watch.",
   badPin: "A PIN is four numbers. Or turn it off.",
-  make: "MAKE THE PITCH",
+  make: "MAKE",
   making: "MAKING…",
   cancel: "CANCEL",
-  failed: "Could not reach the server. Check the connection and try again.",
+  failed: "Couldn't reach the server. Check the connection and try again.",
   signIn: "SIGN IN",
   guest:
     "Sign in to make a pitch. Your friends can play on it without an account.",
   notSignedIn: "Not signed in.",
-  // the api's answers to MAKE THE PITCH (3.0, POST pitches) the card says itself
+  // the api's answers to MAKE (3.0, POST pitches) the card says itself
   errors: wordTable({
     "make-signed-out": "You were signed out. Sign in again to make this pitch.",
     "make-failed": "Couldn't make the pitch. Try again.",

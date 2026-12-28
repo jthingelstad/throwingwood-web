@@ -279,7 +279,7 @@ export const RESUME_WORDS = wordTable({
 // src/replay/player.ts), said of a match to continue.
 export const OLD_SAVE_WORDS = wordTable({
   kicker: "PLAY THE COMPUTER",
-  title: "Cannot continue this match",
+  title: "Can't continue this match",
   text: "This match was made on an older version of the game and can no longer be continued.",
   ok: "OK",
 });
@@ -289,14 +289,14 @@ export const OLD_SAVE_WORDS = wordTable({
 export const NEWER_SAVE_WORDS = wordTable({
   kicker: "PLAY THE COMPUTER",
   title: "Your match is still kept",
-  text: "It was made on a newer version of the game, so it cannot go on in this one. It stays on this device until the newer version is open here again. You can play another match now.",
+  text: "It was made on a newer version of the game, so it can't go on in this one. It stays on this device until the newer version is open here again. You can play another match now.",
   ok: "OK",
 });
 
 // A match in another tab, told once when it finds the slot taken by a newer one.
 export const YIELD_WORDS = wordTable({
   kicker: "PLAY THE COMPUTER",
-  title: "Kept in another tab",
-  text: "A newer match against the computer, in another tab, is the one kept on this device now. This match plays on, but a reload will not bring it back.",
+  title: "Open in two tabs",
+  text: "Only the newer match is saved. You can finish this one, but don't reload.",
   back: "BACK TO THE MATCH",
 });

@@ -1270,10 +1270,10 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
   `deviceRows` in `src/ui/settings.ts`, shown by MENU's SETTINGS in every mode and as the
   `/settings/` page, linked as Settings on the web game's page (`prefsDevice` reads and
   writes the same prefs there). One column at every width (the 3.0 polish's
-  Settings and Profile boards). A guest's Settings starts with "Your name for now"
+  Settings and Profile boards). A guest's Settings starts with "Your name"
   (the grey guest face, the name and SHUFFLE, which spins a new one from the engine's
-  words; "A name we picked for you. Players see it on the pitch."; no word pickers), then
-  "This device" with "Kept on this device. Game options are in each game's lobby.",
+  words; no word pickers), then
+  "This device",
   Sound, Throw (its label over a full-width bar) and Throw side. Language has a separate
   section. A guest's choice stays on the device. A signed-in player's choice follows
   their account. Automatic follows the first supported device language and falls back
@@ -1475,7 +1475,7 @@ and sent as its text. The one exception is typed names, below, behind `social.ty
   SignIn and MakePitch boards; empty on a first profile and a new pitch); as it is typed, the engine's `names.typed` (`Names.typed`, engine
   3.0) says what is wrong with its shape in the api's own words (`TYPED_WORDS.why`,
   held equal to `backend/api/typed-names.ts` by `tests/ui/typed-name.test.mjs`). The
-  family-friendly check is the api's, on SAVE or MAKE THE PITCH (API.md "Typed names"): a
+  family-friendly check is the api's, on SAVE or MAKE (API.md "Typed names"): a
   `400 bad-name` carries `why`, up to three `suggestions` (shown as chips that fill the
   box) and `picker` (true: the api could not judge it; the field says so in the why's
   words: on the making card "Names cannot be checked right now. Leave it empty and the
@@ -1549,8 +1549,8 @@ and sent as its text. The one exception is typed names, below, behind `social.ty
     back from a replay): `Pitch.enterMatch` asks `names.check({ snap })` first, and
     every adopt goes through `Pitch.adoptSnap`, which is `Game.adopt` over
     `Engine.restoreChecked` (`restore` with `{ snap, names: "check" }`): a refusal
-    (`NamesRefused`) changes nothing and the page shows "Cannot show this match" with
-    "This match has a name the game did not make, so it cannot be shown." and HOME. The
+    (`NamesRefused`) changes nothing and the page shows "Can't show this match" with
+    "This match has a name the game didn't make, so it can't be shown." and HOME. The
     score sheet of a finished pitch match restores through the same door.
   - **A kept replay** (watch, the sealed page, the embed): `replayProblem` asks
     `names.check({ replay })` with the whole kept replay, and `Engine.replayLoad` always
@@ -1666,7 +1666,7 @@ works without one.
   with typed names off the name picker, `nameBuilder`, "Names" above), Your king (the
   28 avatars as round tiles in one row that scrolls sideways, `src/ui/king-picker.ts`;
   "<Avatar>. 28 to pick from, swipe for more."; a card kept as a scene's id shows picked
-  as that scene's king) and City (you can skip it) (API.md "city optional":
+  as that scene's king) and City (optional) (API.md "city optional":
   the api's search, `/api/places`, with REMOVE); LATER and SAVE (PUT `account/card`),
   plain until an avatar is picked and the name passes. With no city, Pitches near me asks
   for the device's location. A saved card's generated name becomes the device's name
@@ -1741,7 +1741,7 @@ with the one go button. The words are `YOU_TEXT` (`src/ui/you.ts`), `ACCOUNT_TEX
   each with its count; a pitch is in one group only (made beats played, played beats
   following). Each group shows 10, then SHOW <n> MORE. Lines: made, "<Scene> · Last game
   <day> · <Mode> · PIN" (or "No games yet"; "Fades in <n> days without a game" in ink
-  within 14 days of fading; "Faded"); played, "<Scene> · You played <n> · <day>";
+  within 14 days of fading; "Closed"); played, "<Scene> · You played <n> · <day>";
   following, "<Scene> · Last game <day>". Rows carry no buttons: a row opens the card.
 - **Another player** (`openPlayer`, the Identity board's Player page), from their tag (GET
   `tag/<TAG>`): their face, name, "<Avatar> · <city>", "<n> games with you", the tag
@@ -1770,23 +1770,23 @@ with the one go button. The words are `YOU_TEXT` (`src/ui/you.ts`), `ACCOUNT_TEX
   games, Last played; 20 at a time, SHOW <n> MORE; "Made it" on the maker's row); none:
   "Nobody signed in has played here yet." No Played here on a Quick Pitch. **Following**
   (signed in only, Jamie, 2026-12-11: "you can only follow a pitch if you have an
-  account"): "Following" / "Find it under Following." with UNFOLLOW, or "Follow this
-  pitch" / "Find it under Following on Pick a pitch." with FOLLOW (PUT or DELETE
+  account"): "Following" with UNFOLLOW, or "Follow this
+  pitch" with FOLLOW (PUT or DELETE
   `account/watch/<code>`; "You follow 50 pitches, the most there can be. Unfollow one
   first."). A guest sees neither and nothing in its place; your own pitch and a Quick
   Pitch have none. The owner's band, in wood: "You made this pitch", "PIN <digits>" "Only you see it.", "Who can find it and the PIN were set when you made
-  it. A pitch fades after 90 days without a game." and PULL UP STAKES, which asks first:
-  "Pull up stakes at <name>?", "The pitch, its link and its tag stop working. Nobody can
+  it. A pitch fades after 90 days without a game." and DELETE PITCH, which asks first:
+  "Delete <name>?", "The pitch, its link and its tag stop working. Nobody can
   join or watch.", "The <n> games played here stay in each player's game log.", CANCEL
-  and PULL UP STAKES. The foot: OPEN (the go button). Faded: "This pitch has faded.",
-  "Nobody played here for 90 days." and, for its maker, OPEN AGAIN (`POST
+  and DELETE PITCH. The foot: OPEN (the go button). Faded: "This pitch is closed.",
+  "Closed after 90 days with no games." and, for its maker, OPEN AGAIN (`POST
 pitch/<code>/open-again`).
-- **Make a pitch** (the MakePitch board): "NEW PITCH", "Make your pitch", "Who can find it
-  and the PIN are set for good. You pick the game when you are there.", Name (you can skip it)
+- **Make a pitch** (the MakePitch board): "NEW PITCH", "New pitch", "Who can find it
+  and the PIN are set for good. You pick the game when you are there.", Name (optional)
   ("Like Lakeside Lawn"; "Leave it empty and the pitch goes by its tag. We check every name is
   kind."), Who can find it (Invite, Open, Nearby, one size each, one line under the bar), the place
   for Nearby, PIN to get in (Off / On, then four boxes: "Anyone new needs the link and the PIN to
-  play or watch, like a lock on the gate."), CANCEL and MAKE THE PITCH. A guest's card asks them to
+  play or watch, like a lock on the gate."), CANCEL and MAKE. A guest's card asks them to
   sign in: "Your friends can play on it without an account."
 
 ## Finding a game
@@ -2085,7 +2085,7 @@ rules (`emotesOn`, `quickEight`, `collectionOrder`, `marketOrder`, `toggleFav`, 
     it again, the name, the price and BUY. BUY buys it, asking nothing more; the card then
     says Owned and the tile leaves the Shop. Short of chips the card says `Need 1,300 more`
     and has no BUY. A refusal says "Need more chips" (`409 chips`), "Shop closed" (`403
-chips-off`) or "That did not work. Try again." in the card. Every emote owned: "You
+chips-off`) or "That didn't work. Try again." in the card. Every emote owned: "You
     have every emote. Nice!"
 - **Most used**: the top three as tiles, three across, with their names and counts ("41
   times") on your profile and
@@ -2187,7 +2187,7 @@ account/games`, API.md "Your games"), newest first, 20 a page with SHOW 20 MORE:
   you", a chevron to their profile; none for a guest, a bot or a deleted account, which
   shows its tag), REPLAY (only when the answer keeps a `replay`: a Backyard game has none,
   and a pitch game's is gone once `expired`), SHARE (the game's tag link) and PLAY HERE
-  AGAIN (the pitch's lobby). A log that did not load says "Your games did not load. Try
+  AGAIN (the pitch's lobby). A log that did not load says "Your games didn't load. Try
   again in a moment." with TRY AGAIN quiet, not the empty log's line. A faded pitch's picture is faded, with no FOLLOW and no PLAY HERE AGAIN. No
   games: one line and the Backyard row with PLAY. A guest sees this device's games of
   today (`src/net/guest-games.ts`, the `guestGames` pref, at most 8, a game on a pitch
@@ -2278,7 +2278,7 @@ and the card's states are a pure reducer in `src/net/share.ts` (`shareStart`,
   `busy` and `unavailable` each have a line, and an error `too-many` too; `too-big` reads as
   too long and `bad-message` as does-not-replay. None offers TRY AGAIN. Opened again,
   `name`, `busy`, `unavailable` and `too-many` start over at the name; the others stay. The error
-  `failed`: "This match could not be shared." with TRY AGAIN once, then "Not this time".
+  `failed`: "This match couldn't be shared." with TRY AGAIN once, then "Not this time".
   No connection: "No connection." with TRY AGAIN as often as pressed.
 - **A sealed pitch.** On `/p/<code>` the page checks its configured replay api before
   joining. A failed lookup offers TRY AGAIN on the same link. For a shared match,
@@ -2318,7 +2318,7 @@ major.minor or not whole is dropped and the card is the options card. A whole sa
 on an engine older than every one the page carries is told once first, the old replay's
 sentence said of a match to continue (`OLD_SAVE_WORDS`, `keptSave` in
 `src/game/solo-save.ts`; the owner's rule that old data is refused cleanly, never
-silently): "Cannot continue this match", "This match was made on an older version of the
+silently): "Can't continue this match", "This match was made on an older version of the
 game and can no longer be continued.", and OK opens the normal start (PLAY NOW's first
 match or the options card). The save is dropped as it is read, so a reload does not tell
 it again. A whole save made on an engine newer than every one the page carries (the page of
@@ -2377,7 +2377,7 @@ score sheet as it stands), SHOW POSITIONS / HIDE POSITIONS, COPY, DOWNLOAD and B
   attack, and `*a` or `*b` with where each baton's felled kubbs were (`-` for a baton
   that felled none), in the notation's frame in metres. The engine's `shown` leaves either
   out. COPY and DOWNLOAD always take the whole file, positions included: COPY says
-  "Copied the game file." (or "Could not copy. The file is selected to copy."), DOWNLOAD
+  "Copied the game file." (or "Couldn't copy. The file is selected to copy."), DOWNLOAD
   saves the game file under its notation file name (a `.txt`) and says "Saved <file name>.".
 - The text is monospaced and wraps, in a box that scrolls on its own, so it reads at
   phone width without sideways scrolling.

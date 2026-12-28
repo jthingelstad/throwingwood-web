@@ -683,7 +683,7 @@ browserTest(
     );
     assert.equal(
       await host.textContent("[data-test=lobby-card-line]"),
-      "Hits its share and drops its kubbs in loose groups.",
+      "A fair fight.",
     );
     await host.click("[data-test=seat-remove]");
     await waitFor(

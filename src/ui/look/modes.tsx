@@ -26,7 +26,6 @@ export const MODES_TEXT = wordTable({
   prev: (name: any) => sentence`Previous mode: ${name}`,
   next: (name: any) => sentence`Next mode: ${name}`,
   title: "Choose a mode",
-  sub: "The same wood and the same throw, with different rules.",
   close: "CLOSE",
   now: "PLAYING NOW",
   locked: "Finish a game of Kubb to open this mode.",
@@ -50,8 +49,8 @@ export const MODES_TEXT = wordTable({
   notices: "Get a note when it is your turn.",
   noticesOn: "You get a note when it is your turn.",
   noticesDenied:
-    "This browser does not let us tell you when it is your turn. Its settings for this site can.",
-  noticesFailed: "That did not work. Try again.",
+    "This browser doesn't let us tell you when it is your turn. Its settings for this site can.",
+  noticesFailed: "That didn't work. Try again.",
   turnOn: "TURN ON",
   turnOff: "TURN OFF",
 });
@@ -263,7 +262,6 @@ export function ModePicker({
       }}
     >
       <h2>{MODES_TEXT.title}</h2>
-      <p>{MODES_TEXT.sub}</p>
       <div class="lk-modes-grid">
         {modes.map((m: Record<string, any>) => (
           <button

@@ -20,7 +20,7 @@
 //     onClose  () => void: the moment closed by NEXT, SKIP or Escape (the winner card)
 //     autoMs   on to the next card by itself after this long (0, the default: never)
 //     keep()   -> Promise<string | null>: sign in and keep this match; the words to say
-//              after ("Kept. These are yours."), null when nothing came of it
+//              after ("Saved!"), null when nothing came of it
 //   m is null when nothing is new, else { el, close, at() }
 import { phrase, placeNumber, sentence, wordTable } from "../game/translate.ts";
 import { keyNamed } from "../game/inputs.ts";
@@ -43,7 +43,7 @@ export const MOMENT_TEXT = wordTable({
   closer: "ALSO CLOSER",
   all: "ALL BADGES",
   yours: "Your badges",
-  wouldHave: "This match would have given you",
+  wouldHave: "You earned",
   theyWouldHave: "A guest: this match would have given",
   title: (name: any, level: string | number) =>
     `${name} · ${LEVEL_NAMES[level] ?? level}`,

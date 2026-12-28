@@ -192,7 +192,7 @@ test("the line under a name: the boards' examples", () => {
       mine: true,
       fadesAt: new Date(NOW + 8.5 * 86400000).toISOString(),
     }),
-    "Mars · fades in 9 days",
+    "Mars · closes in 9 days",
   );
   assert.equal(
     line({ scene: "court", why: "yours", mine: true }),

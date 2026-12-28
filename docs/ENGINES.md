@@ -284,15 +284,15 @@ place it can be opened fails kindly, with one sentence and nothing broken around
 
 > This match was made on an older version of the game and can no longer be replayed.
 
-| Where                                          | What it does                                                                                                             |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| A game's REPLAY in the lobby's games           | Card "Cannot replay this match" with the sentence and OK; OK puts the lobby back (`Pitch.replayRefused`).                |
-| A shared match's page, `/p/<code>` (sealed)    | Card "Cannot replay this match" with the sentence and HOME.                                                              |
-| An observer at a wiped pitch with a kept match | The same card as a shared match's page.                                                                                  |
-| The embed, `/e/<code>`                         | Its quiet card: the match's result as the title, the sentence, and OPEN THE PITCH; no engine is loaded.                  |
-| Sharing an old match against the computer      | The share check refuses `why: "engine"`: "This match was played on another version of the game, so it cannot be shared." |
-| A kept unfinished solo match                   | Card "Cannot continue this match", the sentence ending "continued"; OK, the normal start (`keptSave`).                   |
-| The same, made on a newer engine               | Card "Your match is still kept"; OK, the normal start. The match stays on the device (`keptSave`, `keepSave`).           |
+| Where                                          | What it does                                                                                                            |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| A game's REPLAY in the lobby's games           | Card "Can't replay this match" with the sentence and OK; OK puts the lobby back (`Pitch.replayRefused`).                |
+| A shared match's page, `/p/<code>` (sealed)    | Card "Can't replay this match" with the sentence and HOME.                                                              |
+| An observer at a wiped pitch with a kept match | The same card as a shared match's page.                                                                                 |
+| The embed, `/e/<code>`                         | Its quiet card: the match's result as the title, the sentence, and OPEN THE PITCH; no engine is loaded.                 |
+| Sharing an old match against the computer      | The share check refuses `why: "engine"`: "This match was played on another version of the game, so it can't be shared." |
+| A kept unfinished solo match                   | Card "Can't continue this match", the sentence ending "continued"; OK, the normal start (`keptSave`).                   |
+| The same, made on a newer engine               | Card "Your match is still kept"; OK, the normal start. The match stays on the device (`keptSave`, `keepSave`).          |
 
 A match past its 28 days (`src/replay/window.ts`) is not played either, whatever its
 engine: the api answers its result instead of its replay (backend/api/API.md "The replay
@@ -307,7 +307,7 @@ longer available for replay." (the owner, 2026-12-04: "We don't need all the det
 | The link's preview                     | The result, without "Watch the replay."                                                                                                |
 
 A kept match whose snapshot holds a name the game did not make is refused the same way,
-with "This match has a name the game did not make, so it cannot be shown."
+with "This match has a name the game didn't make, so it can't be shown."
 (`NAMES_REPLAY`; docs/MULTIPLAYER.md "Names").
 
 - **Records and reports** (`src/net/record.ts`, `report.ts`) name the engine that played

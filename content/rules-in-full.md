@@ -4,7 +4,7 @@ fragment: rules-in-full
 
 ## The rules in full
 
-The cards cover a whole game. These are the details that settle the arguments, as the U.S. National Kubb Championship rules give them and as the game plays them.
+The finer points, from the U.S. National Kubb Championship rules.
 
 ### The pitch and the pieces
 

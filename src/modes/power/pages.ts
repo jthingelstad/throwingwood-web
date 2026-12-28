@@ -187,9 +187,7 @@ export function how(ctx: ModeContext) {
   const moves = priced ? byPrice(priced) : NAMES;
   rulesPage(ctx, {
     title: "Power Kubb",
-    lead: phrase(
-      "It is Kubb, and what you do on the pitch fills your meter. Spend it on a move before you throw.",
-    ),
+    lead: phrase("Kubb, but your throws earn power. Spend it on moves."),
     label: phrase("How Power Kubb plays"),
     test: "power-how",
     cls: "pw-how",

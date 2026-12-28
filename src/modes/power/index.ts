@@ -25,8 +25,7 @@ export default wordTable(
     betaOnRelease: true,
     name: "Power Kubb",
     line: "Earn power, spend it",
-    about:
-      "Every kubb you topple earns power. Spend it on a move for your next baton.",
+    about: "Earn power. Spend it on moves.",
     home: wordTable(
       {
         scenery: { src: scenery, base: "#75424d" },

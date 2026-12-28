@@ -355,7 +355,7 @@ function fail(
     { role: "alert", "data-test": "error" },
     h(
       "h2.display",
-      begun ? phrase("The game stopped") : phrase("The pitch did not load"),
+      begun ? phrase("The game stopped") : phrase("The pitch didn't load"),
     ),
     h(
       "p",
@@ -776,7 +776,7 @@ async function bootHome() {
   let gamesShow = (_account?: any) => {};
   // the engine, for the house pitches' names and the profile's name checks
   const engineReady = makeEngine().catch((err) => {
-    console.warn("The engine did not load on the home:", err);
+    console.warn("The engine didn't load on the home:", err);
     return null;
   });
   const pick = root
@@ -1013,7 +1013,7 @@ async function bootHome() {
                 { whose: account?.id },
               )
               .catch((err) => {
-                console.warn("The modes' badges did not load:", err);
+                console.warn("The modes' badges didn't load:", err);
                 return null;
               })
           : null;
@@ -1294,7 +1294,7 @@ async function bootHome() {
     const mods = await Promise.all(
       ids.map((id) =>
         loadMode(id).catch((err: any) => {
-          console.warn("A game mode did not load:", err);
+          console.warn("A game mode didn't load:", err);
           return null;
         }),
       ),
@@ -1599,7 +1599,7 @@ async function bootHome() {
       .then((a) => {
         acct = a;
       })
-      .catch((err) => console.warn("The account status did not show:", err))
+      .catch((err) => console.warn("The account status didn't show:", err))
       .finally(() => knowAccount());
   });
   // Your games (#games, src/ui/your-games.ts): signed in, the account's log; a guest,
@@ -2439,7 +2439,7 @@ function startSolo(
     close = cards.notice({
       kicker: bot(YIELD_WORDS.kicker),
       title: YIELD_WORDS.title,
-      text: bot(YIELD_WORDS.text),
+      text: YIELD_WORDS.text,
       actions: [[YIELD_WORDS.back, () => close(), "go"]],
       test: "kept-elsewhere",
     });
@@ -2834,7 +2834,7 @@ function startSolo(
           message: { ...message(), forAccount: profileId() },
           credentials: "same-origin",
         });
-        return ok ? phrase("Kept. These are yours.") : null;
+        return ok ? phrase("Saved!") : null;
       },
     });
   };
@@ -2889,7 +2889,7 @@ function startSolo(
       // a match carried on is the same match: the screen again, no new start
       count.screen("/solo");
     } catch (err) {
-      console.warn("The kept match could not be resumed:", err);
+      console.warn("The kept match couldn't be resumed:", err);
       letGo(save.id);
       releaseSlot?.();
       releaseSlot = null;

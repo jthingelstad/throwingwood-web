@@ -309,7 +309,7 @@ export class PitchLobby {
       this.note("engine-failed", mm, String(err?.message || err));
       this.lobby.say(
         phrase(
-          "This pitch's engine could not be loaded. Try again in a moment.",
+          "This pitch's engine couldn't be loaded. Try again in a moment.",
         ),
       );
       return;

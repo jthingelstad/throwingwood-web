@@ -482,8 +482,7 @@ browserTest(
       });
       assert.match(
         await other.textContent("[data-test=host-refused]"),
-        // the bot words (`bots` on, src/ui/bot-words.ts)
-        /the bots cannot take their turns from here/,
+        /Reload to get the newest version/,
       );
       const st = await pst(other);
       assert.deepEqual(st.control, { sides: [], cpu: false });

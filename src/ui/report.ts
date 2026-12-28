@@ -21,9 +21,9 @@ import { PaintPad } from "./paint.ts";
 import { counter } from "../net/counts.ts";
 
 export const REPORT_SENTENCE =
-  "This sends what you typed with this game as it stands (its options, names and throws), so the throw can be played again and tested. It is kept privately and not published.";
+  "This sends your note and this game, names included. It stays private.";
 export const FEEDBACK_SENTENCE =
-  "This sends what you typed with this game as it stands (its options, names and throws). It is kept privately and not published.";
+  "This sends your note and this game, names included. It stays private.";
 
 const KINDS = wordRows([
   ["throw", "A throw looked wrong"],
@@ -32,14 +32,14 @@ const KINDS = wordRows([
 
 // from Settings, under the language ("Does a translation sound wrong? Tell us.")
 export const TRANSLATION_SENTENCE =
-  "This sends what you typed, your language and the game's version. It is kept privately and not published.";
+  "This sends your note, your language and the game's version. It stays private.";
 
 const FAILURES = wordTable({
   "too-many": "Too many sent at once. Try again in a moment.",
   "too-big": "That is too long to send.",
-  timeout: "The server did not answer.",
-  closed: "The server could not be reached.",
-  unavailable: "Feedback cannot be sent from here.",
+  timeout: "The server didn't answer.",
+  closed: "The server couldn't be reached.",
+  unavailable: "Feedback can't be sent from here.",
 });
 
 // opts: { game, mode, config, pitch?, translation?, url, send? (for tests) }
@@ -80,7 +80,6 @@ export function openReport(root: any, opts: Record<string, any>) {
     maxlength: REPORT_LIMITS.feedbackChars,
     rows: 4,
     spellcheck: "true",
-    ...(translation ? {} : { "aria-describedby": "report-feedback-hint" }),
     "data-test": "report-text",
   });
   const feedbackRow = h(
@@ -92,15 +91,6 @@ export function openReport(root: any, opts: Record<string, any>) {
         ? phrase("Which words are wrong, and what would you say instead?")
         : phrase("What would you like to tell us?"),
     ),
-    translation
-      ? null
-      : h(
-          "p.report-hint",
-          { id: "report-feedback-hint" },
-          phrase(
-            "A problem, an idea, something you liked or did not. Anything.",
-          ),
-        ),
     feedback,
   );
   const status = h("p.report-status", {
@@ -246,7 +236,7 @@ export function openReport(root: any, opts: Record<string, any>) {
         }),
       );
     } catch (err) {
-      status.textContent = sentence`${kind === "throw" ? phrase("The report") : phrase("Your feedback")} was not sent. ${FAILURES[err?.code] ?? phrase("Try again in a moment.")}`;
+      status.textContent = sentence`${kind === "throw" ? phrase("The report") : phrase("Your feedback")} wasn't sent. ${FAILURES[err?.code] ?? phrase("Try again in a moment.")}`;
       lock(false);
       editing();
     } finally {

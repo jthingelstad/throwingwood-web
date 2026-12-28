@@ -124,7 +124,7 @@ function pitchside({
   <div class="split">
     <div>
       <h2 class="display" id="real-games">Real games in the box</h2>
-      <p>Open Pitchside for the first time and Games is not empty. It holds fourteen real games from the Planet Kubb archive.</p>
+      <p>Open Pitchside for the first time and Games isn’t empty. It holds fourteen real games from the Planet Kubb archive.</p>
       <p>A US Nationals final. The world championship on Gotland. The European Championship, where the king fell in turn 3. A semi-final on snow, a drill on a frozen lake, and 23 turns of one against one.</p>
       <p>Each one has its score sheet, play by play and stats, and names who scored it. See how the big teams drill. They never count in your own stats.</p>
     </div>
@@ -192,7 +192,7 @@ function support({
   const mail = `<a href="mailto:${esc(SUPPORT_EMAIL)}">${esc(SUPPORT_EMAIL)}</a>`;
   const body = `<section class="frame intro">
   <h1 class="display">Pitchside support</h1>
-  <p class="lede">Kubb: Pitchside is made by one person, Jamie Thingelstad, in his spare time. If something is wobbly, or you have an idea, he wants to hear it.</p>
+  <p class="lede">Kubb: Pitchside is made by one person, Jamie Thingelstad, in his spare time. Something broken, or got an idea? He wants to hear it.</p>
 </section>
 <section class="frame prose" aria-labelledby="reach">
   <h2 class="display" id="reach">Reach Jamie</h2>
@@ -249,19 +249,19 @@ function privacy({
 </section>
 <section class="frame prose" aria-labelledby="sent">
   <h2 class="display" id="sent">What the app sends</h2>
-  <p>No game, name or score. Scoring needs no internet, and there is no account, no sign-in, no ads and no tracking. I cannot see your games.</p>
-  <p>The one thing Pitchside sends is anonymous counts, to Tinylytics, a small, privacy-minded counter: how often its tabs and the scorer are opened, and how often a game is started, finished or shared, a file opened or a score sheet PDF made. Only those fixed names and how many of each, with the app’s version, never a team or player name, an event, a place, a score, a note or a file. Each day the app makes up a new random number, kept only while it runs, so Tinylytics can tell roughly how many phones used it that day; Tinylytics does not keep it, and nothing ties the counts to you or your phone.</p>
+  <p>No game, name or score. Scoring needs no internet, and there is no account, no sign-in, no ads and no tracking. I can’t see your games.</p>
+  <p>The one thing Pitchside sends is anonymous counts, to Tinylytics, a small, privacy-minded counter: how often its tabs and the scorer are opened, and how often a game is started, finished or shared, a file opened or a score sheet PDF made. Only those fixed names and how many of each, with the app’s version, never a team or player name, an event, a place, a score, a note or a file. Each day the app makes up a new random number, kept only while it runs, so Tinylytics can tell roughly how many phones used it that day; Tinylytics doesn’t keep it, and nothing ties the counts to you or your phone.</p>
 </section>
 <section class="frame prose" aria-labelledby="kept">
   <h2 class="display" id="kept">What stays on your phone</h2>
   <p>Your games, the names in your roster and the notes you add are kept on your iPhone, in Pitchside’s own folder. I never see them. Like everything else on your phone, they go into your phone’s backups if you make them.</p>
-  <p>Delete a game with Delete this game, or a name with Forget this name. Deleting the app deletes what it keeps on your phone. It does not delete the copies in iCloud Drive (below). Delete those in the Files app.</p>
+  <p>Delete a game with Delete this game, or a name with Forget this name. Deleting the app deletes what it keeps on your phone. It doesn’t delete the copies in iCloud Drive (below). Delete those in the Files app.</p>
 </section>
 <section class="frame prose" aria-labelledby="icloud">
   <h2 class="display" id="icloud">Your iCloud Drive</h2>
-  <p>When a game is over, Pitchside puts a copy of its file in the Files app, under iCloud Drive › Pitchside. That is your own iCloud, under your own Apple Account. Apple keeps it with your other iCloud Drive files. I cannot see it. With iCloud Drive off, the copy goes under On My iPhone › Kubb: Pitchside instead.</p>
+  <p>When a game is over, Pitchside puts a copy of its file in the Files app, under iCloud Drive › Pitchside. That is your own iCloud, under your own Apple Account. Apple keeps it with your other iCloud Drive files. I can’t see it. With iCloud Drive off, the copy goes under On My iPhone › Kubb: Pitchside instead.</p>
   <p>The file holds the team and player names you typed for that game, and the notes on its turns.</p>
-  <p>Only games you scored and finished are copied. A game still being played, a file you opened and the reference games are not. Your roster is never copied.</p>
+  <p>Only games you scored and finished are copied. A game still being played, a file you opened and the reference games aren’t. Your roster is never copied.</p>
   <p>Tap Delete this game in Pitchside and its copy goes too. Delete only the copy in Files and the game stays in Pitchside, which puts the copy back.</p>
 </section>
 <section class="frame prose" aria-labelledby="share">
@@ -276,7 +276,7 @@ function privacy({
 </section>
 <section class="frame prose" aria-labelledby="site">
   <h2 class="display" id="site">This website</h2>
-  <p>This website, throwingwood.com, is not the app. It counts visits, and it has its own <a href="/privacy/">privacy page</a>.</p>
+  <p>This website, throwingwood.com, isn’t the app. It counts visits, and it has its own <a href="/privacy/">privacy page</a>.</p>
 </section>
 <section class="frame prose" aria-labelledby="ask">
   <h2 class="display" id="ask">Questions</h2>

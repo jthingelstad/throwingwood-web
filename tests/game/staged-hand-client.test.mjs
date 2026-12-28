@@ -1037,7 +1037,7 @@ browserTest(
     await card.waitFor();
     assert.equal(
       await card.locator("h2").textContent(),
-      "The pitch did not load",
+      "The pitch didn't load",
     );
     const kept = () =>
       p.evaluate(() => JSON.parse(localStorage.getItem("kubb:soloMatch"))?.id);
@@ -1068,7 +1068,7 @@ browserTest(
       null,
       { timeout: 20000 },
     );
-    await guest.getByText("Could not load the match").waitFor();
+    await guest.getByText("Couldn't load the match").waitFor();
     assert.deepEqual(
       await guest.evaluate(() => {
         const { game } = window.__kubb;
@@ -1158,7 +1158,7 @@ browserTest(
     await p.goto(site.base + "/practice/?nohowto=1");
     const card = p.locator("[data-test=loading]");
     await card.locator("button").waitFor();
-    assert.match(await card.innerText(), /The pitch did not load/);
+    assert.match(await card.innerText(), /The pitch didn't load/);
     await heal();
     let asked = 0;
     await p.route(/assets\/game-.*\.css/, (r) =>

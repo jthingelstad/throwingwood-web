@@ -11,7 +11,7 @@ This document only says what is different on the web.
 
 ## 1. What it is
 
-- **A pitch is a link** (Jamie). START A PITCH on the landing page (`/#play`; the web
+- **A pitch is a link** (Jamie). NEW PITCH on the landing page (`/#play`; the web
   game's page was `/web/` from 2026-11-20 until the 1.0 design folded it into `/`) starts a pitch at a random link
   (`/p/<code>`). Whoever opens the link arrives on the same pitch, in a lobby, under a
   generated name, and picks Team A or Team B, up to six a side (Jamie). The host starts the match.

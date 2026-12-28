@@ -14,7 +14,7 @@ export const FIND_TAG_TEXT = wordTable({
   label: "Find by tag",
   placeholder: "#K7QM3RXT",
   find: "FIND",
-  bad: "That is not a tag. A tag is # and 8 letters and numbers, like #K7QM3RXT.",
+  bad: "That isn't a tag. A tag is # and 8 letters and numbers, like #K7QM3RXT.",
 });
 const T = FIND_TAG_TEXT;
 

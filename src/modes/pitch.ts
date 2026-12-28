@@ -46,11 +46,11 @@ import { profileSignedIn } from "../game/profile.ts";
 
 export const PITCH_WORDS = wordTable({
   gone: "There is no game here",
-  goneText: "This link has no game behind it, or its game has faded.",
-  closed: "This one is not open yet",
+  goneText: "This link is wrong or too old.",
+  closed: "This one isn't open yet",
   // the mode is paused (the pitch server's refusal, PROTOCOL.md section 4e)
   paused: "This mode is currently unavailable.",
-  noCard: "We could not see who you are",
+  noCard: "We couldn't see who you are",
   noCardText: "Check your connection, then try again.",
   again: "TRY AGAIN",
   fresh: "NEW GAME",
@@ -66,17 +66,17 @@ export const PITCH_WORDS = wordTable({
   longTitle: (name: any) => sentence`${name} has not thrown for a week`,
   longText: (name: any) =>
     sentence`You can keep waiting, or end the game now. It counts as a win for you, as if ${name} had resigned.`,
-  longLine: (name: any) => sentence`${name} has not thrown for a week.`,
+  longLine: (name: any) => sentence`${name} hasn't thrown for a week.`,
   end: "END THE GAME",
   // a blind opening throw this device does not hold (Pitch.missingSeal)
   elsewhere: "Your opening throw is on another device",
   elsewhereText:
-    "Open this game on the device you threw on. If you cannot, you can end the game. It will not count.",
+    "Open this game on the device you threw on. If you can't, you can end the game. It won't count.",
   // a game begun under rules the mode has changed since (its `rev`)
   changedHost: (mode: string) =>
-    sentence`${mode}'s rules changed while this game was being played, so it cannot go on. Start a new one here: you both stay on this pitch.`,
+    sentence`${mode}'s rules changed while this game was being played, so it can't go on. Start a new one here: you both stay on this pitch.`,
   changedGuest: (mode: string, host: string) =>
-    sentence`${mode}'s rules changed while this game was being played, so it cannot go on. ${host} can start a new one here, or you can make one of your own.`,
+    sentence`${mode}'s rules changed while this game was being played, so it can't go on. ${host} can start a new one here, or you can make one of your own.`,
   wait: "WAIT",
   // the line over the pitch while that card is closed
   changedLine: "NEW RULES: THIS GAME CANNOT GO ON.",

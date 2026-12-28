@@ -33,7 +33,7 @@ const forge = (snapText) => {
 };
 const FORGED = forge(FIXTURE.snap);
 const NAMES_LINE =
-  "This match has a name the game did not make, so it cannot be shown.";
+  "This match has a name the game didn't make, so it can't be shown.";
 
 let available = false;
 try {
@@ -320,7 +320,7 @@ browserTest(
       await other.waitForSelector("[data-test=names-refused]");
       assert.equal(
         await other.textContent("[data-test=names-refused] p:not(.kicker)"),
-        "This match has a name the game did not make, so it cannot be shown.",
+        "This match has a name the game didn't make, so it can't be shown.",
       );
       assert.notEqual(
         await other.evaluate(() => window.__kubb.pitch.mode),

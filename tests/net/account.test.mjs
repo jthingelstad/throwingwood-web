@@ -200,13 +200,13 @@ test("signed out is null; every other refusal is the api's code in the game's wo
   await assert.rejects(
     api.start({ email: "a@b.cd", turnstile: "x" }),
     (err) =>
-      err.code === "bad-email" && /does not look like/.test(accountWords(err)),
+      err.code === "bad-email" && /doesn't look like/.test(accountWords(err)),
   );
   await assert.rejects(api.verify({ email: "a@b.cd", code: "000000" }), {
     code: "bad-code",
   });
   await assert.rejects(api.link("t".repeat(20)), { code: "expired" });
-  assert.match(accountWords({ code: "closed" }), /Could not reach/);
+  assert.match(accountWords({ code: "closed" }), /Couldn't reach/);
   const off = fakeApi({ "GET /api/account": [503, { error: "accounts-off" }] });
   await assert.rejects(off.api.me(), { code: "accounts-off" });
 });

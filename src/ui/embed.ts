@@ -49,7 +49,7 @@ export function openEmbed(
       text.focus();
       text.select();
       status.textContent = phrase(
-        "Could not copy. The HTML is selected to copy.",
+        "Couldn't copy. The HTML is selected to copy.",
       );
     }
   };

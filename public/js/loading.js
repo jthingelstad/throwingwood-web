@@ -6,7 +6,7 @@
     var card = document.querySelector("[data-test=loading]");
     if (!card || card.querySelector("button")) return;
     card.setAttribute("role", "alert");
-    card.querySelector(".loading-text").textContent = "The pitch did not load";
+    card.querySelector(".loading-text").textContent = "The pitch didn't load";
     var again = document.createElement("button");
     again.type = "button";
     again.className = "btn go";

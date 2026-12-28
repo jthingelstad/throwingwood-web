@@ -126,7 +126,7 @@ bottom), one at a time, over the lobby; Escape, its × or a tap outside closes i
   Hard (`me.throw`, while the room engine has `THROW_LEVELS`), **MOVE TO THEM** (your own
   `joinTeam`) and **JUST WATCH**.
 - **A bot** (LSeatBot): "Club Bot" and its line (Beginner "Tosses its kubbs and misses
-  plenty.", Club "Hits its share and drops its kubbs in loose groups.", Pro "Rarely
+  plenty.", Club "A fair fight.", Pro "Rarely
   misses. Drops tight groups."); for the host Level **Beginner | Club | Pro**, DONE and
   REMOVE BOT.
 - **The pitch menu** (LMenu): titled the pitch's name ("Pitch menu" with none), its mode,
@@ -161,7 +161,7 @@ document key, `sides`, that only the web reads and writes (`setSides` in
 **Making a pitch** (Jamie, 2026-12-27: "pitches are where games are played, the modes are what
 game is played, and the settings are how the game is played."). A pitch holds nothing that belongs
 to a game: no scene, no mode, no options. A signed-in player who opens NEW PITCH sees one card
-(`src/ui/make-pitch.ts`), "Make your pitch", over "Who can find it and the PIN are set for good.
+(`src/ui/make-pitch.ts`), "New pitch", over "Who can find it and the PIN are set for good.
 You pick the game when you are there.":
 
 1. **Name (optional)**, while typed names are on. Left empty, the pitch goes by its tag. Nothing
@@ -187,7 +187,7 @@ here since 2026-12-27. Older apps still make them, so a `quick` record still ope
 **The pitch record** (API.md "The pitch record", PROTOCOL.md 4d). START A
 PITCH links go to `/p/?make=1` (the home's buttons, Playing now's, a join error's), and
 with the `pitches` and `accounts` switches on and engine 3.0 the card comes **before** the
-page joins anything. MAKE THE PITCH sends `POST /api/pitches`: signed in, `{ name, scene,
+page joins anything. MAKE sends `POST /api/pitches`: signed in, `{ name, scene,
 mode, point? (nearby only), pin? }`; a guest, `{ name, scene, quick: true }` (with names
 off the name is spun from the scene's words, as the api takes only the engine's names).
 The api answers the pitch and its 12-letter code; the page takes that code as its address
@@ -210,7 +210,7 @@ Its games are kept, but no new game starts here. Start a pitch of your own.", ST
 PITCH and HOME. With a switch off, or a link without `make=1` to a pitch nobody has
 written, the card is shown over the new pitch and writes the document as below.
 
-MAKE THE PITCH (go) and CANCEL (home). MAKE lists the place first (Open, nearby: PUT
+MAKE (go) and CANCEL (home). MAKE lists the place first (Open, nearby: PUT
 `pitch/<code>/place` with `listed: true` and the maker's proof); a refusal is said in
 the card, which stays, and nothing is written. Then it writes the document and sends the
 PIN, and the lobby opens. The document is the game's options by `setOptions`, which
@@ -378,12 +378,12 @@ Every name on a pitch is a generated one (docs/CLIENT.md "Names"; the engine's
 docs/NAMES.md section 6). A client offers only generated names, but a client is not
 proof, so each boundary checks:
 
-| Where a name enters                                                                       | Who checks                                                                                                                                                   | When it fails                                                                                 |
-| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| a member's `me.name` (join, `me`, waking)                                                 | the pitch server (`checkedMe`, `backend/pitch-server/core.ts`)                                                                                               | dropped, never refused: the member stays, with no name, shown to all as "Player n"            |
-| the document's `teamNames`, the header's players, a start's `meta` (players, setup teams) | the pitch server (`badNames`, on `set` and `start`)                                                                                                          | refused `bad-name`: an honest page never sends one                                            |
-| any name a page shows                                                                     | the engine, for the page: `names.check({ document, members })` (`Pitch.docNames`)                                                                            | the default for its place, "Player n" or "Team A"/"Team B"                                    |
-| a match's snapshot (drawn by the engine)                                                  | the engine, for the page: `names.check({ snap })` on entering, and `restore` with `names: "check"` on every adopt (entering, joining part way, every resync) | the match is not shown: "This match has a name the game did not make, so it cannot be shown." |
+| Where a name enters                                                                       | Who checks                                                                                                                                                   | When it fails                                                                               |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| a member's `me.name` (join, `me`, waking)                                                 | the pitch server (`checkedMe`, `backend/pitch-server/core.ts`)                                                                                               | dropped, never refused: the member stays, with no name, shown to all as "Player n"          |
+| the document's `teamNames`, the header's players, a start's `meta` (players, setup teams) | the pitch server (`badNames`, on `set` and `start`)                                                                                                          | refused `bad-name`: an honest page never sends one                                          |
+| any name a page shows                                                                     | the engine, for the page: `names.check({ document, members })` (`Pitch.docNames`)                                                                            | the default for its place, "Player n" or "Team A"/"Team B"                                  |
+| a match's snapshot (drawn by the engine)                                                  | the engine, for the page: `names.check({ snap })` on entering, and `restore` with `names: "check"` on every adopt (entering, joining part way, every resync) | the match is not shown: "This match has a name the game didn't make, so it can't be shown." |
 
 "Player n" is the engine's own name for a player with none: n is their place on their
 side, as `lineup` numbers them, so the lobby, the host's START and every page agree.
@@ -514,7 +514,7 @@ whether this page plays the match and the pitch has not refused it.
   (`snapshotTransfer`). Saved snapshots and action hashes use the canonical form.
   The receiving engine expands the sheet for name checks, restore and comparison
   against the rebuilt head. The pitch server and API store the head as opaque text.
-- **Out of step.** An incoming action refused, or a rebuild that stops short (an action
+- **Match stuck.** An incoming action refused, or a rebuild that stops short (an action
   of the log refused, a hash that is not the engine's, a start that is not a match's
   first), and the match cannot go on as it is: the page stays on the last good state,
   sends nothing more for it (no control, `onAction` sends nothing), applies nothing more,
@@ -563,15 +563,15 @@ whether this page plays the match and the pitch has not refused it.
 The words, kept in one place for the iPhone app to match (`OUT_OF_STEP_WORDS` and
 `KICK_WORDS` in `src/ui/out-of-step.ts`):
 
-| Where                   | Words                                                                                                                                  |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| The card's title        | Out of step                                                                                                                            |
-| A player's card         | This match is out of step. Wait for the host, or leave the pitch.                                                                      |
-| The host's card         | This match is out of step. You can take a player off this pitch, start a new match, or leave.                                          |
-| Buttons                 | WAIT, LEAVE THE PITCH; the host's TAKE OFF <NAME>, NEW MATCH, LEAVE THE PITCH                                                          |
-| The line over the pitch | THIS MATCH IS OUT OF STEP.                                                                                                             |
-| The lobby's control     | TAKE OFF (read as "Take <name> off this pitch")                                                                                        |
-| Its question            | Take off this pitch? / <Name> leaves this pitch and cannot join it again. Anyone else can still join with the link. / TAKE OFF, CANCEL |
+| Where                   | Words                                                                                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| The card's title        | Match stuck                                                                                                                           |
+| A player's card         | Wait for the host, or leave.                                                                                                          |
+| The host's card         | Take a player off, start a new match, or leave.                                                                                       |
+| Buttons                 | WAIT, LEAVE THE PITCH; the host's TAKE OFF <NAME>, NEW MATCH, LEAVE THE PITCH                                                         |
+| The line over the pitch | MATCH STUCK.                                                                                                                          |
+| The lobby's control     | TAKE OFF (read as "Take <name> off this pitch")                                                                                       |
+| Its question            | Take off this pitch? / <Name> leaves this pitch and can't join it again. Anyone else can still join with the link. / TAKE OFF, CANCEL |
 
 ### On a mixed pitch
 
@@ -935,7 +935,7 @@ the game says "computer" until that rename is made everywhere.
 /api/account/pitches`, at most 50; faded pitches leave it), from the profile's SEE ALL,
   in three groups, Made by you, Played on and Following, 10 each then SHOW <n> MORE. Rows
   carry no buttons: a row opens the pitch's card, where OPEN, UNFOLLOW and
-  PULL UP STAKES are. A signed-out player sees no list.
+  DELETE PITCH are. A signed-out player sees no list.
 - **A pitch's card** (the 3.0 polish's PitchCard board, `src/ui/pitch-card.ts`; docs/CLIENT.md "You, other players and the pitch card"
   has its words), a page of its own with a history entry (back and DONE return to Pick a
   pitch at its scroll and filter; who played here is a page under it), built from `GET /api/pitch/<code>` and `GET
@@ -943,8 +943,8 @@ the game says "computer" until that rename is made everywhere.
   modes played there ("Kubb 12 · Speed Kubb 5"), the
   facts, Made by, Played here (top 4, SEE ALL), Following (signed in) and OPEN. The
   owner alone (`mine`) sees the band: the PIN's digits
-  ("Only you see it.") and PULL UP STAKES, which asks first ("Pull up stakes at
-  <name>?") with CANCEL the default and PULL UP STAKES plain; then `DELETE
+  ("Only you see it.") and DELETE PITCH, which asks first ("Delete
+  <name>?") with CANCEL the default and DELETE PITCH plain; then `DELETE
 /api/pitch/<code>`, and the card says the pitch has faded (OPEN AGAIN for its maker)
   and the list lets it go at once. A 404 is no record, whatever its body.
 - **The scene** goes with the game, so the host picks it in the lobby between matches (Jamie,
@@ -957,7 +957,7 @@ the game says "computer" until that rename is made everywhere.
   three, names only; API.md "The card token"). A card without it shows no row.
 - **The States board's lines** (the iPhone says the same words): Playing now
   shows three grey rows until the first answer; "Nobody is on a pitch right now. The house
-  pitches always have bots." with START A PITCH when nobody is on a pitch to join or
+  pitches always have bots." with NEW PITCH when nobody is on a pitch to join or
   watch; "You're offline. Practice and bots still work." offline; "Couldn't load
   pitches." with TRY AGAIN when a load fails, the last good list kept and dimmed with its
   time; "No pitches near you yet. Start one and make it Open, nearby." under Pitches near
@@ -988,8 +988,8 @@ finds the pitch; with a PIN, someone new needs the link and the PIN to play or w
 - **The maker sets it** when the pitch is made ("Making a pitch" above): four numbers,
   or none. It goes as `{ t: "pin", pin }` (`PitchClient.setPin`) once the document is
   written. The lobby's place block shows it read only, under Who can find it ("PIN to get
-  in", `pinRow`): No PIN in plain type ("Anyone with the link gets in."), or •••• with SHOW
-  and HIDE on the device that set it ("Anyone new needs the link and this PIN."). The
+  in", `pinRow`): No PIN in plain type, or •••• with SHOW
+  and HIDE on the device that set it ("Needed to play or watch."). The
   digits stay in this page's memory only (never stored), and are forgotten when another
   member sets a new one or the page comes back from a drop.
   Every other player reads "This pitch has a PIN. Ask the host."; a host without the
@@ -1001,7 +1001,7 @@ finds the pitch; with a PIN, someone new needs the link and the PIN to play or w
   "Ask Mighty Maple for it.", a number pad on a touchscreen (1 to 9, 0 and DELETE; a
   computer types), JOIN (lit when all four are in) and JUST WATCH quiet. JOIN joins again
   on the same socket with the PIN (`joinWithPin`; past three on one socket, a new socket).
-  Wrong: the boxes shake (still under reduced motion) and "That is not it." shows, the
+  Wrong: the boxes shake (still under reduced motion) and "Wrong PIN." shows, the
   digits staying: DELETE corrects them, a number typed starts over. Five wrong from one place: "Too many tries. Try again in 10 minutes.",
   JOIN off until then. JUST WATCH is the observer link, which asks for the PIN too. A
   member already on the pitch is never asked.
@@ -1020,10 +1020,10 @@ finds the pitch; with a PIN, someone new needs the link and the PIN to play or w
 - **A dead link** (the Join board's "A dead link"; `src/ui/gone-pitch.ts`):
   a pitch the pitch server no longer has (`no-pitch`, 30 days with no game), whose record
   faded, or a Quick Pitch from another day shows BACK, the pitch's scene faded, "This
-  pitch is gone.", one line ("Nobody played on it for 30 days, so its stakes came up.",
-  "No games here for 90 days, so its stakes came up." for a faded record (the api fades
+  pitch is gone.", one line ("Closed after 30 days with no games.",
+  "Closed after 90 days with no games." for a faded record (the api fades
   a pitch 90 days after its last game, making or reopening), "A
-  Quick Pitch lasts a day, so its stakes came up."), "Here are pitches with a game on.",
+  Quick Pitch lasts one day."), "Here are pitches with a game on.",
   the Backyard row with PLAY, the first two of `GET pitches/list` with JOIN or WATCH, and
   PICK A PITCH (home). The maker of a faded pitch sees OPEN AGAIN as the go button in
   place of the list (`POST pitch/<code>/open-again`, API.md), and the page loads again.
@@ -1143,8 +1143,8 @@ keep these the same, or the two disagree on screen:
   This pitch. The options card: Sides, the game's rows, the empty side's bot, the team
   names. READY (`me.ready`) and Sides (`doc.sides`) are the web's alone: an app
   that skips them shows nothing of either, and a pitch plays the same.
-- The pitch record ("The pitch record" under "The lobby"): START A PITCH shows
-  the making card before any join; MAKE THE PITCH is `POST /api/pitches` (lasting signed
+- The pitch record ("The pitch record" under "The lobby"): NEW PITCH shows
+  the making card before any join; MAKE is `POST /api/pitches` (lasting signed
   in, a Quick Pitch as a guest), then the page joins the api's code with the PIN on its first
   join, and the host writes the game's options and `setPitch` with the record's fields.
   On a 3.0 pitch: no `pin` frame, no scene or name change; only the host
@@ -1220,7 +1220,7 @@ keep these the same, or the two disagree on screen:
   own, above; the top: "What players see", EDIT, avatar, name, "<Avatar> · <city>"
   with no country, the tag with COPY and SHARE to `/t/<TAG>`; Badges, 8 newest first and
   ALL; Pitches you play on most, 3 of `GET /api/account/pitches` and SEE ALL;
-  Account), a guest's Settings is "Your name for now" with SHUFFLE (no word pickers) over
+  Account), a guest's Settings is "Your name" with SHUFFLE (no word pickers) over
   This device; Your pitches is three groups (Made by you, Played on, Following; one group
   a pitch, made beats played beats following; 10 a group, then SHOW <n> MORE; "Fades in
   <n> days without a game" within 14 days); another player's page comes from `GET
@@ -1229,13 +1229,13 @@ keep these the same, or the two disagree on screen:
   end card; the
   pitch card from `GET /api/pitch/<code>` (maker, you, on and players inside `pitch`) and
   `GET /api/pitch/<code>/players?sort=games|last&cursor=` (top 4, SEE ALL, 20 a page),
-  the owner's band (the PIN's digits, PULL UP STAKES asking first) and OPEN
+  the owner's band (the PIN's digits, DELETE PITCH asking first) and OPEN
   AGAIN on a faded pitch for its maker (`POST /api/pitch/<code>/open-again`). FOLLOW and
   UNFOLLOW live on the pitch card only, and only for a signed-in player: a guest sees
   neither and no sign-in prompt in its place (the api answers 401 without a session).
-  DELETE ACCOUNT, SIGN OUT EVERYWHERE and PULL UP STAKES ask first with CANCEL the
+  DELETE ACCOUNT, SIGN OUT EVERYWHERE and DELETE PITCH ask first with CANCEL the
   default and the act plain. The profile editor types the name while typed names are on
-  (no picker), shows the 28 avatars in one sideways row and takes City (you can skip it);
+  (no picker), shows the 28 avatars in one sideways row and takes City (optional);
   a signed-in player changes their name there only.
 - The host changes the scene in the lobby, as part of picking the game (PROTOCOL.md 4f, "The pitch
   record").
@@ -1243,7 +1243,7 @@ keep these the same, or the two disagree on screen:
   pitch's maker, in this order: the scene (the grouped tiles, then Name (optional), typed
   or empty: nothing is spun),
   Who can find it (Invite only, Open, Open, nearby; nearby with USE MY LOCATION or a
-  town, signed in), PIN to get in (optional); MAKE THE PITCH lists the place first, then
+  town, signed in), PIN to get in (optional); MAKE lists the place first, then
   writes the document and the PIN. In the lobby the scene plate (no CHANGE), Who can find
   it and the PIN are read only for everyone, the host too; the PIN's SHOW and HIDE only on
   the device that set it. The game's options stay the host's. A guest is asked to sign
@@ -1409,12 +1409,12 @@ kubb }`, the end the engine's), a `not lying` refusal redrawn;
   soon: "king down too soon on turn 11.", by a kubb: "king down by a kubb on turn 11.",
   "resigned on turn 11."), "N games with you", REPLAY (only while the tag's answer has a
   `replay`: never for a Backyard game, none once `expired`), SHARE, PLAY HERE AGAIN; a
-  log that did not load says "Your games did not load. Try again in a moment." with TRY
+  log that did not load says "Your games didn't load. Try again in a moment." with TRY
   AGAIN, never the empty log's line; a guest's games of today kept on the device and sent
   once on sign-in. Joining: the welcome
   ("Jump in as a guest?", "A name we picked for you.", PLAY AS GUEST, SIGN IN with "Sign
   in to keep this game, earn badges and follow <pitch>."; signed in "Jump in?", PLAY), the
-  PIN card ("Ask <host> for it.", "That is not it.", the boxes shake), the share sheet
+  PIN card ("Ask <host> for it.", "Wrong PIN.", the boxes shake), the share sheet
   (the owner's "Let the link skip the PIN", on by default, puts `#pin=NNNN` after the
   link; an app opening such a link answers the first `pin` refusal with it, once, and
   never shows or keeps it), and the dead link ("This pitch is gone.", its one line by

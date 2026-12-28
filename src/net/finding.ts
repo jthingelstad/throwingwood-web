@@ -111,7 +111,7 @@ export const FIND_WORDS = wordTable({
   tryAgain: "TRY AGAIN",
   nobodyOn:
     "Nobody is on a pitch right now. The house pitches always have bots.",
-  startPitch: "START A PITCH",
+  startPitch: "NEW PITCH",
   looking: "Loading pitches",
   nearTitle: "Pitches near me",
   nearLead: "Pitches their makers listed, nearest first. Anyone can open one.",
@@ -121,8 +121,8 @@ export const FIND_WORDS = wordTable({
   nearUse: "USE MY LOCATION",
   nearNone: "No pitches near you yet. Start one and make it Open, nearby.",
   nearDenied:
-    "The browser did not share your location. Allow it for this site, or add a city to your profile in Settings to search from it.",
-  nearNoFix: "Your location could not be found just now. Try again.",
+    "The browser didn't share your location. Allow it for this site, or add a city to your profile in Settings to search from it.",
+  nearNoFix: "Your location couldn't be found just now. Try again.",
   nearLine: (p: Record<string, any>) =>
     [
       typeof p.km === "number" ? `${Math.max(1, Math.round(p.km))} km` : null,
@@ -137,8 +137,7 @@ export const FIND_WORDS = wordTable({
   yourTitle: "Your pitches",
   yourLead:
     "Pitches you made, play on and follow, the latest game first. Tap a name to see who plays there.",
-  yourNone:
-    "No pitches yet. START A PITCH, or play on one signed in, and it shows here.",
+  yourNone: "No pitches yet.",
   yourMade: "YOURS",
   yourLine: (p: Record<string, any>) =>
     [
@@ -173,12 +172,12 @@ export const FIND_WORDS = wordTable({
   placeOrTown: "Or pick a town",
   placeWords: wordTable({
     "not-maker": "Only the player who made this pitch can set its place.",
-    "bad-name": "That name cannot be used. Shuffle for another.",
+    "bad-name": "That name can't be used. Shuffle for another.",
     "bad-point": "Set where it is: use your location or pick a town.",
     denied:
-      "The browser did not share your location. Allow it for this site, or pick a town.",
+      "The browser didn't share your location. Allow it for this site, or pick a town.",
     noFix:
-      "Your location could not be found just now. Try again, or pick a town.",
+      "Your location couldn't be found just now. Try again, or pick a town.",
     "bad-town": "Pick a town from the list.",
     "signed-out": "Sign in to set this pitch's place.",
     "slow-down": "Too many changes. Wait a few minutes and try again.",
@@ -200,8 +199,6 @@ export const FIND_WORDS = wordTable({
   watchingPitch: "FOLLOWING",
   unfollowPitch: "Following. Press to unfollow",
   followSignedOut: "Sign in to follow this pitch.",
-  watchPitchNote:
-    "Pitches you play on are followed for you, so you can find them again. Tap FOLLOWING to unfollow.",
 });
 
 const whole = (n: number | undefined, max = 1e6) =>

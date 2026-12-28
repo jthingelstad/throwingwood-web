@@ -11,8 +11,7 @@ import { LOBBY_TEXT, gameLine } from "../../src/ui/lobby-words.ts";
 import { engine } from "../net/room-engine.mjs";
 import { setOptions, optionsOf, optionRows } from "../../src/net/lobby.ts";
 
-const JAMIE =
-  "When thrown kubbs touch in the opposing half, stand them together as a stack where they landed, making them easier to knock down.";
+const JAMIE = "Touching kubbs get stacked.";
 
 let sources;
 before(() => {

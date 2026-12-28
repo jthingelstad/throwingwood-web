@@ -40,18 +40,14 @@ export const BOT_WORDS = Object.freeze({
   // the kept match's cards
   "A match against the computer is kept on this device":
     "A match against a bot is kept on this device",
-  "A newer match against the computer, in another tab, is the one kept on this device now. This match plays on, but a reload will not bring it back.":
-    "A newer match against a bot, in another tab, is the one kept on this device now. This match plays on, but a reload will not bring it back.",
   // the HUD's turn controls
   "Computer's speed": "Bot's speed",
   "Skip the computer's turn": "Skip the bot's turn",
   // notices
   "A pitch with friends needs the internet. You can still play the computer or practice.":
     "A pitch with friends needs the internet. You can still play a bot or practice.",
-  "This copy of the game has no pitch server, so friends cannot join this pitch. You can still play the computer.":
-    "This copy of the game has no pitch server, so friends cannot join this pitch. You can still play a bot.",
-  "This browser cannot play this match's version of Throwing Wood, so the computer cannot take its turns from here. Leave the pitch and another player becomes the host, or reload to get the newest version.":
-    "This browser cannot play this match's version of Throwing Wood, so the bots cannot take their turns from here. Leave the pitch and another player becomes the host, or reload to get the newest version.",
+  "This copy of the game has no pitch server, so friends can't join this pitch. You can still play the computer.":
+    "This copy of the game has no pitch server, so friends can't join this pitch. You can still play a bot.",
 });
 
 // The words to show for today's `words`: the bot row while `bots` is on, else `words`.

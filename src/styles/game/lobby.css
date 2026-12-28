@@ -238,9 +238,6 @@
   outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
-.card p.name-tap {
-  margin: 0;
-}
 .card .name-or {
   margin: 4px 0 0;
 }

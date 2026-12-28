@@ -82,7 +82,7 @@ test("a deal that leaves everyone where they are writes nothing, so the series k
         d,
         `rand ${r}: an unchanged deal writes nothing`,
       );
-      assert.deepEqual(said, ["Could not shuffle. Try again."]);
+      assert.deepEqual(said, ["Couldn't shuffle. Try again."]);
     } else {
       assert.deepEqual(t.A, ["jamie001"], `rand ${r}`);
       assert.deepEqual(t.B, start.A, `rand ${r}`);

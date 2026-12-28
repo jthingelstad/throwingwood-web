@@ -55,12 +55,11 @@ export const BADGE_TEXT = wordTable({
     return LEVEL_NAMES.one;
   },
   none: "No badges yet. Win a game to earn your first one.",
-  noneTheirs: "No badges yet. Every game counts toward one.",
+  noneTheirs: "No badges yet.",
   badge: "Badge",
   nextUp: "Next up",
   earned: "Earned",
   allN: (n: any) => sentence`All ${n}`,
-  nextLead: "Nearest the next level first.",
   summary: (n: any, of: any, levels: any, levelsOf: any) =>
     sentence`${n} of ${of} badges · ${levels} of ${levelsOf} levels`,
   theirCount: (n: any, of: any) => sentence`${n} of ${of} badges`,
@@ -461,7 +460,6 @@ export function openBadges(
     if (filter === "next") {
       const rows = nextUp(model);
       listEl.append(
-        h("p.you-muted.badges-lead", T.nextLead),
         h(
           "ul.badges-items",
           rows.map((b: any) => listRow(b, open)),

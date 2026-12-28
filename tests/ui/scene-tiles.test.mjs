@@ -49,7 +49,7 @@ test("the picked scene's line and the plate's short line", () => {
   );
   assert.equal(
     sceneLine("day", "Park"),
-    "Park, Everyday. Forgiving and relaxed: a weekend pitch in the corner of the park.",
+    "Park, Everyday. Grass on a nice afternoon. Start here.",
   );
   // a scene the table does not know: its name alone
   assert.equal(sceneLine("moon", "Moon"), "Moon");

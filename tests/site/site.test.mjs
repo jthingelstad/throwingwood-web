@@ -1077,7 +1077,7 @@ test("/support/: how to reach Jamie, the one page with an address, nothing not l
   );
   assert.match(
     html,
-    /Choose Start a pitch on the <a href="\/#play">home page<\/a> or NEW PITCH in the game, then share the pitch link/,
+    /Open Pitches and choose NEW PITCH, then share the pitch link/,
   );
   assert.match(html, /tap PLAY ONLINE, then START A PITCH, then SHARE\./);
   // the pages it points at
@@ -1247,7 +1247,7 @@ test("/: the one landing page, PLAY NOW its one go button, the web game under #p
   // the pitch, when it is made (2.1.2)
   assert.match(
     play,
-    /<a class="button" href="\/p\/\?make=1" data-pitch="\?make=1" data-start>Start a pitch<\/a>/,
+    /<a class="button" href="\/p\/\?make=1" data-pitch="\?make=1" data-start>New pitch<\/a>/,
   );
   assert.doesNotMatch(html, /data-access/);
   assert.ok(play.includes('data-pitch="?solo=1"'));
@@ -1825,7 +1825,7 @@ test("/pitchside/privacy/: scoring stays on the phone, the counts, and the websi
     /The file holds the team and player names you typed for that game/,
   );
   assert.match(html, /Your roster is never copied\./);
-  assert.match(html, /It does not delete the copies in iCloud Drive/);
+  assert.match(html, /It doesn’t delete the copies in iCloud Drive/);
   // the reference games' two links open outside the app (ScoreSheetView)
   assert.match(html, /Archive file link to its file on GitHub/);
   assert.match(html, /Video link to YouTube/);
@@ -1833,7 +1833,7 @@ test("/pitchside/privacy/: scoring stays on the phone, the counts, and the websi
   // the website's counting is the website's page, never this one's claim
   assert.match(
     html,
-    /This website, throwingwood\.com, is not the app\. It counts visits, and it has its own <a href="\/privacy\/">privacy page<\/a>\./,
+    /This website, throwingwood\.com, isn’t the app\. It counts visits, and it has its own <a href="\/privacy\/">privacy page<\/a>\./,
   );
   // the app's own counter is named above; the website's services are the website's page
   assert.doesNotMatch(html, /Buttondown|Amazon Web Services|Cloudflare/);
@@ -1870,7 +1870,7 @@ test("analytics: the website's on the reading pages, the game's counts on the ga
     assert.ok(!(p.counts && p.analytics !== false), `${p.path}: both counters`);
   assert.match(
     render("/privacy/"),
-    /The game’s own pages, at play\.throwingwood\.com, are not counted as visits/,
+    /The game’s own pages, at play\.throwingwood\.com, aren’t counted as visits/,
   );
 });
 
@@ -2027,7 +2027,7 @@ test("/: chips, emotes and badges, numbers from the game's own files", async () 
   const home = PAGES.find((p) => p.path === "/").render({ config: {} });
   assert.ok(home.includes(`<h3>${HOME_COUNTS.emotes} emotes</h3>`));
   assert.ok(home.includes(`>+${HOME_COUNTS.clubWin}<`));
-  assert.ok(home.includes(`first ${chips.perDay} eligible matches each day`));
+  assert.ok(home.includes(`first ${chips.perDay} Kubb matches each day`));
   assert.doesNotMatch(home, /every match pays|chips for every match/i);
   // every picture it names is in public/
   for (const [, src] of home.matchAll(/ src="(\/(?:art|landing)\/[^"]+)"/g))
@@ -2093,7 +2093,7 @@ test("/support/: a mode's pitch names an app version only once the store has it"
   });
   assert.equal(support.includes("version 4.0 or newer"), modesInApp());
   assert.equal(
-    support.includes("The apps do not have them yet."),
+    support.includes("The apps don’t have them yet."),
     !modesInApp(),
   );
 });

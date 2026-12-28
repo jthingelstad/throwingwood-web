@@ -148,7 +148,7 @@ export const PICK_WORDS = Object.freeze(
     noGames: "no games yet",
     games: (n: number) => (n === 1 ? phrase("1 game") : sentence`${n} games`),
     fadesIn: (n: number) =>
-      n <= 1 ? phrase("fades tomorrow") : sentence`fades in ${n} days`,
+      n <= 1 ? phrase("closes tomorrow") : sentence`closes in ${n} days`,
     km: (n: number) => `${n} km`,
     // a wide screen's card (rowCard): the badge over its picture, the seats left
     live: "Live",
@@ -162,7 +162,7 @@ export const PICK_WORDS = Object.freeze(
     // JOIN_WORDS.wrong: the code typed names no pitch
     noCode:
       "No pitch with that code. Check the letters, or paste the whole link.",
-    badTag: "That is not a tag. A tag is # and 8 letters and numbers.",
+    badTag: "That isn't a tag. A tag is # and 8 letters and numbers.",
     nearAsk: "Share your location to see pitches near you.",
     nearAskMore:
       "Allow it for this site, or add a city to your profile, then try again.",

@@ -74,7 +74,7 @@ function gameDevice(game: Record<string, any>, sound: Record<string, any>) {
 
 export const RESIGN_ASK = wordTable({
   title: "Resign this game?",
-  words: "This cannot be undone.",
+  words: "This can't be undone.",
   no: "KEEP PLAYING",
   yes: "RESIGN",
 });

@@ -219,7 +219,7 @@ function settlePending(id: string, ok: boolean) {
   const p = pendingRecords().find((r) => r.id === id);
   if (p && p.tries >= RECORD_TRIES) {
     console.warn(
-      sentence`This match could not be recorded (${p.tries} tries); it is not kept to try again.`,
+      sentence`This match couldn't be recorded (${p.tries} tries); it isn't kept to try again.`,
     );
     dropPending(id);
   }

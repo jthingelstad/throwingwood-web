@@ -7,8 +7,8 @@ import { hasMode, loadMode } from "./index.ts";
 
 export const DOOR_WORDS = wordTable({
   kicker: "THROWING WOOD",
-  title: "This one is not open yet",
-  soon: "This game is not on the site yet. It will be soon.",
+  title: "This one isn't open yet",
+  soon: "This game isn't on the site yet. It will be soon.",
   home: "HOME",
 });
 

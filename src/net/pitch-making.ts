@@ -18,9 +18,9 @@ import { namesOn, previewOptions } from "./pitch-lines.ts";
 // PLAY A FRIEND: a game with a friend is played in your Backyard (Jamie, 2026-12-27).
 export const FRIEND_WORDS = wordTable({
   title: "Play a friend",
-  text: "Sign in and you have a Backyard to invite friends to. They can play without an account.",
+  text: "Sign in to invite friends. They don't need an account.",
   signIn: "SIGN IN",
-  failed: "Your Backyard did not open",
+  failed: "Your Backyard didn't open",
   failedText: "Check your connection, then try again.",
   again: "TRY AGAIN",
   home: "HOME",
@@ -29,7 +29,7 @@ export const FRIEND_WORDS = wordTable({
 export class PitchMaking {
   // ---------- making a pitch (2.1.2, src/ui/make-pitch.ts) ----------
 
-  // 3.0, the pitch record (API.md "The pitch record"): START A PITCH comes as
+  // 3.0, the pitch record (API.md "The pitch record"): NEW PITCH comes as
   // /p/<any code>?make=1, and while the `pitches` and `accounts` switches are on and the
   // newest engine fixes a pitch's fields, the making card comes before any join and the
   // api makes the pitch. Otherwise the card is shown over the new pitch, as in 2.1.2.
@@ -46,7 +46,7 @@ export class PitchMaking {
     );
   }
 
-  // The making card before the pitch exists: MAKE THE PITCH asks the api for it (POST
+  // The making card before the pitch exists: MAKE asks the api for it (POST
   // pitches), then this page takes its code. Resolves true once made; CANCEL goes home.
   // PLAY A FRIEND (`friend=1`) makes none: it goes to the player's own, their Backyard.
   async makeRecord(this: Pitch): Promise<any> {
@@ -241,7 +241,7 @@ export class PitchMaking {
     }
   }
 
-  // The card over a new pitch's lobby, for its maker. MAKE THE PITCH lists it first
+  // The card over a new pitch's lobby, for its maker. MAKE lists it first
   // (Open, nearby: the place, from the maker's proof), then writes the document (the
   // scene, open or invite only, the name), then the PIN; a refused listing leaves the
   // card up and nothing written. A guest's card asks them to sign in. The choices go into the document and

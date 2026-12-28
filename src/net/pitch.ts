@@ -459,7 +459,7 @@ export class Pitch {
     this.behind(kept);
     if (!PITCH_CODE.test(this.code))
       return this.joinFailed(new PitchError("bad-pitch"));
-    // 3.0, the pitch record: START A PITCH (/p/?make=1) asks the making card's choices
+    // 3.0, the pitch record: NEW PITCH (/p/?make=1) asks the making card's choices
     // first, the api makes the pitch and its code, and this page joins that code
     // (docs/MULTIPLAYER.md "Making a pitch")
     this.wants = new URLSearchParams(location.search).get("pick") === "1";
@@ -510,7 +510,7 @@ export class Pitch {
         kicker: sentence`PITCH ${this.code}`,
         title: phrase("No pitches here"),
         text: bot(
-          "This copy of the game has no pitch server, so friends cannot join this pitch. You can still play the computer.",
+          "This copy of the game has no pitch server, so friends can't join this pitch. You can still play the computer.",
         ),
         actions: [
           [bot("PLAY THE COMPUTER"), () => this.solo(), "go"],
@@ -1712,7 +1712,7 @@ export class Pitch {
     if (!engine) {
       this.lobby.say(
         phrase(
-          "This match's version of Throwing Wood did not load. Reload the page to try again.",
+          "This match's version of Throwing Wood didn't load. Reload the page to try again.",
         ),
       );
       return;
@@ -1815,7 +1815,7 @@ export class Pitch {
     if (!full) {
       this.mode = "lobby";
       this.toLobby();
-      this.lobby.say(phrase("The match could not start. Try again."));
+      this.lobby.say(phrase("The match couldn't start. Try again."));
       return;
     }
     const fm = full.match;
@@ -1872,7 +1872,7 @@ export class Pitch {
       // refused every time, or never written: said, so START never does nothing. With no
       // answer at all it may have begun, and the pitch's news tells
       if (this.mode === "lobby" && !["closed", "uncertain"].includes(why))
-        this.lobby.say(phrase("The match could not start. Try again."));
+        this.lobby.say(phrase("The match couldn't start. Try again."));
       room.resync();
       return;
     }
@@ -3080,8 +3080,8 @@ export class Pitch {
     const close = this.cards.notice({
       kicker: sentence`PITCH ${this.code}`,
       title: phrase("You are the host now"),
-      text: bot(
-        "This browser cannot play this match's version of Throwing Wood, so the computer cannot take its turns from here. Leave the pitch and another player becomes the host, or reload to get the newest version.",
+      text: phrase(
+        "Reload to get the newest version. Or leave, and someone else can host.",
       ),
       actions: [
         [phrase("LEAVE THE PITCH"), this.home, "go"],

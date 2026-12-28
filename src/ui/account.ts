@@ -54,8 +54,7 @@ export const ACCOUNT_TEXT = wordTable({
     "Sign in to use your own name, earn badges, keep your pitches and play as you on any device.",
   signIn: "SIGN IN",
   sheetTitle: "Sign in",
-  sheetLead:
-    "We send a six-digit code to your email. No player ever sees your email.",
+  sheetLead: "We'll email you a code. Players never see your email.",
   email: "Email",
   newsletter: "Send me the newsletter",
   send: "SEND CODE",
@@ -86,12 +85,9 @@ export const ACCOUNT_TEXT = wordTable({
     sentence`Games you played stay in the other players' logs under your tag, ${tag}.`,
   removeFinal: "This can't be undone.",
   everywhereTitle: "Sign out everywhere?",
-  everywhereLead:
-    "Every phone and browser signed in as you signs out. Your games and badges stay.",
+  everywhereLead: "Your games and badges stay.",
   cardTitle: "Your profile",
-  cardLead: "This is what other players see.",
   name: "Your name",
-  nameNote: "Your real name or a nickname. We check every name is kind.",
   unkind: "Pick another name. That one isn't kind.",
   king: "Your king",
   kingFirst: "Pick a king to save.",
@@ -100,7 +96,7 @@ export const ACCOUNT_TEXT = wordTable({
       ? sentence`${name}. ${n} to pick from, swipe for more.`
       : sentence`${n} to pick from, swipe for more.`,
   city: "City",
-  skip: "(you can skip it)",
+  skip: "(optional)",
   cityRemove: "REMOVE",
   cityPrompt: "Search for your city",
   cityNone: "No city by that name. Try another spelling.",
@@ -308,10 +304,10 @@ export function openSignIn(
         .then((w) => (widget = w))
         .catch(() => {
           said.textContent = phrase(
-            "The check before we send could not load. Check the connection and try again.",
+            "The check before we send couldn't load. Check the connection and try again.",
           );
         });
-    else said.textContent = phrase("Signing in is not available here.");
+    else said.textContent = phrase("Signing in isn't available here.");
 
     let sending = false;
     async function go() {
@@ -639,7 +635,6 @@ export function openCardEditor(
         text: card?.name ?? "",
         label: T.name,
         key: "card-name",
-        hint: T.nameNote,
         why: { words: T.unkind, judged: T.unkind, never: T.unkind },
       })
     : null;
@@ -689,7 +684,6 @@ export function openCardEditor(
   update();
   body.replaceChildren(
     h("h2.display", T.cardTitle),
-    h("p.you-muted", T.cardLead),
     h(
       "div.opt.opt-name",
       { "data-test": "card-name-row" },
