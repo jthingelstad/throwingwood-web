@@ -772,6 +772,11 @@ export class Pitch {
     return true;
   }
 
+  // The id of the first game of this page's mode, for a mode of several.
+  firstGame(): string | null {
+    return null;
+  }
+
   // This page came to play what it is (`pick=1`, and PLAY A FRIEND): its player's Backyard
   // is played as this mode, whatever was played there last, when they are its host and
   // nobody is in a match. Otherwise the page follows the pitch, as any other does.
@@ -794,6 +799,9 @@ export class Pitch {
   // seat, and each page follows (followGame). A match that just ended is left for the lobby
   // in the same write. Resolves true once the pitch has it.
   async playNext(pick: Record<string, any>) {
+    // (the engine reads no game as the one played now, within a mode: its first is named)
+    if (pick.variant === this.variant && pick.game === null)
+      pick = { ...pick, game: this.firstGame() };
     const win = this.game?.need?.kind === "over" ? this.winSide() : null;
     const wrote = await this.write((d: any) => {
       if (!this.room.isHost()) return undefined;
