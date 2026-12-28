@@ -128,12 +128,12 @@ test("the bots: three levels, a line each", () => {
 test("one main action and short labels", () => {
   assert.equal(LOBBY_TEXT.play, "PLAY");
   assert.equal(LOBBY_TEXT.ready, "READY");
-  assert.equal(LOBBY_TEXT.sitOut, "SIT OUT");
+  assert.equal(LOBBY_TEXT.sitOut, "JUST WATCH");
   assert.equal(LOBBY_TEXT.removeBot, "REMOVE BOT");
   assert.equal(LOBBY_TEXT.remove, "REMOVE FROM PITCH");
   assert.equal(LOBBY_TEXT.moveTo("Them"), "MOVE TO THEM");
-  assert.equal(LOBBY_TEXT.openSeats(1), "1 seat open: tap it to fill");
-  assert.equal(LOBBY_TEXT.openSeats(2), "2 seats open: tap to fill");
+  assert.equal(LOBBY_TEXT.openSeats(1), "1 spot open");
+  assert.equal(LOBBY_TEXT.openSeats(2), "2 spots open");
   assert.equal(LOBBY_TEXT.emptySide("Them", "Pro Bot"), "Them: Pro Bot plays");
 });
 

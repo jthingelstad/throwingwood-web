@@ -159,15 +159,10 @@
     "de": "1 Stammspieler",
     "es": "1 jugador habitual"
   },
-  "1 seat free": {
+  "1 spot open": {
     "sv": "1 ledig plats",
     "de": "1 Platz frei",
     "es": "1 plaza libre"
-  },
-  "1 seat open: tap it to fill": {
-    "sv": "1 ledig plats. Tryck för att fylla den",
-    "de": "1 Platz frei. Zum Besetzen antippen",
-    "es": "1 plaza libre. Tócala para ocuparla"
   },
   "1 time": {
     "sv": "1 gång",
@@ -414,7 +409,7 @@
     "de": "Eine Inninghälfte endet nach sechs Wurfhölzern, bei drei Fehlwürfen auch früher.",
     "es": "Cada media entrada termina tras seis palos o antes si hay tres fallos."
   },
-  "A house pitch always has a seat.": {
+  "A house pitch always has a spot.": {
     "sv": "På husets planer finns alltid en ledig plats.",
     "de": "Auf einem Spielfeld des Hauses ist immer ein Platz frei.",
     "es": "En un campo de la casa siempre hay una plaza."
@@ -944,7 +939,7 @@
     "de": "Schon gespielt? Melde dich per E-Mail an und verbinde Apple in den Einstellungen, damit deine Spiele erhalten bleiben.",
     "es": "¿Ya juegas? Inicia sesión con tu correo y vincula Apple en Ajustes para conservar tus partidas."
   },
-  "Always open, with bots ready at each level. Open one and play at once; people play together and bots fill the empty seats.": {
+  "Always open, with bots ready at each level. Open one and play at once; people play together and bots fill the empty spots.": {
     "sv": "Alltid öppet med bottar på varje nivå. Välj en plan och spela direkt. Spelare spelar tillsammans och bottar fyller lediga platser.",
     "de": "Immer offen, mit Bots auf jeder Stufe. Wähle ein Feld und spiele sofort. Menschen spielen zusammen, Bots besetzen freie Plätze.",
     "es": "Siempre abiertos y con bots de todos los niveles. Entra en uno para jugar al instante con otras personas. Los bots ocupan las plazas libres."
@@ -2414,10 +2409,10 @@
     "de": "Feldkubbs zuerst",
     "es": "Primero los kubbs de campo"
   },
-  "Fill this seat": {
-    "sv": "Fyll platsen",
-    "de": "Platz besetzen",
-    "es": "Ocupar esta plaza"
+  "Open spot": {
+    "sv": "Ledig plats",
+    "de": "Freier Platz",
+    "es": "Plaza libre"
   },
   "Final": {
     "sv": "Slutresultat",
@@ -4219,7 +4214,7 @@
     "de": "Noch keine offenen Spielfelder.",
     "es": "Aún no hay campos abiertos."
   },
-  "No open seats right now.": {
+  "No open spots right now.": {
     "sv": "Inga lediga platser just nu.",
     "de": "Gerade keine freien Plätze.",
     "es": "Ahora no hay plazas libres."
@@ -5894,16 +5889,6 @@
     "de": "ÜBERALL ABMELDEN",
     "es": "CERRAR SESIÓN EN TODOS LOS DISPOSITIVOS"
   },
-  "SIT HERE": {
-    "sv": "SITT HÄR",
-    "de": "HIER SITZEN",
-    "es": "OCUPAR ESTA PLAZA"
-  },
-  "SIT OUT": {
-    "sv": "STÅ ÖVER",
-    "de": "AUSSETZEN",
-    "es": "NO PARTICIPAR"
-  },
   "SKIP": {
     "sv": "HOPPA ÖVER",
     "de": "ÜBERSPRINGEN",
@@ -6369,10 +6354,10 @@
     "de": "Einfach, eben und freundlich. Die sanfteste Kulisse.",
     "es": "Sencillo, llano y acogedor. El escenario más fácil."
   },
-  "Sit back and watch a match": {
-    "sv": "Luta dig tillbaka och titta på en match",
-    "de": "Lehn dich zurück und schau einem Spiel zu",
-    "es": "Ponte cómodo y mira una partida"
+  "Watch a match": {
+    "sv": "Titta på en match",
+    "de": "Schau einem Spiel zu",
+    "es": "Mira una partida"
   },
   "Six batons": {
     "sv": "Sex kastpinnar",
@@ -6824,11 +6809,6 @@
     "de": "Tippe auf einen Kubb",
     "es": "Toca un kubb"
   },
-  "Tap a seat to play": {
-    "sv": "Tryck på en plats för att spela",
-    "de": "Tippe zum Spielen auf einen Platz",
-    "es": "Toca una plaza para jugar"
-  },
   "Tap a spot on the pitch": {
     "sv": "Tryck på en plats på planen",
     "de": "Tippe auf eine Stelle im Feld",
@@ -6869,15 +6849,10 @@
     "de": "Tippe auf das Feld, um den Felsblock zu setzen",
     "es": "Toca el campo para colocar la roca"
   },
-  "Tap to fill": {
-    "sv": "Tryck för att fylla",
-    "de": "Zum Besetzen tippen",
-    "es": "Toca para ocupar"
-  },
-  "Tap to sit": {
-    "sv": "Tryck för att sitta",
-    "de": "Zum Hinsetzen tippen",
-    "es": "Toca para sentarte"
+  "Add": {
+    "sv": "Lägg till",
+    "de": "Hinzufügen",
+    "es": "Añadir"
   },
   "Tap where it should stand": {
     "sv": "Tryck där den ska stå",
@@ -7739,7 +7714,7 @@
     "de": "Das Spielfeld ist voll",
     "es": "Este campo está lleno"
   },
-  "This pitch is full. Watch it: a watcher can take a seat when one opens.": {
+  "This pitch is full. Watch until a spot opens.": {
     "sv": "Planen är full. Titta på så länge. Du kan ta en plats när en blir ledig.",
     "de": "Das Spielfeld ist voll. Schau zu und nimm einen Platz ein, sobald einer frei wird.",
     "es": "Este campo está lleno. Entra como espectador y podrás jugar cuando se libere una plaza."

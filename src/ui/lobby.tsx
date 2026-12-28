@@ -7,7 +7,7 @@ import { localize } from "../game/messages.ts";
 //
 //   BACK and the pitch menu at the top; the pitch's name and one line of facts
 //   ("Park · Open pitch · #K2M8QXRT"); the seats under Us and Them, each a GSeat (an open
-//   one says "Tap to fill"); "This game: ..." and "Watching: ..." at the box's foot; the
+//   one says "Join" or "Add"); "This game: ..." and "Watching: ..." at the box's foot; the
 //   one note and PLAY (READY for everyone but the host) at the bottom. A tap on anything
 //   opens its card (src/ui/look/parts.tsx Card), one at a time.
 import { keyNamed } from "../game/inputs.ts";
@@ -282,7 +282,7 @@ function Face({
   );
 }
 
-// The GSeat part: an open seat (dashed, "+", "Tap to fill") or a taken one (white, a
+// The GSeat part: an open seat (dashed, "+", "Join" or "Add") or a taken one (white, a
 // face, the name, one line).
 function Seat({
   s,
@@ -295,7 +295,9 @@ function Seat({
   act?: any;
   ring?: any;
 }) {
-  if (s.kind === "open")
+  if (s.kind === "open") {
+    const joins =
+      v.open && !v.isHost && !v.mySide && v.counts[s.side] < v.seatMax;
     return (
       <button
         type="button"
@@ -308,7 +310,10 @@ function Seat({
               : L.sit
             : `${v.word[s.side]}: ${v.mySide ? L.fill : L.sit}`
         }
-        onClick={() => act.open({ kind: "open", side: s.side })}
+        // a guest with no place joins at once; the host's card has the bots too
+        onClick={() =>
+          joins ? act.sit(s.side) : act.open({ kind: "open", side: s.side })
+        }
       >
         <span class="lb-plus" aria-hidden="true">
           +
@@ -316,6 +321,7 @@ function Seat({
         <span class="lb-fill">{v.mySide ? L.fill : L.sit}</span>
       </button>
     );
+  }
   // a computer the race takes along: nobody's to change here (its level is the game's)
   if (s.kind === "fill")
     return (
@@ -432,10 +438,10 @@ function ReadyButton({ v, act }: { v?: any; act?: any }) {
 // The one line over PLAY (LWait, LGuest).
 export function hintOf(v: any) {
   if (!v.isHost) {
-    if (!v.mySide) return L.tapSeat;
+    if (!v.mySide) return null; // the open spots say JOIN themselves
     return v.hostName ? L.starts(v.hostName) : L.hostStarts;
   }
-  if (!v.players) return L.tapSeat;
+  if (!v.players) return null;
   if (v.openSeats) return L.openSeats(v.openSeats);
   if (v.list?.some((s: any) => s.kind === "fill")) return L.fills;
   if (v.emptySides.length)
@@ -619,7 +625,7 @@ function PersonCard({ s, v, act }: { s?: any; v?: any; act?: any }) {
   );
 }
 
-// Your own seat: your name (a guest's NEW NAME), your throw, the other side, SIT OUT.
+// Your own seat: your name (a guest's NEW NAME), your throw, the other side, JUST WATCH.
 function YouCard({ s, v, act }: { s?: any; v?: any; act?: any }) {
   const side = v.mySide;
   const to = side && !v.list ? other(side) : null;

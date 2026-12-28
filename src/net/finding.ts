@@ -75,7 +75,7 @@ export const FIND_WORDS = wordTable({
   playingNow: "Playing now",
   houseTitle: "House pitches",
   houseLead:
-    "Always open, with bots ready at each level. Open one and play at once; people play together and bots fill the empty seats.",
+    "Always open, with bots ready at each level. Open one and play at once; people play together and bots fill the empty spots.",
   houseLine: (name: string, level: string | undefined) =>
     name ? `${name} · ${LEVEL_WORD[level!]}` : LEVEL_WORD[level!],
   onNow: (n: number | string) =>
@@ -89,7 +89,7 @@ export const FIND_WORDS = wordTable({
   watchTitle: "Watch a pitch",
   watchNone: "No open games are under way right now.",
   seatsFree: (n: number | string) =>
-    n === 1 ? phrase("1 seat free") : sentence`${n} seats free`,
+    n === 1 ? phrase("1 spot open") : sentence`${n} spots open`,
   bots: (level: string) =>
     level ? sentence`${LEVEL_WORD[level] ?? level} bots` : phrase("No bots"),
   score: (s: Sides<number | string> | null) =>

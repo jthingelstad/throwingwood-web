@@ -1479,15 +1479,10 @@
     "sv": "{0} s efter",
     "es": "Desventaja de {0} s"
   },
-  "{0} seats free": {
+  "{0} spots open": {
     "de": "{0} Plätze frei",
     "sv": "{0} lediga platser",
     "es": "{0} plazas libres"
-  },
-  "{0} seats open: tap to fill": {
-    "de": "{0} Plätze frei: zum Belegen antippen",
-    "sv": "{0} lediga platser: tryck för att fylla",
-    "es": "{0} plazas libres: toca para ocuparlas"
   },
   "{0} sent you {1}": {
     "de": "{0} hat dir {1} geschickt",

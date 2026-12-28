@@ -251,12 +251,12 @@ test("the one field: a #tag goes to its page, a code or a link joins, a name sea
 
 test("an empty list says why in one line; signed out, three filters ask to sign in", () => {
   assert.deepEqual(emptyWords("need"), {
-    title: "No open seats right now.",
+    title: "No open spots right now.",
     text: "A house pitch always has one.",
   });
   assert.deepEqual(emptyWords("playing"), {
     title: "Nobody is playing right now.",
-    text: "A house pitch always has a seat.",
+    text: "A house pitch always has a spot.",
   });
   assert.equal(emptyWords("yours").make, true);
   assert.equal(emptyWords("all", { q: "zzq" }).title, 'No pitch called "zzq".');
@@ -323,7 +323,7 @@ test("a wide screen's card: the badge while someone is on, and the facts the lin
   );
   assert.deepEqual(live.facts, [
     "Birch Bandit, Maple Moth playing",
-    "2 seats free",
+    "2 spots open",
     "41 games",
   ]);
   // someone waiting: no score, WAITING
