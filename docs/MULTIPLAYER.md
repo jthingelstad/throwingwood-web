@@ -94,7 +94,7 @@ the class Pitch drives `src/ui/lobby.ts`, its words and seat rules
   2026-12-19). Once a match this browser plays starts, MENU's Throw row is disabled,
   "Locked until this game ends.", and the pitch keeps the seat's level (PROTOCOL.md
   section 5 "me"). A bot's seat is "Club Bot" with
-  its level. An open seat is dashed, a "+", "Tap to fill" ("Tap to sit" while you have no
+  its level. An open seat is dashed, a "+", "Add" ("Join" while you have no
   seat). A side shows as many seats as the host's **Sides** (`doc.sides`, 1, 2, 3 or 6;
   1 when unset), never fewer than it has; someone with no seat sees one open seat
   on a side that is not full. At the foot of the box "This game: 2 v 2 · 2-4-6 · wind off"
@@ -102,17 +102,18 @@ the class Pitch drives `src/ui/lobby.ts`, its words and seat rules
   there while nobody watches; "Watching: You" when you alone have no seat,
   so your row and card are a tap away).
 - **The foot**: one short note, then **PLAY** for the host or **READY** for everyone
-  else. The host's note says why PLAY waits or what is left: "Tap a seat to play" (no
-  person seated: PLAY is off), "2 seats open: tap to fill", "Them: Club Bot plays" (a
-  side with nobody, which a bot plays), "2 friends ready". Everyone else reads "Tap a
-  seat to play" with no seat, else "Mighty Maple starts the game". A PLAY the engine's
+  else. The host's note says why PLAY waits or what is left: nothing with no
+  person in a place (PLAY is off, and the spots say Join), "2 spots open", "Them: Club Bot plays" (a
+  side with nobody, which a bot plays), "2 friends ready". Everyone else reads
+  nothing with no place, else "Mighty Maple starts the game". A PLAY the engine's
   `startCheck` refuses says the engine's own sentence there. READY is off with no seat;
   tapped it reads "READY ✓" and the seat says `ready`.
 
 A tap opens a card (`src/ui/look/parts.tsx` `Card`, centred, never a sheet from the
 bottom), one at a time, over the lobby; Escape, its × or a tap outside closes it.
 
-- **An open seat** (LSeatOpen): "Fill this seat" over the side; **SIT HERE** (not on
+- **An open seat** (LSeatOpen): a guest with no place joins it at once, with no card. For
+  anyone else "Open spot" over the side; **JOIN** (not on
   your own side), **INVITE BY LINK** (the share), "Or tell them the tag #K2M8QXRT" on an
   Open or Open nearby pitch (an Invite pitch's tag lets nobody in), and for the host "Or add a bot" over Beginner, Club and Pro: one tap
   seats that bot and closes.
@@ -123,7 +124,7 @@ bottom), one at a time, over the lobby; Escape, its × or a tap outside closes i
   asked first).
 - **You**: your name, NEW NAME (a guest with no seat), **Your throw** Easy | Standard |
   Hard (`me.throw`, while the room engine has `THROW_LEVELS`), **MOVE TO THEM** (your own
-  `joinTeam`) and **SIT OUT**.
+  `joinTeam`) and **JUST WATCH**.
 - **A bot** (LSeatBot): "Club Bot" and its line (Beginner "Tosses its kubbs and misses
   plenty.", Club "Hits its share and drops its kubbs in loose groups.", Pro "Rarely
   misses. Drops tight groups."); for the host Level **Beginner | Club | Pro**, DONE and
@@ -961,8 +962,8 @@ the game says "computer" until that rename is made everywhere.
   pitches." with TRY AGAIN when a load fails, the last good list kept and dimmed with its
   time; "No pitches near you yet. Start one and make it Open, nearby." under Pitches near
   me. A join refused says: `no-pitch` "No pitch with that code. It may have closed: a
-  pitch closes 30 days after its last game."; `full` "This pitch is full. Watch it: a
-  watcher can take a seat when one opens." with WATCH; `kicked` "The host took you off
+  pitch closes 30 days after its last game."; `full` "This pitch is full. Watch
+  until a spot opens." with WATCH; `kicked` "The host took you off
   this pitch." with HOME alone; `update` "Update needed", "This pitch plays on a newer
   Throwing Wood." with RELOAD (UPDATE on the iPhone).
 - **"<Level> Bot"**: the side the game plays is named by its level, "Club
@@ -1133,11 +1134,11 @@ keep these the same, or the two disagree on screen:
 <Invite only|Open pitch|Nearby>`, ` · 🔒 PIN`, the tag; a house pitch's `Park · House ·
 <Level>`; a Quick Pitch's "Quick Pitch" over `<Scene> · today only`); the seats as
   cards under Us and Them (your side first; the teams' names for someone with no seat),
-  an open seat "Tap to fill"; "This game: ..." and "Watching: ..." at the box's foot; one
+  an open seat "Add"; "This game: ..." and "Watching: ..." at the box's foot; one
   note and PLAY for the host, READY for everyone else. Every seat opens a centred card,
-  never a sheet: an open seat (SIT HERE, INVITE BY LINK, the tag, the host's three bots),
+  never a sheet: an open seat (JOIN, INVITE BY LINK, the tag, the host's three bots),
   a person (the card's line, VIEW PROFILE, the host's MOVE TO and REMOVE FROM PITCH),
-  you (your throw, MOVE TO, SIT OUT), a bot (the host's Level, REMOVE BOT). The pitch menu:
+  you (your throw, MOVE TO, JUST WATCH), a bot (the host's Level, REMOVE BOT). The pitch menu:
   Share, Options, Change scene (the owner's), PIN (read only), Shuffle teams, Last game,
   This pitch. The options card: Sides, the game's rows, the empty side's bot, the team
   names. READY (`me.ready`) and Sides (`doc.sides`) are the web's alone: an app

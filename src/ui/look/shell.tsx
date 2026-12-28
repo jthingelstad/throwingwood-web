@@ -68,7 +68,7 @@ export const PLAY_TEXT = wordTable({
   practice: "Practice",
   practiceLine: "Throw at the King alone",
   watch: "Watch bots",
-  watchLine: "Sit back and watch a match",
+  watchLine: "Watch a match",
   more: "More ways to play",
 });
 

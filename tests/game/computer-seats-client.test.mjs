@@ -649,14 +649,11 @@ browserTest(
       off: true,
     });
     await memberOf(host);
-    // PLAY with no person: held, and the note says to take a seat
+    // PLAY with no person: held, with no caption: the open spots say Join
     const s1 = await addSeat(host, "A", "club");
     const s2 = await addSeat(host, "B", "pro");
     assert.equal(await host.isDisabled("[data-test=lobby-start]"), true);
-    assert.equal(
-      await host.textContent("[data-test=lobby-hint]"),
-      "Tap a seat to play",
-    );
+    assert.equal(await host.locator("[data-test=lobby-hint]").count(), 0);
     assert.equal(await pst(host).then((s) => s.mode), "lobby");
     await shot(host, "start-refused-no-person");
 

@@ -731,19 +731,26 @@ export const drawnPicture = (sel) => {
 };
 
 // ---------- the pitch's lobby (web 3.1.4, src/ui/lobby.tsx) ----------
-// Seats are tapped: an open seat opens "Fill this seat" (SIT HERE, INVITE, a bot by
-// level); your own seat opens your card (MOVE TO THEM, SIT OUT); the rest of the lobby
+// Seats are tapped: a guest with no place joins at once; else an open one opens "Open
+// spot" (JOIN, INVITE, a bot by level); your own opens your card (MOVE TO THEM, JUST WATCH); the rest of the lobby
 // is in the pitch menu (the burger at the top right).
 
-// Take a seat on `side`: an open seat's SIT HERE, else your card's MOVE TO.
+// Take a seat on `side`: an open spot (its JOIN, for the host), else your card's MOVE TO.
 export async function sit(page, side, { autoStart = false } = {}) {
   const here = page.locator(`[data-test=join-${side}]`);
   if (!(await here.isVisible())) {
     const seat = page.locator(`[data-test=seat-open-${side}]`).first();
+    const joins =
+      (await seat.count()) &&
+      (await page.evaluate(() => {
+        const p = window.__kubb.pitch;
+        const { A = [], B = [] } = p.room?.doc?.teams ?? {};
+        return !p.room?.isHost() && ![...A, ...B].includes(p.you);
+      }));
     if (await seat.count()) await seat.click();
     else await page.click("[data-test=lobby-you]");
-  }
-  await here.click();
+    if (!joins) await here.click();
+  } else await here.click();
   await page.waitForSelector(
     "[data-test=lobby-seat-open], [data-test=lobby-you-card]",
     { state: "detached" },

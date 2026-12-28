@@ -28,10 +28,7 @@ export const LOBBY_TEXT = wordTable({
   notReady: "NOT READY",
   // the note over PLAY (the LWait board)
   openSeats: (n: number) =>
-    n === 1
-      ? phrase("1 seat open: tap it to fill")
-      : sentence`${n} seats open: tap to fill`,
-  tapSeat: "Tap a seat to play",
+    n === 1 ? phrase("1 spot open") : sentence`${n} spots open`,
   emptySide: (side: string, botName: string) =>
     sentence`${side}: ${botName} plays`,
   starts: (host: string) => sentence`${host} starts the game`,
@@ -51,8 +48,8 @@ export const LOBBY_TEXT = wordTable({
     nearby: "Nearby",
   }),
   // the seat (the GSeat part)
-  fill: "Tap to fill",
-  sit: "Tap to sit",
+  fill: "Add",
+  sit: "Join",
   you: "you",
   owner: "owner",
   host: "host",
@@ -71,11 +68,11 @@ export const LOBBY_TEXT = wordTable({
   watchYou: "You",
   more: (n: number) => sentence`and ${n} more`,
   // the seat cards (LSeatOpen, LSeatPerson, LSeatBot)
-  fillTitle: "Fill this seat",
+  fillTitle: "Open spot",
   invite: "INVITE BY LINK",
   tellTag: "Or tell them the tag",
   orBot: "Or add a bot",
-  sitHere: "SIT HERE",
+  sitHere: "JOIN",
   profile: "VIEW PROFILE",
   moveTo: (side: string) => sentence`MOVE TO ${side.toUpperCase()}`,
   remove: "REMOVE FROM PITCH",
@@ -92,7 +89,7 @@ export const LOBBY_TEXT = wordTable({
   // MENU's Throw row while a match this player plays runs (the pitch keeps the level)
   throwLocked: THROW_LOCKED,
   shuffleName: "NEW NAME",
-  sitOut: "SIT OUT",
+  sitOut: "JUST WATCH",
   noProfile: "No profile yet.",
   // the pitch menu (LMenu)
   madeBy: (name: string) => sentence`made by ${name}`,
@@ -357,7 +354,7 @@ export function sidesOf(doc: Doc) {
 // tap on any side with room, so they can always sit.
 //
 // open: the seats that keep PLAY off: those on a side someone already sits on, up to
-// Sides (LWait: "1 seat open: tap it to fill"). A side with nobody is played by a bot,
+// Sides (LWait: "1 spot open"). A side with nobody is played by a bot,
 // as before, so its open seats wait for nobody.
 export function seatPlan(
   ids: any,

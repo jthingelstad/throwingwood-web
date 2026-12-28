@@ -1929,21 +1929,13 @@
       "fr": "1 habitué",
       "nl": "1 vaste speler"
     },
-    "1 seat free": {
+    "1 spot open": {
       "sv": "1 ledig plats",
       "de": "1 Platz frei",
       "es": "1 plaza libre",
       "da": "1 ledig plads",
       "fr": "1 place libre",
       "nl": "1 plaats vrij"
-    },
-    "1 seat open: tap it to fill": {
-      "sv": "1 ledig plats. Tryck för att fylla den",
-      "de": "1 Platz frei. Zum Besetzen antippen",
-      "es": "1 plaza libre. Tócala para ocuparla",
-      "da": "1 ledig plads: Tryk for at fylde den",
-      "fr": "1 place libre : touche-la pour la remplir",
-      "nl": "1 plaats vrij: tik om te vullen"
     },
     "1 time": {
       "sv": "1 gång",
@@ -2337,7 +2329,7 @@
       "fr": "Une demi-manche s’arrête après six bâtons, ou plus tôt après trois lancers ratés.",
       "nl": "Een halve inning eindigt na zes werpstokken, of eerder na drie missers."
     },
-    "A house pitch always has a seat.": {
+    "A house pitch always has a spot.": {
       "sv": "På husets planer finns alltid en ledig plats.",
       "de": "Auf einem Spielfeld des Hauses ist immer ein Platz frei.",
       "es": "En un campo de la casa siempre hay una plaza.",
@@ -3185,7 +3177,7 @@
       "fr": "Tu joues déjà ? Connecte-toi par e-mail, puis associe Apple dans Réglages pour garder tes parties.",
       "nl": "Speel je al? Log in via e-mail en koppel Apple daarna bij Instellingen om je partijen te houden."
     },
-    "Always open, with bots ready at each level. Open one and play at once; people play together and bots fill the empty seats.": {
+    "Always open, with bots ready at each level. Open one and play at once; people play together and bots fill the empty spots.": {
       "sv": "Alltid öppet med bottar på varje nivå. Välj en plan och spela direkt. Spelare spelar tillsammans och bottar fyller lediga platser.",
       "de": "Immer offen, mit Bots auf jeder Stufe. Wähle ein Feld und spiele sofort. Menschen spielen zusammen, Bots besetzen freie Plätze.",
       "es": "Siempre abiertos y con bots de todos los niveles. Entra en uno para jugar al instante con otras personas. Los bots ocupan las plazas libres.",
@@ -5537,13 +5529,13 @@
       "fr": "Les kubbs de champ d’abord",
       "nl": "Eerst de veldkubbs"
     },
-    "Fill this seat": {
-      "sv": "Fyll platsen",
-      "de": "Platz besetzen",
-      "es": "Ocupar esta plaza",
-      "da": "Fyld pladsen",
-      "fr": "Remplir cette place",
-      "nl": "Vul deze plaats"
+    "Open spot": {
+      "sv": "Ledig plats",
+      "de": "Freier Platz",
+      "es": "Plaza libre",
+      "da": "Ledig plads",
+      "fr": "Place libre",
+      "nl": "Plaats vrij"
     },
     "Final": {
       "sv": "Slutresultat",
@@ -8425,7 +8417,7 @@
       "fr": "Pas encore de terrains ouverts.",
       "nl": "Nog geen open velden."
     },
-    "No open seats right now.": {
+    "No open spots right now.": {
       "sv": "Inga lediga platser just nu.",
       "de": "Gerade keine freien Plätze.",
       "es": "Ahora no hay plazas libres.",
@@ -11105,22 +11097,6 @@
       "fr": "SE DÉCONNECTER PARTOUT",
       "nl": "OVERAL UITLOGGEN"
     },
-    "SIT HERE": {
-      "sv": "SITT HÄR",
-      "de": "HIER SITZEN",
-      "es": "OCUPAR ESTA PLAZA",
-      "da": "SID HER",
-      "fr": "PRENDRE LA PLACE",
-      "nl": "HIER ZITTEN"
-    },
-    "SIT OUT": {
-      "sv": "STÅ ÖVER",
-      "de": "AUSSETZEN",
-      "es": "NO PARTICIPAR",
-      "da": "SID OVER",
-      "fr": "NE PAS JOUER",
-      "nl": "NIET MEEDOEN"
-    },
     "SKIP": {
       "sv": "HOPPA ÖVER",
       "de": "ÜBERSPRINGEN",
@@ -11865,13 +11841,13 @@
       "fr": "Simple, régulier, accueillant. Le décor le plus doux.",
       "nl": "Eenvoudig, vlak, vriendelijk. Het mildste decor."
     },
-    "Sit back and watch a match": {
-      "sv": "Luta dig tillbaka och titta på en match",
-      "de": "Lehn dich zurück und schau einem Spiel zu",
-      "es": "Ponte cómodo y mira una partida",
-      "da": "Læn dig tilbage, og se en kamp",
-      "fr": "Installe-toi et regarde une partie",
-      "nl": "Leun achterover en bekijk een partij"
+    "Watch a match": {
+      "sv": "Titta på en match",
+      "de": "Schau einem Spiel zu",
+      "es": "Mira una partida",
+      "da": "Se en kamp",
+      "fr": "Regarde une partie",
+      "nl": "Bekijk een partij"
     },
     "Six batons": {
       "sv": "Sex kastpinnar",
@@ -12593,14 +12569,6 @@
       "fr": "Touche un kubb",
       "nl": "Tik op een kubb"
     },
-    "Tap a seat to play": {
-      "sv": "Tryck på en plats för att spela",
-      "de": "Tippe zum Spielen auf einen Platz",
-      "es": "Toca una plaza para jugar",
-      "da": "Tryk på en plads for at spille",
-      "fr": "Touche une place pour jouer",
-      "nl": "Tik op een plaats om te spelen"
-    },
     "Tap a spot on the pitch": {
       "sv": "Tryck på en plats på planen",
       "de": "Tippe auf eine Stelle im Feld",
@@ -12665,21 +12633,13 @@
       "fr": "Touche le terrain pour poser le rocher",
       "nl": "Tik op het veld om het rotsblok neer te zetten"
     },
-    "Tap to fill": {
-      "sv": "Tryck för att fylla",
-      "de": "Zum Besetzen tippen",
-      "es": "Toca para ocupar",
-      "da": "Tryk for at fylde",
-      "fr": "Place à remplir",
-      "nl": "Tik om te vullen"
-    },
-    "Tap to sit": {
-      "sv": "Tryck för att sitta",
-      "de": "Zum Hinsetzen tippen",
-      "es": "Toca para sentarte",
-      "da": "Tryk for at sætte dig",
-      "fr": "Prendre place",
-      "nl": "Tik om te gaan zitten"
+    "Add": {
+      "sv": "Lägg till",
+      "de": "Hinzufügen",
+      "es": "Añadir",
+      "da": "Tilføj",
+      "fr": "Ajouter",
+      "nl": "Toevoegen"
     },
     "Tap where it should stand": {
       "sv": "Tryck där den ska stå",
@@ -14057,7 +14017,7 @@
       "fr": "Ce terrain est complet",
       "nl": "Dit veld is vol"
     },
-    "This pitch is full. Watch it: a watcher can take a seat when one opens.": {
+    "This pitch is full. Watch until a spot opens.": {
       "sv": "Planen är full. Titta på så länge. Du kan ta en plats när en blir ledig.",
       "de": "Das Spielfeld ist voll. Schau zu und nimm einen Platz ein, sobald einer frei wird.",
       "es": "Este campo está lleno. Entra como espectador y podrás jugar cuando se libere una plaza.",
@@ -16871,8 +16831,8 @@
         }
       ]
     },
-    "fill": "Tap to fill",
-    "fillTitle": "Fill this seat",
+    "fill": "Add",
+    "fillTitle": "Open spot",
     "fills": "Bots take the empty places.",
     "follow": "FOLLOW",
     "followDenied": "Following. Notifications are blocked for this site in your browser's settings.",
@@ -17011,13 +16971,13 @@
           "args": [
             1
           ],
-          "text": "1 seat open: tap it to fill"
+          "text": "1 spot open"
         },
         {
           "args": [
             3
           ],
-          "text": "3 seats open: tap to fill"
+          "text": "3 spots open"
         }
       ]
     },
@@ -17127,9 +17087,9 @@
         }
       ]
     },
-    "sit": "Tap to sit",
-    "sitHere": "SIT HERE",
-    "sitOut": "SIT OUT",
+    "sit": "Join",
+    "sitHere": "JOIN",
+    "sitOut": "JUST WATCH",
     "starts": {
       "cases": [
         {
@@ -17140,7 +17100,6 @@
         }
       ]
     },
-    "tapSeat": "Tap a seat to play",
     "teamName": {
       "cases": [
         {

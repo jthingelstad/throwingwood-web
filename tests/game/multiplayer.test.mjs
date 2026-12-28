@@ -1009,7 +1009,12 @@ browserTest("the lobby on a phone, as a guest", async () => {
   await shot(guest, "lobby-guest-390");
   const land = await join(code, "Delightful Pine", "landscape");
   await shot(land, "lobby-guest-landscape");
-  assert.ok(await land.locator("[data-test=waiting]").isVisible());
+  // nobody's place yet: an open spot says Join, and no caption tells them to tap it
+  assert.match(
+    await land.locator("[data-test^=seat-open-]").first().innerText(),
+    /Join/,
+  );
+  assert.equal(await land.locator("[data-test=waiting]").count(), 0);
   // a phone: the two sides side by side in one box, PLAY or the wait under it; a
   // wide screen (the LTablet board) the same, wider (src/ui/lobby.tsx)
   const cols = (p) =>

@@ -154,7 +154,7 @@ export const PICK_WORDS = Object.freeze(
     live: "Live",
     waiting: "Waiting",
     seatsFree: (n: number) =>
-      n === 1 ? phrase("1 seat free") : sentence`${n} seats free`,
+      n === 1 ? phrase("1 spot open") : sentence`${n} spots open`,
     noMatch: (q: string) => sentence`No pitch called "${q}".`,
     noMatchMore: "A pitch with a PIN opens from its link. Ask its maker.",
     // a whole code with no pitch of that name: the pitch it opens (JOIN_WORDS.found)
@@ -601,11 +601,11 @@ export function emptyWords(
     case "playing":
       return {
         title: phrase("Nobody is playing right now."),
-        text: phrase("A house pitch always has a seat."),
+        text: phrase("A house pitch always has a spot."),
       };
     case "need":
       return {
-        title: phrase("No open seats right now."),
+        title: phrase("No open spots right now."),
         text: phrase("A house pitch always has one."),
       };
     case "yours":

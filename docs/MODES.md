@@ -192,7 +192,7 @@ Kubb's shared pitch (`src/net/pitch.ts`) with a mode's own way in and out of it:
   `ModePitch.playFacts`: its name, its place, its own options in place of Kubb's, and the
   most a side seats. That is the engine's `seats` (`seatsIn`, `src/modes/options.ts`): six in
   engine 4.3, one before it. Whoever comes takes a place on the side with fewer, once a
-  visit; SIT OUT and MOVE TO are theirs after that. A side with nobody on it is the
+  visit; JUST WATCH and MOVE TO are theirs after that. A side with nobody on it is the
   computer's. The host's PLAY begins every game: nothing begins by itself.
 - **Turns in a team** go round it, as Kubb's do. A teammate who is here takes the turn of one
   who is away; nobody else does.

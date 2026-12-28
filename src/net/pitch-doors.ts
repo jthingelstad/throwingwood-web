@@ -256,9 +256,7 @@ export class PitchDoors {
   joinNotice(this: Pitch, code: string, err: any) {
     // the States board's lines (the same on the web and iPhone)
     const text = {
-      full: phrase(
-        "This pitch is full. Watch it: a watcher can take a seat when one opens.",
-      ),
+      full: phrase("This pitch is full. Watch until a spot opens."),
       "bad-room": phrase(
         "That is not a pitch's link. Pitch links come from Start a pitch on the home page.",
       ),

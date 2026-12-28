@@ -623,7 +623,7 @@ export class Lobby {
     // people seated (bots alone never play: PLAY waits for a person)
     const players = [...shown.A, ...shown.B].filter((id) => !isSeat(id)).length;
     // PLAY waits for nobody on an empty side (a bot plays it) but for each open seat on
-    // a side someone sits on (LWait: "1 seat open: tap it to fill")
+    // a side someone sits on (LWait: "1 spot open")
     this.base = {
       you: st.you,
       isHost,

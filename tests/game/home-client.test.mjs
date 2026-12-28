@@ -286,7 +286,7 @@ test("Pick a pitch: filters, an empty filter with house pitches, signed out, no 
     assert.equal(asked.at(-1).filter, "need");
     assert.match(
       await page.textContent("[data-test=pick-empty]"),
-      /No open seats right now\./,
+      /No open spots right now\./,
     );
     assert.equal(
       await page.locator("[data-test=pick-fallback-row]").count(),

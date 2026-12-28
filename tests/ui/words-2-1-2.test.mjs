@@ -87,7 +87,7 @@ test("a pitch's refusals say the States board's lines", () => {
   ].join("\n");
   for (const line of [
     "No pitch with that code. It may have closed: a pitch closes 30 days after its last game.",
-    "This pitch is full. Watch it: a watcher can take a seat when one opens.",
+    "This pitch is full. Watch until a spot opens.",
     "The host took you off this pitch.",
     "This pitch plays on a newer Throwing Wood. Reload to get it, then join again.",
     '"Update needed"',
@@ -95,11 +95,11 @@ test("a pitch's refusals say the States board's lines", () => {
     assert.ok(src.includes(line), line);
 });
 
-test("the rest of the Words board: SIT OUT, REPLAY, PLAY AGAIN, STOP THE BOTS, JOIN", () => {
+test("the rest of the Words board: JUST WATCH, REPLAY, PLAY AGAIN, STOP THE BOTS, JOIN", () => {
   const src = (f) =>
     readFileSync(new URL(`../../src/${f}`, import.meta.url), "utf8");
   const lobby = src("ui/lobby.ts") + src("ui/lobby-words.ts");
-  assert.ok(src("ui/lobby-words.ts").includes('sitOut: "SIT OUT"'));
+  assert.ok(src("ui/lobby-words.ts").includes('sitOut: "JUST WATCH"'));
   assert.ok(!lobby.includes('"WATCH INSTEAD"'));
   assert.ok(!lobby.includes('"WATCH THE LAST MATCH"'));
   assert.ok(!src("ui/watching.ts").includes('"WATCH THE LAST MATCH"'));
