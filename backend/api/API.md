@@ -1566,7 +1566,12 @@ earns nothing; a win by a resignation (the facts' `how` is "resigned", or every 
 `resigned` is true, as in a race) in fewer than `resign.minActions` actions pays
 `played` alone; an account in seats on both sides is paid nothing. The day's count and the
 run of wins are the mode's own (`mode-chips#<variant>`): no mode uses up another's day, nor
-Kubb's. All pay into the one `balance`, so `account/chips` shows it there, and its
+Kubb's. **A game with its own entry** (the mode's `games`; Kubb 99, `many`, since web 4.0.38) pays by
+that one, with a day and a run of its own (`mode-chips#<variant>#<game>`). Kubb 99 pays by place too: `ahead`
+for each player finished ahead of (the facts' `place` of `lanes`), by the opponent as a win is, listed in the
+payment's `parts.standing`. The two level at the top of a dead heat are both paid as second; nobody is
+paid for a place in a game of fewer than `resign.minActions` actions. The mode's `today` counts the days of all
+its games together. All pay into the one `balance`, so `account/chips` shows it there, and its
 `today`, `streak` and `recent` stay Kubb's alone.
 
 `GET account/chips?variant=any` is that same answer with every mode's beside it, for an account
@@ -2940,7 +2945,7 @@ without `exp` never expires. Hashes are sha256, hex, of a kind and the value
 | `acct#<id>`           | `mode-made#<code>`, `mode-played#<code>`               | `{ at }`: a game mode's pitch the account made, or has played on ("Modes")                                                                                                                                                                                              |
 | `acct#<id>`           | `mode-game#<variant>#<started>#<code>#<made>#<n>`      | `{ variant, game?, pitch, made, n, started, side, seats, over, at?, winner?, how?, actions?, asked?, asks?, checked?, facts?, rev?, engine?, paid?, parts?, badges? }`: a game mode's match the account has a seat in, from its start ("Modes")                         |
 | `acct#<id>`           | `mode-game#<variant>#<started>#home#<id>`              | The same for a match from Home, written whole once it is sent: `pitch` and `n` null, `home` its id and `record` its recording ("Modes", "Games from Home")                                                                                                              |
-| `acct#<id>`           | `mode-chips#<variant>`                                 | `{ streak, n, ends, rev }`: a game mode's own day of paid games and run of wins; the balance is the `chips` row's ("Modes")                                                                                                                                             |
+| `acct#<id>`           | `mode-chips#<variant>`                                 | `{ streak, n, ends, rev }`: a game mode's own day of paid games and run of wins (`mode-chips#<variant>#<game>` for a game that pays by its own entry); the balance is the `chips` row's ("Modes")                                                                       |
 | `acct#<id>`           | `chips-stop`                                           | `{ at, reason }`: this account earns no chips from matches or badge levels ("Chips", "An account that earns none"); `reason` is the operator's, and no call answers it                                                                                                  |
 | `acct#<id>`           | `mode-badge#<id>`                                      | `{ id, count, level?, earned, told?, changed, rev }`: a game mode's badge the account has begun, apart from Kubb's `badge#` rows ("Mode badges")                                                                                                                        |
 | `list#checked`        | `engine#<minor>`                                       | `{ record, at }`: the last match from Home to pass its check on that engine, by its recording's key alone ("Paid at once, checked after"); it names nobody                                                                                                              |

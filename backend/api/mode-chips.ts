@@ -4,6 +4,7 @@
 //
 //   acct#<id>  mode-chips#<variant>   { streak, n, ends, rev }   the mode's own day and run
 //                 of wins. Kubb's are on the `chips` row, whose balance alone is shared.
+//                 A game with an entry of its own (`games`) has `mode-chips#<variant>#<game>`.
 //
 //   first#game#<match>  paid         { at }   a match from Home has been paid for, to the
 //                 first who sent it: written with its payment, and it names nobody.
@@ -19,7 +20,8 @@ import type { AccountsStore, Row, SeatFacts } from "./types.ts";
 
 export const MODE_CHIPS = RULES;
 const LEVELS = ["beginner", "club", "pro"];
-const dayKey = (variant: string) => `mode-chips#${variant}`;
+const dayKey = (variant: string, game?: string | null) =>
+  `mode-chips#${variant}${game ? `#${game}` : ""}` as const;
 
 // Who a seat played, as a payment says it: a computer's level, or a person.
 const opponentOf = (facts: Record<string, any>) =>
@@ -75,6 +77,22 @@ export function payRecord(
   };
 }
 
+// What a place in a race pays: `ahead` for each player finished ahead of, by the same
+// opponent a win is paid by. The two level at the top of a dead heat are both second. A
+// side that resigned, and a game over before anybody could have played it, get none.
+export function placeChips(
+  facts: Record<string, any>,
+  actions: number,
+  rules: Record<string, any>,
+) {
+  const { place, lanes, result } = facts ?? {};
+  if (!rules.ahead || !Number.isInteger(place) || !Number.isInteger(lanes))
+    return 0;
+  if (facts.resigned === true || actions < rules.resign.minActions) return 0;
+  const at = result === "tied" ? Math.max(2, place) : place;
+  return Math.max(0, lanes - at) * (rules.ahead[opponentOf(facts)] ?? 0);
+}
+
 export function createModeChips({
   store,
   now = Date.now,
@@ -88,8 +106,8 @@ export function createModeChips({
     Number.isFinite(row?.ends) && at < row.ends
       ? { n: row.n ?? 0, ends: row.ends }
       : { n: 0, ends: null };
-  const paysMore = (variant: string, n: number) =>
-    n < (rules[variant].perDay ?? Infinity);
+  const gamesOf = (variant: string) =>
+    Object.hasOwn(rules, variant) ? (rules[variant].games ?? {}) : {};
 
   // One seat of a checked match: its facts, what it paid (0 for nothing) and the balance,
   // in one write. `row` is the match's on the account, finished and not yet checked.
@@ -119,7 +137,17 @@ export function createModeChips({
     },
   ) {
     const pk = `acct#${id}`;
-    const own = Object.hasOwn(rules, row.variant) ? rules[row.variant] : null;
+    // the game's own entry, where it has one
+    const game =
+      row.game && Object.hasOwn(gamesOf(row.variant), row.game)
+        ? row.game
+        : null;
+    const own = game
+      ? gamesOf(row.variant)[game]
+      : Object.hasOwn(rules, row.variant)
+        ? rules[row.variant]
+        : null;
+    const dayAt = dayKey(row.variant, game);
     const rec =
       pays && own ? payRecord(facts, row.actions ?? 0, own, left) : null;
     const marks = (once ?? []).map(paidMark);
@@ -147,17 +175,21 @@ export function createModeChips({
         if (once) ops.push({ put: { ...marks[0], at: now() }, absent: true });
         const [had, mode] = await Promise.all([
           store.get(pk, "chips"),
-          store.get(pk, dayKey(row.variant)),
+          store.get(pk, dayAt),
         ]);
         const at = now();
         const today = day(mode, at);
         const got = matchChips(rec as SeatFacts, mode?.streak ?? 0, own);
+        // kept as `standing`, the part every client already shows by that word
+        const placed = placeChips(facts, row.actions ?? 0, own);
+        got.parts.standing += placed;
+        got.amount += placed;
         const paid =
-          !stopped && paysMore(row.variant, today.n) ? got.amount : 0;
+          !stopped && today.n < (own.perDay ?? Infinity) ? got.amount : 0;
         ops.push({
           put: {
             pk,
-            sk: dayKey(row.variant),
+            sk: dayAt,
             streak: got.streak,
             n: today.n + (paid ? 1 : 0),
             ends:
@@ -192,20 +224,31 @@ export function createModeChips({
     throw new Error("chips changed during a mode match's payment");
   }
 
-  // GET account/chips?variant=<id>: the one balance, and that mode's own day and run
+  // GET account/chips?variant=<id>: the one balance, and that mode's own day and run. A
+  // game that pays by its own entry is counted in the day; the run is the mode's.
   async function mine(id: string, variant: string) {
-    const [had, mode] = await Promise.all([
+    const games = Object.keys(gamesOf(variant));
+    const [had, mode, ...own] = await Promise.all([
       store.get(`acct#${id}`, "chips"),
       store.get(`acct#${id}`, dayKey(variant)),
+      ...games.map((g) => store.get(`acct#${id}`, dayKey(variant, g))),
     ]);
-    const today = day(mode, now());
+    const at = now();
+    const days = [mode, ...own].map((row) => day(row, at));
+    const limits = [
+      rules[variant],
+      ...Object.values<any>(gamesOf(variant)),
+    ].map((r) => r?.perDay ?? null);
+    const ends = days.flatMap((d) => (d.ends ? [d.ends] : []));
     return {
       variant,
       balance: had?.balance ?? 0,
       today: {
-        paid: today.n,
-        of: rules[variant]?.perDay ?? null,
-        until: today.ends,
+        paid: days.reduce((n, d) => n + d.n, 0),
+        of: limits.includes(null)
+          ? null
+          : limits.reduce((n: number, x) => n + x, 0),
+        until: ends.length ? Math.max(...ends) : null,
       },
       streak: mode?.streak ?? 0,
       zone: had?.tz ?? DEFAULT_ZONE,
