@@ -1804,12 +1804,6 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
     font-size: 18px;
   }
 }
-.lk-set-note {
-  margin: 0;
-  padding: 0 14px 12px;
-  font-size: 14px;
-  color: var(--muted);
-}
 .lk-set-delete {
   align-self: center;
   min-height: 44px;

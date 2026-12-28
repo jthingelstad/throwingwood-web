@@ -33,13 +33,11 @@ import { canVibrate, hapticsOn } from "../game/king-moment.ts";
 // The words (docs/SYSTEM.md "Words", Settings and the profile).
 export const SETTINGS_TEXT = wordTable({
   title: "Settings",
-  kept: "Kept on this device. Game options are in each game's lobby.",
   // the device's rows (the canvas's Settings board), for every player
   device: "This device",
   // a guest's generated name (the Settings board): the face, the name, SHUFFLE
-  nameForNow: "Your name for now",
+  nameForNow: "Your name",
   shuffle: "SHUFFLE",
-  nameNote: "A name we picked for you. Players see it on the pitch.",
   done: "DONE",
   back: "BACK",
   // under the profile's name where a guest has the name picker
@@ -412,7 +410,7 @@ export function openSettingsOver(
 
 // A guest's name on Settings (the Settings board, 3.0 polish): the grey guest face, the
 // name and SHUFFLE, which spins a new one from the engine's words
-// (names.roll("player")); "A name we picked for you. Players see it on the pitch."
+// (names.roll("player")).
 export function guestNameRow(
   dev: Record<string, any>,
   render: (...args: any[]) => any,
@@ -455,7 +453,6 @@ export function guestNameRow(
         { "data-test": "settings-name-shuffle" },
       ),
     ),
-    h("p.you-muted", SETTINGS_TEXT.nameNote),
   );
 }
 
@@ -472,7 +469,7 @@ export function languageRow() {
       ["auto", localize("language.automatic")],
       ...LANGUAGES.map((code) => [code, localize("language." + code)]),
     ],
-    note: localize(language.signedIn ? "language.account" : "language.guest"),
+    note: language.signedIn ? localize("language.account") : null,
     locked: language.busy ? localize("language.saving") : null,
     error: language.failed
       ? localize("language.failed")
@@ -576,7 +573,6 @@ export function settingsCard(
         { "data-test": "settings-heading" },
         SETTINGS_TEXT.device,
       ),
-      h("p.you-muted", { "data-test": "settings-kept" }, SETTINGS_TEXT.kept),
       ...rows,
       button(phrase(CHECK_LABEL), () => showCheck(), "wide", {
         "data-test": "controller-check",

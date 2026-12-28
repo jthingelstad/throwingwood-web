@@ -32,11 +32,10 @@ test("the share sheet's words", () => {
 
 test("a dead link says what happened in one line", () => {
   assert.equal(GONE_TEXT.title, "This pitch is gone.");
-  for (const why of ["closed", "faded", "quick"])
-    assert.match(GONE_TEXT.why[why], /so its stakes came up\.$/);
   // a pitch the pitch server closed: 30 days; a faded record: the api's 90 days
-  assert.match(GONE_TEXT.why.closed, /^Nobody played on it for 30 days,/);
-  assert.match(GONE_TEXT.why.faded, /^No games here for 90 days,/);
+  assert.equal(GONE_TEXT.why.closed, "Closed after 30 days with no games.");
+  assert.equal(GONE_TEXT.why.faded, "Closed after 90 days with no games.");
+  assert.equal(GONE_TEXT.why.quick, "A Quick Pitch lasts one day.");
   assert.equal(GONE_TEXT.pick, "PICK A PITCH");
   assert.equal(GONE_TEXT.openAgain, "OPEN AGAIN");
 });

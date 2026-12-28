@@ -33,10 +33,10 @@ test("follow a pitch: FOLLOW, FOLLOWING, UNFOLLOW, never watch it", () => {
   assert.equal(FIND_WORDS.watchingPitch, "FOLLOWING");
   assert.equal(FIND_WORDS.unwatch, "Unfollow");
   assert.equal(FIND_WORDS.watchingTitle, "Pitches you follow");
-  for (const k of ["watchingNone", "watchingNote", "watchPitchNote"])
+  for (const k of ["watchingNone", "watchingNote"])
     assert.doesNotMatch(FIND_WORDS[k], /\bwatch(ed|ing)?\b|STOP|WATCHING/, k);
   // the web's own words (QA 2026-12-10): no alerts promised, no other device named
-  for (const k of ["watchingNote", "watchPitchNote"])
+  for (const k of ["watchingNote"])
     assert.doesNotMatch(FIND_WORDS[k], /iPhone|alert|tells you/i, k);
 });
 

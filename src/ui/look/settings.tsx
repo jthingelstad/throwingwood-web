@@ -6,7 +6,7 @@ import { CHECK_LABEL, showCheck } from "../controller-check.tsx";
 // value and a chevron; a tap opens a centered card with the choices (never a sheet from
 // below):
 //
-//   a guest     Your name for now: the guest's face, the generated name, SHUFFLE
+//   a guest     Your name: the guest's face, the generated name, SHUFFLE
 //   This device Sound, Haptics (on a device that can vibrate: web 3.1.29), Throw side
 //   Your games  Throw (the meter's bars)
 //   Account     signed in: who, the newsletter, DOWNLOAD MY DATA; SIGN OUT, EVERYWHERE,
@@ -37,7 +37,6 @@ export const SETTINGS_TAB_TEXT = wordTable({
   back: "Back",
   nameForNow: SETTINGS_TEXT.nameForNow,
   shuffle: SETTINGS_TEXT.shuffle,
-  nameNote: SETTINGS_TEXT.nameNote,
   device: "This device",
   games: "Your games",
   account: "Account",
@@ -52,7 +51,7 @@ export const SETTINGS_TAB_TEXT = wordTable({
   steam: "Steam",
   newsletter: ACCOUNT_TEXT.newsletterRow,
   hideBackyard: "Hide my Backyard",
-  hideBackyardNote: "When it is hidden, only people with the link can come.",
+  hideBackyardNote: "Only people with the link can come.",
   download: "Download my data",
   signOut: ACCOUNT_TEXT.signOut,
   everywhere: "EVERYWHERE",
@@ -171,7 +170,6 @@ function GuestName({ dev, redraw }: { dev?: any; redraw?: any }) {
           {T.shuffle}
         </BigButton>
       </div>
-      <p class="lk-set-note">{T.nameNote}</p>
     </section>
   );
 }

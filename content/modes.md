@@ -25,7 +25,7 @@ Play it alone against a bot or with up to six a side. [How to play](/rules/) has
 
 ## Baseball Kubb
 
-Kubb in innings, one player against another, in the Ballpark. Most runs wins.
+Kubb in innings, in the Ballpark, with up to six a side. Most runs wins.
 
 - **Start.** Each player throws one baton at the king. The closest one chooses to bat first or last.
 - **Innings.** A game has six innings. You can choose seven, eight or nine before you start. The away side bats in the top of each inning and the home side in the bottom.
@@ -43,7 +43,7 @@ A race at the Speedway. Nobody takes turns. You throw as fast as you like, with 
 
 ### King Race
 
-One player against another, each on their own pitch.
+Up to twelve players, each on their own pitch.
 
 1. At GO, knock down your five baseline kubbs.
 2. Then knock over the king. The first king down wins.
@@ -52,7 +52,7 @@ Knock your king over before your five kubbs are down and you are out. If nobody 
 
 ### Kubb 99
 
-Eight players, each on their own pitch, all at once. The last one in wins. Play it alone against seven bots, or with up to seven friends on a shared pitch, where bots take the empty places.
+Up to twelve players, each on their own pitch, all at once. The last one in wins. Play it alone against seven bots, or with friends on a shared pitch.
 
 - **Send kubbs.** Each kubb you knock down flies to a rival's pitch, or stops one that is on its way to yours.
 - **Clear your field.** Kubbs sent to you stand in your field. Knock those down first, then your five baseline kubbs, then the king.
@@ -64,9 +64,9 @@ Knock your king over too early and you are out. If the game reaches ten minutes,
 
 ## Power Kubb (Preview)
 
-One player against another at the Forge. It is Kubb with all of its rules, and what you do on the pitch fills your power meter. This mode is a preview, so its moves and prices may change.
+Kubb, but your throws earn power. Spend it on moves. It plays at the Forge, with up to six a side. This mode is a preview, so its moves and prices may change.
 
-You both start with no power and can hold up to 600. You earn it in the game. You can't buy it with chips.
+Each side starts with no power and can hold up to 600. You earn it in the game. You can't buy it with chips.
 
 You earn power when you:
 
@@ -91,7 +91,7 @@ Knock over the king too early and you lose, even if a move did it.
 
 ## Against a bot or a friend
 
-You can play every mode against a Beginner, Club or Pro bot, or with friends on a pitch you share by its link. You don't need an account for either. Baseball Kubb, King Race and Power Kubb are one against one. Kubb 99 is for up to eight.
+You can play every mode against a Beginner, Club or Pro bot, or with friends on a pitch you share by its link. You need an account to make a pitch, but not to play on one.
 
 Baseball, Speed and Power play in your browser, in version 4.0 or newer of the app and in the Android preview. Apple Vision Pro and Playdate have Kubb alone.
 

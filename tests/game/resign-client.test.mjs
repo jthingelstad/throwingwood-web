@@ -320,7 +320,7 @@ browserTest(
 
 // The replay of a resigned match makes the resignation's own actions from the trail.
 // Before web 3.2.47 the wait above ended it a second time there, on an engine that only
-// replays: "The pitch did not load ... a replay is read only" (QA 2026-12-21).
+// replays: "The pitch didn't load ... a replay is read only" (QA 2026-12-21).
 browserTest(
   "the replay of a resigned match plays to its end card",
   async () => {

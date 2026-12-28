@@ -77,8 +77,7 @@ export default wordTable(
     name,
     art,
     line: WORDS.line,
-    about:
-      "Race the other player down your own pitch: five kubbs, then the king.",
+    about: "A race to the king.",
     home: wordTable(
       {
         scenery: { src: scenery, base: "#f1c785" },

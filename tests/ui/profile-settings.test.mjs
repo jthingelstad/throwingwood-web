@@ -134,8 +134,6 @@ test("Settings keeps Language separate from device settings and hides the signed
   const title = () => byTest(card.el, "settings-title").textContent;
   // a guest: Settings, kept on this device, the name for now with SHUFFLE, This device
   assert.equal(title(), "Settings");
-  const scope = byTest(card.el, "settings-heading").parentNode;
-  assert.equal(byTest(card.el, "settings-kept").parentNode, scope);
   assert.equal(byTest(card.el, "settings-language").parentNode, card.el);
   assert.ok(byTest(card.el, "settings-name-row"));
   assert.ok(byTest(card.el, "settings-name-shuffle"));

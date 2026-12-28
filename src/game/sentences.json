@@ -124,10 +124,10 @@
     "sv": "ÄNDE {0}: {1}",
     "es": "EXTREMO {0} · {1}"
   },
-  "Fades in {0} days": {
-    "de": "Verschwindet in {0} Tagen",
-    "sv": "Försvinner om {0} dagar",
-    "es": "Caduca en {0} días"
+  "Closes in {0} days": {
+    "de": "Schließt in {0} Tagen",
+    "sv": "Stängs om {0} dagar",
+    "es": "Cierra en {0} días"
   },
   "Final · Baseball Kubb · {0} innings": {
     "de": "Endstand · Baseball Kubb · {0} Innings",
@@ -159,7 +159,7 @@
     "sv": "Spel du deltagit i finns kvar i andras historik under din tagg, {0}.",
     "es": "Las partidas que jugaste seguirán en el historial de los demás con tu etiqueta, {0}."
   },
-  "Home led after the top of the {0}, so the bottom was not needed.": {
+  "Home led after the top of the {0}, so the bottom wasn't needed.": {
     "de": "Das Heimteam führte nach der ersten Hälfte des {0} Innings. Die zweite Hälfte entfiel.",
     "sv": "Hemmalaget ledde efter första halvan av {0} omgången. Andra halvan behövdes inte.",
     "es": "El equipo local ya ganaba al terminar la parte alta de la {0} entrada. No hizo falta jugar la parte baja."
@@ -359,10 +359,10 @@
     "sv": "Föregående läge: {0}",
     "es": "Modo anterior: {0}"
   },
-  "Pull up stakes at {0}?": {
-    "de": "Spielfeld {0} abbauen?",
+  "Delete {0}?": {
+    "de": "Spielfeld {0} löschen?",
     "sv": "Ta bort planen {0}?",
-    "es": "¿Desmontar el campo {0}?"
+    "es": "¿Borrar el campo {0}?"
   },
   "Remove {0}?": {
     "de": "{0} entfernen?",
@@ -539,7 +539,7 @@
     "sv": "De {0} spelen här finns kvar i varje spelares historik.",
     "es": "Las {0} partidas que se jugaron aquí se conservan en el historial de cada jugador."
   },
-  "This match could not be recorded ({0} tries); it is not kept to try again.": {
+  "This match couldn't be recorded ({0} tries); it isn't kept to try again.": {
     "de": "Speichern nach {0} Versuchen fehlgeschlagen. Es folgen keine weiteren Versuche.",
     "sv": "Matchen kunde inte sparas efter {0} försök. Inga fler försök görs.",
     "es": "No se pudo registrar la partida tras {0} intentos. No se guardará para volver a intentarlo."
@@ -774,10 +774,10 @@
     "de": "Ende {0}{1}{2}",
     "es": "extremo {0}{1}{2}"
   },
-  "fades in {0} days": {
-    "de": "verschwindet in {0} Tagen",
-    "sv": "försvinner om {0} dagar",
-    "es": "caduca en {0} días"
+  "closes in {0} days": {
+    "de": "schließt in {0} Tagen",
+    "sv": "stängs om {0} dagar",
+    "es": "cierra en {0} días"
   },
   "in {0}": {
     "de": "im {0}",
@@ -1154,7 +1154,7 @@
     "sv": "{0} har inte kastat på en vecka",
     "es": "{0} lleva una semana sin lanzar"
   },
-  "{0} has not thrown for a week.": {
+  "{0} hasn't thrown for a week.": {
     "de": "{0} hat seit einer Woche nicht geworfen.",
     "sv": "{0} har inte kastat på en vecka.",
     "es": "{0} lleva una semana sin lanzar."
@@ -1219,7 +1219,7 @@
     "sv": "{0} kubbar",
     "es": "{0} kubbs"
   },
-  "{0} leaves this pitch and cannot join it again. Anyone else can still join with the link.": {
+  "{0} leaves this pitch and can't join it again. Anyone else can still join with the link.": {
     "de": "{0} verlässt das Spielfeld und kann nicht erneut beitreten. Alle anderen können den Link weiter nutzen.",
     "sv": "{0} lämnar planen och kan inte komma tillbaka. Alla andra kan fortfarande gå med via länken.",
     "es": "{0} saldrá de este campo y no podrá volver a unirse. Los demás podrán seguir uniéndose con el enlace."
@@ -1594,7 +1594,7 @@
     "sv": "{0} väntar",
     "es": "{0} en espera"
   },
-  "{0} was not sent. {1}": {
+  "{0} wasn't sent. {1}": {
     "de": "Nicht gesendet: {0}. {1}",
     "sv": "{0} skickades inte. {1}",
     "es": "No se envió {0}. {1}"
@@ -1799,12 +1799,12 @@
     "sv": "Planen för {0}",
     "es": "Campo de {0}"
   },
-  "{0}'s rules changed while this game was being played, so it cannot go on. Start a new one here: you both stay on this pitch.": {
+  "{0}'s rules changed while this game was being played, so it can't go on. Start a new one here: you both stay on this pitch.": {
     "de": "Die Regeln von {0} haben sich während des Spiels geändert, deshalb geht es nicht weiter. Starte hier ein neues. Ihr bleibt beide auf diesem Spielfeld.",
     "sv": "Reglerna för {0} ändrades under spelet, så det kan inte fortsätta. Starta ett nytt här. Ni stannar båda kvar på planen.",
     "es": "Las reglas de {0} cambiaron durante la partida y no se puede continuar. Inicia otra aquí para que ambos sigan en este campo."
   },
-  "{0}'s rules changed while this game was being played, so it cannot go on. {1} can start a new one here, or you can make one of your own.": {
+  "{0}'s rules changed while this game was being played, so it can't go on. {1} can start a new one here, or you can make one of your own.": {
     "de": "Die Regeln von {0} haben sich während des Spiels geändert, deshalb geht es nicht weiter. {1} kann hier ein neues starten, oder du erstellst ein eigenes.",
     "sv": "Reglerna för {0} ändrades under spelet, så det kan inte fortsätta. {1} kan starta ett nytt här, eller så kan du skapa ett eget.",
     "es": "Las reglas de {0} cambiaron durante la partida y no se puede continuar. {1} puede iniciar otra aquí o puedes crear una tú."

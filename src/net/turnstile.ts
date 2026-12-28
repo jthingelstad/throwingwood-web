@@ -21,11 +21,11 @@ export function loadTurnstile(script: any, doc: any = globalThis.document) {
     tag.onload = () =>
       (globalThis as any).turnstile
         ? resolve((globalThis as any).turnstile)
-        : reject(new Error("Turnstile did not start"));
+        : reject(new Error("Turnstile didn't start"));
     tag.onerror = () => {
       loading = null;
       tag.remove();
-      reject(new Error("Turnstile did not load"));
+      reject(new Error("Turnstile didn't load"));
     };
     doc.head.append(tag);
   });

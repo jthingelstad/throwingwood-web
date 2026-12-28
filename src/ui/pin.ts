@@ -34,7 +34,7 @@ export const PIN_WORDS = wordTable({
       .join(" · "),
   has: (host: string | null) =>
     host ? sentence`Ask ${host} for it.` : phrase("Ask the host for it."),
-  wrong: () => phrase("That is not it."),
+  wrong: () => phrase("Wrong PIN."),
   wait: (min: number) =>
     sentence`Too many tries. Try again in ${min} minute${min === 1 ? "" : "s"}.`,
   join: "JOIN",
@@ -50,8 +50,7 @@ export const PIN_WORDS = wordTable({
   show: "SHOW",
   hide: "HIDE",
   hidden: "••••",
-  rowNoteNone: "Anyone with the link gets in.",
-  rowNoteOn: "Anyone new needs the link and this PIN.",
+  rowNoteOn: "Needed to play or watch.",
   rowHas: "This pitch has a PIN. Ask the host.",
   rowHasHost: "This pitch has a PIN. Only the device that set it can show it.",
   playingNow: "PIN",
@@ -344,7 +343,7 @@ export function pinRow({
     showBtn.textContent = shown ? W.hide : W.show;
     showBtn.setAttribute("aria-pressed", shown ? "true" : "false");
     note.textContent = !has
-      ? W.rowNoteNone
+      ? ""
       : mine
         ? W.rowNoteOn
         : isHost

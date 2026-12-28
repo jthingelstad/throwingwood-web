@@ -472,7 +472,7 @@ export function finish(
     won,
     title,
     line: skipped
-      ? sentence`Home led after the top of the ${ordinal(n)}, so the bottom was not needed.`
+      ? sentence`Home led after the top of the ${ordinal(n)}, so the bottom wasn't needed.`
       : sentence`${cap(count(n))} full innings.`,
   };
 }

@@ -7,11 +7,11 @@ import { wordTable } from "../game/translate.ts";
 export const ACTIVE_TEXT = wordTable({
   // the notice's title and line where a pitch is joined, and its two buttons
   title: "Playing on another device",
-  line: "You are signed in here too. Use this device to play here; the other one stops.",
+  line: "Play here instead?",
   useHere: "USE HERE",
   home: "HOME",
   // the line when USE HERE could not be made to work
-  failed: "That did not work. Try again in a moment.",
+  failed: "That didn't work. Try again.",
   // the Shop's line for a purchase refused while another device is in use, USE HERE
   // under it
   shop: "Playing on another device",

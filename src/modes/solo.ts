@@ -36,14 +36,14 @@ export const SOLO_WORDS = wordTable({
   waiting: "Your game is waiting",
   resume: "RESUME",
   fresh: "NEW GAME",
-  changed: "This game cannot go on",
+  changed: "This game can't go on",
   // the rules move while a mode is tried out (its `rev`), or the engine did
   changedText: (name: string) =>
     sentence`${name} has changed since you started it. Start a new one to play by the rules as they are now.`,
   // the kept game's record on this device is damaged
-  unread: "This game cannot go on",
+  unread: "This game can't go on",
   unreadText:
-    "The game you had going could not be read on this device. Start a new one.",
+    "The game you had going couldn't be read on this device. Start a new one.",
   // it is being played in another tab
   elsewhere: "Your game is open in another tab",
   elsewhereText:
@@ -573,7 +573,7 @@ export async function startModeSolo({
     } catch (err) {
       picked = null;
       if (err?.code === "rules") return changed(save);
-      console.warn("The kept game could not be resumed:", err);
+      console.warn("The kept game couldn't be resumed:", err);
       refuse(save, {
         title: SOLO_WORDS.unread,
         text: SOLO_WORDS.unreadText,

@@ -268,7 +268,7 @@ function throwSection() {
     </figure>
     <div class="throw__text">
       <h2 class="display throw__title" id="throw-title">Every throw is up to you</h2>
-      <p class="section__lede">Tap THROW, then time your swing. The baton bounces, skids and knocks one kubb into the next, the way real wood does. No dice and no luck, so a win is yours.</p>
+      <p class="section__lede">Tap THROW, then time your swing. The baton bounces, skids and knocks one kubb into the next, the way real wood does.</p>
       <ul class="bots">
         ${bots.map(([level, name]) => `<li class="bots__one">${botArt(level)}<span>${esc(name)}</span></li>`).join("\n        ")}
       </ul>
@@ -296,12 +296,12 @@ function rewards(base: string) {
   ];
   return `<section class="frame rewards" id="rewards" aria-labelledby="rewards-title">
   <h2 class="display rewards__title" id="rewards-title">Earn chips as you play</h2>
-  <p class="section__lede rewards__lede">Sign in to earn chips. Kubb pays for your first ${CHIPS.perDay} eligible matches each day, and each of the other games has its own number. Each new badge level earns extra chips. Spend them on emotes.</p>
+  <p class="section__lede rewards__lede">Earn chips for your first ${CHIPS.perDay} Kubb matches each day. The other games and new badges pay too.</p>
   <ul class="rewards__list">
     <li class="rewards__one">
       <div class="rewards__art"><img class="rewards__chip" ${CHIP_IMG} loading="lazy" decoding="async"><span class="rewards__plus">+${HOME_COUNTS.clubWin}</span></div>
       <h3>Chips</h3>
-      <p>Finish a match, win, beat a harder bot, win again. Chips are earned, never bought.</p>
+      <p>Play, win, beat a harder bot. You can’t buy chips.</p>
     </li>
     <li class="rewards__one">
       <div class="rewards__art rewards__emotes">${emotes.map((id) => emoteArt(id, { cls: "rewards__emote" })).join("")}</div>
@@ -506,7 +506,7 @@ function backSection(base: string) {
       <p class="back__go"><a class="button" href="${esc(gameHome(base))}">Play</a> <a class="more" href="/changelog/">Everything that’s new</a></p>
     </div>
     <ul class="back__list">
-      <li>Three more <a href="/modes/">game modes</a>: Baseball Kubb, Speed Kubb and Power Kubb, which is in beta.</li>
+      <li>Three more <a href="/modes/">game modes</a>: Baseball Kubb, Speed Kubb and Power Kubb (Preview).</li>
       <li>A new throw: a hand swings the baton and you tap three times. Practice has a lesson.</li>
       <li>The game in English, Swedish, German, Spanish, Danish, French or Dutch.</li>
       <li>Chips and badges in every game.</li>
@@ -527,7 +527,7 @@ function playSection(config: any = {}) {
       <h2 class="display ways__title" id="ways">Who’s up for a game tonight?</h2>
       <ul class="ways__list">
         <li><a class="button" href="${base}/p/?solo=1" data-pitch="?solo=1">Play a bot</a></li>
-        <li><a class="button" href="${base}/p/?make=1" data-pitch="?make=1" data-start>Start a pitch</a></li>
+        <li><a class="button" href="${base}/p/?make=1" data-pitch="?make=1" data-start>New pitch</a></li>
         <li><a class="button" href="${base}/practice/">Practice</a></li>
         <li><a class="button" href="${base}/p/?watch=1" data-pitch="?watch=1">Watch the bots</a></li>
       </ul>
@@ -535,7 +535,7 @@ function playSection(config: any = {}) {
   </div>
   <div class="frame ways__more">
     ${openGames(config.pitchUrl, base, { quiet: true })}
-    <p>Your name, your throw and the sound are in <a href="${base}/settings/">Settings</a>. Matches are recorded to help make the game better; practice is not. The <a href="/privacy/">privacy page</a> says what the game keeps.</p>
+    <p>Your name, your throw and the sound are in <a href="${base}/settings/">Settings</a>. Matches are recorded to help make the game better; practice isn’t. The <a href="/privacy/">privacy page</a> says what the game keeps.</p>
     <p>Playing on real grass? <a class="more" href="/pitchside/">Keep score with Kubb: Pitchside</a> on your iPhone.</p>
   </div>
 </section>`;
@@ -615,7 +615,7 @@ export function iosBeta(url = TESTFLIGHT_URL, appStore = APP_STORE_URL) {
   if (!url || !appStore) return "";
   return `<section class="frame prose" aria-labelledby="beta">
   <h2 class="display" id="beta">Test new versions</h2>
-  <p>New versions land in TestFlight first. Join the beta, throw the new stuff early and tell Jamie what feels wobbly.</p>${ONLINE_NOTE ? `\n  <p data-test="online-note">Playing online with friends on the web needs the newest version, which is in TestFlight and not yet on the App Store.</p>` : ""}
+  <p>New versions land in TestFlight first. Join the beta, throw the new stuff early and tell Jamie what's off.</p>${ONLINE_NOTE ? `\n  <p data-test="online-note">Playing online with friends on the web needs the newest version, which is in TestFlight and not yet on the App Store.</p>` : ""}
   <p><a class="button" href="${esc(url)}" rel="noopener" data-test="testflight">Join the TestFlight</a></p>
   <p class="actions__note">TestFlight is Apple’s app for trying apps early. Get it, then open the link on your iPhone or iPad.</p>
 </section>`;
@@ -631,7 +631,7 @@ export function storeSections() {
   <div class="frame help">
     <div class="help__one" id="support">
       <h2 class="display">Support</h2>
-      <p>Something wobbly, or an idea? The support page says how to reach Jamie, and has a few quick answers.</p>
+      <p>Something broken, or got an idea? The support page says how to reach Jamie, and has a few quick answers.</p>
       <p><a class="more" href="/support/">The support page</a></p>
     </div>
     <div class="help__one" id="privacy">
@@ -686,7 +686,7 @@ function ios({ tinylytics, config = {} }: { tinylytics?: any; config?: any }) {
     <div class="hero__text">
       ${APP_STORE_URL ? "" : `<p class="label kicker">In beta on TestFlight</p>`}
       <h1 class="display">On ${appOn()}</h1>
-      <p class="lede">Kubb in the palm of your hand. ${modesInApp() ? "Tap to swing, tap for power and tap to let go." : "Wind up with your thumb and feel the meter tick."} On an iPad the pitch is just bigger. There is also an app for <a href="#tv">Apple TV</a> and one for <a href="#vision">Apple Vision Pro</a>.</p>
+      <p class="lede">Kubb on your iPhone. ${modesInApp() ? "Tap to swing, tap for power and tap to let go." : "Wind up with your thumb and feel the meter tick."} On an iPad the pitch is just bigger. There is also an app for <a href="#tv">Apple TV</a> and one for <a href="#vision">Apple Vision Pro</a>.</p>
       ${iosJoin()}
     </div>
     <div class="phones">
@@ -804,7 +804,7 @@ function playdate({
       <p class="label kicker">In development</p>
       <h1 class="display">On Playdate</h1>
       <p class="lede">This is where the game began. Kubb in black and white on the little yellow handheld. The crank is your throwing arm.</p>
-      <p>It is not in a store yet, but you can put the test build on your own Playdate today. It is free.</p>
+      <p>It isn’t in a store yet, but you can put the test build on your own Playdate today. It is free.</p>
       <p class="actions"><a class="button button--start" href="#get">Get the test build</a></p>
     </div>
     <figure class="hero__shot reel">
@@ -819,7 +819,7 @@ function playdate({
 <section class="frame prose" aria-labelledby="what">
   <h2 class="display" id="what">What it is</h2>
   <p>Kubb is a lawn game from Sweden. You throw batons at the other side’s kubbs. Knock them all down, then topple the king to win.</p>
-  <p>On Playdate you play offline, against the computer or by passing one handheld between teams. The game fits on the Playdate’s tiny black and white screen. The pitch is 5 meters by 8, seen from behind the thrower. Every baton and kubb is its real size, and real physics decides what falls. A baton can tumble, skid, or knock one kubb into the next. Throw it sideways like a helicopter and it does not count.</p>
+  <p>On Playdate you play offline, against the computer or by passing one handheld between teams. The game fits on the Playdate’s tiny black and white screen. The pitch is 5 meters by 8, seen from behind the thrower. Every baton and kubb is its real size, and real physics decides what falls. A baton can tumble, skid, or knock one kubb into the next. Throw it sideways like a helicopter and it doesn’t count.</p>
   <p>You play by the U.S. National Kubb Championship rules, with a 2-4-6 start. Every finished match is written down in Planet Kubb Notation, and you can read it back as a score sheet.</p>
 </section>
 <section class="frame prose" aria-labelledby="crank">
@@ -834,7 +834,7 @@ function playdate({
   <table class="controls">
     <caption class="label">Before the throw</caption>
     <tbody>
-      <tr><th scope="row">D-pad</th><td>Move the aim circle, before you wind. It does not stick to a kubb, so you can aim off one for the wind.</td></tr>
+      <tr><th scope="row">D-pad</th><td>Move the aim circle, before you wind. It doesn’t stick to a kubb, so you can aim off one for the wind.</td></tr>
       <tr><th scope="row">Hold A and the d-pad</th><td>Walk along the throwing line, step back, or come up to the advantage line</td></tr>
       <tr><th scope="row">Hold B, up and down</th><td>Plan the arc. You see the pitch over your shoulder.</td></tr>
       <tr><th scope="row">Hold B, left and right</th><td>Tilt the baton, or spin a drilled kubb</td></tr>
@@ -876,7 +876,7 @@ function playdate({
     <ol class="steps pd-install">
       <li>Download the file and keep it zipped.</li>
       <li>Sign in at ${external("https://play.date/account/sideload/", "play.date")} and open your account’s Sideload page. Upload the file there. Your Playdate must be registered to your account.</li>
-      <li>On your Playdate, open the Game Library (Settings, then Games, on older system versions). Refresh the list if it has not, then download Kubb: Throwing Wood.</li>
+      <li>On your Playdate, open the Game Library (Settings, then Games, on older system versions). Refresh the list if it hasn’t, then download Kubb: Throwing Wood.</li>
     </ol>
     <p>A newer build goes on the same way and replaces this one. Panic’s ${external(SIDELOAD_HELP, "sideloading help")} shows other ways, like over USB.</p>
     <h3>New in ${esc(version)}</h3>
@@ -993,7 +993,7 @@ ${piecesSection(config.pieces)}
 </section>
 <section class="frame prose" aria-labelledby="hashes">
   <h2 class="display" id="hashes">Phone and browser agree</h2>
-  <p>A browser and an iPhone can share a pitch. Each works out every throw by itself. Then each turns the whole game into a short code, called a hash. If the two ever disagreed, the codes would not match.</p>
+  <p>A browser and an iPhone can share a pitch. Each works out every throw by itself. Then each turns the whole game into a short code, called a hash. If the two ever disagreed, the codes wouldn’t match.</p>
   <p>They match. The web uses WebAssembly, which does math the same way in every browser. The iPhone uses the same math code, built to round numbers the same way.</p>
   <p>We keep ${GOLDEN_COUNT.hashes.toLocaleString("en-US")} hashes from ${GOLDEN_COUNT.matches} test matches. Every change to the engine must match them all.</p>
   <p>We also played three full matches between a browser and an iPhone, on grass, sand and snow. Every throw matched. The Playdate does its math its own way, so it plays alone.</p>
@@ -1001,7 +1001,7 @@ ${piecesSection(config.pieces)}
 <section class="frame prose" aria-labelledby="versions">
   <h2 class="display" id="versions">Every match keeps its engine</h2>
   <p>A change that could move a throw gets a new engine version. A match belongs to the version it started on for its whole life: its play, its replay and its score sheet.</p>
-  <p>New matches start on the newest version. A pitch plays on the version before it when one of its players does not have the newest yet. When a version is replaced, the site keeps the old one for a while, so matches played on it can still be watched again. Once it is gone, such a match says it was made on an older version and can no longer be replayed.</p>
+  <p>New matches start on the newest version. A pitch plays on the version before it when one of its players doesn’t have the newest yet. When a version is replaced, the site keeps the old one for a while, so matches played on it can still be watched again. Once it is gone, such a match says it was made on an older version and can no longer be replayed.</p>
 </section>
 <section class="frame prose" aria-labelledby="notation">
   <h2 class="display" id="notation">What the scorekeeper writes</h2>
@@ -1065,7 +1065,7 @@ export const LOVE = [
 function love({ tinylytics, config = {} }: { tinylytics?: any; config?: any }) {
   const body = `<section class="frame intro">
   <h1 class="display">Kubb Creates Peace and Unites People</h1>
-  <p class="lede">Throwing Wood is a game about a game. The real one is played on grass, and even in the snow. Go say hi to the people who keep it going.</p>
+  <p class="lede">Real kubb is played on grass, and even in the snow. Go say hi to the people who keep it going.</p>
 </section>
 <section class="frame" aria-labelledby="sites">
   <h2 class="display visually-hidden" id="sites">Kubb sites</h2>

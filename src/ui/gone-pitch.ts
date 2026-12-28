@@ -28,14 +28,14 @@ export const GONE_TEXT = wordTable({
   back: "BACK",
   title: "This pitch is gone.",
   why: wordTable({
-    closed: "Nobody played on it for 30 days, so its stakes came up.",
-    faded: "No games here for 90 days, so its stakes came up.",
-    quick: "A Quick Pitch lasts a day, so its stakes came up.",
+    closed: "Closed after 30 days with no games.",
+    faded: "Closed after 90 days with no games.",
+    quick: "A Quick Pitch lasts one day.",
   }),
   more: "Here are pitches with a game on.",
   pick: "PICK A PITCH",
   openAgain: "OPEN AGAIN",
-  failed: "It did not open. Try again in a moment.",
+  failed: "It didn't open. Try again in a moment.",
 });
 const T = GONE_TEXT;
 

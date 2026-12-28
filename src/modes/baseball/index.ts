@@ -53,7 +53,7 @@ export default wordTable(
       {
         rev: 4,
         title: "New rules, new game",
-        text: "A field kubb left standing is now placed on the baseline by hand, by the side that defended. The game you had going began under the old rules, so it cannot go on. A new one is a tap away.",
+        text: "A field kubb left standing is now placed on the baseline by hand, by the side that defended. The game you had going began under the old rules, so it can't go on. A new one is a tap away.",
       },
       ["title", "text"],
     ),

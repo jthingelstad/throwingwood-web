@@ -22,7 +22,7 @@ Kubb plays by the U.S. National Kubb Championship rules, with the 2-4-6 opening.
 
 ### What are the other game modes?
 
-Baseball Kubb has innings and runs. Speed Kubb is a race. In Power Kubb, which is in beta, your throws earn power to spend on moves. [Game modes](/modes/) has the rules of each.
+Baseball Kubb has innings and runs. Speed Kubb is a race. In Power Kubb, which is a preview, your throws earn power to spend on moves. [Game modes](/modes/) has the rules of each.
 
 ### Can I play offline?
 

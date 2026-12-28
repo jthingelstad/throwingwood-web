@@ -64,11 +64,6 @@
     "de": "(optional)",
     "es": "(opcional)"
   },
-  "(you can skip it)": {
-    "sv": "(du kan hoppa över det)",
-    "de": "(kannst du überspringen)",
-    "es": "(puedes omitirlo)"
-  },
   "+1 chip": {
     "sv": "+1 spelmark",
     "de": "+1 Chip",
@@ -199,7 +194,7 @@
     "de": "9 Innings",
     "es": "9 entradas"
   },
-  "A field kubb left standing is now placed on the baseline by hand, by the side that defended. The game you had going began under the old rules, so it cannot go on. A new one is a tap away.": {
+  "A field kubb left standing is now placed on the baseline by hand, by the side that defended. The game you had going began under the old rules, so it can't go on. A new one is a tap away.": {
     "sv": "En fältkubb som blir stående placeras nu för hand på baslinjen av laget som försvarade. Ditt pågående spel följer de gamla reglerna och kan inte fortsätta. Tryck för att börja om.",
     "de": "Ein stehen gebliebener Feldkubb wird jetzt von der Seite, die verteidigt hat, von Hand auf der Grundlinie platziert. Dein laufendes Spiel hat noch nach den alten Regeln begonnen und kann nicht fortgesetzt werden. Tippe für ein neues Spiel.",
     "es": "Ahora el equipo que defendía coloca a mano en la línea de fondo cada kubb de campo que quede en pie. Tu partida empezó con las reglas anteriores y ya no puede continuar. Toca para empezar otra."
@@ -214,10 +209,10 @@
     "de": "Eine PIN hat vier Ziffern. Du kannst sie auch ausschalten.",
     "es": "El PIN tiene cuatro dígitos. También puedes desactivarlo."
   },
-  "A Quick Pitch lasts a day, so its stakes came up.": {
-    "sv": "En snabbplan varar en dag. Den här har tagits bort.",
-    "de": "Ein Schnellspielfeld bleibt einen Tag. Dieses ist abgelaufen.",
-    "es": "Los campos rápidos duran un día. Este ya caducó."
+  "A Quick Pitch lasts one day.": {
+    "sv": "En snabbplan varar en dag.",
+    "de": "Ein Schnellspielfeld bleibt einen Tag.",
+    "es": "Los campos rápidos duran un día."
   },
   "A TIE: THROW AGAIN": {
     "sv": "LIKA. KASTA IGEN",
@@ -369,7 +364,7 @@
     "de": "Ein Spiel",
     "es": "Una partida"
   },
-  "A game mode did not load:": {
+  "A game mode didn't load:": {
     "sv": "Ett spelläge kunde inte läsas in:",
     "de": "Ein Spielmodus konnte nicht geladen werden:",
     "es": "No se pudo cargar un modo de juego:"
@@ -549,11 +544,6 @@
     "de": "Ein Name, den wir für dich ausgesucht haben.",
     "es": "Un nombre que elegimos para ti."
   },
-  "A name we picked for you. Players see it on the pitch.": {
-    "sv": "Ett namn vi valt åt dig. Spelare ser det på planen.",
-    "de": "Diesen Namen haben wir für dich ausgesucht. Andere sehen ihn auf dem Spielfeld.",
-    "es": "Un nombre que elegimos para ti. Los demás lo verán en el campo."
-  },
   "A new emote": {
     "sv": "En ny reaktion",
     "de": "Ein neues Emote",
@@ -579,15 +569,10 @@
     "de": "In einem anderen Tab wurde ein neueres Spiel gespeichert.",
     "es": "Se guardó una partida más reciente en otra pestaña."
   },
-  "A newer match against a bot, in another tab, is the one kept on this device now. This match plays on, but a reload will not bring it back.": {
-    "sv": "En nyare match mot en bot i en annan flik sparas nu på enheten. Du kan spela vidare här, men matchen försvinner om du laddar om.",
-    "de": "Ein neueres Spiel gegen einen Bot in einem anderen Tab ist jetzt gespeichert. Du kannst hier weiterspielen. Beim Neuladen geht dieses Spiel verloren.",
-    "es": "Ahora este dispositivo guarda una partida más reciente contra un bot, iniciada en otra pestaña. Puedes seguir jugando esta partida, pero si recargas la página no podrás recuperarla."
-  },
-  "A newer match against the computer, in another tab, is the one kept on this device now. This match plays on, but a reload will not bring it back.": {
-    "sv": "En nyare match mot datorn i en annan flik sparas nu på enheten. Du kan spela vidare här, men matchen försvinner om du laddar om.",
-    "de": "Ein neueres Spiel gegen den Computer in einem anderen Tab ist jetzt gespeichert. Du kannst hier weiterspielen. Beim Neuladen geht dieses Spiel verloren.",
-    "es": "Ahora este dispositivo guarda una partida más reciente contra la computadora, iniciada en otra pestaña. Puedes seguir jugando esta partida, pero si recargas la página no podrás recuperarla."
+  "Only the newer match is saved. You can finish this one, but don't reload.": {
+    "sv": "Bara den nyare matchen sparas. Du kan spela klart den här, men ladda inte om.",
+    "de": "Nur das neuere Spiel wird gespeichert. Du kannst dieses zu Ende spielen, aber lade nicht neu.",
+    "es": "Solo se guarda la partida más reciente. Puedes terminar esta, pero no recargues."
   },
   "A newer version": {
     "sv": "En nyare version",
@@ -599,10 +584,10 @@
     "de": "Ein Spielfeld",
     "es": "Un campo"
   },
-  "A pitch that is different at the end of the match from the start.": {
-    "sv": "En plan som ser annorlunda ut i slutet av matchen än i början.",
-    "de": "Ein Spielfeld, das am Ende anders aussieht als zu Beginn.",
-    "es": "Un campo que cambia entre el inicio y el final de la partida."
+  "Packed snow. Kubbs slide a long way.": {
+    "sv": "Packad snö. Kubbarna glider långt.",
+    "de": "Fester Schnee. Kubbs rutschen weit.",
+    "es": "Nieve dura. Los kubbs resbalan lejos."
   },
   "A pitch with a PIN": {
     "sv": "En plan med PIN-kod",
@@ -638,11 +623,6 @@
     "sv": "En vädjande pinne knäpper händerna, lutar sig fram och pressar fram en jättetår.",
     "de": "Ein flehendes Wurfholz faltet die Hände, beugt sich vor und drückt eine Riesenträne heraus.",
     "es": "Un palo junta las manos en señal de súplica, se inclina y deja caer una lágrima enorme."
-  },
-  "A problem, an idea, something you liked or did not. Anything.": {
-    "sv": "Ett problem, en idé, något du gillade eller inte. Vad som helst.",
-    "de": "Ein Problem, eine Idee, was dir gefällt oder nicht. Was immer du möchtest.",
-    "es": "Un problema, una idea, algo que te gustó o que no te gustó. Lo que quieras."
   },
   "A proud baton gets hammered shorter twice, then glares at the hammer.": {
     "sv": "En stolt pinne bankas kortare två gånger och blänger sedan på hammaren.",
@@ -974,20 +954,10 @@
     "de": "Noch ein Spiel mit allen hier",
     "es": "Otro juego, con todos los que están aquí"
   },
-  "Anyone new needs the link and the PIN to play or watch, like a lock on the gate.": {
-    "sv": "Nya spelare behöver länken och PIN-koden för att spela eller titta, precis som en nyckel till grinden.",
-    "de": "Wer neu ist, braucht zum Spielen oder Zuschauen den Link und die PIN, wie einen Schlüssel zum Tor.",
-    "es": "Para jugar o ver, quien llegue ahora necesitará el enlace y el PIN, como si hubiera un candado en la entrada."
-  },
-  "Anyone new needs the link and this PIN.": {
-    "sv": "Nya spelare behöver länken och den här PIN-koden.",
-    "de": "Wer neu ist, braucht den Link und diese PIN.",
-    "es": "Quien llegue ahora necesitará el enlace y este PIN."
-  },
-  "Anyone with the link gets in.": {
-    "sv": "Alla med länken kan komma in.",
-    "de": "Wer den Link hat, kommt rein.",
-    "es": "Cualquiera que tenga el enlace puede entrar."
+  "Needed to play or watch.": {
+    "sv": "Krävs för att spela eller titta.",
+    "de": "Nötig zum Spielen und Zuschauen.",
+    "es": "Hace falta para jugar o mirar."
   },
   "Apple linked.": {
     "sv": "Apple länkat.",
@@ -1504,22 +1474,22 @@
     "de": "Abgebrochen",
     "es": "Se canceló"
   },
-  "Cannot come along: {0}. That takes the newest version of the game.": {
-    "sv": "Kan inte följa med: {0}. Det kräver den senaste versionen av spelet.",
-    "de": "Nicht dabei: {0}. Dafür braucht man die neueste Version des Spiels.",
-    "es": "No pueden venir: {0}. Hace falta la última versión del juego."
+  "Needs an update: {0}.": {
+    "sv": "Behöver uppdatera: {0}.",
+    "de": "Braucht ein Update: {0}.",
+    "es": "Necesita actualizar: {0}."
   },
-  "Cannot continue this match": {
+  "Can't continue this match": {
     "sv": "Matchen kan inte fortsätta",
     "de": "Spiel kann nicht fortgesetzt werden",
     "es": "No se puede continuar esta partida"
   },
-  "Cannot replay this match": {
+  "Can't replay this match": {
     "sv": "Matchen kan inte spelas upp",
     "de": "Wiedergabe nicht möglich",
     "es": "No se puede reproducir esta partida"
   },
-  "Cannot show this match": {
+  "Can't show this match": {
     "sv": "Matchen kan inte visas",
     "de": "Spiel kann nicht angezeigt werden",
     "es": "No se puede mostrar esta partida"
@@ -1529,10 +1499,10 @@
     "de": "Zuschauen nicht möglich",
     "es": "No se puede ver"
   },
-  "Casual. Kubbs are easy to place, and a kubb that has settled into the sand is hard to topple.": {
-    "sv": "Avslappnat. Det är lätt att placera kubbar, men en kubb som satt sig i sanden är svår att fälla.",
-    "de": "Entspannt. Kubbs lassen sich leicht platzieren. Sitzen sie fest im Sand, kippen sie nur schwer.",
-    "es": "Relajado. Es fácil colocar los kubbs, pero cuesta derribarlos una vez que se asientan en la arena."
+  "Loose sand. Thrown kubbs stop short.": {
+    "sv": "Lös sand. Inkastade kubbar stannar tvärt.",
+    "de": "Loser Sand. Eingeworfene Kubbs bleiben schnell liegen.",
+    "es": "Arena suelta. Los kubbs lanzados se frenan pronto."
   },
   "Change scene": {
     "sv": "Byt miljö",
@@ -1629,25 +1599,15 @@
     "de": "Auswählen",
     "es": "Elegir"
   },
-  "Choose a describing word": {
-    "sv": "Välj ett beskrivande ord",
-    "de": "Eigenschaft wählen",
-    "es": "Elige un adjetivo"
+  "Pick a word": {
+    "sv": "Välj ett ord",
+    "de": "Wähle ein Wort",
+    "es": "Elige una palabra"
   },
   "Choose a mode": {
     "sv": "Välj spelläge",
     "de": "Spielmodus wählen",
     "es": "Elige un modo"
-  },
-  "Choose a team word": {
-    "sv": "Välj ett lagord",
-    "de": "Teamwort wählen",
-    "es": "Elige una palabra para el equipo"
-  },
-  "Choose a tree": {
-    "sv": "Välj ett träd",
-    "de": "Baum wählen",
-    "es": "Elige un árbol"
   },
   "City": {
     "sv": "Ort",
@@ -1719,10 +1679,10 @@
     "de": "Das war knapp",
     "es": "Por poco"
   },
-  "Closer than the connection can tell apart, so nobody wins.": {
-    "sv": "För jämnt för att avgöra med den här anslutningen. Ingen vinner.",
-    "de": "Der Abstand ist kleiner, als die Verbindung messen kann. Deshalb gewinnt niemand.",
-    "es": "La conexión no permite distinguir quién llegó primero. Nadie gana."
+  "Nobody wins this one.": {
+    "sv": "Ingen vinner den här.",
+    "de": "Diesmal gewinnt niemand.",
+    "es": "Esta no la gana nadie."
   },
   "Club": {
     "sv": "Klubb",
@@ -1839,65 +1799,60 @@
     "de": "Kopieren ",
     "es": "Copiar "
   },
-  "Could not copy. The HTML is selected to copy.": {
+  "Couldn't copy. The HTML is selected to copy.": {
     "sv": "Kunde inte kopiera. HTML-koden är markerad för kopiering.",
     "de": "Kopieren fehlgeschlagen. Der HTML-Code ist zum Kopieren markiert.",
     "es": "No se pudo copiar. El código HTML está seleccionado para que lo copies."
   },
-  "Could not copy. The file is selected to copy.": {
+  "Couldn't copy. The file is selected to copy.": {
     "sv": "Kunde inte kopiera. Filen är markerad för kopiering.",
     "de": "Kopieren fehlgeschlagen. Die Datei ist zum Kopieren markiert.",
     "es": "No se pudo copiar. El archivo está seleccionado para que lo copies."
   },
-  "Could not copy. The link is shown to copy.": {
+  "Couldn't copy. The link is shown to copy.": {
     "sv": "Kunde inte kopiera. Länken visas så att du kan kopiera den.",
     "de": "Kopieren fehlgeschlagen. Du siehst den Link zum Kopieren.",
     "es": "No se pudo copiar. El enlace está visible para que lo copies."
   },
-  "Could not join": {
+  "Couldn't join": {
     "sv": "Kunde inte gå med",
     "de": "Beitritt fehlgeschlagen",
     "es": "No se pudo entrar"
   },
-  "Could not load the match": {
+  "Couldn't load the match": {
     "sv": "Matchen kunde inte läsas in",
     "de": "Spiel konnte nicht geladen werden",
     "es": "No se pudo cargar la partida"
   },
-  "Could not open a stats tab. Download the score sheet and choose it on the Pitchside match stats page.": {
+  "Couldn't open a stats tab. Download the score sheet and choose it on the Pitchside match stats page.": {
     "sv": "Kunde inte öppna en statistikflik. Ladda ned protokollet och välj det på sidan för matchstatistik i Pitchside.",
     "de": "Der Statistik-Tab konnte nicht geöffnet werden. Lade den Spielbericht herunter und wähle ihn in der Spielstatistik von Pitchside aus.",
     "es": "No se pudo abrir la pestaña de estadísticas. Descarga la hoja de puntuación y selecciónala en la página de estadísticas de partidas de Pitchside."
   },
-  "Could not open this pitch": {
+  "Couldn't open this pitch": {
     "sv": "Kunde inte öppna planen",
     "de": "Spielfeld konnte nicht geöffnet werden",
     "es": "No se pudo abrir este campo"
   },
-  "Could not reach the server.": {
+  "Couldn't reach the server.": {
     "sv": "Kunde inte nå servern.",
     "de": "Server nicht erreichbar.",
     "es": "No se pudo conectar con el servidor."
   },
-  "Could not reach the server. Check the connection and try again.": {
+  "Couldn't reach the server. Check the connection and try again.": {
     "sv": "Kunde inte nå servern. Kontrollera anslutningen och försök igen.",
     "de": "Server nicht erreichbar. Prüfe die Verbindung und versuche es erneut.",
     "es": "No se pudo conectar con el servidor. Comprueba tu conexión y vuelve a intentarlo."
   },
-  "Could not show the match": {
+  "Couldn't show the match": {
     "sv": "Kunde inte visa matchen",
     "de": "Spiel konnte nicht angezeigt werden",
     "es": "No se pudo mostrar la partida"
   },
-  "Could not shuffle. Try again.": {
+  "Couldn't shuffle. Try again.": {
     "sv": "Kunde inte blanda. Försök igen.",
     "de": "Mischen fehlgeschlagen. Versuche es erneut.",
     "es": "No se pudo mezclar. Vuelve a intentarlo."
-  },
-  "Couldn't do that. Try again.": {
-    "sv": "Det gick inte. Försök igen.",
-    "de": "Das hat nicht geklappt. Versuche es erneut.",
-    "es": "No se pudo hacer eso. Vuelve a intentarlo."
   },
   "Couldn't load pitches.": {
     "sv": "Kunde inte läsa in planerna.",
@@ -1929,10 +1884,10 @@
     "de": "Erneutes Öffnen fehlgeschlagen. Versuche es erneut.",
     "es": "No se pudo volver a abrir. Inténtalo de nuevo."
   },
-  "Couldn't pull up stakes. Try again.": {
-    "sv": "Kunde inte ta bort planen. Försök igen.",
-    "de": "Spielfeld konnte nicht abgebaut werden. Versuche es erneut.",
-    "es": "No se pudo desmontar el campo. Inténtalo de nuevo."
+  "Couldn't delete the pitch. Try again.": {
+    "sv": "Det gick inte att ta bort planen. Försök igen.",
+    "de": "Das Spielfeld konnte nicht gelöscht werden. Versuch es noch einmal.",
+    "es": "No se pudo borrar el campo. Inténtalo de nuevo."
   },
   "Couldn’t continue with Apple. Allow pop-ups and try again, or use email.": {
     "sv": "Kunde inte fortsätta med Apple. Tillåt popupfönster och försök igen eller använd e-post.",
@@ -2289,15 +2244,15 @@
     "de": "Alle Kubbs gefallen und noch Wurfhölzer übrig.",
     "es": "Todos los kubbs derribados y aún te sobran palos."
   },
-  "Every kubb you topple earns power. Spend it on a move for your next baton.": {
-    "sv": "Varje kubb du fäller ger kraft. Använd den till ett drag med nästa kastpinne.",
-    "de": "Jeder umgeworfene Kubb gibt dir Kraft. Setze sie für einen Kraftzug mit deinem nächsten Wurfholz ein.",
-    "es": "Cada kubb que derribas te da potencia. Úsala en una jugada para tu próximo palo."
+  "Earn power. Spend it on moves.": {
+    "sv": "Samla kraft. Använd den på drag.",
+    "de": "Sammle Kraft. Gib sie für Kraftzüge aus.",
+    "es": "Gana potencia. Gástala en jugadas."
   },
-  "Every phone and browser signed in as you signs out. Your games and badges stay.": {
-    "sv": "Du loggas ut på alla telefoner och i alla webbläsare. Dina spel och märken finns kvar.",
-    "de": "Du wirst auf allen Telefonen und in allen Browsern abgemeldet. Deine Spiele und Abzeichen bleiben erhalten.",
-    "es": "Se cerrará tu sesión en todos los teléfonos y navegadores. Tus partidas e insignias se conservarán."
+  "Your games and badges stay.": {
+    "sv": "Dina spel och märken finns kvar.",
+    "de": "Deine Spiele und Abzeichen bleiben.",
+    "es": "Tus partidas e insignias se conservan."
   },
   "Every stroke must be a list of at least one point.": {
     "sv": "Varje streck måste innehålla minst en punkt.",
@@ -2309,10 +2264,10 @@
     "de": "Jeder Untergrund",
     "es": "Todas las superficies"
   },
-  "Every turn is 6 batons, the first one too.": {
-    "sv": "Varje omgång har sex kastpinnar, även den första.",
-    "de": "In jedem Zug gibt es sechs Wurfhölzer, auch im ersten.",
-    "es": "Cada turno tiene 6 palos, incluido el primero."
+  "6 batons every turn.": {
+    "sv": "6 pinnar varje omgång.",
+    "de": "6 Wurfhölzer in jedem Zug.",
+    "es": "6 palos en cada turno."
   },
   "Everyday": {
     "sv": "Till vardags",
@@ -2323,11 +2278,6 @@
     "sv": "Alla här följer med.",
     "de": "Alle hier kommen mit.",
     "es": "Todos los que están aquí van contigo."
-  },
-  "Everyone is paid for playing.": {
-    "sv": "Alla får marker för att de har spelat.",
-    "de": "Alle bekommen Chips fürs Spielen.",
-    "es": "Todos reciben fichas por jugar."
   },
   "FAR BASELINE": {
     "sv": "BORTRE BASLINJEN",
@@ -2364,20 +2314,20 @@
     "de": "VIER GEFALLEN",
     "es": "CUATRO DERRIBADOS"
   },
-  "Faded": {
-    "sv": "Försvunnen",
-    "de": "Verschwunden",
-    "es": "Caducado"
+  "Closed": {
+    "sv": "Stängd",
+    "de": "Geschlossen",
+    "es": "Cerrado"
   },
-  "Fades in 1 day": {
-    "sv": "Försvinner om 1 dag",
-    "de": "Verschwindet in 1 Tag",
-    "es": "Caduca en 1 día"
+  "Closes in 1 day": {
+    "sv": "Stängs om 1 dag",
+    "de": "Schließt in 1 Tag",
+    "es": "Cierra en 1 día"
   },
-  "Fair. The pitch gives the least help and the least trouble.": {
-    "sv": "Rättvist. Planen ger minst hjälp och minst besvär.",
-    "de": "Ausgeglichen. Hier hilft und behindert dich der Boden am wenigsten.",
-    "es": "Equilibrado. Es el campo que menos te ayuda y menos te dificulta el juego."
+  "Mown grass, with matches all around you.": {
+    "sv": "Klippt gräs, med matcher runt omkring dig.",
+    "de": "Gemähter Rasen, mit Spielen rings um dich.",
+    "es": "Césped cortado, con partidas a tu alrededor."
   },
   "False Start": {
     "sv": "Tjuvstart",
@@ -2394,7 +2344,7 @@
     "de": "Feedback",
     "es": "Comentarios"
   },
-  "Feedback cannot be sent from here.": {
+  "Feedback can't be sent from here.": {
     "sv": "Det går inte att skicka synpunkter härifrån.",
     "de": "Von hier aus kannst du kein Feedback senden.",
     "es": "No se pueden enviar comentarios desde aquí."
@@ -2443,16 +2393,6 @@
     "sv": "Sök med tagg",
     "de": "Nach Tag suchen",
     "es": "Buscar por etiqueta"
-  },
-  "Find it under Following on Pitches.": {
-    "sv": "Du hittar den under Följer i Planer.",
-    "de": "Du findest es unter „Gefolgt“ bei „Spielfelder“.",
-    "es": "Lo encontrarás en «Siguiendo», en «Campos»."
-  },
-  "Find it under Following.": {
-    "sv": "Du hittar den under Följer.",
-    "de": "Du findest es unter „Gefolgt“.",
-    "es": "Lo encontrarás en «Siguiendo»."
   },
   "Finding pitches…": {
     "sv": "Söker efter planer…",
@@ -2569,11 +2509,6 @@
     "de": "Gefolgt",
     "es": "Siguiendo"
   },
-  "Following. Find it under Following on Pitches.": {
-    "sv": "Du följer planen. Hitta den under Följer i Planer.",
-    "de": "Du folgst diesem Spielfeld. Es steht unter „Gefolgt“ bei „Spielfelder“.",
-    "es": "Ya sigues este campo. Lo encontrarás en «Siguiendo», en «Campos»."
-  },
   "Following. Notifications are blocked for this site in your browser's settings.": {
     "sv": "Du följer planen. Webbläsaren blockerar notiser för den här webbplatsen.",
     "de": "Du folgst diesem Spielfeld. Dein Browser blockiert Benachrichtigungen für diese Seite.",
@@ -2599,10 +2534,10 @@
     "de": "Nur für das nächste Spiel",
     "es": "Solo para la próxima partida"
   },
-  "Forgiving and relaxed: a weekend pitch in the corner of the park.": {
-    "sv": "Förlåtande och avslappnat som en helg i ett hörn av parken.",
-    "de": "Gutmütig und entspannt wie eine kleine Runde im Park am Wochenende.",
-    "es": "Tolerante y relajado. Un campo de fin de semana en un rincón del parque."
+  "Grass on a nice afternoon. Start here.": {
+    "sv": "Gräs en fin eftermiddag. Börja här.",
+    "de": "Rasen an einem schönen Nachmittag. Fang hier an.",
+    "es": "Césped en una tarde agradable. Empieza aquí."
   },
   "From your next game.": {
     "sv": "Gäller från nästa spel.",
@@ -2694,10 +2629,10 @@
     "de": "Spiele und Wiederholungen",
     "es": "Partidas y repeticiones"
   },
-  "Games you play or watch show here, with who was in them and where.": {
-    "sv": "Här ser du spel du spelat eller tittat på, vilka som deltog och var.",
-    "de": "Hier siehst du Spiele, bei denen du mitgespielt oder zugeschaut hast, mit Teilnehmern und Ort.",
-    "es": "Aquí verás las partidas que juegues o veas, quiénes participaron y dónde se jugaron."
+  "No games yet.": {
+    "sv": "Inga spel än.",
+    "de": "Noch keine Spiele.",
+    "es": "Aún no hay partidas."
   },
   "Germany Flag Bearer": {
     "sv": "Tysk fanbärare",
@@ -2909,10 +2844,10 @@
     "de": "Treffer!",
     "es": "¡Acierto!"
   },
-  "Hits its share and drops its kubbs in loose groups.": {
-    "sv": "Träffar rätt ofta och kastar in kubbarna i lösa grupper.",
-    "de": "Trifft immer wieder und wirft die Kubbs in lockeren Gruppen ein.",
-    "es": "Acierta a menudo y lanza sus kubbs en grupos algo dispersos."
+  "A fair fight.": {
+    "sv": "En jämn match.",
+    "de": "Ein fairer Gegner.",
+    "es": "Un rival parejo."
   },
   "Home": {
     "sv": "Hem",
@@ -3054,7 +2989,7 @@
     "de": "Eisen",
     "es": "Hierro"
   },
-  "It did not open. Try again in a moment.": {
+  "It didn't open. Try again in a moment.": {
     "sv": "Det gick inte att öppna. Försök igen om en stund.",
     "de": "Öffnen fehlgeschlagen. Versuche es gleich noch einmal.",
     "es": "No se abrió. Vuelve a intentarlo en un momento."
@@ -3064,17 +2999,17 @@
     "de": "Duckt sich vor einem Wurfholz, schaut sich um und streckt prustend die Zunge heraus.",
     "es": "Se agacha para esquivar un palo, comprueba que ya no hay peligro y saca la lengua haciendo un ruido enorme."
   },
-  "It is Kubb, and what you do on the pitch fills your meter. Spend it on a move before you throw.": {
-    "sv": "Det är kubb, men det du gör på planen fyller din mätare. Använd kraften till ett drag innan du kastar.",
-    "de": "Es ist Kubb, und was du auf dem Feld schaffst, füllt deine Kraftanzeige. Setze die Kraft vor dem Wurf für einen Kraftzug ein.",
-    "es": "Es kubb, y lo que haces en el campo llena tu medidor de potencia. Úsala en una jugada antes de lanzar."
+  "Kubb, but your throws earn power. Spend it on moves.": {
+    "sv": "Kubb, men dina kast ger kraft. Använd den på drag.",
+    "de": "Kubb, aber deine Würfe bringen Kraft. Gib sie für Kraftzüge aus.",
+    "es": "Kubb, pero tus tiros dan potencia. Gástala en jugadas."
   },
   "It was close.": {
     "sv": "Det var nära.",
     "de": "Das war knapp.",
     "es": "Estuvo cerca."
   },
-  "It was made on a newer version of the game, so it cannot go on in this one. It stays on this device until the newer version is open here again. You can play another match now.": {
+  "It was made on a newer version of the game, so it can't go on in this one. It stays on this device until the newer version is open here again. You can play another match now.": {
     "sv": "Den startades i en nyare version av spelet och kan inte fortsätta i den här. Den ligger kvar på enheten, och du kan fortsätta den när den nyare versionen öppnas här igen. Du kan spela en annan match nu.",
     "de": "Sie wurde in einer neueren Version gestartet und kann in dieser nicht fortgesetzt werden. Sie bleibt auf diesem Gerät gespeichert. Sobald hier wieder die neuere Version geöffnet ist, kannst du sie fortsetzen. Du kannst jetzt eine andere Partie spielen.",
     "es": "Se creó con una versión más reciente del juego y no se puede continuar en esta. Se queda guardada en este dispositivo y podrás continuarla cuando vuelvas a abrir aquí la versión más reciente. Ahora puedes jugar otra partida."
@@ -3134,10 +3069,10 @@
     "de": "Mit Code beitreten",
     "es": "Unirse con un código"
   },
-  "Joined again before the answer.": {
-    "sv": "Gick med igen före svaret.",
-    "de": "Vor der Antwort erneut beigetreten.",
-    "es": "Volviste a entrar antes de recibir la respuesta."
+  "Connection dropped.": {
+    "sv": "Anslutningen bröts.",
+    "de": "Verbindung unterbrochen.",
+    "es": "Se cortó la conexión."
   },
   "Jump in as a guest?": {
     "sv": "Spela som gäst?",
@@ -3204,20 +3139,15 @@
     "de": "Behalte mindestens einen Favoriten.",
     "es": "Conserva al menos un favorito."
   },
-  "Kept in another tab": {
-    "sv": "Sparat i en annan flik",
-    "de": "In anderem Tab gespeichert",
-    "es": "Guardado en otra pestaña"
+  "Open in two tabs": {
+    "sv": "Öppet i två flikar",
+    "de": "In zwei Tabs offen",
+    "es": "Abierto en dos pestañas"
   },
-  "Kept on this device. Game options are in each game's lobby.": {
-    "sv": "Sparas på den här enheten. Spelalternativen finns i lobbyn för varje spel.",
-    "de": "Auf diesem Gerät gespeichert. Die Spieloptionen findest du in der jeweiligen Lobby.",
-    "es": "Se guarda en este dispositivo. Las opciones de cada partida están en su sala."
-  },
-  "Kept. These are yours.": {
-    "sv": "Sparat. De är dina.",
-    "de": "Gespeichert. Sie gehören dir.",
-    "es": "Guardadas. Ya son tuyas."
+  "Saved!": {
+    "sv": "Sparat!",
+    "de": "Gespeichert!",
+    "es": "¡Guardado!"
   },
   "Kept. This game is yours.": {
     "sv": "Sparat. Spelet är ditt.",
@@ -3484,10 +3414,10 @@
     "de": "Lachender Kubb",
     "es": "Kubb risueño"
   },
-  "Leave it empty and the pitch goes by its tag. We check every name is kind.": {
-    "sv": "Lämna tomt för att använda planens tagg. Vi kontrollerar att alla namn är vänliga.",
-    "de": "Lass das Feld leer, um das Tag zu verwenden. Wir prüfen alle Namen auf freundliche Wortwahl.",
-    "es": "Déjalo en blanco para identificar el campo por su etiqueta. Comprobamos que todos los nombres sean respetuosos."
+  "No name? It goes by its tag.": {
+    "sv": "Inget namn? Då används taggen.",
+    "de": "Kein Name? Dann gilt das Tag.",
+    "es": "¿Sin nombre? Se usa su etiqueta."
   },
   "Left": {
     "sv": "Vänster",
@@ -3574,7 +3504,7 @@
     "de": "Spind nicht verfügbar",
     "es": "Casillero no disponible"
   },
-  "Looking up tags is not open yet.": {
+  "Looking up tags isn't open yet.": {
     "sv": "Det går inte att söka efter taggar än.",
     "de": "Die Tag-Suche ist noch nicht verfügbar.",
     "es": "La búsqueda por etiqueta aún no está disponible."
@@ -3584,10 +3514,10 @@
     "de": "Suche Tag...",
     "es": "Buscando la etiqueta..."
   },
-  "Looks good. It is checked when you save.": {
-    "sv": "Ser bra ut. Vi kontrollerar när du sparar.",
-    "de": "Sieht gut aus. Beim Speichern wird es geprüft.",
-    "es": "Parece correcto. Se comprobará al guardar."
+  "Looks good.": {
+    "sv": "Ser bra ut.",
+    "de": "Sieht gut aus.",
+    "es": "Se ve bien."
   },
   "Lose a baseline kubb": {
     "sv": "Förlora en baskubb",
@@ -3624,10 +3554,10 @@
     "de": "Tief und hart.",
     "es": "Raso y fuerte."
   },
-  "MAKE THE PITCH": {
-    "sv": "SKAPA PLANEN",
-    "de": "SPIELFELD ERSTELLEN",
-    "es": "CREAR EL CAMPO"
+  "MAKE": {
+    "sv": "SKAPA",
+    "de": "ERSTELLEN",
+    "es": "CREAR"
   },
   "MAKE YOUR PROFILE": {
     "sv": "SKAPA DIN PROFIL",
@@ -3659,10 +3589,10 @@
     "de": "Erstellt",
     "es": "Creado"
   },
-  "Magical, and the trickiest of the everyday three.": {
-    "sv": "Magisk och knepigast av de tre vanliga.",
-    "de": "Magisch und die kniffligste der drei normalen Kulissen.",
-    "es": "Mágico y el más difícil de los tres escenarios habituales."
+  "Moonlight, and a set that glows.": {
+    "sv": "Månsken och ett spel som lyser.",
+    "de": "Mondlicht und ein Set, das leuchtet.",
+    "es": "Luz de luna y un juego que brilla."
   },
   "Main": {
     "sv": "Huvudmeny",
@@ -3688,11 +3618,6 @@
     "sv": "Välj Ny plan och sedan I närheten.",
     "de": "Wähle „Neues Spielfeld“ und dann „In der Nähe“.",
     "es": "Crea uno con Nuevo campo y elige Cerca."
-  },
-  "Make your pitch": {
-    "sv": "Skapa din plan",
-    "de": "Dein Spielfeld erstellen",
-    "es": "Crea tu campo"
   },
   "Make your profile": {
     "sv": "Skapa din profil",
@@ -3729,7 +3654,7 @@
     "de": "Spiele",
     "es": "Partidas"
   },
-  "Matches cannot be shared right now.": {
+  "Matches can't be shared right now.": {
     "sv": "Det går inte att dela matcher just nu.",
     "de": "Spiele können gerade nicht geteilt werden.",
     "es": "Ahora no se pueden compartir las partidas."
@@ -3964,7 +3889,7 @@
     "de": "Name, Code oder #Tag",
     "es": "Nombre, código o #etiqueta"
   },
-  "Names cannot be checked right now. Leave it empty and the pitch goes by its tag.": {
+  "Names can't be checked right now. Leave it empty and the pitch goes by its tag.": {
     "sv": "Namn kan inte kontrolleras just nu. Lämna tomt för att använda planens tagg.",
     "de": "Namen lassen sich gerade nicht prüfen. Lass das Feld leer, um das Tag zu verwenden.",
     "es": "Ahora no se pueden comprobar los nombres. Déjalo en blanco para identificar el campo por su etiqueta."
@@ -3983,11 +3908,6 @@
     "sv": "I närheten",
     "de": "In der Nähe",
     "es": "Cerca"
-  },
-  "Nearest the next level first.": {
-    "sv": "Närmast nästa nivå först.",
-    "de": "Zuerst die, die der nächsten Stufe am nächsten sind.",
-    "es": "Primero las más cercanas al siguiente nivel."
   },
   "Nearest to where you are.": {
     "sv": "Närmast där du är.",
@@ -4124,11 +4044,6 @@
     "de": "Noch keine Abzeichen.",
     "es": "Aún no hay insignias."
   },
-  "No badges yet. Every game counts toward one.": {
-    "sv": "Inga märken än. Varje spel räknas.",
-    "de": "Noch keine Abzeichen. Jedes Spiel zählt.",
-    "es": "Aún no hay insignias. Cada partida te acerca a una."
-  },
   "No badges yet. Win a game to earn your first one.": {
     "sv": "Inga märken än. Vinn ett spel för att få det första.",
     "de": "Noch keine Abzeichen. Gewinne ein Spiel für dein erstes Abzeichen.",
@@ -4159,15 +4074,10 @@
     "de": "Hier ist kein Spiel",
     "es": "Aquí no hay partida"
   },
-  "No games here for 90 days, so its stakes came up.": {
-    "sv": "Inget spel på 90 dagar. Planen har tagits bort.",
-    "de": "Seit 90 Tagen kein Spiel. Das Spielfeld wurde abgebaut.",
-    "es": "El campo caducó tras 90 días sin partidas."
-  },
-  "No games here for 90 days. Its games are kept, but no new game starts here. Start a pitch of your own.": {
-    "sv": "Inget spel på 90 dagar. Spelen sparas men inga nya kan startas här. Skapa en egen plan.",
-    "de": "Seit 90 Tagen kein Spiel. Die Spiele bleiben gespeichert. Neue Spiele können hier nicht beginnen. Erstelle dein eigenes Spielfeld.",
-    "es": "Hace 90 días que nadie juega aquí. Se conservan las partidas anteriores, pero ya no puedes empezar una nueva aquí. Crea tu propio campo."
+  "Closed after 90 days with no games. Its games are kept.": {
+    "sv": "Stängd efter 90 dagar utan spel. Spelen finns kvar.",
+    "de": "Nach 90 Tagen ohne Spiel geschlossen. Die Spiele bleiben erhalten.",
+    "es": "Cerrado tras 90 días sin partidas. Sus partidas se conservan."
   },
   "No games yet": {
     "sv": "Inga spel än",
@@ -4269,11 +4179,6 @@
     "de": "Noch keine Spielfelder. Hier stehen die Felder, die du erstellt oder bespielt hast.",
     "es": "Aún no hay campos. Aquí aparecerán los campos que crees y aquellos donde juegues."
   },
-  "No pitches yet. START A PITCH, or play on one signed in, and it shows here.": {
-    "sv": "Inga planer än. Välj SKAPA PLAN eller spela inloggad på en plan så visas den här.",
-    "de": "Noch keine Spielfelder. Wähle SPIELFELD ERSTELLEN oder spiele angemeldet auf einem Feld, dann erscheint es hier.",
-    "es": "Aún no hay campos. Elige CREAR UN CAMPO o juega en uno con la sesión iniciada y aparecerá aquí."
-  },
   "No pitches you follow yet.": {
     "sv": "Du följer inga planer än.",
     "de": "Du folgst noch keinem Spielfeld.",
@@ -4364,15 +4269,15 @@
     "de": "Gerade niemand online",
     "es": "Ahora no hay nadie"
   },
-  "Nobody played here for 90 days.": {
-    "sv": "Ingen har spelat här på 90 dagar.",
-    "de": "Seit 90 Tagen hat hier niemand gespielt.",
-    "es": "Nadie jugó aquí durante 90 días."
+  "Closed after 90 days with no games.": {
+    "sv": "Stängd efter 90 dagar utan spel.",
+    "de": "Nach 90 Tagen ohne Spiel geschlossen.",
+    "es": "Cerrado tras 90 días sin partidas."
   },
-  "Nobody played on it for 30 days, so its stakes came up.": {
-    "sv": "Ingen spelade på planen på 30 dagar, så den togs bort.",
-    "de": "30 Tage lang hat niemand hier gespielt. Daher wurde das Spielfeld abgebaut.",
-    "es": "El campo caducó tras 30 días sin partidas."
+  "Closed after 30 days with no games.": {
+    "sv": "Stängd efter 30 dagar utan spel.",
+    "de": "Nach 30 Tagen ohne Spiel geschlossen.",
+    "es": "Cerrado tras 30 días sin partidas."
   },
   "Nobody signed in has played here yet.": {
     "sv": "Ingen inloggad spelare har spelat här än.",
@@ -4699,10 +4604,10 @@
     "de": "Fahre nur fort, wenn du die Anfrage selbst im Steam-Spiel vor dir gestartet hast.",
     "es": "Continúa solo si iniciaste esta solicitud en el juego de Steam que tienes delante."
   },
-  "Only do this for a TV in front of you. It can then make and host pitches as you.": {
-    "sv": "Gör bara detta för en tv framför dig. Den kan sedan skapa och vara värd för planer i ditt namn.",
-    "de": "Bestätige nur für einen Fernseher vor dir. Er kann dann in deinem Namen Spielfelder erstellen und leiten.",
-    "es": "Hazlo solo con un televisor que tengas delante. Así podrá crear y organizar campos en tu nombre."
+  "Only for a TV in front of you.": {
+    "sv": "Bara för en tv du har framför dig.",
+    "de": "Nur für einen Fernseher direkt vor dir.",
+    "es": "Solo para un televisor que tengas delante."
   },
   "Only in your own half": {
     "sv": "Bara på din egen planhalva",
@@ -4719,10 +4624,10 @@
     "de": "Das kann nur der Gastgeber ändern.",
     "es": "Solo el anfitrión puede cambiar eso."
   },
-  "Only the player who made this pitch can pull up stakes.": {
-    "sv": "Bara den som skapat planen kan ta bort den.",
-    "de": "Nur der Ersteller kann das Feld abbauen.",
-    "es": "Solo quien creó el campo puede desmontarlo."
+  "Only the player who made this pitch can delete it.": {
+    "sv": "Bara spelaren som skapade planen kan ta bort den.",
+    "de": "Nur wer dieses Spielfeld erstellt hat, kann es löschen.",
+    "es": "Solo quien creó este campo puede borrarlo."
   },
   "Only the player who made this pitch can set its place.": {
     "sv": "Bara den som skapat planen kan ange platsen.",
@@ -4804,7 +4709,7 @@
     "de": "Dein Eröffnungswurf ist auf einem anderen Gerät",
     "es": "Tu lanzamiento inicial está en otro dispositivo"
   },
-  "Open this game on the device you threw on. If you cannot, you can end the game. It will not count.": {
+  "Open this game on the device you threw on. If you can't, you can end the game. It won't count.": {
     "sv": "Öppna spelet på enheten du kastade på. Om det inte går kan du avsluta spelet. Då räknas det inte.",
     "de": "Öffne dieses Spiel auf dem Gerät, auf dem du geworfen hast. Geht das nicht, kannst du das Spiel beenden. Es zählt dann nicht.",
     "es": "Abre esta partida en el dispositivo desde el que lanzaste. Si no es posible, puedes terminarla y no contará."
@@ -4854,10 +4759,10 @@
     "de": "Raus bei",
     "es": "Fuera en"
   },
-  "Out of step": {
-    "sv": "Ur takt",
-    "de": "Nicht synchron",
-    "es": "Sin sincronizar"
+  "Match stuck": {
+    "sv": "Matchen har fastnat",
+    "de": "Spiel hängt",
+    "es": "Partida atascada"
   },
   "Outta Here": {
     "sv": "Borta!",
@@ -5044,10 +4949,10 @@
     "de": "WEITER ZIEHEN, DANN LOSLASSEN",
     "es": "TIRA UN POCO MÁS Y SUELTA"
   },
-  "PULL UP STAKES": {
+  "DELETE PITCH": {
     "sv": "TA BORT PLANEN",
-    "de": "SPIELFELD ABBAUEN",
-    "es": "DESMONTAR EL CAMPO"
+    "de": "SPIELFELD LÖSCHEN",
+    "es": "BORRAR EL CAMPO"
   },
   "PULLED LEFT": {
     "sv": "DROG ÅT VÄNSTER",
@@ -5223,11 +5128,6 @@
     "sv": "Här visas planer du skapar.",
     "de": "Hier stehen deine erstellten Spielfelder.",
     "es": "Aquí aparecen los campos que creas."
-  },
-  "Pitches you play on are followed for you, so you can find them again. Tap FOLLOWING to unfollow.": {
-    "sv": "Du följer automatiskt planer du spelar på så att du hittar dem igen. Tryck på FÖLJER för att sluta följa.",
-    "de": "Du folgst deinen Spielfeldern automatisch, damit du sie wiederfindest. Tippe auf GEFOLGT, um nicht mehr zu folgen.",
-    "es": "Sigues automáticamente los campos donde juegas para volver a encontrarlos. Toca SIGUIENDO para dejar de seguirlos."
   },
   "Pitches you play on most": {
     "sv": "Planer du oftast spelar på",
@@ -5599,10 +5499,10 @@
     "de": "GENAU RICHTIG",
     "es": "JUSTO A TIEMPO"
   },
-  "Race the other player down your own pitch: five kubbs, then the king.": {
-    "sv": "Tävla mot den andra spelaren på varsin plan. Fem kubbar, sedan kungen.",
-    "de": "Spielt um die Wette, jeder auf dem eigenen Feld. Fünf Kubbs, dann der König.",
-    "es": "Compite en tu propio campo contra el otro jugador: primero cinco kubbs y luego el rey."
+  "A race to the king.": {
+    "sv": "Ett lopp till kungen.",
+    "de": "Ein Rennen zum König.",
+    "es": "Una carrera hasta el rey."
   },
   "Race to the king": {
     "sv": "Först till kungen",
@@ -5644,15 +5544,10 @@
     "de": "Glückskappe",
     "es": "Gorra de la suerte"
   },
-  "Rarely misses. Drops tight groups.": {
-    "sv": "Missar sällan. Kastar in kubbarna tätt.",
-    "de": "Trifft fast immer. Wirft die Kubbs dicht zusammen.",
-    "es": "Casi nunca falla. Lanza los kubbs muy juntos."
-  },
-  "Rarely misses. Drops tight groups. Bring your best.": {
-    "sv": "Missar sällan. Kastar in kubbarna tätt. Gör ditt bästa.",
-    "de": "Trifft fast immer. Wirft die Kubbs dicht zusammen. Gib dein Bestes.",
-    "es": "Casi nunca falla. Lanza los kubbs muy juntos. Da lo mejor de ti."
+  "Rarely misses.": {
+    "sv": "Missar sällan.",
+    "de": "Wirft selten daneben.",
+    "es": "Casi nunca falla."
   },
   "Reached": {
     "sv": "Nått",
@@ -5919,11 +5814,6 @@
     "de": "STANDORT",
     "es": "POSICIÓN"
   },
-  "START A PITCH": {
-    "sv": "SKAPA PLAN",
-    "de": "SPIELFELD ERSTELLEN",
-    "es": "CREAR UN CAMPO"
-  },
   "STEADY": {
     "sv": "STADIGT",
     "de": "STABIL",
@@ -6129,10 +6019,10 @@
     "de": "Gerade werden viele Spiele geteilt. Versuche es später erneut.",
     "es": "Ahora no se puede compartir. Vuelve a intentarlo más tarde."
   },
-  "Sharing sends this match to throwingwood.com, where it gets its own link. Anyone with the link can watch the replay for 28 days and see the result for a year.": {
-    "sv": "När du delar skickas matchen till throwingwood.com och får en egen länk. Alla med länken kan se reprisen i 28 dagar och resultatet i ett år.",
-    "de": "Beim Teilen wird das Spiel an throwingwood.com gesendet und bekommt einen eigenen Link. Alle mit dem Link können 28 Tage lang die Wiederholung und ein Jahr lang das Ergebnis sehen.",
-    "es": "Al compartir esta partida, se envía a throwingwood.com y recibe un enlace propio. Cualquiera que tenga el enlace podrá ver la repetición durante 28 días y el resultado durante un año."
+  "Anyone with the link can watch for 28 days.": {
+    "sv": "Alla med länken kan titta i 28 dagar.",
+    "de": "Wer den Link hat, kann 28 Tage lang zuschauen.",
+    "es": "Quien tenga el enlace puede verla durante 28 días."
   },
   "Shield hit": {
     "sv": "Sköldträff",
@@ -6329,12 +6219,12 @@
     "de": "Abgemeldet.",
     "es": "Sesión cerrada."
   },
-  "Signing in is not available here.": {
+  "Signing in isn't available here.": {
     "sv": "Du kan inte logga in här.",
     "de": "Hier ist keine Anmeldung möglich.",
     "es": "Aquí no se puede iniciar sesión."
   },
-  "Signing in is not open yet.": {
+  "Signing in isn't open yet.": {
     "sv": "Det går inte att logga in än.",
     "de": "Anmeldung noch nicht verfügbar.",
     "es": "Aún no se puede iniciar sesión."
@@ -6349,10 +6239,10 @@
     "de": "Anmeldung läuft...",
     "es": "Iniciando sesión..."
   },
-  "Simple, even, friendly. The gentlest scene.": {
-    "sv": "Enkelt, jämnt och vänligt. Den lättaste miljön.",
-    "de": "Einfach, eben und freundlich. Die sanfteste Kulisse.",
-    "es": "Sencillo, llano y acogedor. El escenario más fácil."
+  "Black and white, like the Playdate.": {
+    "sv": "Svartvitt, som på Playdate.",
+    "de": "Schwarz-weiß, wie auf dem Playdate.",
+    "es": "Blanco y negro, como en la Playdate."
   },
   "Watch a match": {
     "sv": "Titta på en match",
@@ -6699,10 +6589,10 @@
     "de": "DAS SPIEL LÄUFT. DU SCHAUST ZU. WÄHLE EIN TEAM FÜR DAS NÄCHSTE SPIEL.",
     "es": "LA PARTIDA ESTÁ EN CURSO. LA ESTÁS VIENDO COMO ESPECTADOR. ELIGE EQUIPO PARA LA SIGUIENTE."
   },
-  "THIS MATCH IS OUT OF STEP.": {
-    "sv": "MATCHEN ÄR UR TAKT.",
-    "de": "DAS SPIEL IST NICHT SYNCHRON.",
-    "es": "ESTA PARTIDA SE DESINCRONIZÓ."
+  "MATCH STUCK.": {
+    "sv": "MATCHEN HAR FASTNAT.",
+    "de": "SPIEL HÄNGT.",
+    "es": "PARTIDA ATASCADA."
   },
   "THIS PITCH'S GAMES": {
     "sv": "SPEL PÅ DEN HÄR PLANEN",
@@ -6794,11 +6684,6 @@
     "de": "Vom Spielfeld entfernt.",
     "es": "Se retiró de este campo."
   },
-  "Taking everyone there…": {
-    "sv": "Flyttar alla dit…",
-    "de": "Alle wechseln dorthin…",
-    "es": "Llevando al grupo allí…"
-  },
   "Tap THROW. The ring drops on its own.": {
     "sv": "Tryck på KASTA. Ringen sjunker av sig själv.",
     "de": "Tippe auf WERFEN. Der Ring sinkt von selbst.",
@@ -6814,11 +6699,6 @@
     "de": "Tippe auf eine Stelle im Feld",
     "es": "Toca un punto del campo"
   },
-  "Tap a word to choose another.": {
-    "sv": "Tryck på ett ord för att välja ett annat.",
-    "de": "Tippe auf ein Wort, um ein anderes zu wählen.",
-    "es": "Toca una palabra para elegir otra."
-  },
   "Tap again in the stripes. Lower throws farther.": {
     "sv": "Tryck igen vid ränderna. Ju lägre ner, desto längre kast.",
     "de": "Tippe erneut, wenn der Ring bei den Streifen ist. Je tiefer, desto weiter der Wurf.",
@@ -6833,11 +6713,6 @@
     "sv": "Tryck på en av dina kubbar för att skydda den",
     "de": "Tippe zum Schützen auf einen deiner Kubbs",
     "es": "Toca uno de tus kubbs para protegerlo"
-  },
-  "Tap one to make it a favorite.": {
-    "sv": "Tryck på en för att göra den till favorit.",
-    "de": "Tippe auf einen Eintrag, um ihn als Favoriten zu speichern.",
-    "es": "Toca uno para añadirlo a favoritos."
   },
   "Tap or drag the pitch to aim. Tap or slide ARC and TILT. Two fingers step along your line. Or just throw.": {
     "sv": "Tryck eller dra på planen för att sikta. Tryck eller dra på BÅGE och LUTNING. Flytta längs linjen med två fingrar. Eller kasta direkt.",
@@ -6919,7 +6794,7 @@
     "de": "Der Code hat nicht funktioniert. Prüfe die neueste E-Mail.",
     "es": "Ese código no funcionó. Revisa el correo más reciente."
   },
-  "That code is not right. Check the mail and try again.": {
+  "That code isn't right. Check the mail and try again.": {
     "sv": "Koden stämmer inte. Kontrollera mejlet och försök igen.",
     "de": "Der Code ist falsch. Prüfe die E-Mail und versuche es erneut.",
     "es": "Ese código no es correcto. Revisa el correo y vuelve a intentarlo."
@@ -6929,27 +6804,17 @@
     "de": "Code oder Link abgelaufen. Fordere einen neuen an oder beginne auf dem Fernseher von vorn.",
     "es": "Ese código o enlace caducó. Envía otro o vuelve a empezar en el televisor."
   },
-  "That did not work": {
+  "That didn't work": {
     "sv": "Det gick inte",
     "de": "Das hat nicht geklappt",
     "es": "No funcionó"
   },
-  "That did not work. Try again in a moment.": {
-    "sv": "Det gick inte. Försök igen om en stund.",
-    "de": "Das hat nicht geklappt. Versuche es gleich noch einmal.",
-    "es": "No funcionó. Vuelve a intentarlo en un momento."
-  },
-  "That did not work. Try again.": {
-    "sv": "Det gick inte. Försök igen.",
-    "de": "Das hat nicht geklappt. Versuche es erneut.",
-    "es": "No funcionó. Vuelve a intentarlo."
-  },
-  "That does not look like an email address.": {
+  "That doesn't look like an email address.": {
     "sv": "Det ser inte ut som en e-postadress.",
     "de": "Das sieht nicht wie eine E-Mail-Adresse aus.",
     "es": "Eso no parece una dirección de correo."
   },
-  "That game is not kept any more.": {
+  "That game isn't kept any more.": {
     "sv": "Spelet finns inte kvar.",
     "de": "Dieses Spiel ist nicht mehr gespeichert.",
     "es": "Esa partida ya no está guardada."
@@ -6959,17 +6824,17 @@
     "de": "Dieser Name gehört zu einem Spielfeld des Hauses.",
     "es": "Ese nombre pertenece a un campo de la casa."
   },
-  "That is a lot of numbers for a name.": {
-    "sv": "Det är många siffror i ett namn.",
-    "de": "Das sind viele Ziffern für einen Namen.",
-    "es": "Son demasiados números para un nombre."
+  "Too many numbers.": {
+    "sv": "För många siffror.",
+    "de": "Zu viele Zahlen.",
+    "es": "Demasiados números."
   },
   "That is as much paint as one report can carry.": {
     "sv": "Rapporten har nått gränsen för hur mycket du kan rita.",
     "de": "Mehr kannst du in diesem Bericht nicht zeichnen.",
     "es": "Has alcanzado el límite de trazos para este informe."
   },
-  "That is not a TV code. It has 8 letters and numbers.": {
+  "That isn't a TV code. It has 8 letters and numbers.": {
     "sv": "Ogiltig tv-kod. Den har åtta bokstäver och siffror.",
     "de": "Ungültiger TV-Code. Er besteht aus acht Buchstaben und Ziffern.",
     "es": "Eso no es un código de televisor. Debe tener 8 letras y números."
@@ -6984,37 +6849,37 @@
     "de": "Das ist kein Spielfeldcode.",
     "es": "Eso no es un código de campo."
   },
-  "That is not a pitch's link. Pitch links come from Start a pitch on the home page.": {
-    "sv": "Det är ingen planlänk. Planlänkar skapas via Skapa plan på startsidan.",
-    "de": "Das ist kein Spielfeldlink. Spielfeldlinks bekommst du über „Spielfeld erstellen“ auf der Startseite.",
-    "es": "Eso no es un enlace de campo. Para conseguir uno, elige Crear un campo en la página de inicio."
+  "That isn't a pitch's link.": {
+    "sv": "Det är ingen länk till en plan.",
+    "de": "Das ist kein Link zu einem Spielfeld.",
+    "es": "Ese no es el enlace de un campo."
   },
-  "That is not a tag.": {
+  "That isn't a tag.": {
     "sv": "Det är ingen tagg.",
     "de": "Das ist kein Tag.",
     "es": "Eso no es una etiqueta."
   },
-  "That is not a tag. A tag is # and 8 letters and numbers, like #K7QM3RXT.": {
+  "That isn't a tag. A tag is # and 8 letters and numbers, like #K7QM3RXT.": {
     "sv": "Ogiltig tagg. En tagg har # och åtta bokstäver och siffror, som #K7QM3RXT.",
     "de": "Ungültiges Tag. Ein Tag besteht aus # und acht Buchstaben und Ziffern, etwa #K7QM3RXT.",
     "es": "Eso no es una etiqueta. Las etiquetas empiezan por # y llevan 8 letras y números, como #K7QM3RXT."
   },
-  "That is not a tag. A tag is # and 8 letters and numbers.": {
+  "That isn't a tag. A tag is # and 8 letters and numbers.": {
     "sv": "Ogiltig tagg. En tagg har # och åtta bokstäver och siffror.",
     "de": "Ungültiges Tag. Ein Tag besteht aus # und acht Buchstaben und Ziffern.",
     "es": "Eso no es una etiqueta. Las etiquetas empiezan por # y llevan 8 letras y números."
   },
-  "That is not it.": {
-    "sv": "Det stämmer inte.",
-    "de": "Das stimmt nicht.",
-    "es": "No es eso."
+  "Wrong PIN.": {
+    "sv": "Fel PIN-kod.",
+    "de": "Falsche PIN.",
+    "es": "PIN incorrecto."
   },
   "That is too long to send.": {
     "sv": "Det är för långt för att skickas.",
     "de": "Das ist zu lang zum Senden.",
     "es": "Es demasiado largo para enviarlo."
   },
-  "That name cannot be used. Shuffle for another.": {
+  "That name can't be used. Shuffle for another.": {
     "sv": "Namnet kan inte användas. Slumpa fram ett nytt.",
     "de": "Der Name ist nicht verfügbar. Würfle einen neuen aus.",
     "es": "No se puede usar ese nombre. Mezcla los nombres para elegir otro."
@@ -7069,7 +6934,7 @@
     "de": "Die Schmiede",
     "es": "La Forja"
   },
-  "The account status did not show:": {
+  "The account status didn't show:": {
     "sv": "Kontostatusen visades inte:",
     "de": "Kontostatus nicht angezeigt:",
     "es": "No se pudo mostrar el estado de la cuenta:"
@@ -7089,30 +6954,25 @@
     "de": "Das Wurfholz legt die Finger an die Lippen und wirft einen Kuss über den Rand.",
     "es": "El palo se lleva las yemas de los dedos a los labios y lanza un beso que sale volando por encima del borde."
   },
-  "The browser did not share your location. Allow it for this site, or add a city to your profile in Settings to search from it.": {
+  "The browser didn't share your location. Allow it for this site, or add a city to your profile in Settings to search from it.": {
     "sv": "Webbläsaren delade inte din plats. Tillåt platsdelning på den här webbplatsen eller lägg till en ort i profilen i Inställningar för att söka därifrån.",
     "de": "Der Browser hat deinen Standort nicht geteilt. Erlaube den Zugriff für diese Seite oder trage in den Einstellungen eine Stadt in dein Profil ein, um von dort zu suchen.",
     "es": "El navegador no compartió tu ubicación. Permite que este sitio acceda a ella o añade una ciudad a tu perfil en Ajustes para buscar desde allí."
   },
-  "The browser did not share your location. Allow it for this site, or pick a town.": {
+  "The browser didn't share your location. Allow it for this site, or pick a town.": {
     "sv": "Webbläsaren delade inte din plats. Tillåt platsdelning på den här webbplatsen eller välj en ort.",
     "de": "Der Browser hat deinen Standort nicht geteilt. Erlaube den Zugriff für diese Seite oder wähle eine Stadt.",
     "es": "El navegador no compartió tu ubicación. Permite que este sitio acceda a ella o elige una localidad."
   },
-  "The check before we send could not load. Check the connection and try again.": {
+  "The check before we send couldn't load. Check the connection and try again.": {
     "sv": "Kontrollen före sändning kunde inte läsas in. Kontrollera anslutningen och försök igen.",
     "de": "Die Prüfung vor dem Senden konnte nicht geladen werden. Prüfe die Verbindung und versuche es erneut.",
     "es": "No se pudo cargar la verificación previa al envío. Revisa tu conexión e inténtalo de nuevo."
   },
-  "The check did not go through. Try again.": {
+  "The check didn't go through. Try again.": {
     "sv": "Kontrollen misslyckades. Försök igen.",
     "de": "Prüfung fehlgeschlagen. Versuche es erneut.",
     "es": "No se pudo completar la verificación. Inténtalo de nuevo."
-  },
-  "The code at the end of the host's link, or paste the whole link.": {
-    "sv": "Ange koden i slutet av värdens länk eller klistra in hela länken.",
-    "de": "Gib den Code am Ende des Links vom Gastgeber ein oder füge den ganzen Link ein.",
-    "es": "Escribe el código que aparece al final del enlace del anfitrión o pega el enlace completo."
   },
   "The code works for 15 minutes.": {
     "sv": "Koden gäller i 15 minuter.",
@@ -7123,11 +6983,6 @@
     "sv": "Datorn",
     "de": "Der Computer",
     "es": "La computadora"
-  },
-  "The connection dropped before the answer.": {
-    "sv": "Anslutningen bröts före svaret.",
-    "de": "Die Verbindung brach vor der Antwort ab.",
-    "es": "Se perdió la conexión antes de recibir la respuesta."
   },
   "The connection is closed.": {
     "sv": "Anslutningen är stängd.",
@@ -7144,7 +6999,7 @@
     "de": "HTML zum Einbetten",
     "es": "Código HTML para insertar"
   },
-  "The engine did not load on the home:": {
+  "The engine didn't load on the home:": {
     "sv": "Spelmotorn kunde inte läsas in på startsidan:",
     "de": "Spielengine auf der Startseite nicht geladen:",
     "es": "No se pudo cargar el motor del juego en Inicio:"
@@ -7174,15 +7029,15 @@
     "de": "Das Spiel wurde unterbrochen",
     "es": "La partida se detuvo"
   },
-  "The game you had going could not be read on this device. Start a new one.": {
+  "The game you had going couldn't be read on this device. Start a new one.": {
     "sv": "Den här enheten kunde inte läsa ditt pågående spel. Starta ett nytt.",
     "de": "Dein laufendes Spiel konnte auf diesem Gerät nicht gelesen werden. Starte ein neues.",
     "es": "No se pudo leer la partida que tenías en curso en este dispositivo. Empieza una nueva."
   },
-  "The hardest real ground in the game, and the easiest to read.": {
-    "sv": "Spelets hårdaste naturliga underlag och det lättaste att läsa.",
-    "de": "Der härteste natürliche Boden im Spiel und der am leichtesten einzuschätzende.",
-    "es": "El terreno natural más duro del juego y el más fácil de interpretar."
+  "Foam on a hard floor. Wood can bounce off the boards.": {
+    "sv": "Skum på ett hårt golv. Träet kan studsa mot sargen.",
+    "de": "Schaumstoff auf hartem Boden. Holz kann von der Bande abprallen.",
+    "es": "Espuma sobre un suelo duro. La madera puede rebotar en las tablas."
   },
   "The host starts the game": {
     "sv": "Värden startar spelet",
@@ -7199,12 +7054,12 @@
     "de": "Der Gastgeber hat dich vom Spielfeld entfernt. Du kannst dem Spielfeld nicht folgen.",
     "es": "El anfitrión te sacó de este campo, así que no puedes seguirlo."
   },
-  "The kept game could not be resumed:": {
+  "The kept game couldn't be resumed:": {
     "sv": "Det sparade spelet kunde inte återupptas:",
     "de": "Gespeichertes Spiel konnte nicht fortgesetzt werden:",
     "es": "No se pudo reanudar la partida guardada:"
   },
-  "The kept match could not be resumed:": {
+  "The kept match couldn't be resumed:": {
     "sv": "Den sparade matchen kunde inte återupptas:",
     "de": "Gespeicherte Partie konnte nicht fortgesetzt werden:",
     "es": "No se pudo retomar la partida guardada:"
@@ -7279,7 +7134,7 @@
     "de": "Der Link:",
     "es": "El enlace:"
   },
-  "The match could not start. Try again.": {
+  "The match couldn't start. Try again.": {
     "sv": "Matchen kunde inte starta. Försök igen.",
     "de": "Spiel konnte nicht starten. Versuche es erneut.",
     "es": "No se pudo iniciar la partida. Inténtalo de nuevo."
@@ -7289,12 +7144,12 @@
     "de": "Das bisherige Spiel.",
     "es": "La partida hasta ahora."
   },
-  "The match was not recorded:": {
+  "The match wasn't recorded:": {
     "sv": "Matchen spelades inte in:",
     "de": "Spiel nicht aufgezeichnet:",
     "es": "No se registró la partida:"
   },
-  "The modes' badges did not load:": {
+  "The modes' badges didn't load:": {
     "sv": "Spellägenas märken kunde inte läsas in:",
     "de": "Abzeichen der Spielmodi nicht geladen:",
     "es": "No se pudieron cargar las insignias de los modos:"
@@ -7324,20 +7179,20 @@
     "de": "Das Spielfeld",
     "es": "El campo"
   },
-  "The pitch could not be looked up. Try this link again.": {
+  "The pitch couldn't be looked up. Try this link again.": {
     "sv": "Planen hittades inte. Försök med länken igen.",
     "de": "Spielfeld nicht gefunden. Versuche es noch einmal mit diesem Link.",
     "es": "No se pudo consultar el campo. Vuelve a abrir este enlace."
   },
-  "The pitch did not load": {
+  "The pitch didn't load": {
     "sv": "Planen kunde inte läsas in",
     "de": "Spielfeld nicht geladen",
     "es": "No se pudo cargar el campo"
   },
-  "The pitch did not take that. Try again.": {
-    "sv": "Planen tog inte emot det. Försök igen.",
-    "de": "Das Spielfeld hat das nicht angenommen. Versuche es erneut.",
-    "es": "El campo no aceptó esa acción. Inténtalo de nuevo."
+  "That didn't work. Try again.": {
+    "sv": "Det gick inte. Försök igen.",
+    "de": "Das hat nicht geklappt. Versuch es noch einmal.",
+    "es": "No funcionó. Inténtalo de nuevo."
   },
   "The pitch from above, as it stood. Paint on it with a finger or the mouse.": {
     "sv": "Planen ovanifrån som den såg ut då. Rita på den med fingret eller musen.",
@@ -7369,32 +7224,22 @@
     "de": "Die Regeln haben sich nach Spielbeginn geändert. Deshalb gibt es keine Chips.",
     "es": "Las reglas cambiaron después de que empezara esta partida, así que no da fichas."
   },
-  "The same wood and the same throw, with different rules.": {
-    "sv": "Samma trä och samma kast, med olika regler.",
-    "de": "Gleiches Holz, gleicher Wurf, andere Regeln.",
-    "es": "Las mismas piezas de madera y el mismo lanzamiento, con reglas distintas."
-  },
   "The score sheet": {
     "sv": "Protokollet",
     "de": "Der Spielbericht",
     "es": "La hoja de puntuación"
   },
-  "The score sheet shows the day and time the match was played.": {
-    "sv": "Protokollet visar datum och tid för matchen.",
-    "de": "Im Spielbericht stehen Datum und Uhrzeit des Spiels.",
-    "es": "La hoja de puntuación muestra el día y la hora de la partida."
-  },
-  "The server cannot be reached here.": {
+  "The server can't be reached here.": {
     "sv": "Servern kan inte nås härifrån.",
     "de": "Der Server ist von hier aus nicht erreichbar.",
     "es": "No se puede acceder al servidor desde aquí."
   },
-  "The server could not be reached.": {
+  "The server couldn't be reached.": {
     "sv": "Kunde inte nå servern.",
     "de": "Server nicht erreichbar.",
     "es": "No se pudo conectar con el servidor."
   },
-  "The server did not answer.": {
+  "The server didn't answer.": {
     "sv": "Servern svarade inte.",
     "de": "Der Server hat nicht geantwortet.",
     "es": "El servidor no respondió."
@@ -7414,12 +7259,12 @@
     "de": "Beginn des vorigen Zugs",
     "es": "El inicio del turno anterior"
   },
-  "The strangest place to throw, and the last one to master.": {
-    "sv": "Den märkligaste platsen att kasta på och den sista du bemästrar.",
-    "de": "Der seltsamste Ort zum Werfen und der letzte, den du meisterst.",
-    "es": "El lugar más extraño para lanzar y el último que dominarás."
+  "Low gravity. The wood hangs in the air.": {
+    "sv": "Låg gravitation. Träet hänger i luften.",
+    "de": "Wenig Schwerkraft. Das Holz hängt in der Luft.",
+    "es": "Poca gravedad. La madera flota en el aire."
   },
-  "The throw for first could not be finished, so that game has no result.": {
+  "The throw for first couldn't be finished, so that game has no result.": {
     "sv": "Öppningskastet kunde inte slutföras. Spelet har därför inget resultat.",
     "de": "Der Eröffnungswurf konnte nicht abgeschlossen werden. Dieses Spiel hat daher kein Ergebnis.",
     "es": "No se pudo completar el lanzamiento inicial, así que la partida quedó sin resultado."
@@ -7514,17 +7359,12 @@
     "de": "Grübelnder Kubb",
     "es": "Kubb pensativo"
   },
-  "This browser cannot play this match's version of Throwing Wood, so the bots cannot take their turns from here. Leave the pitch and another player becomes the host, or reload to get the newest version.": {
-    "sv": "Den här webbläsaren stöder inte matchens version av Throwing Wood. Bottarna kan inte spela sina turer härifrån. Lämna planen så blir en annan spelare värd eller ladda om för att få senaste versionen.",
-    "de": "Dieser Browser unterstützt die Version dieser Partie nicht. Die Bots können hier nicht ziehen. Verlasse das Feld, damit jemand anderes Gastgeber wird, oder lade die Seite für die neueste Version neu.",
-    "es": "Este navegador no admite la versión de Throwing Wood de esta partida, así que los bots no pueden jugar sus turnos desde aquí. Sal del campo para que otro jugador sea el anfitrión o recarga la página para obtener la última versión."
+  "Reload to get the newest version. Or leave, and someone else can host.": {
+    "sv": "Ladda om för att få den senaste versionen. Eller lämna, så kan någon annan vara värd.",
+    "de": "Lade neu, um die neueste Version zu bekommen. Oder geh, dann kann jemand anderes Host sein.",
+    "es": "Recarga para tener la versión más reciente. O sal, y otra persona será el anfitrión."
   },
-  "This browser cannot play this match's version of Throwing Wood, so the computer cannot take its turns from here. Leave the pitch and another player becomes the host, or reload to get the newest version.": {
-    "sv": "Den här webbläsaren stöder inte matchens version av Throwing Wood. Datorn kan inte spela sina turer härifrån. Lämna planen så blir en annan spelare värd eller ladda om för att få senaste versionen.",
-    "de": "Dieser Browser unterstützt die Version dieser Partie nicht. Der Computer kann hier nicht ziehen. Verlasse das Feld, damit jemand anderes Gastgeber wird, oder lade die Seite für die neueste Version neu.",
-    "es": "Este navegador no admite la versión de Throwing Wood de esta partida, así que la computadora no puede jugar sus turnos desde aquí. Sal del campo para que otro jugador sea el anfitrión o recarga la página para obtener la última versión."
-  },
-  "This browser does not let us tell you when it is your turn. Its settings for this site can.": {
+  "This browser doesn't let us tell you when it is your turn. Its settings for this site can.": {
     "sv": "Den här webbläsaren hindrar oss från att meddela dig när det är din tur. Ändra inställningarna för webbplatsen.",
     "de": "Dieser Browser blockiert Benachrichtigungen für deinen Zug. Ändere die Einstellungen für diese Seite.",
     "es": "Este navegador no nos permite avisarte cuando sea tu turno. Puedes cambiarlo en los ajustes de este sitio."
@@ -7534,17 +7374,12 @@
     "de": "Das kann nicht rückgängig gemacht werden.",
     "es": "Esta acción no se puede deshacer."
   },
-  "This cannot be undone.": {
-    "sv": "Det går inte att ångra.",
-    "de": "Das kann nicht rückgängig gemacht werden.",
-    "es": "Esto no se puede deshacer."
-  },
-  "This copy of the game has no pitch server, so friends cannot join this pitch. You can still play a bot.": {
+  "This copy of the game has no pitch server, so friends can't join this pitch. You can still play a bot.": {
     "sv": "Den här versionen har ingen spelserver, så vänner kan inte gå med. Du kan fortfarande spela mot en bot.",
     "de": "Diese Version hat keinen Spielfeldserver. Freunde können nicht beitreten. Du kannst weiter gegen einen Bot spielen.",
     "es": "Esta copia del juego no tiene servidor de campos, así que tus amigos no pueden unirse a este campo. Puedes jugar contra un bot."
   },
-  "This copy of the game has no pitch server, so friends cannot join this pitch. You can still play the computer.": {
+  "This copy of the game has no pitch server, so friends can't join this pitch. You can still play the computer.": {
     "sv": "Den här versionen har ingen spelserver, så vänner kan inte gå med. Du kan fortfarande spela mot datorn.",
     "de": "Diese Version hat keinen Spielfeldserver. Freunde können nicht beitreten. Du kannst weiter gegen den Computer spielen.",
     "es": "Esta copia del juego no tiene servidor de campos, así que tus amigos no pueden unirse a este campo. Puedes jugar contra la computadora."
@@ -7559,57 +7394,52 @@
     "de": "Dieses Spiel",
     "es": "Esta partida"
   },
-  "This game cannot go on": {
+  "This game can't go on": {
     "sv": "Spelet kan inte fortsätta",
     "de": "Dieses Spiel kann nicht fortgesetzt werden",
     "es": "Esta partida no puede continuar"
   },
-  "This game could not be counted.": {
+  "This game couldn't be counted.": {
     "sv": "Spelet kunde inte räknas.",
     "de": "Dieses Spiel konnte nicht gewertet werden.",
     "es": "No se pudo contabilizar esta partida."
   },
-  "This game is not on the site yet. It will be soon.": {
+  "This game isn't on the site yet. It will be soon.": {
     "sv": "Spelet finns inte på webbplatsen än. Det kommer snart.",
     "de": "Dieses Spiel ist noch nicht auf der Website. Es erscheint bald.",
     "es": "Este juego aún no está en el sitio. Llegará pronto."
   },
-  "This is what other players see.": {
-    "sv": "Det här ser andra spelare.",
-    "de": "Das sehen andere Spieler.",
-    "es": "Esto es lo que ven los demás jugadores."
+  "This link is wrong or too old.": {
+    "sv": "Länken är fel eller för gammal.",
+    "de": "Dieser Link ist falsch oder zu alt.",
+    "es": "Este enlace está mal o es muy antiguo."
   },
-  "This link has no game behind it, or its game has faded.": {
-    "sv": "Det finns inget spel bakom länken, eller så har spelet försvunnit.",
-    "de": "Für diesen Link gibt es kein Spiel oder es ist abgelaufen.",
-    "es": "Este enlace no lleva a ninguna partida o la partida ya caducó."
-  },
-  "This link is not complete. Open the newest sign-in mail again, or sign in from Settings.": {
+  "This link isn't complete. Open the newest sign-in mail again, or sign in from Settings.": {
     "sv": "Länken är ofullständig. Öppna det senaste inloggningsmejlet igen eller logga in via Inställningar.",
     "de": "Dieser Link ist unvollständig. Öffne die neueste Anmelde-E-Mail erneut oder melde dich in den Einstellungen an.",
     "es": "El enlace está incompleto. Vuelve a abrir el último correo de inicio de sesión o inicia sesión desde Ajustes."
   },
-  "This match could not be shared.": {
+  "This match couldn't be shared.": {
     "sv": "Matchen kunde inte delas.",
     "de": "Spiel konnte nicht geteilt werden.",
     "es": "No se pudo compartir esta partida."
   },
-  "This match could not be shared. Not this time.": {
+  "This match couldn't be shared. Not this time.": {
     "sv": "Matchen kunde inte delas den här gången.",
     "de": "Diesmal konnte das Spiel nicht geteilt werden.",
     "es": "Esta vez no se pudo compartir la partida."
   },
-  "This match did not load in this browser. Reload to try again.": {
+  "This match didn't load in this browser. Reload to try again.": {
     "sv": "Matchen kunde inte läsas in i webbläsaren. Ladda om och försök igen.",
     "de": "Dieses Spiel konnte im Browser nicht geladen werden. Lade die Seite neu und versuche es erneut.",
     "es": "Esta partida no se cargó en el navegador. Recarga la página para volver a intentarlo."
   },
-  "This match did not pass the check, so it cannot be shared.": {
+  "This match didn't pass the check, so it can't be shared.": {
     "sv": "Matchen klarade inte kontrollen och kan därför inte delas.",
     "de": "Das Spiel hat die Prüfung nicht bestanden und kann deshalb nicht geteilt werden.",
     "es": "Esta partida no pasó la verificación, así que no se puede compartir."
   },
-  "This match has a name the game did not make, so it cannot be shown.": {
+  "This match has a name the game didn't make, so it can't be shown.": {
     "sv": "Matchen har ett namn som spelet inte skapat och kan därför inte visas.",
     "de": "Die Partie enthält einen Namen, den das Spiel nicht erzeugt hat. Deshalb kann sie nicht angezeigt werden.",
     "es": "Esta partida contiene un nombre que el juego no generó, así que no se puede mostrar."
@@ -7624,15 +7454,15 @@
     "de": "Das Spiel ist nicht synchron.",
     "es": "Esta partida se desincronizó."
   },
-  "This match is out of step. Wait for the host, or leave the pitch.": {
-    "sv": "Matchen är ur takt. Vänta på värden eller lämna planen.",
-    "de": "Das Spiel ist nicht synchron. Warte auf den Gastgeber oder verlasse das Feld.",
-    "es": "Esta partida se desincronizó. Espera al anfitrión o sal del campo."
+  "Wait for the host, or leave.": {
+    "sv": "Vänta på värden eller lämna.",
+    "de": "Warte auf den Host oder geh.",
+    "es": "Espera al anfitrión o sal."
   },
-  "This match is out of step. You can take a player off this pitch, start a new match, or leave.": {
-    "sv": "Matchen är ur takt. Du kan ta bort en spelare, starta en ny match eller lämna planen.",
-    "de": "Das Spiel ist nicht synchron. Du kannst einen Spieler entfernen, ein neues Spiel starten oder das Feld verlassen.",
-    "es": "Esta partida se desincronizó. Puedes sacar a un jugador del campo, empezar otra partida o salir."
+  "Take a player off, start a new match, or leave.": {
+    "sv": "Ta bort en spelare, starta en ny match eller lämna.",
+    "de": "Nimm jemanden vom Spielfeld, starte ein neues Spiel oder geh.",
+    "es": "Quita a un jugador, empieza otra partida o sal."
   },
   "This match is too long to share.": {
     "sv": "Matchen är för lång för att delas.",
@@ -7649,17 +7479,17 @@
     "de": "Diese Partie wurde in einer älteren Version gestartet und kann nicht mehr abgespielt werden.",
     "es": "Esta partida se creó con una versión anterior del juego y ya no se puede volver a ver."
   },
-  "This match was played on another version of the game, so it cannot be shared.": {
+  "This match was played on another version of the game, so it can't be shared.": {
     "sv": "Matchen spelades i en annan spelversion och kan därför inte delas.",
     "de": "Diese Partie wurde in einer anderen Spielversion gespielt und kann nicht geteilt werden.",
     "es": "Esta partida se jugó con otra versión del juego, así que no se puede compartir."
   },
-  "This match would have given you": {
-    "sv": "Den här matchen skulle ha gett dig",
-    "de": "Für dieses Spiel hättest du bekommen",
-    "es": "Esta partida te habría dado"
+  "You earned": {
+    "sv": "Du tjänade",
+    "de": "Du hast verdient",
+    "es": "Ganaste"
   },
-  "This match's version of Throwing Wood did not load. Reload the page to try again.": {
+  "This match's version of Throwing Wood didn't load. Reload the page to try again.": {
     "sv": "Matchens version av Throwing Wood kunde inte läsas in. Ladda om sidan och försök igen.",
     "de": "Die für dieses Spiel nötige Version von Throwing Wood wurde nicht geladen. Lade die Seite neu und versuche es erneut.",
     "es": "No se pudo cargar la versión de Throwing Wood de esta partida. Recarga la página para volver a intentarlo."
@@ -7669,7 +7499,7 @@
     "de": "Dieser Modus ist derzeit nicht verfügbar.",
     "es": "Este modo no está disponible en este momento."
   },
-  "This one is not open yet": {
+  "This one isn't open yet": {
     "sv": "Det här är inte öppet än",
     "de": "Noch nicht offen",
     "es": "Aún no está disponible"
@@ -7699,12 +7529,12 @@
     "de": "Dieses Feld hat eine PIN. Nur das Gerät, auf dem sie festgelegt wurde, kann sie anzeigen.",
     "es": "Este campo tiene PIN. Solo se puede ver en el dispositivo que lo configuró."
   },
-  "This pitch has faded.": {
-    "sv": "Planen har försvunnit.",
-    "de": "Dieses Spielfeld ist verschwunden.",
-    "es": "Este campo caducó."
+  "This pitch is closed.": {
+    "sv": "Planen är stängd.",
+    "de": "Dieses Spielfeld ist geschlossen.",
+    "es": "Este campo está cerrado."
   },
-  "This pitch is a shared match, and it could not be loaded just now. Try again in a moment.": {
+  "This pitch is a shared match, and it couldn't be loaded just now. Try again in a moment.": {
     "sv": "Planen är en delad match som inte kunde läsas in just nu. Försök igen om en stund.",
     "de": "Dieses Feld ist ein geteiltes Spiel und konnte gerade nicht geladen werden. Versuche es gleich erneut.",
     "es": "Este campo corresponde a una partida compartida que no se pudo cargar ahora. Vuelve a intentarlo en un momento."
@@ -7759,7 +7589,7 @@
     "de": "Dieses Feld wurde vor Einführung des Spielverlaufs erstellt. Es gibt nichts anzuzeigen.",
     "es": "Este campo se creó antes de que se guardara el historial de los campos, así que no hay nada que mostrar."
   },
-  "This pitch's engine could not be loaded. Try again in a moment.": {
+  "This pitch's engine couldn't be loaded. Try again in a moment.": {
     "sv": "Planens spelmotor kunde inte läsas in. Försök igen om en stund.",
     "de": "Die Spielengine für dieses Feld konnte nicht geladen werden. Versuche es gleich noch einmal.",
     "es": "No se pudo cargar el motor de este campo. Vuelve a intentarlo en un momento."
@@ -7774,7 +7604,7 @@
     "de": "Dieser Spieler hat bereits ein Steam-Konto. Prüfe die Anmeldemethoden in den Einstellungen.",
     "es": "Este jugador ya tiene una cuenta de Steam. Revisa los métodos de inicio de sesión en Ajustes."
   },
-  "This replay could not be played here.": {
+  "This replay couldn't be played here.": {
     "sv": "Reprisen kunde inte spelas upp här.",
     "de": "Die Wiederholung konnte hier nicht abgespielt werden.",
     "es": "No se pudo reproducir esta partida aquí."
@@ -7789,15 +7619,10 @@
     "de": "Diese Anfrage ist nicht mehr verfügbar. Prüfe Steam oder starte neu. Löse eine bestehende Verbindung unter „Anmeldemethoden“ in den Einstellungen.",
     "es": "Esta solicitud ya no está disponible. Revisa Steam o vuelve a empezar. Para desvincular una cuenta, ve a Métodos de inicio de sesión en Ajustes."
   },
-  "This sends what you typed with this game as it stands (its options, names and throws), so the throw can be played again and tested. It is kept privately and not published.": {
-    "sv": "Din text skickas med spelet som det ser ut nu, inklusive alternativ, namn och kast, så att kastet kan spelas upp och testas. Uppgifterna sparas privat och publiceras inte.",
-    "de": "Dein Text wird mit dem aktuellen Spielstand samt Optionen, Namen und Würfen gesendet. So lässt sich der Wurf wiederholen und prüfen. Die Daten bleiben privat und werden nicht veröffentlicht.",
-    "es": "Se enviará lo que escribiste junto con el estado actual de la partida (opciones, nombres y lanzamientos) para poder reproducir el lanzamiento y probarlo. La información se guarda de forma privada y no se publica."
-  },
-  "This sends what you typed with this game as it stands (its options, names and throws). It is kept privately and not published.": {
-    "sv": "Din text skickas med spelet som det ser ut nu, inklusive alternativ, namn och kast. Uppgifterna sparas privat och publiceras inte.",
-    "de": "Dein Text wird mit dem aktuellen Spielstand samt Optionen, Namen und Würfen gesendet. Die Daten bleiben privat und werden nicht veröffentlicht.",
-    "es": "Se enviará lo que escribiste junto con el estado actual de la partida (opciones, nombres y lanzamientos). La información se guarda de forma privada y no se publica."
+  "This sends your note and this game, names included. It stays private.": {
+    "sv": "Det här skickar din text och det här spelet, med namnen. Det förblir privat.",
+    "de": "Das sendet deinen Text und dieses Spiel, mit den Namen. Es bleibt privat.",
+    "es": "Esto envía tu nota y esta partida, con los nombres. Queda en privado."
   },
   "This sign-in option isn’t available.": {
     "sv": "Det här inloggningssättet är inte tillgängligt.",
@@ -8074,15 +7899,10 @@
     "de": "Wirfst du den König vor deinen fünf Kubbs um, scheidest du aus.",
     "es": "Si derribas al rey antes de derribar tus cinco kubbs, quedas fuera."
   },
-  "Tosses its kubbs and misses plenty.": {
-    "sv": "Kastar in sina kubbar och missar ofta.",
-    "de": "Wirft die Kubbs locker ein und verfehlt oft.",
-    "es": "Lanza sus kubbs y falla bastante."
-  },
-  "Tosses its kubbs and misses plenty. Good for learning.": {
-    "sv": "Kastar in sina kubbar och missar ofta. Bra för nybörjare.",
-    "de": "Wirft die Kubbs locker ein und verfehlt oft. Ideal zum Lernen.",
-    "es": "Lanza sus kubbs y falla bastante. Ideal para aprender."
+  "Misses plenty.": {
+    "sv": "Missar ofta.",
+    "de": "Wirft oft daneben.",
+    "es": "Falla mucho."
   },
   "Touch the kubb or drag it to the end to stand it on.": {
     "sv": "Tryck på kubben eller dra till änden den ska stå på.",
@@ -8134,12 +7954,12 @@
     "de": "Versuche einen dieser Vorschläge:",
     "es": "Prueba una de estas opciones:"
   },
-  "Turnstile did not load": {
+  "Turnstile didn't load": {
     "sv": "Turnstile kunde inte läsas in",
     "de": "Turnstile konnte nicht geladen werden",
     "es": "No se pudo cargar Turnstile"
   },
-  "Turnstile did not start": {
+  "Turnstile didn't start": {
     "sv": "Turnstile kunde inte starta",
     "de": "Turnstile konnte nicht starten",
     "es": "No se pudo iniciar Turnstile"
@@ -8289,10 +8109,10 @@
     "de": "Oben",
     "es": "Arriba"
   },
-  "Up to 24 letters. Every name is checked to keep the game family friendly.": {
-    "sv": "Högst 24 bokstäver. Vi kontrollerar alla namn så att spelet passar hela familjen.",
-    "de": "Bis zu 24 Buchstaben. Wir prüfen jeden Namen, damit das Spiel familienfreundlich bleibt.",
-    "es": "Hasta 24 letras. Revisamos cada nombre para que el juego sea apto para toda la familia."
+  "Up to 24 letters. Keep it friendly.": {
+    "sv": "Högst 24 tecken. Håll det trevligt.",
+    "de": "Bis zu 24 Zeichen. Bleib freundlich.",
+    "es": "Hasta 24 letras. Que sea amable."
   },
   "Update needed": {
     "sv": "Uppdatering krävs",
@@ -8484,7 +8304,7 @@
     "de": "Schaut zu ",
     "es": "Viendo "
   },
-  "We could not see who you are": {
+  "We couldn't see who you are": {
     "sv": "Vi kunde inte se vem du är",
     "de": "Wir konnten dich nicht erkennen",
     "es": "No pudimos identificarte"
@@ -8494,10 +8314,10 @@
     "de": "Die Zustimmung konnte nicht bestätigt werden. Prüfe das Spiel.",
     "es": "No pudimos verificar la aprobación. Revisa el juego."
   },
-  "We send a six-digit code to your email. No player ever sees your email.": {
-    "sv": "Vi skickar en sexsiffrig kod till din e-post. Ingen spelare ser din adress.",
-    "de": "Wir senden einen sechsstelligen Code an deine E-Mail-Adresse. Kein Spieler sieht deine Adresse.",
-    "es": "Te enviamos un código de seis dígitos por correo. Ningún jugador verá tu dirección de correo."
+  "We'll email you a code. Players never see your email.": {
+    "sv": "Vi mejlar dig en kod. Andra spelare ser aldrig din e-post.",
+    "de": "Wir mailen dir einen Code. Niemand im Spiel sieht deine E-Mail.",
+    "es": "Te enviamos un código por correo. Nadie más ve tu correo."
   },
   "Web": {
     "sv": "Webb",
@@ -8534,10 +8354,10 @@
     "de": "Was möchtest du uns mitteilen?",
     "es": "¿Qué te gustaría contarnos?"
   },
-  "When thrown kubbs touch in the opposing half, stand them together as a stack where they landed, making them easier to knock down.": {
-    "sv": "Om inkastade kubbar rör varandra på motståndarnas planhalva staplas de där de landade. Då blir de lättare att fälla.",
-    "de": "Berühren sich eingeworfene Kubbs in der gegnerischen Hälfte, stelle sie dort, wo sie gelandet sind, als Stapel auf. So fallen sie leichter.",
-    "es": "Si los kubbs que lanzas quedan en contacto en la mitad rival, ponlos de pie y apílalos donde cayeron. Así será más fácil derribarlos."
+  "Touching kubbs get stacked.": {
+    "sv": "Kubbar som rör vid varandra staplas.",
+    "de": "Kubbs, die sich berühren, werden gestapelt.",
+    "es": "Los kubbs que se tocan se apilan."
   },
   "Where": {
     "sv": "Var",
@@ -8564,10 +8384,10 @@
     "de": "Wer das Feld finden kann",
     "es": "Quién puede encontrarlo"
   },
-  "Who can find it and the PIN were set when you made it. A pitch fades after 90 days without a game.": {
-    "sv": "Synlighet och PIN-kod valdes när du skapade planen. Den försvinner efter 90 dagar utan spel.",
-    "de": "Sichtbarkeit und PIN wurden bei der Erstellung festgelegt. Nach 90 Tagen ohne Spiel verschwindet das Feld.",
-    "es": "Al crear el campo elegiste el PIN y quién podía encontrarlo. Los campos caducan tras 90 días sin partidas."
+  "You can't change who can join or the PIN. It closes after 90 days with no games.": {
+    "sv": "Vem som kan gå med och PIN-koden går inte att ändra. Planen stängs efter 90 dagar utan spel.",
+    "de": "Wer mitspielen kann und die PIN lassen sich nicht ändern. Nach 90 Tagen ohne Spiel wird das Spielfeld geschlossen.",
+    "es": "No puedes cambiar quién puede entrar ni el PIN. El campo se cierra tras 90 días sin partidas."
   },
   "Who do you play?": {
     "sv": "Vem spelar du mot?",
@@ -8579,10 +8399,10 @@
     "de": "Übersicht",
     "es": "Panorámica"
   },
-  "Wild and unfamiliar: nothing learned on grass carries over.": {
-    "sv": "Vilt och ovant. Ingenting du lärt dig på gräs gäller här.",
-    "de": "Wild und ungewohnt. Was du auf Gras gelernt hast, hilft hier nicht.",
-    "es": "Un terreno impredecible y desconocido. Nada de lo que aprendiste en el césped te servirá aquí."
+  "A dark floor and bright lights.": {
+    "sv": "Mörkt golv och starka ljus.",
+    "de": "Dunkler Boden und helle Lichter.",
+    "es": "Un suelo oscuro y luces brillantes."
   },
   "Win a game in different modes.": {
     "sv": "Vinn spel i olika spellägen.",
@@ -8769,20 +8589,20 @@
     "de": "Jeder bekommt ein eigenes Feld, Seite an Seite, und so viele Wurfhölzer, wie man werfen kann.",
     "es": "Cada uno tiene su propio campo, uno al lado del otro, y tantos palos como pueda lanzar."
   },
-  "You are both paid for playing.": {
-    "sv": "Ni får båda marker för att ni har spelat.",
-    "de": "Ihr bekommt beide Chips fürs Spielen.",
-    "es": "Ambos reciben fichas por jugar."
+  "Everyone gets chips.": {
+    "sv": "Alla får marker.",
+    "de": "Alle bekommen Chips.",
+    "es": "Todos reciben fichas."
   },
   "You are offline": {
     "sv": "Du är offline",
     "de": "Du bist offline",
     "es": "No tienes conexión"
   },
-  "You are signed in here too. Use this device to play here; the other one stops.": {
-    "sv": "Du är inloggad här också. Använd den här enheten för att spela här. Spelet på den andra stannar.",
-    "de": "Du bist auch hier angemeldet. Wenn du auf diesem Gerät spielst, hält das Spiel auf dem anderen an.",
-    "es": "También iniciaste sesión aquí. Si juegas en este dispositivo, la partida se detendrá en el otro."
+  "Play here instead?": {
+    "sv": "Spela här i stället?",
+    "de": "Lieber hier spielen?",
+    "es": "¿Jugar aquí en su lugar?"
   },
   "You are signed in.": {
     "sv": "Du är inloggad.",
@@ -8854,15 +8674,10 @@
     "de": "Du hast dieses Feld erstellt",
     "es": "Creaste este campo"
   },
-  "You pulled up stakes. Its games stay in each player's game log.": {
-    "sv": "Du tog bort planen. Spelen finns kvar i varje spelares historik.",
-    "de": "Du hast das Feld abgebaut. Die Spiele bleiben im Spielverlauf aller Beteiligten.",
-    "es": "Desmontaste el campo. Las partidas se conservan en el historial de cada jugador."
-  },
-  "You send these in a match. Tap one to take it off.": {
-    "sv": "Dessa kan du skicka i en match. Tryck för att ta bort en.",
-    "de": "Diese schickst du im Spiel. Tippe auf ein Emote, um es zu entfernen.",
-    "es": "Estos son los gestos que puedes enviar durante una partida. Toca uno para quitarlo."
+  "Pitch deleted. Its games stay in each player's game log.": {
+    "sv": "Planen är borttagen. Spelen finns kvar i varje spelares historik.",
+    "de": "Spielfeld gelöscht. Die Spiele bleiben im Spielverlauf aller Beteiligten.",
+    "es": "Campo borrado. Las partidas se conservan en el historial de cada jugador."
   },
   "You were signed out. Sign in again to make this pitch.": {
     "sv": "Du loggades ut. Logga in igen för att skapa planen.",
@@ -8959,7 +8774,7 @@
     "de": "Deine Spiele",
     "es": "Tus partidas"
   },
-  "Your games did not load. Try again in a moment.": {
+  "Your games didn't load. Try again in a moment.": {
     "sv": "Dina spel kunde inte läsas in. Försök igen om en stund.",
     "de": "Deine Spiele konnten nicht geladen werden. Versuche es gleich erneut.",
     "es": "No se pudieron cargar tus partidas. Vuelve a intentarlo en un momento."
@@ -8974,12 +8789,12 @@
     "de": "Dein König war frei",
     "es": "Solo te faltaba el rey"
   },
-  "Your location could not be found just now. Try again, or pick a town.": {
+  "Your location couldn't be found just now. Try again, or pick a town.": {
     "sv": "Kunde inte hitta din plats just nu. Försök igen eller välj en ort.",
     "de": "Dein Standort wurde nicht gefunden. Versuche es erneut oder wähle eine Stadt.",
     "es": "No se pudo encontrar tu ubicación en este momento. Inténtalo de nuevo o elige una localidad."
   },
-  "Your location could not be found just now. Try again.": {
+  "Your location couldn't be found just now. Try again.": {
     "sv": "Kunde inte hitta din plats just nu. Försök igen.",
     "de": "Dein Standort wurde nicht gefunden. Versuche es erneut.",
     "es": "No se pudo encontrar tu ubicación en este momento. Inténtalo de nuevo."
@@ -9003,11 +8818,6 @@
     "sv": "Ditt namn",
     "de": "Dein Name",
     "es": "Tu nombre"
-  },
-  "Your name for now": {
-    "sv": "Ditt namn just nu",
-    "de": "Dein aktueller Name",
-    "es": "Tu nombre por ahora"
   },
   "Your name, profile, badges and pitches go for good.": {
     "sv": "Ditt namn, din profil, dina märken och dina planer försvinner för gott.",
@@ -9039,20 +8849,10 @@
     "de": "Dein Profilname.",
     "es": "El nombre de tu perfil."
   },
-  "Your real name or a nickname. We check every name is kind.": {
-    "sv": "Ditt riktiga namn eller ett smeknamn. Vi kontrollerar att alla namn är vänliga.",
-    "de": "Dein echter Name oder ein Spitzname. Wir prüfen alle Namen auf freundliche Wortwahl.",
-    "es": "Tu nombre real o un apodo. Revisamos que todos los nombres sean respetuosos."
-  },
   "Your side": {
     "sv": "Ditt lag",
     "de": "Dein Team",
     "es": "Tu equipo"
-  },
-  "Your side is shown by this name. The other side is the bot. Nothing else about you is sent.": {
-    "sv": "Ditt lag visas med det här namnet. Det andra laget är boten. Inget annat om dig skickas.",
-    "de": "Dein Team erscheint unter diesem Namen. Das andere Team ist der Bot. Weitere Angaben zu dir werden nicht gesendet.",
-    "es": "Tu equipo aparece con este nombre. El otro equipo es el bot. No se envía ningún otro dato sobre ti."
   },
   "Your throw": {
     "sv": "Ditt kast",
@@ -9134,10 +8934,10 @@
     "de": "Gleichstand",
     "es": "empate exacto"
   },
-  "fades tomorrow": {
-    "sv": "försvinner i morgon",
-    "de": "verschwindet morgen",
-    "es": "caduca mañana"
+  "closes tomorrow": {
+    "sv": "stängs i morgon",
+    "de": "schließt morgen",
+    "es": "cierra mañana"
   },
   "field kubb": {
     "sv": "fältkubb",
@@ -9309,7 +9109,7 @@
     "de": "die Kubbs ein",
     "es": "los kubbs al campo"
   },
-  "the match's log did not come": {
+  "the match's log didn't come": {
     "sv": "matchloggen kom inte fram",
     "de": "Spielprotokoll nicht eingetroffen",
     "es": "no llegó el registro de la partida"
@@ -9404,10 +9204,10 @@
     "de": "Welche Wörter sind falsch, und was würdest du stattdessen sagen?",
     "es": "¿Qué palabras están mal y qué dirías en su lugar?"
   },
-  "This sends what you typed, your language and the game's version. It is kept privately and not published.": {
-    "sv": "Det du skrev skickas med ditt språk och spelets version. Det sparas privat och publiceras inte.",
-    "de": "Gesendet werden dein Text, deine Sprache und die Version des Spiels. Das bleibt privat und wird nicht veröffentlicht.",
-    "es": "Se envía lo que escribiste, tu idioma y la versión del juego. Se guarda en privado y no se publica."
+  "This sends your note, your language and the game's version. It stays private.": {
+    "sv": "Det här skickar din text, ditt språk och spelets version. Det förblir privat.",
+    "de": "Das sendet deinen Text, deine Sprache und die Version des Spiels. Es bleibt privat.",
+    "es": "Esto envía tu nota, tu idioma y la versión del juego. Queda en privado."
   },
   "here now": {
     "sv": "här nu",
@@ -9424,30 +9224,30 @@
     "de": "Meinen Hinterhof verbergen",
     "es": "Ocultar mi Patio"
   },
-  "When it is hidden, only people with the link can come.": {
-    "sv": "När den är dold kan bara de som har länken komma.",
-    "de": "Ist er verborgen, können nur Leute mit dem Link kommen.",
-    "es": "Si está oculto, solo puede venir quien tenga el enlace."
+  "Only people with the link can come.": {
+    "sv": "Bara den som har länken kan komma.",
+    "de": "Nur wer den Link hat, kann kommen.",
+    "es": "Solo pueden venir quienes tengan el enlace."
   },
   "Changing the game…": {
     "sv": "Byter spel…",
     "de": "Spiel wird gewechselt…",
     "es": "Cambiando de juego…"
   },
-  "Sign in and you have a Backyard to invite friends to. They can play without an account.": {
-    "sv": "Logga in så har du en bakgård att bjuda in vänner till. De kan spela utan konto.",
-    "de": "Melde dich an, dann hast du einen Hinterhof, in den du Freunde einladen kannst. Sie spielen auch ohne Konto.",
-    "es": "Inicia sesión y tendrás un Patio al que invitar a tus amigos. Ellos pueden jugar sin cuenta."
+  "Sign in to invite friends. They don't need an account.": {
+    "sv": "Logga in för att bjuda in vänner. De behöver inget konto.",
+    "de": "Melde dich an, um Freunde einzuladen. Sie brauchen kein Konto.",
+    "es": "Inicia sesión para invitar a tus amigos. Ellos no necesitan cuenta."
   },
-  "Your Backyard did not open": {
+  "Your Backyard didn't open": {
     "sv": "Din bakgård öppnades inte",
     "de": "Dein Hinterhof ging nicht auf",
     "es": "Tu Patio no se abrió"
   },
-  "Who can find it and the PIN are set for good. You pick the game when you are there.": {
-    "sv": "Synlighet och PIN-kod kan inte ändras. Du väljer spel när du är där.",
-    "de": "Sichtbarkeit und PIN bleiben fest. Das Spiel wählst du, wenn du dort bist.",
-    "es": "Una vez elegidos el PIN y quién puede encontrar el campo, no podrás cambiarlos. El juego se elige al llegar."
+  "You can't change who can join or the PIN later.": {
+    "sv": "Vem som kan gå med och PIN-koden går inte att ändra senare.",
+    "de": "Wer mitspielen kann und die PIN lassen sich später nicht ändern.",
+    "es": "Después no podrás cambiar quién puede entrar ni el PIN."
   },
   "Sign in to make a pitch. Your friends can play on it without an account.": {
     "sv": "Logga in för att skapa en plan. Dina vänner kan spela på den utan konto.",

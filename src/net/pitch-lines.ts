@@ -52,7 +52,7 @@ export function plainError(err: any) {
   // a 3.0 pitch keeps the scene and name it was made with (PROTOCOL.md 4d)
   if (c === "fixed")
     return phrase("This pitch keeps the name and scene it was made with.");
-  return phrase("The pitch did not take that. Try again.");
+  return phrase("That didn't work. Try again.");
 }
 
 // A pitch's own name (2.1): with accounts and the `names` switch both on, since the pitch

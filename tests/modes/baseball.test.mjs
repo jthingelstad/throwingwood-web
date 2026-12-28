@@ -330,7 +330,7 @@ test("the final says who won and how", () => {
   assert.equal(end("Final", "A").title, "You win 9 to 7");
   assert.equal(
     end("Final").line,
-    "Home led after the top of the 6th, so the bottom was not needed.",
+    "Home led after the top of the 6th, so the bottom wasn't needed.",
   );
   assert.equal(end("Walk-off").line, "A walk-off in the bottom of the 6th.");
   // given up: by the only player of a side, and by one of several for all of it
@@ -460,6 +460,6 @@ test("a last inning ended by the away side's early king: the bottom was not need
   view.line[view.away === "A" ? "B" : "A"].innings[5] = 1;
   assert.equal(
     finish(s.need, view, name).line,
-    "Home led after the top of the 6th, so the bottom was not needed.",
+    "Home led after the top of the 6th, so the bottom wasn't needed.",
   );
 });

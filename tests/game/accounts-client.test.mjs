@@ -517,7 +517,7 @@ browserTest(
     });
     assert.match(
       await off.textContent("[data-test=signin-page-lead]"),
-      /not open yet/,
+      /isn't open yet/,
     );
     assert.equal(api.state.calls.length, before);
     await off.context().close();

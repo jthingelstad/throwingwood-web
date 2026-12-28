@@ -8,16 +8,16 @@ lede: Start a pitch and send its link. Everyone plays on their own screen, where
 
 ## A pitch on a link
 
-Choose NEW PITCH on Pick a pitch. As a guest you can make a Quick Pitch for the day. Sign in to make a pitch you can come back to. Send the link to friends by message or email. If you set a PIN, send that too. Each friend opens the link and picks a side. When everyone is in, the host presses PLAY.
+Sign in, open Pitches and choose NEW PITCH. Your friends don't need an account. Send the link to friends by message or email. If you set a PIN, send that too. Each friend opens the link and picks a side. When everyone is in, the host presses PLAY.
 
 - **Up to six a side.** In Kubb, each team throws in turn, in the order the lobby shows. Everyone gets their share of the batons.
-- **Invite only or open.** An invite-only pitch is for people with the link. Look for open pitches on Pick a pitch, where you can join a side or watch.
+- **Invite only or open.** An invite-only pitch is for people with the link. Look for open pitches on Pitches, where you can join a side or watch.
 - **Phones and browsers together.** The [iPhone and iPad app](/ios/) joins the same pitches as a browser, as long as it is up to date.
 - **Your own throw.** Each person picks Easy, Standard or Hard for their own throw. The lobby shows everyone's, so a handicap is out in the open.
 
 ## Other modes with a friend
 
-Baseball Kubb, King Race and Power Kubb are one against one. You both sign in, and you both need a browser or version 4.0 or newer of the app. [Game modes](/modes/) says how each one plays.
+Every pitch plays every mode, and the host picks the next game. Baseball Kubb and Power Kubb take up to six a side. King Race and Kubb 99 take up to twelve players. Everyone needs a browser or version 4.0 or newer of the app. [Game modes](/modes/) says how each one plays.
 
 ## Bots
 
@@ -42,4 +42,4 @@ Anyone can watch instead of playing. A watcher sees the whole pitch from above t
 
 ## Start one
 
-[Start a pitch]({{play}}) in your browser, or tap NEW PITCH in the app. On older versions of the app, tap PLAY ONLINE, then START A PITCH. The host starts the game with START on those versions. Matches are recorded to help make the game better; the [privacy page](/privacy/) says what is kept.
+[Make a pitch]({{play}}) in your browser, or tap NEW PITCH in the app. On older versions of the app, tap PLAY ONLINE, then START A PITCH. The host starts the game with START on those versions. Matches are recorded to help make the game better; the [privacy page](/privacy/) says what is kept.

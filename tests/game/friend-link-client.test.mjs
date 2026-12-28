@@ -187,7 +187,7 @@ browserTest(
       });
       await go.click();
       await host
-        .getByText("The match could not start. Try again.")
+        .getByText("The match couldn't start. Try again.")
         .waitFor({ timeout: 15000 });
       await go.click();
       await inMatch(host);

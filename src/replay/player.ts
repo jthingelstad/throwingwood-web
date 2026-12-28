@@ -74,7 +74,7 @@ export const DIFFERS = "This replay may differ from the match as played.";
 export const OLD_REPLAY =
   "This match was made on an older version of the game and can no longer be replayed.";
 export const NAMES_REPLAY =
-  "This match has a name the game did not make, so it cannot be shown.";
+  "This match has a name the game didn't make, so it can't be shown.";
 
 // Why a replay (or a kept match) will not play here: "old", "names" or null. engines:
 // the page's registry (src/engine/registry.ts), or the one engine it plays on. The

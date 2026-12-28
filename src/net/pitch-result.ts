@@ -251,7 +251,7 @@ export class PitchResult {
         const r = await this.pitch.claimMatch(m.n);
         return r?.pending
           ? phrase("Kept. Your badges are counted in a moment.")
-          : phrase("Kept. These are yours.");
+          : phrase("Saved!");
       },
     });
     if (!this.current(m.n)) {

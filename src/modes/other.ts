@@ -13,18 +13,17 @@ export const OTHER_WORDS = wordTable({
   pick: "PICK",
   waiting: "Waiting for the others",
   back: "BACK",
-  going: "Taking everyone there…",
+  going: "Changing the game…",
   // the host picked another game on this pitch: the page opens again as it
   changing: "Changing the game…",
   without: "GO WITHOUT THEM",
-  failed: "That did not work. Try again in a moment.",
+  failed: "That didn't work. Try again.",
   // said to a player who cannot go with the others (a pitch server before 71): it names no
   // mode
   left: "The others went to play something else",
 });
 const T = OTHER_WORDS;
-const STAYING = (names: string) =>
-  sentence`Cannot come along: ${names}. That takes the newest version of the game.`;
+const STAYING = (names: string) => sentence`Needs an update: ${names}.`;
 
 // A watcher who was moved may arrive before any player does, and the pitch server lets
 // nobody watch an empty pitch. The address to try next, a few seconds on, counting the

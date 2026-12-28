@@ -129,9 +129,9 @@ test("makeError: the api's codes become the card's words", () => {
     assert.ok(MAKE_WORDS.errors[k], k);
 });
 
-test("START A PITCH asks for a made pitch; the faded card's title is the server's", () => {
+test("NEW PITCH asks for a made pitch; the faded card's title is the server's", () => {
   assert.equal(START_PITCH, "/p/?make=1");
-  assert.equal(FADED_WORDS.title, "This pitch has faded.");
+  assert.equal(FADED_WORDS.title, "This pitch is closed.");
 });
 
 // A socket that never opens: enough to read what the client would send and what it
@@ -181,7 +181,7 @@ test("a faded pitch's refusal is final and carries its name and scene", async ()
   c.onError({
     t: "error",
     code: "faded",
-    message: "This pitch has faded.",
+    message: "This pitch is closed.",
     pitch: { name: "Oak Hollow", scene: "night" },
   });
   const err = await ready;

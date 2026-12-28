@@ -155,7 +155,7 @@ export async function apiCall<T = any>({
   random?: (...args: any[]) => any;
 }): Promise<T> {
   if (!base || !fetch)
-    throw new ApiError("unavailable", "The server cannot be reached here.");
+    throw new ApiError("unavailable", "The server can't be reached here.");
   const verb = method ?? (body === undefined ? "GET" : "POST");
   const ctl =
     typeof AbortController === "function" ? new AbortController() : null;
@@ -208,7 +208,7 @@ export async function apiCall<T = any>({
   } catch {
     throw timedOut
       ? new ApiError("timeout", "No answer from the server.")
-      : new ApiError("closed", "Could not reach the server.");
+      : new ApiError("closed", "Couldn't reach the server.");
   } finally {
     clearTimeout(timer);
   }

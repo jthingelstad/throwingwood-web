@@ -221,8 +221,8 @@ export class PitchDoors {
     if (err instanceof PitchError && err.code === "lookup") {
       return this.cards.notice({
         kicker: sentence`PITCH ${this.code}`,
-        title: phrase("Could not open this pitch"),
-        text: phrase("The pitch could not be looked up. Try this link again."),
+        title: phrase("Couldn't open this pitch"),
+        text: phrase("The pitch couldn't be looked up. Try this link again."),
         actions: [
           [phrase("TRY AGAIN"), reload, "go"],
           [phrase("HOME"), this.home],
@@ -257,9 +257,7 @@ export class PitchDoors {
     // the States board's lines (the same on the web and iPhone)
     const text = {
       full: phrase("This pitch is full. Watch until a spot opens."),
-      "bad-room": phrase(
-        "That is not a pitch's link. Pitch links come from Start a pitch on the home page.",
-      ),
+      "bad-room": phrase("That isn't a pitch's link."),
       "no-pitch": phrase(
         "No pitch with that code. It may have closed: a pitch closes 30 days after its last game.",
       ),
@@ -284,7 +282,7 @@ export class PitchDoors {
                 ? phrase("Taken off this pitch")
                 : code === "update"
                   ? phrase("Update needed")
-                  : phrase("Could not join"),
+                  : phrase("Couldn't join"),
       text:
         text ||
         sentence`Something went wrong joining the pitch (${String(err?.message || err)}).`,
@@ -301,11 +299,7 @@ export class PitchDoors {
                     : code === "no-pitch" || code === "bad-room"
                       ? // the States board: JOIN ANOTHER, Join with a code (2.1.2)
                         [phrase("JOIN ANOTHER"), () => this.joinAnother(), "go"]
-                      : [
-                          phrase("START A PITCH"),
-                          () => goTo(START_PITCH),
-                          "go",
-                        ],
+                      : [phrase("NEW PITCH"), () => goTo(START_PITCH), "go"],
               [phrase("HOME"), this.home],
             ],
       test: `join-${code}`,
@@ -462,9 +456,9 @@ export class PitchDoors {
       this.mode = "gone";
       this.cards.notice({
         kicker: sentence`PITCH ${this.code}`,
-        title: phrase("Could not show the match"),
+        title: phrase("Couldn't show the match"),
         text: phrase(
-          "This pitch is a shared match, and it could not be loaded just now. Try again in a moment.",
+          "This pitch is a shared match, and it couldn't be loaded just now. Try again in a moment.",
         ),
         actions: [
           [phrase("TRY AGAIN"), reload, "go"],
@@ -484,7 +478,7 @@ export class PitchDoors {
       this.arrivedOver = r.n;
       this.cards.notice({
         kicker: sentence`PITCH ${this.code}`,
-        title: phrase("Cannot replay this match"),
+        title: phrase("Can't replay this match"),
         text: problemText(why),
         actions: [[phrase("HOME"), this.home, "go"]],
         test: "sealed-old",

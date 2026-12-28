@@ -111,25 +111,23 @@ checked in sections. A synchronous invoke is not queued: while all are taken, th
 `src/ui/cards.ts`) takes over, with the link and COPY LINK, and SHARE on the winner card
 opens it again.
 
-| Where                       | Words                                                                                                                                                          |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Button on the winner card   | SHARE                                                                                                                                                          |
-| Card title                  | Share this match                                                                                                                                               |
-| What sharing does           | Sharing sends this match to throwingwood.com, where it gets its own link. Anyone with the link can watch the replay for 28 days and see the result for a year. |
-| The name                    | Name on the replay: the name the match was played under, with SETTINGS (a guest's changes only there); signed in, "From your profile."                         |
-| Under the name              | Your side is shown by this name. The other side is the bot. Nothing else about you is sent.                                                                    |
-| When it was played          | The score sheet shows the day and time the match was played.                                                                                                   |
-| Card buttons                | GET THE LINK, NOT NOW; after sending TRY AGAIN, BACK                                                                                                           |
-| While it is checked         | CHECKING THE MATCH, the slow bar, then "This takes a few seconds."                                                                                             |
-| `name`                      | Pick a name for your side.                                                                                                                                     |
-| `engine`                    | This match was played on another version of the game, so it cannot be shared.                                                                                  |
-| `does-not-replay`           | This match did not pass the check, so it cannot be shared.                                                                                                     |
-| `too-long` (known here too) | This match is too long to share.                                                                                                                               |
-| `busy`                      | Sharing is busy right now. Try again later.                                                                                                                    |
-| `unavailable`, unknown whys | Matches cannot be shared right now.                                                                                                                            |
-| `too-many`                  | Too many matches shared at once. Try again later.                                                                                                              |
-| The error `failed`          | This match could not be shared. (TRY AGAIN once, then "This match could not be shared. Not this time.")                                                        |
-| No connection               | No connection. (TRY AGAIN as often as pressed)                                                                                                                 |
+| Where                       | Words                                                                                                                                  |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Button on the winner card   | SHARE                                                                                                                                  |
+| Card title                  | Share this match                                                                                                                       |
+| What sharing does           | Anyone with the link can watch for 28 days.                                                                                            |
+| The name                    | Name on the replay: the name the match was played under, with SETTINGS (a guest's changes only there); signed in, "From your profile." |
+| Card buttons                | GET THE LINK, NOT NOW; after sending TRY AGAIN, BACK                                                                                   |
+| While it is checked         | CHECKING THE MATCH, the slow bar, then "This takes a few seconds."                                                                     |
+| `name`                      | Pick a name for your side.                                                                                                             |
+| `engine`                    | This match was played on another version of the game, so it can't be shared.                                                           |
+| `does-not-replay`           | This match didn't pass the check, so it can't be shared.                                                                               |
+| `too-long` (known here too) | This match is too long to share.                                                                                                       |
+| `busy`                      | Sharing is busy right now. Try again later.                                                                                            |
+| `unavailable`, unknown whys | Matches can't be shared right now.                                                                                                     |
+| `too-many`                  | Too many matches shared at once. Try again later.                                                                                      |
+| The error `failed`          | This match couldn't be shared. (TRY AGAIN once, then "This match couldn't be shared. Not this time.")                                  |
+| No connection               | No connection. (TRY AGAIN as often as pressed)                                                                                         |
 
 The iPhone, Apple TV and Vision Pro apps still say SHARE AND MAKE THE REEL and "Name on
 the reel" until they follow; their share is the same call and gives the same link.

@@ -105,7 +105,7 @@ export function openSheet(root: any, opts: Record<string, any>) {
       sel.removeAllRanges();
       sel.addRange(range);
       status.textContent = phrase(
-        "Could not copy. The file is selected to copy.",
+        "Couldn't copy. The file is selected to copy.",
       );
     }
   };
@@ -153,7 +153,7 @@ export function openSheet(root: any, opts: Record<string, any>) {
                 openScore(notation);
               } catch {
                 status.textContent = phrase(
-                  "Could not open a stats tab. Download the score sheet and choose it on the Pitchside match stats page.",
+                  "Couldn't open a stats tab. Download the score sheet and choose it on the Pitchside match stats page.",
                 );
               }
             },

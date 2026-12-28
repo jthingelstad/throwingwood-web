@@ -509,7 +509,7 @@ null`), written when the document is not one already: on the first use, or once 
   to another level (Kid included), or makes the pitch invite only is refused
   `{ "t": "error", "code": "house", "re", "id" }`, and nothing is written. Every client
   takes an error to a lobby write as a write that did not land (the 2.0 iPhone's update
-  throws, the web says "The pitch did not take that. Try again."). A side, the scene, a
+  throws, the web says "That didn't work. Try again."). A side, the scene, a
   computer seat at the house's level and everything else are written as on any pitch.
   People first: a person takes a side, and the computer plays a side nobody has taken;
   a client from 2.1 may add seats at the level to even the teams at START (each seat's
@@ -1001,7 +1001,7 @@ the host may write: another player's `set` is answered `error not-host` (`re: "s
 a document that seats anyone else is answered `error playing` (server 65). At any time, a write from a
 player who is not host that changes a game option is refused the same way (section 4d),
 and a write that changes a 3.0 pitch's scene or name is refused `fixed`. Every client already takes it
-so: the web's write fails and says "The pitch did not take that. Try again." (since
+so: the web's write fails and says "That didn't work. Try again." (since
 revision 2's web, "Only the host changes the pitch during a match."), the iPhone app's
 `update` throws. Between matches every player writes, as before. No honest client writes
 the lobby mid-match from another seat (the web and the iPhone app write their own seat
@@ -1034,7 +1034,7 @@ and each player's) holds a name that fails the names check is refused `bad-name`
 (`names.check`, and `restore` with `names: "check"`), and do not show a match whose
 snapshot holds one that fails. A start past the pitch's budget of matches (section 9) is
 answered `error rate` (`re: "start"`, its `id`) and starts nothing: the web stays in the
-lobby, the iPhone app says "The pitch did not take that. Try again.". While a match runs and
+lobby, the iPhone app says "That didn't work. Try again.". While a match runs and
 the document still says `started`, a `start` is answered `error playing` the same way (server
 58): the host goes back to the lobby first, with a `set`, as every client does. A start of a Kid
 match is taken like any other ("Kid matches" below).

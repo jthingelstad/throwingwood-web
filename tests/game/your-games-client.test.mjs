@@ -324,10 +324,7 @@ browserTest(
       routes: api({ log: [] }).routes,
     });
     await empty.waitForSelector("[data-test=games-backyard]");
-    assert.match(
-      await empty.textContent(".games-empty"),
-      /Games you play or watch show here/,
-    );
+    assert.match(await empty.textContent(".games-empty"), /No games yet\./);
     // the list it covers is out of the keyboard's reach, and back with BACK
     const field = empty.locator("[data-test=pick-field]");
     assert.equal(await field.evaluate((e) => !!e.closest("[inert]")), true);
@@ -416,7 +413,7 @@ browserTest(
     await failed.waitForSelector("[data-test=games-retry]");
     assert.match(
       await failed.textContent("[data-your-games]"),
-      /Your games did not load\. Try again in a moment\./,
+      /Your games didn't load\. Try again in a moment\./,
     );
     assert.equal(await failed.$(".games-empty"), null);
     assert.equal(await failed.$("[data-test=games-backyard]"), null);

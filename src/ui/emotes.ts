@@ -63,9 +63,7 @@ export const EMOTES_TEXT = wordTable({
   ]),
   favorites: "Favorites",
   favCount: (n: any) => sentence`${n} of 8`,
-  favHelp: "You send these in a match. Tap one to take it off.",
   more: "More of yours",
-  moreHelp: "Tap one to make it a favorite.",
   noMore: "Get more in the Shop.",
   favFull: "You have eight favorites. Take one off first.",
   favLast: "Keep at least one favorite.",
@@ -79,7 +77,7 @@ export const EMOTES_TEXT = wordTable({
   allBought: "You have every emote. Nice!",
   noChips: "Need more chips",
   shopShut: "Shop closed",
-  failed: "That did not work. Try again.",
+  failed: "That didn't work. Try again.",
   loading: "Loading...",
   tiers: wordTable({
     beginner: "Beginner",

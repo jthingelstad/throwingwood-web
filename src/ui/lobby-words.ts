@@ -107,7 +107,7 @@ export const LOBBY_TEXT = wordTable({
   pinOn: "ON",
   shuffle: "Shuffle teams",
   shuffled: "Teams shuffled.",
-  noShuffle: "Could not shuffle. Try again.",
+  noShuffle: "Couldn't shuffle. Try again.",
   shuffleGo: "SHUFFLE",
   lastGame: "Last game",
   replayLine: "Watch the replay",
@@ -119,14 +119,14 @@ export const LOBBY_TEXT = wordTable({
   follow: "FOLLOW",
   following: "FOLLOWING",
   followOn: "Following. You'll get a notification when a player comes.",
-  followQuiet: "Following. Find it under Following on Pitches.",
+  followQuiet: "Following",
   followDenied:
     "Following. Notifications are blocked for this site in your browser's settings.",
   followNoPush: "Following. This browser can't show notifications.",
   unfollowed: "Not following this pitch.",
   followTooMany:
     "You follow 50 pitches, the most there can be. Unfollow one first.",
-  followFailed: "Couldn't do that. Try again.",
+  followFailed: "That didn't work. Try again.",
   followPin: "This pitch has a PIN. Play here first, then follow it.",
   followOff: "The host took you off this pitch, so you can't follow it.",
   get open() {
@@ -165,7 +165,7 @@ export const LOBBY_TEXT = wordTable({
   notes: {
     opening: wordTable({
       "2-4-6": "The first team throws 2 batons, the next 4, then 6 each.",
-      six: "Every turn is 6 batons, the first one too.",
+      six: "6 batons every turn.",
     }),
     togo: wordTable({
       on: "A throw at the king picks who goes first.",
@@ -173,8 +173,8 @@ export const LOBBY_TEXT = wordTable({
     }),
     // Jamie's words for the setting (2026-12-20)
     stacking: wordTable({
-      on: "When thrown kubbs touch in the opposing half, stand them together as a stack where they landed, making them easier to knock down.",
-      off: "When thrown kubbs touch in the opposing half, stand them together as a stack where they landed, making them easier to knock down.",
+      on: "Touching kubbs get stacked.",
+      off: "Touching kubbs get stacked.",
     }),
   },
   // the "This game" line: "2 v 2 · 2-4-6 · wind off"
@@ -205,11 +205,11 @@ export const botLevelName = (level: any) =>
   sentence`${BOT_LEVELS.find(([v]) => v === level)?.[1] ?? phrase("Club")} Bot`;
 // How each bot level plays: the line in a bot's card.
 export const BOT_PLAYS = {
-  beginner: wordTable({ line: "Tosses its kubbs and misses plenty." }),
+  beginner: wordTable({ line: "Misses plenty." }),
   club: wordTable({
-    line: "Hits its share and drops its kubbs in loose groups.",
+    line: "A fair fight.",
   }),
-  pro: wordTable({ line: "Rarely misses. Drops tight groups." }),
+  pro: wordTable({ line: "Rarely misses." }),
 };
 // The Computer row: the level of the bot on a side nobody sits on, while one is empty;
 // with no empty side and a seat on the pitch, a Kid match switch only to turn off one a

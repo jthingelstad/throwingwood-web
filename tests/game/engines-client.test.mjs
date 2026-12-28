@@ -264,7 +264,7 @@ browserTest(
     );
     assert.match(
       await page.textContent("[data-test=embed-card]"),
-      /This match has a name the game did not make, so it cannot be shown\./,
+      /This match has a name the game didn't make, so it can't be shown\./,
     );
     assert.ok(!(await page.textContent("body")).includes("Typed Text"));
     assert.deepEqual(page.errors, []);
@@ -281,7 +281,7 @@ browserTest(
     await page.waitForSelector("[data-test=replay-refused]");
     assert.equal(
       await page.textContent("[data-test=replay-refused] p:not(.kicker)"),
-      "This match has a name the game did not make, so it cannot be shown.",
+      "This match has a name the game didn't make, so it can't be shown.",
     );
     assert.notEqual(
       await page.evaluate(() => window.__kubb.pitch.mode),

@@ -63,21 +63,21 @@ export const validCode = (text: string) => /^\d{6}$/.test(cleanCode(text));
 
 // The api's error codes, in the game's words (docs/SYSTEM.md "Words", Accounts).
 export const ACCOUNT_WORDS = wordTable({
-  "bad-email": "That does not look like an email address.",
-  turnstile: "The check did not go through. Try again.",
+  "bad-email": "That doesn't look like an email address.",
+  turnstile: "The check didn't go through. Try again.",
   "slow-down": "Too many tries. Wait a few minutes and try again.",
   expired:
     "That code or link has run out. Send a new one, or start again on the TV.",
-  "bad-code": "That code is not right. Check the mail and try again.",
+  "bad-code": "That code isn't right. Check the mail and try again.",
   "signed-out": "You are signed out.",
-  "bad-name": "That name cannot be used. Shuffle for another.",
+  "bad-name": "That name can't be used. Shuffle for another.",
   "bad-king": "Pick one of the kings.",
   "bad-city": "Pick a city from the list.",
   "accounts-off": "Accounts are not open yet.",
 });
 export const accountWords = (err: any) =>
   ACCOUNT_WORDS[err?.code] ??
-  phrase("Could not reach the server. Check the connection and try again.");
+  phrase("Couldn't reach the server. Check the connection and try again.");
 
 export function accountApi({
   base,

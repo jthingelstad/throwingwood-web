@@ -128,11 +128,7 @@ browserTest(
       );
       assert.match(
         await page.textContent("[data-test=share-card]"),
-        /The other side is the bot\./,
-      );
-      assert.match(
-        await page.textContent("[data-test=share-card]"),
-        /day and time the match was played/,
+        /Anyone with the link can watch for 28 days\./,
       );
       await page.click("[data-test=share-send]");
 

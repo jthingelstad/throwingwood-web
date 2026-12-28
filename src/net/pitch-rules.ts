@@ -30,9 +30,9 @@ export function versionNotice(
 ) {
   if (why === "load")
     return {
-      title: phrase("Could not load the match"),
+      title: phrase("Couldn't load the match"),
       text: phrase(
-        "This match did not load in this browser. Reload to try again.",
+        "This match didn't load in this browser. Reload to try again.",
       ),
       reload: true,
     };
@@ -60,7 +60,7 @@ export function versionNotice(
       };
 }
 
-// START A PITCH: a new pitch, made through the api when it can be (makeRecord)
+// NEW PITCH: a new pitch, made through the api when it can be (makeRecord)
 // names.check's report on a pitch's snapshot: every typed name in it (a name of a typed
 // name's shape the game does not make, which the check passes on its shape alone) is a
 // name of the match header's players, which the pitch server checked against the
@@ -85,10 +85,10 @@ export function typedFromPlayers(
 
 export const START_PITCH = "/p/?make=1";
 
-// The faded pitch's card (3.0; PROTOCOL.md 4d: "This pitch has faded.")
+// The faded pitch's card (3.0; PROTOCOL.md 4d: "This pitch is closed.")
 export const FADED_WORDS = wordTable({
-  title: "This pitch has faded.",
-  text: "No games here for 90 days. Its games are kept, but no new game starts here. Start a pitch of your own.",
+  title: "This pitch is closed.",
+  text: "Closed after 90 days with no games. Its games are kept.",
 });
 
 // POST pitches' body (API.md "What a pitch plays"): who can find it, a name, a point only

@@ -14,9 +14,9 @@ export const VERDICT = wordTable({
   held: "Checking the finish",
   heldWhy: "It was close.",
   close: "Too close to call",
-  why: "Closer than the connection can tell apart, so nobody wins.",
-  paid: wordTable({ 2: "You are both paid for playing." }),
-  paidAll: "Everyone is paid for playing.",
+  why: "Nobody wins this one.",
+  paid: wordTable({ 2: "Everyone gets chips." }),
+  paidAll: "Everyone gets chips.",
 });
 
 // Whether a race was between people: only one of those is ever found too close.

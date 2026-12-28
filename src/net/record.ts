@@ -240,7 +240,7 @@ export function recordMatch({
     };
     return resendGame({ url, message, send, credentials, onTag });
   } catch (err) {
-    console.warn("The match was not recorded:", err);
+    console.warn("The match wasn't recorded:", err);
     return Promise.resolve(false);
   }
 }
@@ -284,12 +284,12 @@ export function resendGame({
       .then(
         () => true,
         (err) => {
-          console.warn("The match was not recorded:", err?.code ?? err);
+          console.warn("The match wasn't recorded:", err?.code ?? err);
           return false;
         },
       );
   } catch (err) {
-    console.warn("The match was not recorded:", err);
+    console.warn("The match wasn't recorded:", err);
     return Promise.resolve(false);
   }
 }

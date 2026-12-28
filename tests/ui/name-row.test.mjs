@@ -94,7 +94,7 @@ test("four different names to take, never the one shown", () => {
 
 test("the words the picker says", () => {
   assert.equal(NAME_TEXT.shuffle, "SHUFFLE THESE");
-  assert.equal(NAME_TEXT.choose.woods, "Choose a tree");
+  assert.equal(NAME_TEXT.choose.woods, "Pick a word");
   assert.equal(
     NAME_TEXT.chooseWord("Tree", "Birch"),
     "Tree: Birch. Choose another",

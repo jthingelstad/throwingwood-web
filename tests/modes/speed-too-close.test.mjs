@@ -80,13 +80,13 @@ test("its words: nobody wins, who is paid, and a place already final", () => {
   assert.deepEqual(tooCloseHead(both, paid, "A"), {
     won: false,
     title: VERDICT.close,
-    why: `${VERDICT.why} You are both paid for playing.`,
+    why: `${VERDICT.why} Everyone gets chips.`,
   });
   assert.equal(tooCloseHead(both, { chips: 0 }, "A").why, VERDICT.why);
   const eight = many({ place: 5 }, { place: 1 }, { place: 2 });
   assert.equal(
     tooCloseHead(eight, paid, "A").why,
-    `${VERDICT.why} You came 5th of 3. Everyone is paid for playing.`,
+    `${VERDICT.why} You came 5th of 3. Everyone gets chips.`,
   );
   assert.ok(!tooCloseHead(eight, paid, "C").why.includes("You came"));
 });

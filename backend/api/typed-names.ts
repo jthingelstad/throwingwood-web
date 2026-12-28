@@ -322,7 +322,7 @@ export const TYPED_WORDS: Record<string, string> = Object.freeze({
   link: "A name cannot be a link.",
   character: "Use letters, numbers, spaces and ' - . & only.",
   letter: "A name needs a letter.",
-  digits: "That is a lot of numbers for a name.",
+  digits: "Too many numbers.",
   punctuation: "Put ' - . & between letters.",
   clean: "Take out the extra spaces.",
   text: "That is not a name.",
