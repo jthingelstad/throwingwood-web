@@ -209,6 +209,32 @@ both("a pitch is followed whatever is played there", async (s) => {
   assert.ok(done.status < 300, done.body);
 });
 
+both(
+  "a profile has a pitch they only played modes on, once it is on Kubb",
+  async (s) => {
+    const { cookie } = await s.signIn("a@example.com");
+    const b = await s.signIn("b@example.com");
+    const { code, tag } = (await s.make(cookie, { mode: "open" })).json.pitch;
+    // as a mode's match there leaves it (mode-games.ts)
+    await s.store.put({
+      pk: `acct#${b.id}`,
+      sk: `mode-played#${code}`,
+      at: s.now(),
+    });
+    const who = (await s.call("GET", "/account", { cookie: b.cookie })).json
+      .account.tag;
+    const shown = async (query = "") =>
+      (
+        await s.call("GET", `/tag/${who.slice(1)}`, { query })
+      ).json.player.pitchList.map((p) => p.tag);
+    await pick(s, code, s.now() + 1, SPEED);
+    assert.deepEqual(await shown(), []);
+    assert.deepEqual(await shown("variant=any"), [tag]);
+    await pick(s, code, s.now() + 2, KUBB);
+    assert.deepEqual(await shown(), [tag]);
+  },
+);
+
 test("a pitch's games are told apart by mode", () => {
   assert.deepEqual(modesPlayed({ games: 9, games_speed: 5, picked: 1 }), {
     speed: 5,
