@@ -888,6 +888,20 @@ test("a finished game stands until somebody plays again", () => {
   assert.equal(j.match.over, true);
 });
 
+test("in Kubb too, for an app that plays every mode on its pitch", () => {
+  const any = { variant: "any" };
+  const h = pitch({ variant: null });
+  enter(h, "a", "anna", ANNA, any);
+  lobbied(h, { A: [id("anna")], B: [] });
+  h.close("a");
+  // the app started again: a new member id, the same account
+  assert.equal(enter(h, "l", "laptop", ANNA, any).you, id("anna"));
+  assert.deepEqual([...h.state.members.keys()], [id("anna")]);
+  const k = playing({ variant: null });
+  k.close("a");
+  assert.equal(enter(k, "l", "laptop", ANNA, any).you, id("anna"));
+});
+
 test("Kubb's lobby is as it was: fresh after an hour, a place its device's", () => {
   const h = pitch({ variant: null });
   enter(h, "a", "anna", ANNA);

@@ -1,6 +1,17 @@
 [
   {
     "part": "web",
+    "version": "4.0.33",
+    "date": "2026-12-28",
+    "engine": "4.3.4",
+    "notes": [
+      "Resign from a Baseball or Power game with other people and it ends right away, even on the other side's turn.",
+      "Sign in on a pitch from another device, or start the app again, and your place in the Kubb lobby is still yours.",
+      "Pitch codes show a real x between numbers."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.32",
     "date": "2026-12-27",
     "engine": "4.3.4",

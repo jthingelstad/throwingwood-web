@@ -396,6 +396,7 @@ export async function startPitchServer({
           houseNext: houseNext(env, code),
           playingNow: playingNowOn(env),
           games,
+          pin: true,
           ...options,
         },
       });
@@ -524,8 +525,7 @@ export async function startPitchServer({
       body: Buffer.from(req.init.body),
     });
     const record = res.status === 200 ? JSON.parse(res.body).pitch : null;
-    if (record?.variant || record?.quick || record?.backyard)
-      event(pitchOf(code), { type: "record", record });
+    if (record) event(pitchOf(code), { type: "record", record });
   }
 
   // ---------- the server ----------

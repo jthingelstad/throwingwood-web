@@ -813,7 +813,8 @@ client may meet one while the services are being published.
   started. An observer's join takes no seat. From server 70 the same holds with no match
   running: a join whose card is the account of a player member with a side in the lobby
   document is that member, unless the joining id has a side itself. (Before it the old
-  device's id stayed on its side, and the arriving one took the other.)
+  device's id stayed on its side, and the arriving one took the other.) From server 82 both
+  hold on a pitch of Kubb too, for a join with `variant: "any"` (section 4f).
 - **Two may act at once.** In a race both players commit as they throw, so an `act` whose
   `seq` was just taken is refused `seq` as anywhere, several a minute, and is sent again
   unchanged on the `head` it was told. A refusal spends nothing of the pitch's budget
