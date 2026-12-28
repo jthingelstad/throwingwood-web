@@ -11,7 +11,8 @@
 //                      that part of the answer. own() is asked instead where the answer
 //                      has no such part (null: the api could not read it), where the api
 //                      has no such call (404), or once the answer is old or was for
-//                      another account (`whose`)
+//                      another account (`whose`), or a write has gone out since it was
+//                      asked for (chips spent, a gift opened)
 //   home.modes(own)    the modes in it, good for five minutes
 //   home.setBackyard(b) the player hid or opened their Backyard: the answer follows
 //   home.follow(id)    the account the page has now: another than the answer's asks again
@@ -19,7 +20,7 @@
 // An api that is busy or down is not asked the thirteen calls instead: the parts fail
 // as their own calls would, and the home stays as it is.
 import type { Account, ApiAnswers, Backyard, Home } from "./api-answers.ts";
-import { apiCall, ApiError } from "./api.ts";
+import { apiCall, ApiError, onWrite } from "./api.ts";
 import { isPitchCode } from "./finding.ts";
 import { type ReadCache, reads } from "./read-cache.ts";
 
@@ -38,15 +39,22 @@ export function homeCall({
   fetch = globalThis.fetch,
   cache = reads(),
   now = Date.now,
+  written = onWrite,
 }: {
   base?: any;
   fetch?: (...args: any[]) => any;
   cache?: ReadCache;
   now?: () => number;
+  written?: typeof onWrite;
 }) {
   let asked: Promise<Home | null> | null = null; // null: the api has no such call
   let at = 0;
   let known: Home | null = null; // the answer, once it is in
+  let behind = false; // a write went out after it was asked for
+  // (the language is the page's own setting, in no part: afterWrite in read-cache.ts)
+  written(({ call }: { call?: string } = {}) => {
+    if (call !== "account/language") behind = true;
+  });
 
   const own = <T extends keyof ApiAnswers>(call: string, query?: any) =>
     apiCall<ApiAnswers[T]>({
@@ -77,6 +85,7 @@ export function homeCall({
 
   function ask() {
     at = now();
+    behind = false;
     const p: Promise<Home | null> = own<"GET /account/home">(
       "account/home",
     ).then(
@@ -102,9 +111,9 @@ export function homeCall({
     direct: () => Promise<T>,
     { whose = undefined }: { whose?: string } = {},
   ): Promise<NonNullable<Parts[K]> | T> {
-    if (!asked || now() - at >= HOME_FRESH_MS) return direct();
+    if (!asked || behind || now() - at >= HOME_FRESH_MS) return direct();
     const home = await asked;
-    if (!home || (whose !== undefined && home.account?.id !== whose))
+    if (!home || behind || (whose !== undefined && home.account?.id !== whose))
       return direct();
     return (home[name] as NonNullable<Parts[K]>) ?? direct();
   }
