@@ -842,7 +842,7 @@ export class Pitch {
   async movedHere() {
     const { finding } = this;
     if (!finding) return;
-    const rec = await finding.pitchRecord(this.code, "any").catch(() => null);
+    const rec = await finding.pitchRecord(this.code).catch(() => null);
     if (!rec?.backyard && !this.broughtHere()) return;
     if (rec?.scene && rec.faded == null)
       this.madeWith = {
@@ -1111,7 +1111,7 @@ export class Pitch {
     this.renderLobby();
     let rec: any = null;
     try {
-      rec = await this.finding.pitchRecord(this.code, "any");
+      rec = await this.finding.pitchRecord(this.code);
     } catch {
       rec = null;
     }

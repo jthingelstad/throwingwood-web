@@ -1746,7 +1746,7 @@ async function openMode(code: string) {
   }
   if (!apiUrl()) return false;
   try {
-    const rec = await findingApi({ base: apiUrl() }).pitchRecord(code, "any");
+    const rec = await findingApi({ base: apiUrl() }).pitchRecord(code);
     if (!rec?.variant) return false;
     goTo(pitchHref(code, rec.variant, { game: rec.game ?? null }));
     return true;

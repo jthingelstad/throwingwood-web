@@ -362,7 +362,7 @@ export class ModePitch extends ServedPitch {
     if (this.record) return true;
     let rec;
     try {
-      rec = await this.finding.pitchRecord(this.code, "any");
+      rec = await this.finding.pitchRecord(this.code);
     } catch {
       this.joinFailed(new PitchError("lookup"));
       return false;
