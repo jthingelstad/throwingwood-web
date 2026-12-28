@@ -47,12 +47,18 @@ function setUp(routes) {
     );
   };
   const cache = createReadCache({ storage: null, now });
-  const opts = { base, fetch, cache, now };
+  let heard;
+  const written = (fn) => {
+    heard = fn;
+    return () => {};
+  };
+  const opts = { base, fetch, cache, now, written };
   const read = { cached: true, cache };
   return {
     asked,
     home: homeCall(opts),
     later: (ms) => (t += ms),
+    wrote: (call) => heard({ call }),
     me: () => accountApi({ base, fetch }).me(read),
     chips: () => chipsApi({ base, fetch }).mine(read),
     badges: () => badgesApi({ base, fetch }).mine(read),
@@ -103,6 +109,23 @@ test("a part goes stale, the modes later", async () => {
   // asked for again, in one call of the whole home
   assert.deepEqual(await s.home.modes(never), HOME.modes);
   assert.deepEqual(s.asked, ["account/home", "account/home"]);
+});
+
+test("a write makes the parts old at once, on their way or in", async () => {
+  const s = setUp({ "account/home": HOME });
+  s.home.start();
+  await s.me();
+  s.wrote("account/language");
+  assert.deepEqual(await s.home.part("chips", never), HOME.chips);
+  s.wrote("account/chips/buy");
+  assert.equal(await s.home.part("chips", async () => "own"), "own");
+  assert.deepEqual(await s.home.modes(never), HOME.modes);
+  const other = setUp({ "account/home": HOME });
+  other.home.start();
+  const chips = other.home.part("chips", async () => "own");
+  other.wrote("account/chips/buy");
+  assert.equal(await chips, "own");
+  assert.deepEqual(other.asked, ["account/home"]);
 });
 
 test("signed out it answers the modes alone, and nothing more is asked", async () => {
