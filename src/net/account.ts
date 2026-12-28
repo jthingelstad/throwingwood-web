@@ -249,6 +249,18 @@ export function accountApi({
         body: { on: on === true },
       });
     },
+    // the player's Backyard with `hidden` (API.md "Backyards"), or null with no card
+    async backyard() {
+      const r = await call<"GET /account/home">("account/home");
+      return r.backyard ?? null;
+    },
+    async hideBackyard(hidden: boolean) {
+      const r = await call<"PUT /account/backyard">("account/backyard", {
+        method: "PUT",
+        body: { hidden: hidden === true },
+      });
+      return r.backyard;
+    },
     // a game mode's "your turn" notices (API.md "Your turn"), on every device
     async setTurnNotices(on: boolean) {
       const r = await call<"PUT /account/turn-notices">(

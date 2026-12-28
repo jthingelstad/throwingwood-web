@@ -2,6 +2,8 @@
 // of the account's matches in the mode, on every device, and its pitches nobody else has
 // come to yet (backend/api/API.md "Modes").
 import { phrase, sentence, wordTable } from "../game/translate.ts";
+import type { GamesPage } from "../net/api-answers.ts";
+import type { HomeCall } from "../net/home.ts";
 export const ONLINE_WORDS = wordTable({
   vs: (name: string) => sentence`You vs ${name}`,
   somebody: "somebody",
@@ -122,6 +124,35 @@ export function underWay(
 ) {
   const open = onlineRows({ games, href }).filter((r) => r.open);
   return (open.find((r) => r.yours) ?? open[0])?.href ?? null;
+}
+
+// A page of games out of the home's one call (src/net/home.ts), or null when it has none
+// to give: one of `mode` ("kubb" too) this account has not played is an empty page.
+export async function homeGames(
+  home: HomeCall,
+  mode: string,
+  whose: string,
+): Promise<GamesPage | null> {
+  const games = await home.part("games", async () => null, { whose });
+  return games && (games[mode] ?? { games: [], next: null });
+}
+// Both of a mode's lists out of it, as loadOnline() answers them, or null: the newest page
+// of the games, or, `whole`, only when that is all of them.
+export async function homeOnline(
+  home: HomeCall,
+  mode: string,
+  whose: string,
+  { whole = false }: { whole?: boolean } = {},
+) {
+  const page = await homeGames(home, mode, whose);
+  if (!page || (whole && page.next)) return null;
+  const pitches = await home.part("pitches", async () => null, { whose });
+  return (
+    pitches && {
+      games: page.games,
+      pitches: pitches.filter((p) => p.variant === mode),
+    }
+  );
 }
 
 // Both lists, or what of them answered: null when neither did.

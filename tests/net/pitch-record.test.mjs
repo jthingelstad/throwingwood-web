@@ -227,7 +227,7 @@ test("the 3.0 polish's calls: who played here, open again, a tag with the sessio
   assert.match(calls[1].url, new RegExp(`/api/pitch/${CODE}/open-again$`));
   // the Player page's lookup carries the session, for "14 games with you"
   await api.lookup("#KAZHAMV2");
-  assert.match(calls[2].url, /\/api\/tag\/KAZHAMV2$/);
+  assert.match(calls[2].url, /\/api\/tag\/KAZHAMV2\?variant=any$/);
   assert.equal(calls[2].init.credentials, "same-origin");
 });
 

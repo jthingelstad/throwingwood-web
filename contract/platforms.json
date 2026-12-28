@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "words": "867f83785dbc98f9fac679e1b455c263dd3c63f788168f2a5f5f662b799d2157",
+  "words": "899392048e8552b9cf522f14743053c6bfeb59160570c15ce312de0692ce3cc1",
   "conformance": {
     "act-refused-seq-then-resync.json": "cf2c84e0a44f55843f4e8d2f5651e587f7e6be8b92961813f5e3f88db4a5f5ef",
     "act-resend-after-reconnect.json": "d1a67af28d426d4036beca6f07db6f4ac4b8b80fb77f5970714e5a5c556b2f04",

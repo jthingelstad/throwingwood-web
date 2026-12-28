@@ -37,7 +37,7 @@ const FINAL = ["variant", "bad-message", "too-big", "bad-variant"];
 
 const wait = (s: number) => new Promise((done) => setTimeout(done, s * 1000));
 
-// The api's row for game `n` of pitch `code` (or the one `is(row)` picks) once it says what
+// The api's row for game `n` of pitch `code` (or the game `id`) once it says what
 // it paid (`chips`, a number) or that the mode's rules have changed since (`old`), or null
 // when no answer came while `live()` held. api: src/net/finding.ts findingApi.
 export async function paidFor(
@@ -46,8 +46,8 @@ export async function paidFor(
     variant,
     code,
     n,
-    is = (g) => g.n === n && g.pitch?.code === code,
-  }: { variant?: any; code?: any; n?: any; is?: (...args: any[]) => any },
+    id = null,
+  }: { variant?: any; code?: any; n?: any; id?: string | null },
   {
     live = () => true,
     asks = PAID_ASKS,
@@ -59,10 +59,26 @@ export async function paidFor(
   } = {},
 ) {
   let at = 0;
+  const is = (g: Record<string, any>) =>
+    id ? g.id === id : g.n === n && g.pitch?.code === code;
   const seek = async (opts?: { pages: number }) =>
     (await api.modeGames(variant, opts).catch(() => [])).find(is);
   // on the newest page, but for a game begun long ago (the list is by when each began)
-  const ask = async () => (await seek({ pages: 1 })) ?? (await seek());
+  const list = async () => (await seek({ pages: 1 })) ?? (await seek());
+  // the one match asked for by itself; an api from before that call has only the list
+  let one = typeof api.modeGame === "function";
+  const ask = async () => {
+    if (!one) return list();
+    try {
+      return await api.modeGame(
+        id ? { variant, id } : { variant, pitch: code, n },
+      );
+    } catch (err: any) {
+      if (err?.status !== 404) return null;
+      one = false;
+      return list();
+    }
+  };
   for (const s of asks) {
     await pause(s - at);
     at = s;
@@ -196,11 +212,7 @@ export function sentLine(
       );
     // an api that names no id has nothing to look for
     const mine = id
-      ? await paidFor(
-          api,
-          { variant, is: (g) => g.id === id },
-          { live, asks: SENT_ASKS, ...opts },
-        )
+      ? await paidFor(api, { variant, id }, { live, asks: SENT_ASKS, ...opts })
       : null;
     if (!mine) return line.say(PAID_WORDS.later);
     if (mine.old) return line.say(PAID_WORDS.old);

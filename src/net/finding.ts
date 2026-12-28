@@ -36,6 +36,8 @@ export const LEVEL_WORD = Object.freeze(
 );
 // The same pattern as the pitch server's and src/net/pitch-client.ts PITCH_CODE.
 const CODE = /^[2-9a-hjkmnp-z]{8,24}$/;
+export const isPitchCode = (code: unknown) =>
+  typeof code === "string" && CODE.test(code);
 // A scene's id as the engine's catalogue has them ("day", "tournament")
 const SCENE_ID = /^[a-z]{2,16}$/;
 // A country as the card carries it: a few words of letters, at most 60 characters.
@@ -538,6 +540,22 @@ export function findingApi({
         cursor = r.next;
       }
       return games;
+    },
+    // One match of a mode as modeGames has it, by its pitch and number or by its id, or
+    // null while the account has none (API.md "What one match paid"): { variant, pitch, n } or
+    // { variant, id }
+    async modeGame(which: {
+      variant: string;
+      pitch?: string;
+      n?: number;
+      id?: string;
+    }) {
+      return (
+        await call<"POST /account/games/match">("account/games/match", {
+          method: "POST",
+          body: which,
+        })
+      ).game;
     },
     // The modes' badges with this account's counts (API.md "Mode badges"):
     // { groups, badges, levels }, for an account that has a mode; 403 for any other

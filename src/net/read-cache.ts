@@ -11,6 +11,9 @@
 //       onFresh(value) hears a new answer that differs from the one shown
 //       { wait: true }: the api's answer, never the kept one (and kept for the next)
 //   c.peek(key)        the kept answer or undefined; c.signal(key) the same as a signal
+//   c.prime(key, load, { scopeOf, also })
+//       ask with load now, so the reads that come next wait for it; `also`, [key, load]
+//       of what the same answer holds for that account (src/net/home.ts)
 //   c.put(key, value)  keep an answer (a write's own answer, say)
 //   c.setScope(id)     the account these answers belong to (null signed out): a change
 //                      forgets everything kept for another
@@ -202,6 +205,8 @@ export function createReadCache({
     onFresh: ((...args: any[]) => any) | null,
     scopeOf: ((...args: any[]) => any) | null,
     own = false,
+    // once the account's answer is kept, before anyone hears it
+    settled: (() => void) | null = null,
   ) {
     if (e.pending && !own) {
       if (onFresh) e.pending.told.push(onFresh);
@@ -228,6 +233,7 @@ export function createReadCache({
             const was = scope;
             setScope(scopeOf(value));
             put(key, value);
+            if (was !== scope) settled?.();
             if (had !== undefined && (was !== scope || !same(had, value)))
               tell(value);
             return value;
@@ -272,6 +278,22 @@ export function createReadCache({
       if (!e.seen || now() - e.at >= fresh)
         ask(key, e, load, onFresh, scopeOf).catch(() => {});
       return Promise.resolve(e.value);
+    },
+    prime(
+      key: string,
+      load: () => Promise<any>,
+      {
+        scopeOf = null,
+        also = [],
+      }: { scopeOf?: any; also?: [string, () => Promise<any>][] } = {},
+    ) {
+      const rest = () => {
+        for (const [k, l] of also)
+          ask(k, entry(k), l, null, null).catch(() => {});
+      };
+      // asked again under the new account when it is not the one kept here before
+      ask(key, entry(key), load, null, scopeOf, false, rest).catch(() => {});
+      rest();
     },
     // The account's private preferences follow confirmed reads and sign-outs.
     // A cached answer can draw the UI but cannot trigger a preference write.

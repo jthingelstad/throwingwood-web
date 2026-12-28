@@ -359,3 +359,26 @@ test("a typed code is a house's whichever of its copies the list names", () => {
   assert.ok(!sameHouse("kubbhaus2beg", "kubbhaus2beg2"));
   assert.ok(!sameHouse(null, "kubbhaus2beg"));
 });
+
+test("a Backyard says so, and is somewhere to go while its player is about", () => {
+  const yard = (over) =>
+    row({
+      code: "k7m2qx4p",
+      name: "Kai",
+      scene: "day",
+      backyard: true,
+      here: true,
+      why: "here",
+      ...over,
+    });
+  assert.deepEqual(rowLine(yard()), ["Backyard", "here now"]);
+  assert.equal(rowAction(yard()), "join");
+  // on the list for another reason, the same
+  assert.deepEqual(rowLine(yard({ why: "played" })), ["Backyard", "here now"]);
+  const busy = yard({ players: 2, free: 0, state: "playing" });
+  assert.deepEqual(rowLine(busy), ["Backyard", "2 playing"]);
+  assert.equal(rowAction(busy), "watch");
+  assert.equal(rowAction(yard({ here: false })), "open");
+  // `here` says nothing of any other pitch
+  assert.equal(rowAction(yard({ backyard: false })), "open");
+});

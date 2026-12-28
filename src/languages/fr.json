@@ -1908,7 +1908,11 @@
     "· RECONNECTING": "· RECONNEXION",
     "Does a translation sound wrong? Tell us.": "Une traduction sonne faux ? Dis-le-nous.",
     "Which words are wrong, and what would you say instead?": "Quels mots sont faux, et que dirais-tu à la place ?",
-    "This sends what you typed, your language and the game's version. It is kept privately and not published.": "Ton texte est envoyé avec ta langue et la version du jeu. Il reste privé et n’est pas publié."
+    "This sends what you typed, your language and the game's version. It is kept privately and not published.": "Ton texte est envoyé avec ta langue et la version du jeu. Il reste privé et n’est pas publié.",
+    "here now": "là en ce moment",
+    "Invite them to your Backyard": "Invite-les dans ton Jardin",
+    "Hide my Backyard": "Masquer mon Jardin",
+    "When it is hidden, only people with the link can come.": "Quand il est masqué, seuls ceux qui ont le lien peuvent venir."
   },
   "sentences": {
     " The target is {0} out.": " La cible est à {0}.",

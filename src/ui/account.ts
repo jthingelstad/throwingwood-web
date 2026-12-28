@@ -18,6 +18,7 @@
 // api's search answers. From 3.0, while socialOn("typedNames"), the player may type their
 // name instead (src/ui/typed-name.ts); the api judges it before it is kept, and nothing
 // else typed here reaches another player.
+import type { Backyard } from "../net/api-answers.ts";
 import { phrase, sentence, wordRows, wordTable } from "../game/translate.ts";
 import { language } from "../game/language.ts";
 import { keyNamed } from "../game/inputs.ts";
@@ -820,11 +821,12 @@ export function saveFile(name: any, data: any) {
 //   model.badges      the api's badges answer, once in (null while badges are off)
 //   model.pitches     account/pitches, once in
 //   model.chips       account/chips, once in
+//   model.backyard    their Backyard with `hidden`, once in (null without a profile)
 //   model.said        the last thing to tell the player ("Signed out.")
 //   model.badgeList() every badge (the served list, else the engine's)
 //   model.sceneNames()
 //   signIn() editCard(first) signOut() signOutAll() download() setNewsletter(on)
-//   remove() share() openPitch(p) allPitches()
+//   hideBackyard(hidden) remove() share() openPitch(p) allPitches()
 export function accountModel({
   root,
   api,
@@ -843,6 +845,8 @@ export function accountModel({
   pitches = null,
   // chips (src/net/chips.ts chipsApi), while badges are on
   chips = null,
+  // { load(id), changed(b) }: a page's own copy of the Backyard, else the api's
+  backyard = null,
   game = null,
   // a pitch's link from its code (the page's local overrides carried)
   pitchHref = (code) => `/p/${code}`,
@@ -859,6 +863,10 @@ export function accountModel({
   badges?: any;
   pitches?: any;
   chips?: any;
+  backyard?: {
+    load: (id: string) => Promise<Backyard | null>;
+    changed?: (b: Backyard) => void;
+  } | null;
   game?: any;
   pitchHref?: (...args: any[]) => any;
 }) {
@@ -963,6 +971,7 @@ export function accountModel({
   let pitchesFor = 0;
   function loadPitches(acc: any) {
     loadChips(acc);
+    loadBackyard(acc);
     const ask = ++pitchesFor;
     listed = null;
     if (!acc || !pitches) return;
@@ -979,6 +988,25 @@ export function accountModel({
         if (account) changed();
       })
       .catch(() => {});
+  }
+
+  // The Backyard, for its one setting
+  let yard: Backyard | null = null;
+  let yardFor: string | null = null;
+  function loadBackyard(acc: any) {
+    if (yardFor === (acc?.id ?? null)) return;
+    const whose = (yardFor = acc?.id ?? null);
+    yard = null;
+    if (!whose) return;
+    (backyard?.load(whose) ?? api.backyard())
+      .then((b: Backyard | null) => {
+        if (whose !== yardFor) return;
+        yard = b;
+        changed();
+      })
+      .catch(() => {
+        if (whose === yardFor) yardFor = null;
+      });
   }
 
   // Chips the same way, one account's at a time.
@@ -1088,6 +1116,9 @@ export function accountModel({
     get chips() {
       return earned;
     },
+    get backyard() {
+      return yard;
+    },
     get said() {
       return said;
     },
@@ -1117,6 +1148,16 @@ export function accountModel({
     disconnect: (id: any, method: any) =>
       changedMethods(id, api.disconnect(id, method)),
     setNewsletter: (on: any) => run(() => api.setNewsletter(!!on)),
+    hideBackyard: (hidden: boolean) =>
+      run(async () => {
+        const whose = yardFor;
+        const b = await api.hideBackyard(hidden);
+        if (whose === yardFor) {
+          yard = b;
+          backyard?.changed?.(b);
+        }
+        return {};
+      }),
     remove: () =>
       confirmDelete(root, {
         api,

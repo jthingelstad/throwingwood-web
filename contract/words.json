@@ -16944,6 +16944,38 @@
       "da": "Det, du skrev, sendes med dit sprog og spillets version. Det gemmes privat og offentliggøres ikke.",
       "fr": "Ton texte est envoyé avec ta langue et la version du jeu. Il reste privé et n’est pas publié.",
       "nl": "Wat je typte wordt verstuurd met je taal en de versie van het spel. Het blijft privé en wordt niet gepubliceerd."
+    },
+    "here now": {
+      "sv": "här nu",
+      "de": "gerade da",
+      "es": "aquí ahora",
+      "da": "her nu",
+      "fr": "là en ce moment",
+      "nl": "nu hier"
+    },
+    "Invite them to your Backyard": {
+      "sv": "Bjud in till din bakgård",
+      "de": "In deinen Hinterhof einladen",
+      "es": "Invítalos a tu Patio",
+      "da": "Inviter til din baghave",
+      "fr": "Invite-les dans ton Jardin",
+      "nl": "Nodig ze uit in je Achtertuin"
+    },
+    "Hide my Backyard": {
+      "sv": "Dölj min bakgård",
+      "de": "Meinen Hinterhof verbergen",
+      "es": "Ocultar mi Patio",
+      "da": "Skjul min baghave",
+      "fr": "Masquer mon Jardin",
+      "nl": "Mijn Achtertuin verbergen"
+    },
+    "When it is hidden, only people with the link can come.": {
+      "sv": "När den är dold kan bara de som har länken komma.",
+      "de": "Ist er verborgen, können nur Leute mit dem Link kommen.",
+      "es": "Si está oculto, solo puede venir quien tenga el enlace.",
+      "da": "Når den er skjult, kan kun folk med linket komme.",
+      "fr": "Quand il est masqué, seuls ceux qui ont le lien peuvent venir.",
+      "nl": "Als hij verborgen is, kunnen alleen mensen met de link komen."
     }
   },
   "lobby": {

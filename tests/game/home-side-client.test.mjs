@@ -3,7 +3,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { chromium } from "playwright";
-import { serve, played, VIEWPORTS } from "./browser.mjs";
+import { serve, played, homeAnswer, VIEWPORTS } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
 
 const available = fs.existsSync(chromium.executablePath());
@@ -114,6 +114,7 @@ browserTest("a guest's GAMES opens the mode's list of games", async () => {
       await new Promise((done) => setTimeout(done, 1500));
       await r.continue();
     });
+    await homeAnswer(page, () => new Promise((done) => setTimeout(done, 1500)));
     await page.goto(`${site.base}/play/?social=accounts#mode-games`);
     await page.waitForSelector(".lk-shell[data-shown=games]", {
       timeout: 15000,

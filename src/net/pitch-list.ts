@@ -101,6 +101,7 @@ const WHY = new Set([
   "yours",
   "following",
   "need",
+  "here",
   "house",
   "busy",
   "played",
@@ -138,6 +139,9 @@ export const PICK_WORDS = Object.freeze(
     playingCount: (n: number) => sentence`${n} playing`,
     needs: (n: number) => sentence`needs ${n} more`,
     watching: (n: number) => sentence`${n} watching`,
+    // a Backyard whose player is in the game now
+    here: "here now",
+    invite: "Invite",
     playedHere: "you played here",
     lastGame: (when: string) => sentence`last game ${when}`,
     noGames: "no games yet",
@@ -242,6 +246,9 @@ export function readRow(r: Record<string, any> | null) {
     level: str(r.level),
     pin: r.pin === true,
     quick: r.quick === true,
+    // a player's own pitch, and whether that player is in the game now
+    backyard: r.backyard === true,
+    here: r.backyard === true && r.here === true,
     players: num(r.players) ?? 0,
     watchers: num(r.watchers) ?? 0,
     seats: num(r.seats),
@@ -355,7 +362,10 @@ export function rowLine(
     filter,
   }: { sceneName?: any; now?: number; filter?: any } = {},
 ) {
-  const parts = [sceneName?.(row.scene) ?? row.scene];
+  // a Backyard goes by its player's name: the line says what it is
+  const parts = [
+    row.backyard ? PICK_WORDS.backyard : (sceneName?.(row.scene) ?? row.scene),
+  ];
   if (row.pin) parts.push({ pin: true });
   if (row.house) parts.push(PICK_WORDS.house, LEVEL[row.house as any]);
   const W = PICK_WORDS;
@@ -368,7 +378,11 @@ export function rowLine(
         ? [W.lastGame(last)]
         : [W.noGames];
   let why: any[] = [];
-  switch (row.why) {
+  // nobody on a Backyard, and its player about: that is the reason to go
+  switch (row.here && !playing ? "here" : row.why) {
+    case "here":
+      why = playing ? [W.playingCount(row.players)] : [W.here];
+      break;
     case "friends":
       why = row.friends.length
         ? [W.playing(friendNames(row))]
@@ -481,10 +495,11 @@ export function rowCard(
 // The row's word (the Pitches board's one rule): JOIN when a seat is open, WATCH when
 // the seats are full and a game is on, a chevron otherwise (the row opens the pitch's
 // card). A house pitch always has a seat unless the api says none is free; any other
-// pitch has one open only while someone is on it.
+// pitch has one open only while someone is on it, or its player is about (a Backyard).
 export function rowAction(row: Record<string, any>) {
-  const live = row.house || row.players > 0;
-  if (live && (row.free == null ? !!row.house : row.free > 0)) return "join";
+  const live = row.house || row.players > 0 || row.here;
+  if (live && (row.free == null ? !!(row.house || row.here) : row.free > 0))
+    return "join";
   if (row.free === 0 && (row.state === "playing" || row.state === "match"))
     return "watch";
   return "open";

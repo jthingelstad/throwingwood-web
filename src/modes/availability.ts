@@ -29,19 +29,24 @@ export function availability({
   store = prefs,
   ask = apiCall,
   online = () => globalThis.navigator?.onLine !== false,
+  // the home's one call has the modes too (src/net/home.ts modes): asked before our own
+  first = (own) => own(),
 }: {
   stage4?: any;
   base?: any;
   store?: any;
   ask?: (...args: any[]) => any;
   online?: (...args: any[]) => any;
+  first?: (own: () => Promise<any>) => Promise<any>;
 }) {
   let latest = stage4 && publicModes(store.get("publicModes"));
   let reading: any;
   function refresh() {
     if (!stage4 || !base() || !online()) return Promise.resolve();
     if (!reading)
-      reading = ask({ base: base(), call: "modes", timeoutMs: 2500 })
+      reading = first(() =>
+        ask({ base: base(), call: "modes", timeoutMs: 2500 }),
+      )
         .then((reply: Record<string, any>) => {
           const safe = publicModes(reply);
           if (!safe) return;

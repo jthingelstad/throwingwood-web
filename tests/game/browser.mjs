@@ -189,6 +189,7 @@ export async function played(ctx) {
 // run without badges) answers 503 badges-off.
 const OWN_API_ASKS = [
   [/^\/api\/account$/, ["401", "404"]],
+  [/^\/api\/account\/home$/, ["401", "404"]],
   [/^\/api\/account\/card-token$/, ["401", "404"]],
   [/^\/api\/pitch\/[a-z2-9]+\/place$/, ["401", "404"]],
   [/^\/api\/pitch\/[a-z2-9]+$/, ["404"]],
@@ -246,6 +247,26 @@ export async function socialOff(context) {
   for (const [glob, handler] of Object.entries(SOCIAL_OFF))
     await context.route(glob, handler);
   return context;
+}
+
+// The home's one call (src/net/home.ts) with `change` made to this machine's own answer.
+export async function homeAnswer(page, change) {
+  await page.route("**/api/account/home", async (route) => {
+    const res = await route.fetch();
+    if (!res.ok()) return route.fulfill({ response: res });
+    const json = await res.json();
+    await change(json);
+    await route.fulfill({ json });
+  });
+}
+// Which modes may be played, as `modes()` says at the time, in both places it is said.
+export async function modesAnswer(page, modes) {
+  await page.route("**/api/modes", async (r) =>
+    r.fulfill({ json: await modes() }),
+  );
+  await homeAnswer(page, async (home) => {
+    home.modes = await modes();
+  });
 }
 
 // The score sheet of a finished match: since the 3.0 polish's end card (the MatchEnd
