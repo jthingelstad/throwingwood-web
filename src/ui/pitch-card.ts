@@ -633,7 +633,7 @@ export function openPitchCard(
     plain(T.loading);
     let rec;
     try {
-      rec = await api.pitchRecord(code, "any");
+      rec = await api.pitchRecord(code);
     } catch {
       if (!closed()) plain(T.failed, true);
       return;

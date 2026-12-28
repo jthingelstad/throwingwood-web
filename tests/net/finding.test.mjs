@@ -298,7 +298,7 @@ test("the api calls: the place, near me and the watch list, with the cookie", as
   const seen = [];
   const fetch = async (url, init) => {
     seen.push([init.method, String(url), init.credentials, init.body ?? null]);
-    if (String(url).endsWith("/place") && init.method === "GET")
+    if (String(url).includes("/place") && init.method === "GET")
       return {
         ok: false,
         status: 404,

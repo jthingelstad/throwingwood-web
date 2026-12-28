@@ -387,6 +387,9 @@ export function findingApi({
       ...opts,
     });
   const path = (code: string) => `pitch/${encodeURIComponent(code)}/place`;
+  // A pitch plays any mode, and its record names the one played now: a call about a pitch
+  // says it knows them all (API.md "Modes"), or that pitch answers as one that is not there
+  const ANY = { variant: "any" };
   return {
     // POST account/card-token: { card, expires }; `pitch`, the pitch it is for (API.md
     // "The device in use": an act there keeps this device the one in use)
@@ -409,7 +412,8 @@ export function findingApi({
     async place(code: string) {
       try {
         return (
-          (await call<"GET /pitch/{code}/place">(path(code))).place ?? null
+          (await call<"GET /pitch/{code}/place">(path(code), { query: ANY }))
+            .place ?? null
         );
       } catch (err) {
         // an answer that there is none: the api's no-place, any 404, or no api on
@@ -462,15 +466,13 @@ export function findingApi({
     // GET pitch/<code>: the pitch's record, or null when it has none (a pitch from
     // before 3.0). A code with no record is a 404 that may be CloudFront's HTML, so
     // the status decides, not the body.
-    // `variant`: a game mode's id, or "any" (API.md "Modes"); without it a mode's pitch
-    // answers as a code with none
-    async pitchRecord(code: string, variant: any = null) {
+    async pitchRecord(code: string) {
       try {
         return (
           (
             await call<"GET /pitch/{code}">(
               `pitch/${encodeURIComponent(code)}`,
-              variant ? { query: { variant } } : {},
+              { query: ANY },
             )
           ).pitch ?? null
         );
@@ -574,7 +576,7 @@ export function findingApi({
       code: string,
       { sort = "games", cursor = null }: { sort?: string; cursor?: any } = {},
     ) {
-      const query: Record<string, any> = { sort };
+      const query: Record<string, any> = { ...ANY, sort };
       if (cursor) query.cursor = cursor;
       const r = await call<"GET /pitch/{code}/players">(
         `pitch/${encodeURIComponent(code)}/players`,
@@ -599,6 +601,7 @@ export function findingApi({
             `pitch/${encodeURIComponent(code)}/open-again`,
             {
               method: "POST",
+              query: ANY,
               body: {},
             },
           )
@@ -611,7 +614,9 @@ export function findingApi({
     },
     // GET account/watch: the pitches the player follows (401 signed out)
     async watching() {
-      const r = await call<"GET /account/watch">("account/watch");
+      const r = await call<"GET /account/watch">("account/watch", {
+        query: ANY,
+      });
       return Array.isArray(r.watching)
         ? r.watching.filter((w) => CODE.test(w?.code ?? ""))
         : [];
@@ -621,6 +626,7 @@ export function findingApi({
         `account/watch/${encodeURIComponent(code)}`,
         {
           method: "PUT",
+          query: ANY,
         },
       );
     },

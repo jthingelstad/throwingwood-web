@@ -709,7 +709,7 @@ browserTest(
     const out = await newPage("Bold Birch", { make: true });
     try {
       await signIn(maker, testAddress("placer2"), "Mighty Maple");
-      const placeAt = `**/api/pitch/${code}/place`;
+      const placeAt = `**/api/pitch/${code}/place*`;
       await maker.route(placeAt, (r) =>
         (r.request().method() === "PUT" ? r.abort() : r.continue()).catch(
           () => {},

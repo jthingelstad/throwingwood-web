@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "4.0.37",
+    "date": "2026-12-28",
+    "engine": "4.3.4",
+    "notes": [
+      "You can follow a pitch, see who played there and open it again, whatever game is on."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.36",
     "date": "2026-12-28",
     "engine": "4.3.4",

@@ -214,15 +214,37 @@ test("the 3.0 polish's calls: who played here, open again, a tag with the sessio
   assert.equal(page.players[0].maker, true);
   assert.match(
     calls[0].url,
-    new RegExp(`/api/pitch/${CODE}/players\\?sort=last&cursor=c1$`),
+    new RegExp(`/api/pitch/${CODE}/players\\?variant=any&sort=last&cursor=c1$`),
   );
   assert.equal((await api.openAgain(CODE)).faded, null);
   assert.equal(calls[1].init.method, "POST");
-  assert.match(calls[1].url, new RegExp(`/api/pitch/${CODE}/open-again$`));
+  assert.match(
+    calls[1].url,
+    new RegExp(`/api/pitch/${CODE}/open-again\\?variant=any$`),
+  );
   // the Player page's lookup carries the session, for "14 games with you"
   await api.lookup("#KAZHAMV2");
   assert.match(calls[2].url, /\/api\/tag\/KAZHAMV2\?variant=any$/);
   assert.equal(calls[2].init.credentials, "same-origin");
+});
+
+test("every call about a pitch knows its game modes: the record, its place, who played, follow", async () => {
+  // a pitch whose game is a mode's now answers 404 or 403 to a call that does not say so
+  const { fetch, calls } = fakeFetch(() => json(200, {}));
+  const api = findingApi({ base: "/api", fetch });
+  await api.pitchRecord(CODE);
+  await api.place(CODE);
+  await api.pitchPlayers(CODE);
+  await api.openAgain(CODE);
+  await api.watching();
+  await api.watch(CODE);
+  assert.equal(calls.length, 6);
+  for (const { url } of calls)
+    assert.equal(
+      new URL(url, "http://localhost").searchParams.get("variant"),
+      "any",
+      url,
+    );
 });
 
 test("who played here: an answer missing its parts reads as an empty last page", async () => {
