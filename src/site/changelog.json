@@ -1,6 +1,22 @@
 [
   {
     "part": "web",
+    "version": "4.0.31",
+    "date": "2026-12-27",
+    "engine": "4.3.4",
+    "notes": ["The game uses less memory and does less work for every throw."]
+  },
+  {
+    "part": "engine",
+    "version": "4.3.4",
+    "date": "2026-12-27",
+    "throws": "same",
+    "notes": [
+      "Throws take less memory and less work to figure out. Every throw lands as it did."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.30",
     "date": "2026-12-27",
     "engine": "4.3.3",

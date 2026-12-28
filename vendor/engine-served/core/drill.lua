@@ -369,8 +369,7 @@ function drill.solveAt(mx, my, lineY, loftDeg, out, px, surface, spin, law, land
 	local e = rad(loftDeg)
 	-- the speed that lands it R out through still air, with a kubb's drag
 	local k = ft.dragK.kubb
-	local v = flight.speedForCarry(R, e, h0, k, law)
-	local _, T = flight.carry(v, e, h0, k, law)
+	local v, T = flight.speedForCarry(R, e, h0, k, law)
 	out.x, out.swivel, out.loft, out.dist, out.speed = x, atan(dx, dy), loftDeg, d, v
 	out.band = lerp(t.bandNear, t.bandFar, f)
 	out.T, out.land = T, R

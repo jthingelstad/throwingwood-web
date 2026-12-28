@@ -122,6 +122,27 @@ function body.fix(b)
 	b.i11, b.i12, b.i13, b.i22, b.i23, b.i33 = 0, 0, 0, 0, 0, 0
 end
 
+-- Collision detection only reads these points. Keep one section per kind,
+-- checking the actual dimensions since a tune or a custom shape can change.
+local rings = {}
+local function collisionRing(kind, k)
+	if kind ~= "kubb" and kind ~= "king" then return tw.piece.ring(k, k.endRadius) end
+	local a = rings[kind]
+	if a and a.hx == k.hx and a.hy == k.hy and a.side == k.sideRadius
+		and a.inset == k.endRadius and a.segments == tw.piece.segments then
+		return a.points
+	end
+	local points = tw.piece.ring(k, k.endRadius)
+	rings[kind] = { hx = k.hx, hy = k.hy, side = k.sideRadius, inset = k.endRadius,
+		segments = tw.piece.segments, points = points }
+	return points
+end
+
+-- A list constructor allocates exactly 24 pair-contact slots in one go.
+local function warmSlots(v)
+	return { v,v,v,v,v,v,v,v, v,v,v,v,v,v,v,v, v,v,v,v,v,v,v,v }
+end
+
 function body.new(kind, id, shape)
 	local k = shape or body.kinds[kind]
 	assert(k, "unknown body kind " .. tostring(kind))
@@ -177,7 +198,7 @@ function body.new(kind, id, shape)
 	if k.shape == 1 and not k.static then
 		if body.tune.rounded > 0 and k.sideRadius then
 			b.sideRadius, b.endRadius = k.sideRadius, k.endRadius
-			b.ring = tw.piece.ring(k, k.endRadius)
+			b.ring = collisionRing(kind, k)
 			if k.crownCut and body.tune.crown>0 then b.crown = tw.piece.crown(k) end
 		elseif body.tune.bevel > 0 then b.bevel = body.tune.bevelSize end
 	end
@@ -195,11 +216,8 @@ function body.new(kind, id, shape)
 	end
 	-- (world.tune.islands) the pair contacts' warm starts, by partner and feature: made with
 	-- the body and filled in place, so a step makes no tables (24 slots, grown only past them)
-	local pw = { n = 0, S = {}, F = {}, B = {}, N = {}, X = {}, Y = {}, Z = {} }
-	for i = 1, 24 do
-		pw.S[i], pw.F[i], pw.B[i], pw.N[i], pw.X[i], pw.Y[i], pw.Z[i] = -1, 0, false, 0, 0, 0, 0
-	end
-	b.pw = pw
+	b.pw = { n = 0, S = warmSlots(-1), F = warmSlots(0), B = warmSlots(false),
+		N = warmSlots(0), X = warmSlots(0), Y = warmSlots(0), Z = warmSlots(0) }
 	body.updateDerived(b)
 	return b
 end

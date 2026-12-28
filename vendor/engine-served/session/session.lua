@@ -24,6 +24,7 @@ import "core/match"
 import "core/cards"
 import "core/save"
 import "core/autothrow"
+import "core/carrycache"
 import "core/wind"
 import "core/raising"
 import "core/frame"
@@ -121,6 +122,7 @@ function session.useTune(name)
 	local t = tw.tune and tw.tune[name]
 	assert(t, "no tune " .. name)
 	t.apply()
+	tw.flight.speedForCarry = tw.carrycache.session(tw.flight)
 	tw.web.tune = t
 	session.tuneName = name
 	return name
