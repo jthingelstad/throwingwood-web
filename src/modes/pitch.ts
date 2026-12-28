@@ -254,8 +254,13 @@ export class ModePitch extends ServedPitch {
     });
     return el;
   }
-  // Whether this player had a place in the match shown.
+  // Whether this player had a place in the match shown and it goes on their account, which
+  // takes a player card: the pitch knows an account by it.
   playedHere() {
+    const me = this.room?.members?.find(
+      (m: Record<string, any>) => m.id === this.you,
+    );
+    if (!me?.card) return false;
     return Object.values(this.match?.players ?? {})
       .flat()
       .some((p: any) => p?.id === this.you);
