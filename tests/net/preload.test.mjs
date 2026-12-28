@@ -195,3 +195,38 @@ test("the preload reports a moving line to finished, then fills only when allowe
   assert.equal(anims.length, CAT.list.length - 8);
   assert.ok(GUESS_BYTES > 0);
 });
+
+test("a second visit asks for no emote art it already keeps", async () => {
+  const asked = [];
+  const kept = restSet(CAT, {}).map((i) => i.url);
+  const keep = [CAT.list[0].still, ...kept.slice(1)];
+  const run = async (served) => {
+    asked.length = 0;
+    await preloadGame({
+      catalog: {
+        load: async () => CAT,
+        sounds: async () => null,
+        blob: async (e) => asked.push(e.anim),
+      },
+      sound: false,
+      fill: () => true,
+      emit: () => {},
+      get: async (url) => asked.push(url),
+      cacheStorage: {
+        open: async () => ({
+          keys: async () => keep.map((u) => ({ url: `http://x${u}` })),
+          delete: async () => true,
+        }),
+      },
+      served,
+    });
+    await new Promise((r) => setTimeout(r, 20));
+    return [...asked];
+  };
+  const second = await run(true);
+  assert.ok(!second.some((u) => keep.includes(u)), "nothing kept is asked for");
+  assert.ok(second.includes(kept[0]), "the one not kept is");
+  assert.ok(second.includes(CAT.list[1].still));
+  // with no service worker the page cannot read that cache
+  assert.ok((await run(false)).includes(CAT.list[0].still));
+});

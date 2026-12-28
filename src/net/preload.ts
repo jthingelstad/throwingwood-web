@@ -169,6 +169,26 @@ export async function pruneArt(
   return gone;
 }
 
+// `items` without the art already kept on the device: a later page asks for none of it
+// again. Only when the service worker answers this page, since it reads that cache.
+export async function notKept<T extends { url?: string; kind?: string }>(
+  items: T[],
+  cacheStorage = globalThis.caches,
+  served = !!globalThis.navigator?.serviceWorker?.controller,
+): Promise<T[]> {
+  if (!served || !cacheStorage) return items;
+  try {
+    const have = new Set(
+      (await (await cacheStorage.open(ART_CACHE)).keys()).map(
+        (r) => new URL(r.url).pathname,
+      ),
+    );
+    return items.filter((i) => !i.url || !have.has(i.url));
+  } catch {
+    return items;
+  }
+}
+
 // The whole preload: `catalog` from src/net/emotes.js. Tells `emit` its progress as
 // { done, total, finished }, then fills the rest when `fill` allows. Resolves when the
 // ready set is in (the fill goes on behind).
@@ -180,6 +200,7 @@ export async function preloadGame({
   emit = announce,
   get = plainGet,
   cacheStorage = globalThis.caches,
+  served = undefined, // the service worker answers this page (notKept)
 }: {
   catalog?: any;
   sound?: boolean;
@@ -188,6 +209,7 @@ export async function preloadGame({
   emit?: (...args: any[]) => any;
   get?: (...args: any[]) => any;
   cacheStorage?: any;
+  served?: boolean;
 } = {}) {
   // a small first step for the catalog itself, so the line moves at once
   const head = 60_000;
@@ -196,7 +218,14 @@ export async function preloadGame({
   const sounds = sound && cat ? await catalog.sounds().catch(() => null) : null;
   await Promise.resolve(first).catch(() => {});
   const quick = cat?.free ?? [];
-  const ready = readySet(cat, { quick, sounds });
+  // (the quick eight are read even when kept: they are played from memory)
+  const all = readySet(cat, { quick, sounds });
+  const pictures = await notKept(
+    all.filter((i) => i.kind === "picture"),
+    cacheStorage,
+    served,
+  );
+  const ready = [...pictures, ...all.filter((i) => i.kind !== "picture")];
   const get1 = (item: Record<string, any>) =>
     item.kind === "anim"
       ? catalog.blob(cat.byId.get(item.id))
@@ -211,7 +240,7 @@ export async function preloadGame({
     pruneArt(cat, sounds, cacheStorage);
     if (fill())
       fetchAll(
-        restSet(cat, { quick, sounds }),
+        await notKept(restSet(cat, { quick, sounds }), cacheStorage, served),
         (i: { bytes: number; id: string; kind: string; url: string }) =>
           get(i.url),
         undefined,
