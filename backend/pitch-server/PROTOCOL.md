@@ -215,7 +215,7 @@ Four rules close the other attacks of the security review:
 3. The host may `kick` a member (section 5 `kick`), which closes it and refuses it for
    the pitch's life.
 4. An observer who is not yet a member watches only while a player is connected, but for the
-   display that opens its own Quick Pitch ("Who may watch", below).
+   display that keeps to a pitch ("Who may watch", below).
 
 ### Who may watch
 
@@ -228,10 +228,12 @@ counts a connection to a pitch with no player connected against the new-pitches 
 (section 9), as it counts one to a code nobody has used, so the 429 there tells them apart
 no better.
 
-**The display that made the pitch** (server 71). An Apple TV asks the api for a Quick Pitch,
-Kubb's or a mode's, and shows its code before anybody plays. Its join is an observer's at
-revision 3 with `create: true` (and the `variant` of a mode's), and it is taken while nobody
-has opened the pitch: it opens it, as a player's join does. Then:
+**A display that keeps to a pitch** (server 71 for a Quick Pitch it made, any pitch the api
+made since server 81). An Apple TV shows one pitch and its code before anybody plays: one
+made for it, or one people play on, like the pitch at a cabin. Its join is an observer's at
+revision 3 with `create: true` (and the `variant` of a mode's, or `any`), and it is taken
+with no player on. A PIN is asked as of anybody. At a pitch nobody has opened it opens it, as
+a player's join does. Then:
 
 - `joined` has `host: null`, `doc: null` and `v: 0`: the pitch has no host and no lobby until
   the first player joins. That player is the host, and the others get the lobby made from the
@@ -239,9 +241,9 @@ has opened the pitch: it opens it, as a player's join does. Then:
   display's join, with `host: null`.
 - The display is a member as any observer: with its key it comes back whoever is on. The pitch
   ends 24 hours after the last one on it leaves, the display too (section 4d).
-- `create` says it once. At a Quick Pitch somebody has opened, at a lasting pitch (its owner's
-  to open), at a code the api did not make and from revision 2 an observer is answered as above,
-  `no-pitch`, whatever its `create`.
+- At a house pitch, at a code the api did not make and from revision 2 an observer is answered
+  as above, `no-pitch`, whatever its `create`. A pitch that has faded answers `faded`.
+- Followers hear of players who come, never of a display.
 
 It tells a probe no more than a player's join does, which has always opened such a pitch.
 
