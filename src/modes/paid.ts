@@ -1,8 +1,8 @@
 // What a finished mode game paid this account, for its end screen (docs/MODES.md
 // `actions.paid`). The api checks a match some seconds after it ends, a long one later, and
 // until then its row in `GET account/games?variant=` says `chips: null` (backend/api/API.md
-// "Modes"). So the line asks again for a while and shows itself only once there is
-// something to say: never a guess, never a nought. Under it, the levels of the modes'
+// "Modes"). So the line says it is counting and asks again for a while: never a guess, and
+// nothing for somebody who only watched. Under it, the levels of the modes'
 // badges the game brought, as Kubb's end card shows its own.
 import { phrase, wordTable } from "../game/translate.ts";
 import { button, h } from "../ui/dom.ts";
@@ -27,7 +27,7 @@ export const PAID_WORDS = wordTable({
 });
 
 // s, from the end showing: when to ask
-export const PAID_ASKS = [4, 10, 20, 40, 75, 120];
+export const PAID_ASKS = [3, 6, 10, 15, 22, 35, 60, 120];
 // a game this device sent: past a minute the api has given its check up for now
 export const SENT_ASKS = [4, 10, 20, 40, 60];
 // a game's badges are counted a moment after its chips: asked once more after this
@@ -169,24 +169,27 @@ function coinOf({ id, level }: { id?: any; level?: any }) {
   return img;
 }
 
-// The line of a pitch's game, hidden until the game is known to have paid (or that the
-// rules changed under it). Its `row` is a promise of the api's row, or null when none came: a
+// The line of a pitch's game. For somebody who `played` it, it says from the start where
+// their chips stand; for anybody else it is hidden unless the game paid them. Its `row` is a promise of the api's row, or null when none came: a
 // mode's end card may have more to learn from it, and sets `stay` to have it asked for on this
 // page after the card has gone (a rematch).
 export function paidLine(
   api: Record<string, any>,
   game: { code: string; n: number; variant: string },
-  opts: any = {},
+  { played = false, ...opts }: any = {},
 ) {
-  const line = parts(true);
+  const line = parts(!played);
+  if (played) line.say(PAID_WORDS.checking);
   const live = () => line.el.isConnected;
   const asking = () => live() || line.el.stay === true;
   const row = paidFor(api, game, { live: asking, ...opts });
   line.el.row = row;
   row.then((mine) => {
-    if (!live() || !mine) return;
+    if (!live()) return;
+    if (!mine) return played ? line.say(PAID_WORDS.later) : undefined;
     if (mine.old) return line.say(PAID_WORDS.old);
     if (mine.chips > 0) line.paid(mine.chips);
+    else if (played) line.say(PAID_WORDS.none);
     line.badges(api, mine.badges);
   });
   return line.el;

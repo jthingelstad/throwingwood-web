@@ -254,6 +254,13 @@ export function accountApi({
       const r = await call<"GET /account/home">("account/home");
       return r.backyard ?? null;
     },
+    // whether this account has a game of any kind, or null when that could not be read
+    async everPlayed() {
+      const { games } = await call<"GET /account/home">("account/home");
+      return games
+        ? Object.values(games).some((page) => !!page?.games?.length)
+        : null;
+    },
     async hideBackyard(hidden: boolean) {
       const r = await call<"PUT /account/backyard">("account/backyard", {
         method: "PUT",

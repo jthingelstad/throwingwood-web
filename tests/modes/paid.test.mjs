@@ -176,6 +176,27 @@ test("the end screen shows the badge levels a game brought, by the api's list", 
     assert.equal((await shown(badges, ask)).textContent, "+40 chips");
 });
 
+test("a pitch's line says it is counting to somebody who played, then what it found", async () => {
+  fakeDom();
+  const say = async (answers, opts) => {
+    let go;
+    const gate = new Promise((r) => (go = r));
+    const el = paidLine(api(...answers), game, { pause: () => gate, ...opts });
+    el.isConnected = true;
+    const first = el.hidden ? null : el.textContent;
+    go();
+    for (let i = 0; i < 40; i++) await new Promise((r) => setTimeout(r, 0));
+    return [first, el.hidden ? null : el.textContent];
+  };
+  const played = { played: true };
+  const { checking, none, later } = PAID_WORDS;
+  assert.deepEqual(await say([[row(40)]], played), [checking, "+40 chips"]);
+  assert.deepEqual(await say([[row(0)]], played), [checking, none]);
+  assert.deepEqual(await say([[row(null)]], played), [checking, later]);
+  // somebody who only watched is told nothing
+  assert.deepEqual(await say([[row(null)]], {}), [null, null]);
+});
+
 const settle = () => new Promise((done) => setTimeout(done));
 test("a guest is asked to sign in, and the game then goes to the account", async () => {
   let yes = false;

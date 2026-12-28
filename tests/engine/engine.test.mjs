@@ -110,7 +110,9 @@ test("the newest engine's physics is its C; an older one's stays Lua", async () 
     );
     e.close();
   }
-  assert.ok(packagedEngines().some((e) => e.version === ENGINE));
+  // the newest one's: every new game, and the checking of it afterwards (4.3.0's checker
+  // ran its physics in Lua and took ten times as long)
+  assert.equal(packagedEngines().at(-1).version, ENGINE);
 });
 
 // The same recording fragments as ThrowingWoodKit's ThrowFlagTests.
