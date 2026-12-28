@@ -23,7 +23,21 @@ watches.
   is played there now (API.md "What a pitch plays").
 - An app from before this knows one mode a pitch. It sees and joins the pitches where the game
   it knows is played, and is told to update when the host picks one it has not.
-- A single player match against the computer has no pitch. It runs on the device.
+- A match against the computer alone runs on the device, in the player's Backyard as ever.
+
+## Backyards
+
+Every player has a Backyard, a pitch named after them. To play with a friend, invite them to
+yours or go to theirs. There is no Quick Pitch: this takes its place.
+
+- It is open while its player is in the game. Anyone can find it on the list and come to play.
+- A setting hides it. Then only those with its link come.
+- It is a pitch like any other: any mode, 12 players, watchers, and a record of who played.
+- It is there as long as the player is. It cannot be deleted by itself, and it takes their name
+  when they change it.
+
+API.md "Backyards" has the rules and the calls. Apps from before this still make Quick Pitches,
+and their links still work, until those apps are no longer supported.
 
 ## Watch a pitch
 
@@ -31,6 +45,10 @@ A big screen is put on a pitch and shows whatever is played there: the lobby, ea
 mode, and the lobby again. It is found by name, tag or code and is an observer, so it takes no
 seat. On Apple TV this is what the app opens into, with playing on the device second. Nothing
 in it is the TV's own: any large screen can have it.
+
+A TV that has never watched a pitch offers two things: make a pitch for this TV, or watch one
+that exists. After that it always opens on the pitch it last watched, so the TV at the cabin is
+always on the cabin's pitch.
 
 Each mode says how it is best watched:
 

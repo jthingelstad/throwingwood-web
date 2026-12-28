@@ -136,6 +136,7 @@ export const ACCOUNT_LIMITS = Object.freeze({
   devicePollsPerNetworkHour: 1500, // TV asks from one network an hour (two TVs at 5 s)
   placesMax: 8, // cities a search answers
   sheetsPerAccountHour: 120, // score sheets one account reads an hour (account/sheet)
+  homesPerAccountHour: 240, // account/home reads one account makes an hour
   newsPerAccountHour: 120, // account/news reads and seens one account makes an hour
   // One device in use at a time (API.md "The device in use"): the device that acted last
   // keeps the account this long after its last act on a pitch, then another device's
@@ -211,6 +212,7 @@ export const ACCOUNT_ROUTES: Record<string, string[]> = Object.freeze({
   "/account/steam/pair/finish": ["POST"],
   "/account/steam/pair/cancel": ["POST"],
   "/account": ["GET", "DELETE"],
+  "/account/home": ["GET"],
   "/account/card": ["PUT"],
   "/account/card-token": ["POST"],
   "/account/language": ["PUT"],
@@ -685,11 +687,14 @@ export function createAccounts({
     return { id: c.id, sk, slot, active: active ?? null };
   }
 
+  const kept = new WeakMap<ApiRequest, any>();
   async function signedIn(
     req: ApiRequest,
     deleting = false,
     includeLinks = false,
   ) {
+    // the parts of one GET account/home share its session
+    if (!deleting && kept.has(req)) return kept.get(req);
     let read: any = null;
     const s = await sessionOf(req, deleting, (id: string) => {
       read = accountOf(id, includeLinks);
@@ -2050,6 +2055,65 @@ export function createAccounts({
     return json(200, out);
   }
 
+  // GET account/home (API.md "Home in one call"): what a client's Home shows, each part
+  // exactly what its own call answers, or null when that part could not be read. Signed
+  // out, the game modes alone. It says the player is in the game, which opens their
+  // Backyard.
+  async function homeRoute(req: ApiRequest) {
+    let s: any;
+    try {
+      s = await signedIn(req, false, true);
+    } catch (error) {
+      if (!(error instanceof ApiError) || error.code !== "signed-out")
+        throw error;
+      return withHeaders(
+        json(200, { account: null, modes: policy?.client ?? null }),
+        error.headers,
+      );
+    }
+    await within("home", hash("acct", s.id), limits.homesPerAccountHour);
+    const modes: string[] = [
+      ...(s.acct.modes ?? []),
+      ...(s.acct.modesEnded ?? []),
+    ];
+    // the request its own call would have been, on this one's session
+    const as = (query: Record<string, string> = {}) => {
+      const one = { ...req, query: new URLSearchParams(query) };
+      kept.set(one, s);
+      return one;
+    };
+    const any = { variant: "any" };
+    const part = async (name: string, read: () => Promise<any>) => {
+      try {
+        const got = await read();
+        return typeof got?.body === "string" ? JSON.parse(got.body) : got;
+      } catch (error) {
+        if (!(error instanceof ApiError)) failed(`home ${name}`, error);
+        return null;
+      }
+    };
+    const [me, backyard, chips, kubbBadges, modeBadgeList, pitchList, games] =
+      await Promise.all([
+        part("account", () => get(as())),
+        part("backyard", () => social.homeYard(s)),
+        part("chips", () => chipsRoute(as(any))),
+        part("badges", () => badgesRoute(as())),
+        s.acct.modes ? part("mode badges", () => badgesRoute(as(any))) : null,
+        part("pitches", () => social.handle(as(any), "/account/pitches", null)),
+        part("games", () => social.homeGames(s.id, modes)),
+      ]);
+    return json(200, {
+      ...(me ?? { ...answer(s.acct), here: isHere(s) }),
+      modes: policy?.client ?? null,
+      backyard,
+      chips,
+      badges: kubbBadges,
+      modeBadges: modeBadgeList,
+      pitches: pitchList?.pitches ?? null,
+      games,
+    });
+  }
+
   async function card(req: ApiRequest, msg: Message) {
     const { id, acct } = await signedIn(req);
     await within("change", hash("acct", id), limits.changesPerAccountHour);
@@ -2089,6 +2153,7 @@ export function createAccounts({
       ))
     )
       throw new ApiError("signed-out", "Sign in first.", 401);
+    await social.renamed(id, name);
     return answerNow(id);
   }
 
@@ -2276,6 +2341,7 @@ export function createAccounts({
     const s = await sessionOf(req);
     if (s) {
       const pk = `acct#${s.id}`;
+      await social.left(s.id).catch((e: any) => failed("backyard", e));
       if (msg.everywhere === true) {
         await store.tally(
           pk,
@@ -2580,6 +2646,7 @@ export function createAccounts({
     if (req.method === "GET") {
       if (path === "/account/link") return link(req);
       if (path === "/account") return get(req);
+      if (path === "/account/home") return homeRoute(req);
       if (path === "/account/export") return exportRoute(req);
       if (path === "/account/badges") return badgesRoute(req);
       if (path === "/account/chips") return chipsRoute(req);

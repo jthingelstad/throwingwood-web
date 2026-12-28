@@ -13,6 +13,11 @@ const MADE = new Set(PITCH_NAME_LIST.names ?? []);
 export const madePitchName = (text: string) =>
   typeof text === "string" && (MADE.has(text) || NAMES.valid("team", text));
 
+// A player's Backyard is named after them, whatever words their name is made of.
+export const shownNameOf = (
+  row: { backyard?: boolean; name?: string | null } | null | undefined,
+) => (row?.backyard === true ? (row.name ?? null) : shownPitchName(row?.name));
+
 // The name to show, or null: the pitch goes by its tag.
 export const shownPitchName = (text: string | null | undefined) =>
   typeof text === "string" && text !== "" && !madePitchName(text) ? text : null;

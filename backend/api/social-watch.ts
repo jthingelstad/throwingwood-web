@@ -4,7 +4,8 @@
 import { noticeLanguage } from "./account-language.ts";
 import { errorLine } from "../log.ts";
 import { groups } from "./row-groups.ts";
-import { shownPitchName } from "../pitch-shown.ts";
+import { shownNameOf } from "../pitch-shown.ts";
+import { wordsIn } from "./words/index.ts";
 import { createTags, pitchGameTarget, pitchTarget } from "./tags.ts";
 import { watchedOf } from "./push.ts";
 import { ACCT, logGame, logKey, pad, pitchSource } from "./game-log.ts";
@@ -29,6 +30,7 @@ import {
   turnText,
   winnerOf,
 } from "./social.ts";
+import { hiddenFrom } from "./backyard.ts";
 import { hasPin, letIn, rememberLetIn, takeOff } from "./pitch-door.ts";
 import { TURN_NOTICES_SK, mayFinish } from "./modes-flag.ts";
 import { modeScene } from "../pitch-server/variants.ts";
@@ -38,6 +40,8 @@ import type {
   Fields,
   ModePolicy,
   PitchStore,
+  PlaceRow,
+  Row,
   Sides,
 } from "./types.ts";
 
@@ -48,6 +52,15 @@ function engineOf(snap: string) {
   } catch {
     return null;
   }
+}
+
+// The pitch as a notice to `id` names it: a Backyard as its player's, any other by its
+// name, else its tag.
+function placeIn(place: Row | null, id: string, language: string) {
+  const name = shownNameOf(place as PlaceRow) ?? place?.tag ?? null;
+  return place?.backyard && name
+    ? wordsIn(language).backyard(place.maker === id ? null : name)
+    : name;
 }
 
 export function createWatch({
@@ -176,7 +189,6 @@ export function createWatch({
     }
     const message = {
       people,
-      name: shownPitchName(place?.name) ?? place?.tag ?? null,
       level,
       who,
     };
@@ -187,9 +199,14 @@ export function createWatch({
       if (on.has(id)) continue;
       // only to a follow by a tap: a watch playing there added before the 3.0 polish
       // (`auto`) is not one (its row may be gone too: the account stopped following)
-      const follow = await store.get(`acct#${id}`, `watch#${pitch}`);
+      // (a Backyard's own player has a `watcher#` row and no follow)
+      const own = place?.backyard === true && place.maker === id;
+      const follow: Fields | null = own
+        ? {}
+        : await store.get(`acct#${id}`, `watch#${pitch}`);
       if (!follow || follow.auto === true || (await closed(store, id)))
         continue;
+      if (hiddenFrom(place, id)) continue;
       // a follow from before the PIN was asked for, by someone never let in
       if (!(await letIn(store, pitch, place, id))) continue;
       const devices = (await store.query(`acct#${id}`, "device#")).filter(
@@ -201,9 +218,11 @@ export function createWatch({
       );
       // nothing to push to: the hour is not spent, so a device added later is pushed
       if (!devices.length) continue;
+      const language = await noticeLanguage(store, id);
       const text = pushText({
         ...message,
-        language: await noticeLanguage(store, id),
+        name: placeIn(place, id, language),
+        language,
       });
       if (!(await store.claim(w.pk, w.sk, "pushed", t - limits.watchGap, t)))
         continue;
@@ -247,7 +266,6 @@ export function createWatch({
     if (state && (state.made !== made || state.n > n)) return out;
     if (state?.n === n && state!.seq > head) return out;
     const place = await store.get(`pitch#${pitch}`, "place");
-    const name = shownPitchName(place?.name) ?? place?.tag ?? null;
     // when the match began, by the account's own row of it (mode-games.ts)
     const began = async (id: string) =>
       (await store.query(`acct#${id}`, modeGamesOf(variant))).find(
@@ -270,7 +288,8 @@ export function createWatch({
           SENDERS[r.platform]?.[1],
       );
       if (!devices.length) continue;
-      const text = turnText(name, await noticeLanguage(store, id));
+      const language = await noticeLanguage(store, id);
+      const text = turnText(placeIn(place, id, language), language);
       const once = {
         pk: `pitch#${pitch}`,
         sk: `turn#${made}#${n}#${seq}#${id}`,

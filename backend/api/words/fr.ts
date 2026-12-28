@@ -19,6 +19,9 @@ export default {
   },
   turn: (name: string | null) =>
     `C’est ton tour${name ? ` sur ${name}` : ""}. Touche pour jouer.`,
+  // a player's Backyard in the two above: theirs by name, or the reader's own
+  backyard: (name: string | null) =>
+    name ? `le jardin de ${name}` : "ton jardin",
   mail: {
     subject: "Connexion à Throwing Wood",
     greeting: "Hej ! Voici de quoi te connecter.",
