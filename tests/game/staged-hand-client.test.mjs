@@ -13,6 +13,8 @@ import { makePitchCode } from "../../src/net/pitch-client.ts";
 import {
   serve,
   VIEWPORTS,
+  homeAnswer,
+  modesAnswer,
   played,
   sit,
   state,
@@ -706,14 +708,13 @@ browserTest(
   "4.0 shows new guests Kubb first, recognizes an upgrade and enforces public changes at setup",
   async (t) => {
     const p = await player(t, { ...VIEWPORTS.portrait, locale: "de-DE" });
-    const mode = "**/api/modes";
     let settings = {
       engine: "4.1",
       public: ["baseball", "speed", "power"],
       beta: ["power"],
       disabled: [],
     };
-    await p.route(mode, (r) => r.fulfill({ json: settings }));
+    await modesAnswer(p, () => settings);
     const home = site.base + "/play/?social=accounts";
     await p.goto(home);
     await p.waitForFunction(() => !!localStorage.getItem("kubb:publicModes"));
@@ -803,9 +804,10 @@ browserTest(
       localStorage.setItem("kubb:handTaught", "true"),
     );
     // as a server from before `GET /modes`
-    await p.route("**/api/modes", (r) =>
-      r.fulfill({ status: 404, json: { error: "not-found" } }),
-    );
+    for (const call of ["modes", "account/home"])
+      await p.route(`**/api/${call}`, (r) =>
+        r.fulfill({ status: 404, json: { error: "not-found" } }),
+      );
     for (const mode of ["baseball", "power", "speed"]) {
       await p.goto(site.base + "/play/?social=accounts");
       await p.click("[data-test=mode-now]");
@@ -844,10 +846,10 @@ browserTest(
     // signed in with no game anywhere: still new
     await signIn(p, "Newdevice");
     let games = [];
-    await p.route("**/api/account/games*", (r) =>
-      r.fulfill({ json: { games, next: null } }),
-    );
-    const asked = p.waitForResponse("**/api/account/games*");
+    await homeAnswer(p, (json) => {
+      json.games.kubb = { games, next: null };
+    });
+    const asked = p.waitForResponse("**/api/account/home");
     await p.goto(home);
     await asked;
     await p.waitForTimeout(500);

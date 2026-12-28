@@ -131,14 +131,17 @@ the first paint and the Backyard works before anything loads; `mountPickPitch`
   (rounded to 0.01); By scene shows the nine scene tiles and lists that scene's pitches.
 - **The list**: the Backyard row first, only under All with nothing typed; then the api's
   rows in the api's order (`GET /api/pitches/list`, backend/api/API.md; the client never
-  reorders), 20 a page with "Show 20 more", refreshed every 30 s while the first page shows
-  and the tab is visible. A row is the scene's picture, the pitch's name (else its house's
+  reorders), 20 a page with "Show 20 more", asked for when the Pitches tab opens and
+  refreshed every 30 s while it shows, its first page shows and the browser tab is visible.
+  Signed in, the Backyard row also has INVITE, which opens the player's own pitch
+  (API.md "Backyards"), and that pitch is not a row of its own there. A row is the scene's picture, the pitch's name (else its house's
   name, else its tag, as a tag chip), the line, and one action: JOIN when a seat is open,
   WATCH when it is full with a game on, else a chevron to the pitch's card
   (`openPitchCard`). The rest of the row opens the card too; a house has no card, so its row goes in. No FOLLOW on a row: follow is
   on the card.
 - **The row's line** (`rowLine`): the scene's name, a lock when the pitch has a PIN, then
-  by the api's `why`: House and the level and "N playing"; a friend's name "playing";
+  by the api's `why` (a Backyard says "Backyard" for the scene, and "here now" while its
+  player is in the game and nobody plays there: JOIN): House and the level and "N playing"; a friend's name "playing";
   "needs N more" and the mode; "you played here" and when; "N watching"; for your own
   pitch "fades in N days" (14 days or fewer) or "no games yet"; else "N games" and "last
   game" when. Near me adds the distance in km. Parts are joined by " · ".
@@ -150,6 +153,16 @@ the first paint and the Backyard works before anything loads; `mountPickPitch`
   line under a filtered list.
 - **The foot**: YOUR GAMES (today's `#games`, `showOnlineGames`), the install button (or the
   iPhone's Share line) and the version.
+
+**Home's one call** (`src/net/home.ts`): `GET /api/account/home` answers the account, the
+modes, the Backyard, chips, badges, own pitches and saved games together, and the parts of
+the page read that answer; what it could not read is asked for alone. It is asked again at
+most every five minutes while Home is looked at, which also keeps the player's Backyard on
+the list of pitches.
+
+**The player's own pitch** (API.md "Backyards"): signed in with a profile, Play a friend on
+the Kubb home opens it ("Invite them to your Backyard"), a profile links to that player's,
+and Settings has "Hide my Backyard" (`PUT /api/account/backyard`).
 
 **The Backyard** (`src/ui/backyard.ts`, the lineup in `src/game/backyard.ts`): you and bots
 on this device, no signal needed, the engine's solo session. Its row says the scene and

@@ -102,7 +102,7 @@ test("tags: the lookup asks /api/tag/<8 characters> and reads each answer", asyn
     "#k7qm3rxt",
   );
   assert.deepEqual(found, { kind: "found", answer: player });
-  assert.equal(ok.asked[0].url, "/api/tag/K7QM3RXT");
+  assert.equal(ok.asked[0].url, "/api/tag/K7QM3RXT?variant=any");
   assert.equal(ok.asked[0].init.method, "GET");
   assert.equal(ok.asked[0].init.credentials, "omit");
   // Your games' one game carries the viewer's sign-in ("14 games with you")

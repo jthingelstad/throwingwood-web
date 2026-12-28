@@ -6,7 +6,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { chromium } from "playwright";
-import { serve, VIEWPORTS, played, sit } from "./browser.mjs";
+import { modesAnswer, serve, VIEWPORTS, played, sit } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
 
 const available = fs.existsSync(chromium.executablePath());
@@ -438,16 +438,12 @@ browserTest(
         { timeout: 20000 },
       );
       // paused: Power, with this game; and Baseball, with none
-      await guest.route("**/api/modes", (r) =>
-        r.fulfill({
-          json: {
-            engine: "4.1",
-            public: ["speed"],
-            beta: [],
-            disabled: ["baseball", "power"],
-          },
-        }),
-      );
+      await modesAnswer(guest, () => ({
+        engine: "4.1",
+        public: ["speed"],
+        beta: [],
+        disabled: ["baseball", "power"],
+      }));
       await guest.goto(`${site.base}/play/?social=accounts`);
       await guest.click("[data-test=mode-now]");
       const modes = guest.locator("[data-test=modes-all] [data-mode]");

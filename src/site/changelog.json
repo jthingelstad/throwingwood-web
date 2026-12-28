@@ -1,6 +1,17 @@
 [
   {
     "part": "web",
+    "version": "4.0.27",
+    "date": "2026-12-27",
+    "engine": "4.1.8",
+    "notes": [
+      "Signed in, you have a Backyard: a pitch with your name on it, where friends can come and play you. Tap Play a friend, or Invite on the Pitches list.",
+      "It is on the list of pitches while you are in the game, so anyone can drop by. To keep it to yourself, turn on Hide my Backyard in Settings.",
+      "The game opens with far fewer calls to the server."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.26",
     "date": "2026-12-27",
     "engine": "4.1.8",

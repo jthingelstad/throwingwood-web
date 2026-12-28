@@ -67,6 +67,8 @@ export function tagApi({
         const answer = await apiCall<ApiAnswers["GET /tag/{tag}"]>({
           base,
           call: `tag/${code}`,
+          // pitches in every mode, and a player's Backyard
+          query: { variant: "any" },
           fetch,
           credentials,
         });

@@ -44,6 +44,39 @@ test("asks until this game has been checked, past a failure and other games", as
   );
 });
 
+test("one match is asked for by itself, by its pitch and number or its id", async () => {
+  const asked = [];
+  const answers = [new Error("away"), null, row(null), row(40)];
+  const a = {
+    modeGame: async (which) => {
+      asked.push(which);
+      const r = answers.shift();
+      if (r instanceof Error) throw r;
+      return r;
+    },
+    modeGames: () => assert.fail("no list is read"),
+  };
+  assert.equal((await paidFor(a, game, { pause })).chips, 40);
+  assert.equal(asked.length, 4);
+  assert.deepEqual(asked[0], { variant: "two", pitch: "k7m2qx4p", n: 2 });
+  answers.push(row(3));
+  await paidFor(a, { variant: "two", id: "s1" }, { pause });
+  assert.deepEqual(asked.at(-1), { variant: "two", id: "s1" });
+});
+
+test("an api from before that call is asked for the list, and not for the match again", async () => {
+  let tried = 0;
+  const a = {
+    ...api([row(null)], [row(40)]),
+    modeGame: async () => {
+      tried++;
+      throw Object.assign(new Error("no"), { status: 404 });
+    },
+  };
+  assert.equal((await paidFor(a, game, { pause })).chips, 40);
+  assert.equal(tried, 1);
+});
+
 test("a game that paid nothing is an answer; one never checked is none", async () => {
   assert.equal((await paidFor(api([row(0)]), game, { pause })).chips, 0);
   const never = api([row(null)]);

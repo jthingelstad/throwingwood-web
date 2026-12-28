@@ -737,11 +737,13 @@ export class Pitch {
     return new URLSearchParams(location.search).get("moved") === "1";
   }
   // A Kubb pitch the host of another one just made for everybody there (`?moved=1`): made
-  // already, whoever comes first, so its record says what it is and nobody is asked.
+  // already, whoever comes first, so its record says what it is and nobody is asked. A
+  // Backyard is the same: its player's, whoever is the first to come to it.
   async movedHere() {
     const { finding } = this;
-    if (!finding || !this.broughtHere()) return;
+    if (!finding) return;
     const rec = await finding.pitchRecord(this.code).catch(() => null);
+    if (!rec?.backyard && !this.broughtHere()) return;
     if (rec?.scene && rec.faded == null)
       this.madeWith = {
         scene: rec.scene,

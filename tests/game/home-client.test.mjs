@@ -607,7 +607,7 @@ test("Forward restores Settings and the guide keeps focus over a rotating Backya
   }
 });
 
-test("cold home plays once over a working list and fades the whole frame", async () => {
+test("cold home plays once over a working home and fades the whole frame", async () => {
   const env = await serve();
   try {
     const page = await env.browser.newPage({
@@ -638,7 +638,7 @@ test("cold home plays once over a working list and fades the whole frame", async
             el.getBoundingClientRect().width,
             window.__kubbPreload?.finished,
             !!el.querySelector("i b"),
-            document.body.textContent.includes("Kelp Cove"),
+            !!document.querySelector("[data-test=look-play]"),
           ];
         },
         true,
@@ -648,7 +648,6 @@ test("cold home plays once over a working list and fades the whole frame", async
     await page.waitForFunction(() => window.openingCheck, undefined, {
       timeout: 15000,
     });
-    assert.ok(asked.length);
     assert.deepEqual(await page.evaluate(() => window.openingCheck), [
       true,
       1200,
@@ -663,7 +662,11 @@ test("cold home plays once over a working list and fades the whole frame", async
       .locator("dialog.opening")
       .waitFor({ state: "detached", timeout: 4500 });
     assert.ok(await page.locator("[data-test=look-play]").isVisible());
+    // the list is asked for by its own tab
+    assert.equal(asked.length, 0);
     await page.click("[data-test=tab-pitches]");
+    await page.getByText("Kelp Cove").first().waitFor();
+    assert.equal(asked.length, 1);
     await page.locator("[data-test=pick-field]").fill("Kelp");
     await page.reload();
     assert.equal(await page.locator("dialog.opening").count(), 0);

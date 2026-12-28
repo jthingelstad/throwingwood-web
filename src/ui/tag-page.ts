@@ -40,6 +40,7 @@ import { SCENE_INFO } from "./scene-tiles.ts";
 import { ACCOUNT_WORDS } from "../net/account.ts";
 import { pitchTitle, tagUnderTitle } from "../net/finding.ts";
 import { FADED_WORDS } from "../net/pitch.ts";
+import { PICK_WORDS } from "../net/pitch-list.ts";
 import { EXPIRED_REPLAY } from "../replay/player.ts";
 import { readTag, tagCode } from "../net/tags.ts";
 import { emotesOn } from "../net/emotes.ts";
@@ -351,6 +352,22 @@ export async function bootTagPage(
       ? mostUsedSection(p.emotes, { test: "tag-page-emotes" })
       : null;
     if (used) body.append(used);
+    // their Backyard, unless they hide it: the way to go and play them
+    if (p.backyard?.code)
+      body.append(
+        h(
+          "section.you-section",
+          { "data-test": "tag-page-backyard" },
+          sectionHead(PICK_WORDS.backyard),
+          h(
+            "a.btn.go",
+            { href: `/p/${p.backyard.code}` },
+            p.backyard.here
+              ? [PICK_WORDS.join, " · ", PICK_WORDS.here]
+              : PICK_WORDS.join,
+          ),
+        ),
+      );
     const pitches = Array.isArray(p.pitchList) ? p.pitchList : [];
     const total = Number.isSafeInteger(p.pitchesTotal)
       ? p.pitchesTotal

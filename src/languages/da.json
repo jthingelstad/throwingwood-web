@@ -1908,7 +1908,11 @@
     "· RECONNECTING": "· FORBINDER IGEN",
     "Does a translation sound wrong? Tell us.": "Lyder en oversættelse forkert? Sig det til os.",
     "Which words are wrong, and what would you say instead?": "Hvilke ord er forkerte, og hvad ville du sige i stedet?",
-    "This sends what you typed, your language and the game's version. It is kept privately and not published.": "Det, du skrev, sendes med dit sprog og spillets version. Det gemmes privat og offentliggøres ikke."
+    "This sends what you typed, your language and the game's version. It is kept privately and not published.": "Det, du skrev, sendes med dit sprog og spillets version. Det gemmes privat og offentliggøres ikke.",
+    "here now": "her nu",
+    "Invite them to your Backyard": "Inviter til din baghave",
+    "Hide my Backyard": "Skjul min baghave",
+    "When it is hidden, only people with the link can come.": "Når den er skjult, kan kun folk med linket komme."
   },
   "sentences": {
     " The target is {0} out.": " Målet er {0} væk.",

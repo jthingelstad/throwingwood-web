@@ -51,6 +51,8 @@ export const SETTINGS_TAB_TEXT = wordTable({
   apple: "Apple",
   steam: "Steam",
   newsletter: ACCOUNT_TEXT.newsletterRow,
+  hideBackyard: "Hide my Backyard",
+  hideBackyardNote: "When it is hidden, only people with the link can come.",
   download: "Download my data",
   signOut: ACCOUNT_TEXT.signOut,
   everywhere: "EVERYWHERE",
@@ -256,6 +258,16 @@ export function Settings({
       value: a.newsletter ? "on" : "off",
       onPick: (v: string) => model.setNewsletter(v === "on"),
     },
+    // (once the api has said whether it is hidden)
+    hideBackyard: a &&
+      model.backyard && {
+        label: T.hideBackyard,
+        test: "account-backyard",
+        choices: NEWSLETTER,
+        value: model.backyard.hidden ? "on" : "off",
+        note: T.hideBackyardNote,
+        onPick: (v: string) => model.hideBackyard(v === "on"),
+      },
   };
   const row = (r: Record<string, any>) => (
     <Row
@@ -341,6 +353,7 @@ export function Settings({
                   <span class="lk-set-value">{methods}</span>
                 </div>
               )}
+              {rows.hideBackyard ? row(rows.hideBackyard) : null}
               {row(rows.newsletter)}
               <Row
                 label={T.download}

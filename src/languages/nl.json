@@ -1908,7 +1908,11 @@
     "· RECONNECTING": "· OPNIEUW VERBINDEN",
     "Does a translation sound wrong? Tell us.": "Klinkt een vertaling niet goed? Laat het ons weten.",
     "Which words are wrong, and what would you say instead?": "Welke woorden kloppen niet, en wat zou jij zeggen?",
-    "This sends what you typed, your language and the game's version. It is kept privately and not published.": "Wat je typte wordt verstuurd met je taal en de versie van het spel. Het blijft privé en wordt niet gepubliceerd."
+    "This sends what you typed, your language and the game's version. It is kept privately and not published.": "Wat je typte wordt verstuurd met je taal en de versie van het spel. Het blijft privé en wordt niet gepubliceerd.",
+    "here now": "nu hier",
+    "Invite them to your Backyard": "Nodig ze uit in je Achtertuin",
+    "Hide my Backyard": "Mijn Achtertuin verbergen",
+    "When it is hidden, only people with the link can come.": "Als hij verborgen is, kunnen alleen mensen met de link komen."
   },
   "sentences": {
     " The target is {0} out.": " Het doel staat op {0}.",

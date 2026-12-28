@@ -58,6 +58,13 @@ export function usePublicModes(on: boolean) {
 // Hears every write (any call but GET) the page sends with its sign-in cookie, once
 // answered: { call, method, answer } (src/net/read-cache.ts forgets its kept answers).
 const writes = new Set<any>();
+// POSTs that change nothing of the account's: a private reference kept out of the URL,
+// and the signed card a pitch is joined with
+const READS_BY_POST = new Set([
+  "account/chips/match",
+  "account/games/match",
+  "account/card-token",
+]);
 export function onWrite(fn: (...args: any[]) => any) {
   writes.add(fn);
   return () => writes.delete(fn);
@@ -206,11 +213,10 @@ export async function apiCall<T = any>({
     clearTimeout(timer);
   }
   // 204, no body (the account's sign out and delete): an empty answer
-  // Match status is read-only. POST keeps private pitch references out of URLs.
   const signedWrite =
     verb !== "GET" &&
     credentials === "same-origin" &&
-    (call !== "account/chips/match" || !res.ok);
+    (!READS_BY_POST.has(call) || !res.ok);
   if (res.status === 204) {
     if (signedWrite) wrote(call, verb, {});
     return {} as T;

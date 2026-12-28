@@ -63,6 +63,8 @@ export const PLAY_TEXT = wordTable({
   signIn: "Sign in to earn chips and badges",
   friend: "Play a friend",
   friendLine: "Make a pitch, send the link",
+  // signed in: the player's own pitch is there already
+  friendHere: "Invite them to your Backyard",
   practice: "Practice",
   practiceLine: "Throw at the King alone",
   watch: "Watch bots",
@@ -233,23 +235,25 @@ function Tile({
   query,
   pitchHref,
   test,
+  line,
 }: {
   id?: any;
-  href?: any;
+  href?: any; // goes here, and not to a pitch of its own
   query?: any;
   pitchHref?: any;
   test?: any;
+  line?: string;
 }) {
   const inner = (
     <>
       <Icon id={id} />
       <span class="lk-tile-text">
         <b>{PLAY_TEXT[id]}</b>
-        <span class="lk-tile-line">{PLAY_TEXT[`${id}Line`]}</span>
+        <span class="lk-tile-line">{line ?? PLAY_TEXT[`${id}Line`]}</span>
       </span>
     </>
   );
-  return query ? (
+  return query && !href ? (
     <PitchLink
       class="lk-tile"
       query={query}
@@ -271,6 +275,7 @@ export function PlayScreen({
   today = null,
   modesToday = null,
   solo = null,
+  backyard = null,
   wide = false,
   pitchHref,
   onSignIn,
@@ -288,6 +293,7 @@ export function PlayScreen({
   today?: any;
   modesToday?: any;
   solo?: any;
+  backyard?: string | null;
   wide?: boolean;
   pitchHref?: any;
   onSignIn?: any;
@@ -394,6 +400,8 @@ export function PlayScreen({
             id="friend"
             query="make=1"
             pitchHref={pitchHref}
+            href={backyard ?? undefined}
+            line={backyard ? PLAY_TEXT.friendHere : undefined}
             test="look-friend"
           />
           <Tile id="practice" href="/practice/" test="look-practice" />
@@ -453,6 +461,7 @@ export function mountShell(
     onMode = null,
     onModeLevel = null,
     onHow = null,
+    onTab = null,
   }: {
     pick?: any;
     start?: any;
@@ -465,8 +474,11 @@ export function mountShell(
     onMode?: any;
     onModeLevel?: any;
     onHow?: any;
+    // the tab shown, at the start and each time it is another
+    onTab?: ((id: string) => void) | null;
   } = {},
 ) {
+  let told: string | null = null;
   const make = (tag: string, cls: string, test?: string | undefined) => {
     const el = document.createElement(tag);
     el.className = cls;
@@ -503,6 +515,7 @@ export function mountShell(
     modesToday: null,
     tabs: null,
     solo: null,
+    backyard: null, // the link to the player's own pitch, signed in
     modes: [],
     mode: null,
     modeDir: 0,
@@ -578,6 +591,7 @@ export function mountShell(
         today={state.today}
         modesToday={state.modesToday}
         solo={state.solo}
+        backyard={state.backyard}
         wide={w}
         pitchHref={pitchHref}
         onSignIn={() => signIn?.()}
@@ -635,6 +649,10 @@ export function mountShell(
     );
     if (pick) pick.hidden = state.tab !== "pitches";
     play.hidden = state.tab !== "play";
+    if (told !== state.tab) {
+      told = state.tab;
+      onTab?.(state.tab);
+    }
   }
 
   const openOver = (what: string) => {

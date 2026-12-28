@@ -104,6 +104,8 @@ export function mountPickPitch(
     everyMs = LIST_EVERY_MS,
     // the kept first pages (src/net/read-cache.ts); null keeps none
     cache = reads(),
+    // false while its tab is not the one shown: nothing is asked until setShown(true)
+    shown = true,
   }: {
     base?: any;
     carry?: string;
@@ -119,6 +121,7 @@ export function mountPickPitch(
     online?: (...args: any[]) => any;
     everyMs?: number;
     cache?: any;
+    shown?: boolean;
   } = {},
 ) {
   const list = root.querySelector("[data-pick-list]");
@@ -145,6 +148,16 @@ export function mountPickPitch(
       if (carry && !a.dataset.pitch) a.href = link(a.getAttribute("href"));
   }
 
+  // Signed in, the row has the way to play a friend there too: the player's own pitch
+  // (API.md "Backyards"), which is this row and so not one of the list's as well
+  let yard: string | null = null;
+  const inviteEl = h(
+    "a.pick-act",
+    { "data-test": "pick-backyard-invite", hidden: true },
+    W.invite,
+  );
+  backyard?.append(inviteEl);
+
   let filter = "all";
   let scene: any = null;
   let q: string | undefined = "";
@@ -160,6 +173,8 @@ export function mountPickPitch(
   let timer: any = null;
   let searchTimer: any = null;
   let stopped = false;
+  let owed = false; // an ask that waits for the list to be shown
+  let heard = 0; // when the list last came
   let paged = false; // SHOW 20 MORE was pressed: the list is no longer asked again
 
   // ---- drawing ----
@@ -350,7 +365,9 @@ export function mountPickPitch(
       return;
     }
     if (filter === "scene" && !scene) return;
-    for (const r of rows) list.append(rowEl(r));
+    for (const r of rows)
+      if (r.code !== yard || !backyard || backyard.hidden)
+        list.append(rowEl(r));
     if (!rows.length) {
       const e = emptyWords(filter, { q, scene, sceneName });
       // the line says why first, then the house pitch rows the api sends to fill it
@@ -401,7 +418,7 @@ export function mountPickPitch(
   const schedule = () => {
     clearTimeout(timer);
     timer = null;
-    if (stopped || !everyMs) return;
+    if (stopped || !shown || !everyMs) return;
     timer = setTimeout(() => {
       // only the first page, only while it is seen
       if (globalThis.document?.hidden || paged) return schedule();
@@ -415,6 +432,11 @@ export function mountPickPitch(
   }: { quiet?: boolean; cursor?: any } = {}) {
     const n = ++asking;
     clearTimeout(timer);
+    if (!shown) {
+      owed = true;
+      return;
+    }
+    owed = false;
     if (!cursor) paged = false;
     if (!online()) {
       state = "offline";
@@ -476,6 +498,7 @@ export function mountPickPitch(
       return;
     }
     if (n !== asking) return;
+    heard = Date.now();
     if (key) cache.put(key, answer);
     show(answer, cursor);
     if (!cursor) schedule();
@@ -702,6 +725,7 @@ export function mountPickPitch(
     put("#pick-more-title", "More filters");
     put("[data-backyard] .pick-row-name", "Backyard");
     put("[data-test=pick-backyard-play]", "Play");
+    put("[data-test=pick-backyard-invite]", "Invite");
     put("[data-pick-more]", "Show 20 more");
     put("[data-test=home-games]", "Your games");
     put("[data-install-button]", "Install");
@@ -750,6 +774,25 @@ export function mountPickPitch(
     setHouse(names: Record<string, any>) {
       house = names ?? {};
       if (state === "ready") draw();
+    },
+    setBackyard(code: string | null) {
+      if (code === yard) return;
+      yard = code;
+      inviteEl.hidden = !yard;
+      if (yard) inviteEl.setAttribute("href", link(`/p/${yard}`));
+      if (state === "ready") draw();
+    },
+    // the Pitches tab shows, or another does: the list is asked for when it first shows,
+    // and again when it is older than its half minute
+    setShown(on: boolean) {
+      if (on === shown) return;
+      shown = on;
+      clearTimeout(timer);
+      if (!on) return;
+      if (owed) void ask({ quiet: state === "ready" });
+      else if (paged) return;
+      else if (Date.now() - heard >= everyMs) void ask({ quiet: true });
+      else schedule();
     },
     refresh: () => ask(),
     filters: () => FILTERS,

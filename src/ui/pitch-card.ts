@@ -492,10 +492,13 @@ export function openPitchCard(
             h("span.you-muted", T.pinNote),
           )
         : null,
-      h("p.you-muted", T.fixed),
-      button(T.stakes, () => confirmStakes(), "quiet small", {
-        "data-test": "pitch-card-stakes",
-      }),
+      // a Backyard is its player's for good: it has no stakes to pull up
+      p.backyard ? null : h("p.you-muted", T.fixed),
+      p.backyard
+        ? null
+        : button(T.stakes, () => confirmStakes(), "quiet small", {
+            "data-test": "pitch-card-stakes",
+          }),
     );
   }
 

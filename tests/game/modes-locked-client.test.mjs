@@ -5,7 +5,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { chromium } from "playwright";
-import { serve, VIEWPORTS } from "./browser.mjs";
+import { modesAnswer, serve, VIEWPORTS } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
 
 const available = existsSync(chromium.executablePath());
@@ -181,16 +181,12 @@ browserTest(
     const ctx = await site.browser.newContext({ ...VIEWPORTS.portrait });
     t.after(() => ctx.close());
     const page = await ctx.newPage();
-    await page.route("**/api/modes", (r) =>
-      r.fulfill({
-        json: {
-          engine: "4.1",
-          public: ["baseball", "speed", "power"],
-          beta: [],
-          disabled: ["power"],
-        },
-      }),
-    );
+    await modesAnswer(page, () => ({
+      engine: "4.1",
+      public: ["baseball", "speed", "power"],
+      beta: [],
+      disabled: ["power"],
+    }));
     await page.goto(site.base + HOME);
     await page.waitForFunction(
       () => !!localStorage.getItem("kubb:publicModes"),

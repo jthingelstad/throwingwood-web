@@ -9543,5 +9543,25 @@
     "sv": "Det du skrev skickas med ditt språk och spelets version. Det sparas privat och publiceras inte.",
     "de": "Gesendet werden dein Text, deine Sprache und die Version des Spiels. Das bleibt privat und wird nicht veröffentlicht.",
     "es": "Se envía lo que escribiste, tu idioma y la versión del juego. Se guarda en privado y no se publica."
+  },
+  "here now": {
+    "sv": "här nu",
+    "de": "gerade da",
+    "es": "aquí ahora"
+  },
+  "Invite them to your Backyard": {
+    "sv": "Bjud in till din bakgård",
+    "de": "In deinen Hinterhof einladen",
+    "es": "Invítalos a tu Patio"
+  },
+  "Hide my Backyard": {
+    "sv": "Dölj min bakgård",
+    "de": "Meinen Hinterhof verbergen",
+    "es": "Ocultar mi Patio"
+  },
+  "When it is hidden, only people with the link can come.": {
+    "sv": "När den är dold kan bara de som har länken komma.",
+    "de": "Ist er verborgen, können nur Leute mit dem Link kommen.",
+    "es": "Si está oculto, solo puede venir quien tenga el enlace."
   }
 }

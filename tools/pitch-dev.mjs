@@ -501,7 +501,7 @@ export async function startPitchServer({
   }
 
   // A pitch's record, asked of the api as the Worker asks (pitch-do.ts readRecord),
-  // for a game mode's pitch and a Quick Pitch: the tests of Kubb's lasting pitches here
+  // for a game mode's pitch, a Quick Pitch and a Backyard: the tests of Kubb's lasting pitches here
   // have no record.
   async function readRecord(code) {
     if (live.get(code)?.sockets.size) return;
@@ -524,7 +524,7 @@ export async function startPitchServer({
       body: Buffer.from(req.init.body),
     });
     const record = res.status === 200 ? JSON.parse(res.body).pitch : null;
-    if (record?.variant || record?.quick)
+    if (record?.variant || record?.quick || record?.backyard)
       event(pitchOf(code), { type: "record", record });
   }
 

@@ -165,7 +165,14 @@ import { lessonHref } from "./game/hand.ts";
 import { startModeSolo } from "./modes/solo.ts";
 import { guestLine, sentLine } from "./modes/paid.ts";
 import { pitchHref, startModePitch } from "./modes/pitch.ts";
-import { loadOnline, onlineRows, underWay } from "./modes/online-games.ts";
+import { homeCall } from "./net/home.ts";
+import {
+  homeGames,
+  homeOnline,
+  loadOnline,
+  onlineRows,
+  underWay,
+} from "./modes/online-games.ts";
 import { noticesNow, setNotices } from "./modes/turn-notices.ts";
 import { webPush } from "./net/web-push.ts";
 import {
@@ -427,7 +434,13 @@ const modeEngines = {
     ? { [previewMinor]: { ...config.modePreview, live: true } }
     : {}),
 };
-const access = availability({ stage4: config.stage4, base: apiUrl });
+// the home's one call answers the modes too, once it is asked (bootHome)
+let modesFirst = (own: () => Promise<any>) => own();
+const access = availability({
+  stage4: config.stage4,
+  base: apiUrl,
+  first: (own) => modesFirst(own),
+});
 const modesHere = (account: Record<string, any> | null) =>
   access
     .visible(account)
@@ -582,7 +595,13 @@ const translationReport = () =>
 // each time one of them opens, while accounts are on (socialOn("accounts")); else null.
 // The account's calls go to the page's own /api, with its cookie (src/net/account.ts).
 // onAccount(account|null) hears each change besides the page's profile name.
-function accountRows(engine: any, names: any, onAccount: any = null) {
+// backyard: { load(id), changed(b) }, the home's own copy of it (else the api is asked).
+function accountRows(
+  engine: any,
+  names: any,
+  onAccount: any = null,
+  backyard: any = null,
+) {
   return (dev: any) =>
     socialOn("accounts") && config.apiUrl
       ? accountModel({
@@ -592,6 +611,7 @@ function accountRows(engine: any, names: any, onAccount: any = null) {
           engine,
           turnstile: config.turnstile ?? null,
           device: dev,
+          backyard,
           // the page's profile name follows what the account shows
           onAccount: (a: Record<string, any> | null) => {
             setProfile(a);
@@ -750,6 +770,8 @@ async function bootHome() {
     ? mountPickPitch(root, {
         base: apiUrl(),
         carry,
+        // asked, and asked again every half minute, only while its tab shows
+        shown: false,
         sceneName: (id) => sceneName(id) ?? id,
         saved: solo,
         level: solo?.computer ?? null,
@@ -787,12 +809,20 @@ async function bootHome() {
   const accountFor = async () => {
     const eng = await engineReady;
     const names = eng ? namesOf(eng) : null;
-    return accountRows(eng, names, (a: any) => acct?.set(a))(
-      prefsDevice(prefs, names, config.stage4),
-    );
+    return accountRows(eng, names, (a: any) => acct?.set(a), {
+      load: (whose: string) =>
+        home.part("backyard", accountApi({ base: apiUrl() }).backyard, {
+          whose,
+        }),
+      changed: (b: any) => home.setBackyard(b),
+    })(prefsDevice(prefs, names, config.stage4));
   };
+  // Home's calls are one (src/net/home.ts): the parts below read its answer
+  const home = homeCall({ base: apiUrl() });
+  modesFirst = home.modes;
   const shell = mountShell(ui, {
     pick: root,
+    onTab: (id: string) => pick?.setShown(id === "pitches"),
     wideQuery: WIDE_QUERY,
     pitchHref: (q) => `/p/${makePitchCode()}${pitchQuery(q)}`,
     park: (canvas: any) =>
@@ -959,8 +989,12 @@ async function bootHome() {
         const has = modesHere(account);
         const first = has.includes(pickedMode()) ? pickedMode() : null;
         const asked = has.length
-          ? findingApi({ base: apiUrl() })
-              .modeBadges()
+          ? home
+              .part(
+                "modeBadges",
+                () => findingApi({ base: apiUrl() }).modeBadges(),
+                { whose: account?.id },
+              )
               .catch((err) => {
                 console.warn("The modes' badges did not load:", err);
                 return null;
@@ -1058,6 +1092,18 @@ async function bootHome() {
     online[id] = got;
     showModes();
   }
+  // The same for the home itself: the first page of them, out of its one call. The Games
+  // tab asks for the rest.
+  async function readOnline(id: string) {
+    if (!account || !apiUrl()) return;
+    const whose = account.id;
+    const got =
+      (await homeOnline(home, id, whose)) ??
+      (await loadOnline(findingApi({ base: apiUrl() }), id));
+    if (!got || whose !== account?.id || online[id]) return;
+    online[id] = got;
+    showModes();
+  }
   // what a mode's engine lets a player pick before a game, from the build (the home runs
   // no modes' engine)
   const optionsOfMode = (id: string | number | null) =>
@@ -1149,7 +1195,11 @@ async function bootHome() {
     if (!whose || !apiUrl() || !paused.length) return;
     const got = await Promise.all(
       paused.map((id: string) =>
-        loadOnline(findingApi({ base: apiUrl() }), id).catch(() => null),
+        homeOnline(home, id, whose, { whole: true })
+          .then(
+            (page) => page ?? loadOnline(findingApi({ base: apiUrl() }), id),
+          )
+          .catch(() => null),
       ),
     );
     if (mine !== waiting) return;
@@ -1180,12 +1230,17 @@ async function bootHome() {
         loadModes();
       };
       const finding = findingApi({ base: apiUrl() });
+      const first = (id: string, own: () => Promise<any>) =>
+        homeGames(home, id, whose).then(async (page) =>
+          found(page ? page.games : await own()),
+        );
       Promise.all([
-        accountApi({ base: apiUrl() })
-          .games()
-          .then(({ games }: { games?: any }) => found(games)),
+        first("kubb", async () => {
+          const own = await accountApi({ base: apiUrl() }).games();
+          return own.games;
+        }),
         ...(config.modeEngine?.modes ?? []).map((id: string) =>
-          finding.modeGames(id, { pages: 1 }).then(found),
+          first(id, () => finding.modeGames(id, { pages: 1 })),
         ),
       ]).catch(() => {
         if (checkingHistory === whose) checkingHistory = null;
@@ -1261,7 +1316,7 @@ async function bootHome() {
     if (!modes.length && !had) return;
     showModes();
     for (const m of modes)
-      if (m.id && !m.locked) askOnline(m.id).catch(() => {});
+      if (m.id && !m.locked) readOnline(m.id).catch(() => {});
   }
   const who = () => whoFrom(account);
   // the tabs there are: Locker and Badges with their switches (chips shown as the
@@ -1336,6 +1391,8 @@ async function bootHome() {
   let giftsAsked = { id: null, at: 0 }; // the account last asked for, and when
   let giftsBusy: any = null; // the account being asked for, or whose card waits or shows
   async function offerGifts() {
+    // (asked at most every five minutes, and it keeps the player's Backyard open)
+    if (account) home.start();
     if (!account || !socialOn("badges") || !apiUrl()) return;
     const whose = account.id;
     if (giftsBusy === whose) return;
@@ -1365,7 +1422,9 @@ async function bootHome() {
     const api = newsApi({ base: apiUrl() });
     let answer: any = null;
     try {
-      answer = await api.mine();
+      // the chips' answer has them; an api from before that has its own call
+      answer = await home.part("chips", () => api.mine(), { whose });
+      if (answer && !Array.isArray(answer.news)) answer = await api.mine();
     } catch {
       again(); /* no answer: the gifts wait for the next look */
       return done();
@@ -1410,9 +1469,11 @@ async function bootHome() {
     });
     if (!card) done();
   }
-  document.addEventListener("visibilitychange", () => {
+  const lookAgain = () => {
     if (document.visibilityState === "visible") offerGifts();
-  });
+  };
+  document.addEventListener("visibilitychange", lookAgain);
+  setInterval(lookAgain, GIFTS_AGAIN_MS + 1000);
   // Locked modes open as soon as this device has a finished game: one played in another
   // tab, or before the browser's back shows this page as it was.
   const unlockModes = () => {
@@ -1435,6 +1496,8 @@ async function bootHome() {
   // Yours, Following and Played on ask to sign in
   socialReady().then(() => {
     accountsOn = socialOn("accounts") && !!apiUrl();
+    // before anything of the account's is asked for: those reads wait for this answer
+    if (accountsOn) home.start();
     if (config.stage4) loadModes();
     if (!accountsOn) {
       pick?.setSignedIn(false);
@@ -1444,8 +1507,10 @@ async function bootHome() {
     const heard = (a: any) => {
       const was = account;
       account = a ?? null;
+      home.follow(account?.id ?? null);
       setProfile(account);
       pick?.setSignedIn(!!account);
+      void showBackyard();
       gamesShow(account);
       if (!was !== !account || was?.id !== account?.id) earned = null;
       showWho();
@@ -1454,6 +1519,26 @@ async function bootHome() {
       knowAccount();
       if (account) prefetchTabs();
       offerGifts();
+    };
+    // The player's own pitch: Play a friend and the list's first row go to it. It is the
+    // same pitch for as long as the account is, so one that is known is not asked for again
+    let yardOf: { whose: string; code: string } | null = null;
+    const showBackyard = async () => {
+      const whose = account?.id;
+      let yard = whose && yardOf?.whose === whose ? yardOf : null;
+      if (account?.card && !yard) {
+        const { backyard } = accountApi({ base: apiUrl() });
+        const got = await home
+          .part("backyard", backyard, { whose })
+          .catch(() => null);
+        if (whose && got?.code) yard = { whose, code: got.code };
+      }
+      if (whose !== account?.id) return;
+      yardOf = yard;
+      pick?.setBackyard(yard?.code ?? null);
+      shell.set({
+        backyard: yard ? `/p/${yard.code}${carryLocal()}` : null,
+      });
     };
     // The You and Badges tabs' answers, asked once the home has drawn and the
     // browser is idle, one after another, so a tab opens on them at once
