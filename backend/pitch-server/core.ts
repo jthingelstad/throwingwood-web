@@ -1832,8 +1832,8 @@ function onJoin(cx: Context, conn: string, c: Conn, msg: Message) {
   // Who may watch: an observer who is not a member yet watches only while a player is
   // connected, and is otherwise answered exactly as at a code nobody has used, so a
   // join cannot tell a pitch that is not being played from one that does not exist. The
-  // one exception (server 71): a display that made a Quick Pitch opens it itself, and
-  // waits on it for the first player.
+  // one exception (server 71, any pitch the api made since 81): a display that keeps to
+  // this pitch opens it itself, and waits on it for the first player.
   if (role === "observer" && !m && !playerOn(st) && !displayOpens(st, msg, rev))
     throw new PitchError("no-pitch", "Nobody is on this pitch.");
   // A watcher comes for the match under way: an app that cannot show it is told so, not
@@ -2830,15 +2830,15 @@ export const recordFaded = (st: PitchState): st is WithRecord =>
   (st.record!.faded ||
     (st.fresh && st.record!.quick && st.record!.opened !== null));
 
-// Whether this observer's join opens the pitch: a Quick Pitch's own display (an Apple TV
-// that asked the api for one) says `create`, as a player does, while nobody has opened it.
-// The host is then the first player to come.
+// Whether this observer may come with no player on: a display that keeps to one pitch (an
+// Apple TV at the cabin) says `create`, as a player does, at any pitch the api made, whose
+// existence GET pitch/<code> tells anyway. One nobody has opened it opens, and the host is
+// then the first player to come.
 const displayOpens = (st: PitchState, msg: Message, rev: number) =>
   rev >= CARD_REVISION &&
   msg.create === true &&
-  st.fresh &&
   !st.opts.house &&
-  st.record?.quick === true;
+  Boolean(st.record);
 
 // How long the pitch is kept with nobody on it.
 const idleOf = (st: PitchState) =>

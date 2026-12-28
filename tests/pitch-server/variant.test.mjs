@@ -1061,7 +1061,7 @@ for (const variant of ["baseball", null]) {
     assert.equal(h.wiped, 1);
   });
 
-  test(`no other observer opens ${what} pitch, or comes to one nobody plays on`, () => {
+  test(`an observer that does not ask to open ${what} pitch comes to none nobody plays on`, () => {
     const no = (h, conn, extra) => {
       const f = h.join(conn, conn, { ...TV, ...named, ...extra });
       assert.equal(f.code, "no-pitch");
@@ -1073,16 +1073,39 @@ for (const variant of ["baseball", null]) {
     no(h, "o2", { create: 1 });
     if (!variant) no(h, "o3", { rev: 2 });
     assert.equal(h.state.fresh, true);
-    // opened already: `create` or not, as at a code nobody has used
-    assert.equal(tv(h).t, "joined");
-    no(h, "o4");
-    // a lasting pitch is its owner's to open
-    no(quick({ record: { quick: false } }), "o5");
-    // and one that has ended says so
+    // one that has ended says so
     const ended = quick({ record: { opened: 1 } });
     assert.equal(tv(ended).code, "faded");
   });
 }
+
+test("a screen keeps to a lasting pitch with nobody on it, and its followers hear of players only", () => {
+  const h = pitch({
+    unknownPitch: "refuse",
+    record: { quick: false, scene: "day" },
+  });
+  const j = h.join("tv", "tv", { ...TV, variant: "any" });
+  assert.deepEqual([j.t, j.host], ["joined", null]);
+  const lobby = () => h.pushes.filter((p) => p.topic === "lobby").length;
+  assert.equal(lobby(), 0);
+  const a = h.join("a", "anna", { rev: 3, variant: "any" });
+  assert.equal(a.host, id("anna"));
+  // everybody home: another screen comes to the same pitch, and the first may come back
+  h.close("a");
+  h.close("tv");
+  h.tick(10 * 60_000);
+  assert.equal(h.join("tv2", "tv2", { ...TV, variant: "any" }).t, "joined");
+  assert.equal(h.join("tv", "tv", { ...TV, variant: "any" }).t, "joined");
+  assert.equal(
+    h.join("a", "anna", { rev: 3, variant: "any" }).host,
+    id("anna"),
+  );
+  // one that does not say so still learns nothing
+  h.close("a");
+  h.tick(60_000);
+  const no = h.join("o", "o", { role: "observer", rev: 3, variant: "any" });
+  assert.equal(no.code, "no-pitch");
+});
 
 test("a code the api never made is not a display's to open", () => {
   for (const unknownPitch of ["open", "refuse"]) {
