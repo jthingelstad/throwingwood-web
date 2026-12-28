@@ -390,7 +390,7 @@ export class PitchClient {
     unsent?: any;
   }) {
     if (!PITCH_CODE.test(pitch ?? ""))
-      throw new PitchError("bad-pitch", "That is not a pitch code.");
+      throw new PitchError("bad-pitch", "That isn't a pitch code.");
     if (identity) {
       member = identity.member;
       key = identity.key;

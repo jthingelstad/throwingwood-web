@@ -812,7 +812,7 @@ export function createApi({
 
   const codeOf = (x: string) => {
     if (typeof x !== "string" || !PITCH_CODE.test(x))
-      throw new ApiError("bad-pitch", "That is not a pitch code.");
+      throw new ApiError("bad-pitch", "That isn't a pitch code.");
     return x;
   };
 
@@ -1496,7 +1496,7 @@ export function createApi({
         if (!methods.includes(req.method))
           throw new ApiError("method", `Use ${methods.join(" or ")} here.`);
         if (!account)
-          throw new ApiError("accounts-off", "Accounts are not open yet.");
+          throw new ApiError("accounts-off", "Accounts aren't open yet.");
         const routes =
           req.headers["x-throwing-wood-modes"] === policy.client.engine
             ? supported

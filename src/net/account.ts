@@ -73,7 +73,7 @@ export const ACCOUNT_WORDS = wordTable({
   "bad-name": "That name can't be used. Shuffle for another.",
   "bad-king": "Pick one of the kings.",
   "bad-city": "Pick a city from the list.",
-  "accounts-off": "Accounts are not open yet.",
+  "accounts-off": "Accounts aren't open yet.",
 });
 export const accountWords = (err: any) =>
   ACCOUNT_WORDS[err?.code] ??

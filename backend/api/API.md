@@ -2201,7 +2201,7 @@ names judged a day, and a card takes at most 5 typed names new to it a day ("Lim
 ```json
 {
   "error": "bad-name",
-  "message": "That name is not family friendly.",
+  "message": "Keep it friendly.",
   "why": "judged",
   "suggestions": ["Sunny Sam", "Happy Sam"],
   "picker": false

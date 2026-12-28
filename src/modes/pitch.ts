@@ -63,7 +63,7 @@ export const PITCH_WORDS = wordTable({
   away: (name: any) =>
     sentence`${name} is away. It is their turn: it keeps for a week.`,
   // a week without a throw from the one the game waits for
-  longTitle: (name: any) => sentence`${name} has not thrown for a week`,
+  longTitle: (name: any) => sentence`${name} hasn't thrown for a week`,
   longText: (name: any) =>
     sentence`You can keep waiting, or end the game now. It counts as a win for you, as if ${name} had resigned.`,
   longLine: (name: any) => sentence`${name} hasn't thrown for a week.`,

@@ -111,7 +111,7 @@ function fakeApi() {
         if (body.name === "Grumpy Grandma")
           return send(400, {
             error: "bad-name",
-            message: "That name is not family friendly.",
+            message: "Keep it friendly.",
             why: "judged",
             suggestions: ["Happy Grandma", "Grandma Jo", "Sunny Gran"],
             picker: false,

@@ -1373,7 +1373,7 @@ browserTest(
       await maker.fill("[data-test=make-pitch-name-typed]", "Grumpy Garden");
       await maker.click("[data-test=make-pitch-go]");
       await maker.waitForFunction(() =>
-        /family friendly/.test(
+        /Keep it friendly/.test(
           document.querySelector("[data-test=make-pitch-name-typed-said]")
             ?.textContent ?? "",
         ),
