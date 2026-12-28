@@ -1,6 +1,28 @@
 [
   {
     "part": "web",
+    "version": "4.0.28",
+    "date": "2026-12-27",
+    "engine": "4.3.0",
+    "notes": [
+      "Games with other people now run on the pitch itself, not on one player's phone. The host's phone no longer does everyone's work, and nobody's slow connection holds up the rest.",
+      "Throw to go starts with 3, 2, 1, and both players throw at the same time.",
+      "In Kubb 99, kubbs sent to you land as you play, even between your throws."
+    ]
+  },
+  {
+    "part": "engine",
+    "version": "4.3.0",
+    "date": "2026-12-27",
+    "throws": "same",
+    "notes": [
+      "Both players throw to go together, after one count of 3, 2, 1. Miss the swing and you lose it.",
+      "In Kubb 99, a sent kubb lands when it is due, one at a time, and not only after your next throw.",
+      "A whole game can now run in one place, with every player joined to it."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.27",
     "date": "2026-12-27",
     "engine": "4.1.8",

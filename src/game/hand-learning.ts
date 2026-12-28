@@ -2,8 +2,14 @@
 // each write so a second tab sees a decision already made. Keep only the
 // milestones, never a player, pitch, throw, or time.
 import type { Action } from "../engine/answers.ts";
+import { compareMinor, majorMinor } from "../engine/registry.ts";
 import { counter } from "../net/counts.ts";
 import { prefs } from "./prefs.ts";
+
+const fromHand4 = (version: string) => {
+  const mm = majorMinor(version);
+  return !!mm && compareMinor(mm, "4.1") >= 0;
+};
 
 export function handLearning(
   store: any = prefs,
@@ -18,7 +24,7 @@ export function handLearning(
   const eligible = (game: Record<string, any>) =>
     !counter().kid &&
     game.hand4 &&
-    /^4\.1\./.test(game.engine?.version) &&
+    fromHand4(game.engine?.version) &&
     !game.observing &&
     !game.driver;
   return {

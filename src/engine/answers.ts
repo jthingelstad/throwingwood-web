@@ -225,6 +225,8 @@ export type Setup = {
 export type Need = {
   // the throw to go, thrown blind
   blind?: any;
+  // the throw to go with both sides at once: its count, and this client's baton that is out
+  together?: { count: number; held?: "A" | "B" | null } | null;
   bounds?: { xMax: number; xMin: number; yMax: number; yMin: number };
   camera?: Camera;
   candidates?: any;

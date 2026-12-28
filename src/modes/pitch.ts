@@ -5,7 +5,7 @@ import { localize } from "../game/messages.ts";
 // document, the log, the checks and the reconnects are Kubb's as they are. What Kubb does
 // for a person's record (badges, counts, the device's own game log, replays, following) is
 // left out: none of it is a mode's.
-import { LanePitch } from "./lanes.ts";
+import { ServedPitch } from "./served.ts";
 import { PitchError, PITCH_CODE } from "../net/pitch-client.ts";
 import { tune } from "../net/pitch-tune.ts";
 import { findingApi } from "../net/finding.ts";
@@ -137,7 +137,7 @@ export function startModePitch(env: any) {
   return p;
 }
 
-export class ModePitch extends LanePitch {
+export class ModePitch extends ServedPitch {
   declare madeHere: boolean;
   declare variant: any;
   declare gameId: string | null;
@@ -681,9 +681,11 @@ export class ModePitch extends LanePitch {
     return false;
   }
 
-  // A mode that opens with a throw to go plays its blind form, as Kubb's pitches do: neither
-  // player sees the other's first, and two pages agree on it to the last bit (the open form
-  // keeps 22.0 where a page that got it as JSON has 22). A mode without one ignores it.
+  // A mode that opens with a throw to go: where an app on engine 4.1 plays too, its blind
+  // form, so that neither player sees the other's first, and two pages agree on it to the
+  // last bit (the open form keeps 22.0 where a page that got it as JSON has 22). Where the
+  // pitch plays the match, startOn (src/net/pitch.ts) asks for both at once in its place.
+  // A mode without one ignores it.
   matchSetup(opts: { seed: number }) {
     Object.assign(opts, { togoBlind: true }, this.mod.match ?? {});
   }

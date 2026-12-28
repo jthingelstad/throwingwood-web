@@ -103,6 +103,7 @@ async function soloGame({ send, mod = {}, options, cards, home, ...more }) {
   const game = {
     engine: {
       version: "4.0.9",
+      has: () => false,
       call: () => ({ modes: [{ id: "one", rev: 1, options }] }),
       need: () => ({ kind: "throw" }),
     },
@@ -185,6 +186,7 @@ test("a game kept under older rules is refused in the mode's own words", async (
     const game = {
       engine: {
         version: "4.0.9",
+        has: () => false,
         call: () => ({ modes: [{ id: "one", rev: 2 }] }),
         need: () => ({ kind: "throw" }),
       },
@@ -324,6 +326,7 @@ async function openedOn({ held = () => [], broken = false }) {
   const game = {
     engine: {
       version: "4.0.9",
+      has: () => false,
       call: (what) =>
         what === "modes" ? { modes: [{ id: "one", rev: 1 }] } : {},
       need: () => ({ kind: "throw" }),
@@ -475,6 +478,7 @@ async function onDevice(kept, { resume = false, who, finish = true }) {
     mode: "match",
     engine: {
       version: "4.0.9",
+      has: () => false,
       call: () => ({ modes: [{ id: "one", rev: 1 }] }),
       need: () => need,
     },

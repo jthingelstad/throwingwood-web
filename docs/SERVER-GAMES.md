@@ -1,8 +1,8 @@
 # Games that run on the pitch server
 
-The design for engine 4.2 and later. Being built since 2026-12-27. The pitch server can do it from
-server 75; no app asks for it until it carries engine 4.2. Matches on older engines are relayed as
-before.
+The design for engine 4.2 and later. Being built since 2026-12-27. The pitch server does it from
+server 75, and on engine 4.3 from server 76. An app gets it by carrying that engine; the web is the
+first. Matches on older engines are relayed as before.
 
 Jamie, 2026-12-27: "The intent is that games running in the server are actually running there.
 Something like Kubb 99 with eight players is one game running in the server with 8 apps
@@ -88,7 +88,7 @@ goes out after about 170 s; under rules 4, 99% of such games ran to the 10-minut
 
 1. Engine 4.2.0: rules 5, a lane's state given and taken, control for a server.
 2. The pitch server with 4.2, tested against the engine; matches on 4.1 unchanged.
-3. The web on 4.2. From here web players share server games.
-4. Apple and Kotlin on 4.2.
+3. The web on 4.3. From here web players share server games.
+4. Apple and Kotlin on 4.3.
 5. When 4.0 apps are no longer played: the relay goes, and the check after a game with it. A game
    played on one device keeps its check, since only that device saw it.

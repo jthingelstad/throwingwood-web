@@ -30,6 +30,7 @@ export class PitchEnd {
     this.mode = "lobby";
     this.match = null;
     this.matchMm = undefined;
+    this.served = false;
     this.engineFailed = null; // the next match tries its engine again
     this.refused = null;
     this.local = { n: null, seq: 0 };

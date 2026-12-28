@@ -324,6 +324,12 @@ const game = new Game({ engine, canvas, ui, sound, cards, seat, onAction });
   live check instead: who sent it, and a person's throw held
   to the dial, before anything changes. Returns the engine's result (`{ ok: false,
 refused?, why }` on a refused action, nothing changed).
+- **The throw to go together** (engine 4.3, `togoTogether`: every match of this device alone,
+  and every one a pitch plays): `src/game/togo-count.ts` counts 3, 2, 1 to the moment both
+  swings start by themselves. On a pitch that moment is the pitch's (`game.togoClock`,
+  PROTOCOL.md 5c); alone it is made here, once nothing lies over the pitch. The aim may be
+  set before and during it; a swing let go by goes as `togoMiss`. `game.sendBaton` sends the
+  baton through `game.sendTogo` and shows who is waited for until the pitch brings both.
 - **The blind throw to go** (engine 1.5.0, a pitch match started with `togoBlind`): a
   release that `frame` answers with `held` is sealed here (`game.sealHeld`: `togoSeal`
   with a 16-byte salt from `crypto.getRandomValues`), its commitment reported by

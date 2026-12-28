@@ -121,15 +121,33 @@ export function sentTo(lane: Record<string, any>, t = Infinity) {
   return { due, air };
 }
 
+// Whether the kubbs sent land by themselves, each when it is due (engine 4.2), not with
+// their lane's next baton (4.1).
+export const landsAlone = (view: Record<string, any>) =>
+  view?.many?.landGap != null;
+
 // What a lane's next baton brings if it blocks none of them: { lands, crack, wait, air }.
 // `lands` stand in the field, `crack`: one more than it holds, `wait` are due and land with a
 // later baton. (Nobody is cracked before the grace is over: a full field takes no more.)
+// Where kubbs land by themselves: those that will stand before one cracks the field, and
+// whether the very next does.
 export function nextBaton(
   view: Record<string, any>,
   lane: Record<string, any>,
   t = Infinity,
 ) {
   const { due, air } = sentTo(lane, t);
+  if (landsAlone(view)) {
+    const next: Record<string, any>[] = isIn(lane) ? (lane.next ?? []) : [];
+    const over = next.findIndex((k) => k.cracks);
+    const f = fieldOf(view, lane);
+    return {
+      lands: Math.min(over < 0 ? next.length : over, Math.max(0, f.max - f.n)),
+      crack: over === 0,
+      wait: 0,
+      air,
+    };
+  }
   const n = Math.min(due, view.many?.landMax ?? 2);
   const f = fieldOf(view, lane);
   const room = Math.max(0, f.max - f.n);
@@ -151,6 +169,16 @@ export function comingWords(
   lane: Record<string, any>,
   t = Infinity,
 ) {
+  if (landsAlone(view)) {
+    const [k] = isIn(lane) ? (lane.next ?? []) : [];
+    if (!k) return { line: "", more: "" };
+    const s = Math.max(0, Math.ceil((k.at - t) / 1000));
+    const rest = (lane.incoming ?? 1) - 1;
+    return {
+      line: k.cracks ? sentence`Crack in ${s}` : sentence`Kubb in ${s}`,
+      more: rest > 0 ? sentence`${rest} more` : "",
+    };
+  }
   const { lands, crack, wait, air } = nextBaton(view, lane, t);
   const more = [
     ...(wait ? [sentence`${wait} wait`] : []),
@@ -179,6 +207,16 @@ export function landing(
   const b = view?.lanes?.[me];
   if (!was?.many || !view?.many || !a || !b) return null;
   if (b.batons !== a.batons + 1 || b.out === "early") return null;
+  // (nothing lands with a baton where kubbs land by themselves: it only blocks)
+  if (landsAlone(view))
+    return {
+      blocked: b.last?.blocked ?? 0,
+      landed: 0,
+      cracked: 0,
+      kept: [],
+      stood: [],
+      by: null,
+    };
   const { max } = fieldOf(view, b);
   const cleared = (b.clears ?? 0) > (a.clears ?? 0);
   const hit = new Set(b.last?.field ?? []);
@@ -313,6 +351,7 @@ export function lastHit(view: Record<string, any>, L: string) {
 // which is the one that cracked it when it has just cracked. Or null.
 export function lastFrom(view: Record<string, any>, L: string) {
   if (view?.lanes?.[L]?.by) return view.lanes[L].by;
+  if (view?.lanes?.[L]?.landing?.from) return view.lanes[L].landing.from;
   const said = (view?.events ?? []).findLast(
     (e: Record<string, any>) => e.kind === "crack" && e.lane === L,
   );

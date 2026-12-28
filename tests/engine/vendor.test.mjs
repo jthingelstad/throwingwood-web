@@ -313,7 +313,7 @@ test("--staged keeps a newer engine beside the default and preview, never replac
   assert.deepEqual(check({ root }).problems, []);
 });
 
-test("--served keeps the pitch server's engine apart from the page's", (t) => {
+test("--served keeps the newest engine apart from the page's own", (t) => {
   const root = fresh(t);
   const { vendor } = vendorPaths(root);
   const pin = (tag, options) => sync({ root, repo: repo.dir, tag, ...options });
@@ -322,7 +322,7 @@ test("--served keeps the pitch server's engine apart from the page's", (t) => {
   assert.equal(readPin(root).served.tag, "v0.9.0");
   assert.equal(readPin(root).tag, "v0.7.4");
   assert.equal(servedEngine(vendor).version, "0.9.0");
-  // no page is built with it, and the checker carries it
+  // a page takes it only with the staged one (clientEngines); the checker always holds it
   assert.deepEqual(
     clientEngines(vendor).map((e) => e.mm),
     ["0.7"],

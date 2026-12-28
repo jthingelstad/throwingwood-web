@@ -12,6 +12,7 @@ import {
   bundleLua,
   carriedEngines,
   modesEngine,
+  servedEngine,
   stagedEngine,
 } from "../../tools/lua-bundle.mjs";
 import { SETUP } from "../../tools/replay-fixture.mjs";
@@ -147,7 +148,9 @@ async function playAll(engine) {
 
 const engines = [
   ...carriedEngines().map(({ dir }) => dir),
-  ...[modesEngine(), stagedEngine()].filter(Boolean).map(({ dir }) => dir),
+  ...[modesEngine(), stagedEngine(), servedEngine()]
+    .filter(Boolean)
+    .map(({ dir }) => dir),
 ];
 
 for (const dir of engines) {

@@ -100,7 +100,9 @@ test("the newest entries are what the site ships", () => {
   const newest = (part) => CHANGELOG.find((e) => e.part === part);
   const pkg = read("package.json");
   const pins = read("vendor/engine.json");
-  const engine = pkg.version.startsWith("4.") ? pins.staged : pins;
+  const engine = pkg.version.startsWith("4.")
+    ? (pins.served ?? pins.staged)
+    : pins;
   // a pull request that raises package.json's version adds the web's entry
   assert.equal(newest("web").version, pkg.version, "web: package.json");
   assert.equal(

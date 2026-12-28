@@ -104,6 +104,11 @@
     "sv": "Kunde inte hämta planer. Listan är från {0}.",
     "es": "No se pudieron cargar los campos. Esta lista es de {0}."
   },
+  "Crack in {0}": {
+    "sv": "Spricka om {0}",
+    "de": "Riss in {0}",
+    "es": "Grieta en {0}"
+  },
   "Disconnect {0} from {1}? This signs out devices that use {2}. Your games, card and chips stay with this player.": {
     "sv": "Vill du koppla bort {0} från {1}? Enheter som använder {2} loggas ut. Spelaren behåller sina spel, sitt kort och sina marker.",
     "de": "{0} von {1} trennen? Geräte, die {2} verwenden, werden abgemeldet. Spiele, Karte und Chips bleiben bei diesem Spieler.",
@@ -168,6 +173,11 @@
     "de": "König gefallen in {0}",
     "sv": "Kungen föll på {0}",
     "es": "Rey derribado en {0}"
+  },
+  "Kubb in {0}": {
+    "sv": "Kubb om {0}",
+    "de": "Kubb in {0}",
+    "es": "Kubb en {0}"
   },
   "Kubb {0}": {
     "de": "Kubb {0}",
@@ -1633,6 +1643,11 @@
     "sv": "{0} vinner",
     "de": "{0} gewinnen",
     "es": "Victoria de {0}"
+  },
+  "{0} missed": {
+    "sv": "{0} missade",
+    "de": "{0} hat verfehlt",
+    "es": "{0} falló"
   },
   "{0} wins": {
     "de": "{0} gewinnt",

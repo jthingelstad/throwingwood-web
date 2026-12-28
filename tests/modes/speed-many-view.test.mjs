@@ -32,6 +32,13 @@ const step = (words) =>
 const calm = step("calm");
 const full = step("full, a crack coming");
 const cracked = step("cracked, one left");
+// a race of engine 4.1, whose kubbs land with their lane's next baton
+const batonwise = (words) => {
+  const v = step(words);
+  delete v.many.landGap;
+  v.many.landMax = 2;
+  return v;
+};
 
 test("your place and your field are the engine's", () => {
   assert.equal(placeNow(calm), 2);
@@ -42,11 +49,11 @@ test("your place and your field are the engine's", () => {
 test("a crack is seen coming: a full field and more on the way, after the grace", () => {
   assert.equal(crackComing(calm, calm.lanes.A), false);
   assert.equal(crackComing(full, full.lanes.A, 94000), true);
-  const early = step("full, a crack coming");
+  const early = batonwise("full, a crack coming");
   early.many.graceUntil = 20000;
   assert.equal(crackComing(early, early.lanes.A, 19000), false, "the grace");
   // no more than landMax land on one baton
-  const v = step("calm");
+  const v = batonwise("calm");
   v.lanes.A.field = full.lanes.A.field.slice(0, 3);
   v.lanes.A.waiting = [{ from: "H", n: 9, at: 30000 }];
   assert.equal(crackComing(v, v.lanes.A), false);

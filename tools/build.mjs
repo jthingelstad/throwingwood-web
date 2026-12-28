@@ -489,14 +489,21 @@ export async function buildSite({
   const engine = carried[0].version;
   const newest = carried[0].mm;
   const live = liveEngines();
-  if (stage4) live.unshift(carried[1].mm); // the shipping default stays available to mixed pitches
+  // every other one stays available to a pitch with an app that has only it
+  if (stage4)
+    live.unshift(
+      ...carried
+        .slice(1)
+        .map((e) => e.mm)
+        .filter((mm) => !live.includes(mm)),
+    );
   const engines = await configEngines(carried, hashedAsset, live);
   const preview = await modeEngineConfig(hashedAsset, {
     production,
     env: process.env,
     vendored: modesEngine(),
   });
-  // The stage uses the same 4.1 bytes for fresh modes, Kubb and Practice.
+  // The stage uses its newest engine's bytes for fresh modes, Kubb and Practice.
   // Keep the 4.0 mode entry available for existing preview games only.
   const modeEngine = stage4
     ? await modeEngineConfig(async () => engines[newest].luaUrl, {

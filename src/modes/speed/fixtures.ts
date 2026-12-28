@@ -127,7 +127,7 @@ const eight = (
     graceUntil: 0, // (the development page's clock is its own)
     cracksOut: 3,
     fieldMax: 5,
-    landMax: 2,
+    landGap: at < 45000 ? 5000 : 2500,
     delay: 1500,
     attacks: [],
   },
@@ -293,12 +293,16 @@ export default {
           field: sent("H", "C", "C", "E", "B"),
           waiting: [{ from: "H", n: 2, at: 92000 }],
           incoming: 2,
+          next: [
+            { from: "H", at: 95200, cracks: true },
+            { from: "H", at: 97700 },
+          ],
         },
         theirs,
       ),
     },
     {
-      // more due than one baton lands, and more still in the air
+      // some due, one after another, and more still in the air
       label: "Second game: a race of kubbs",
       view: eight(
         124000,
@@ -312,6 +316,11 @@ export default {
           ],
           incoming: 12,
           inFlight: 6,
+          next: [0, 1, 2, 3, 4, 5].map((i) => ({
+            from: "E",
+            at: 125000 + 2500 * i,
+            ...(i === 3 ? { cracks: true } : {}),
+          })),
         },
         theirs,
         {},

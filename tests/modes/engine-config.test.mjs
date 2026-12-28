@@ -63,12 +63,12 @@ test("a deploy build leaves out the modes that are not open yet; a local one has
   fs.rmSync(dir, { recursive: true });
 });
 
-test("only an explicit local build can select the tagged 4.1 client", () => {
+test("only an explicit local build can select the tagged 4.x client", () => {
   const stage = { stage4: true, env: {} };
   const minors = (opts) => stagingEngines(opts).map((e) => e.mm);
   assert.deepEqual(minors({ production: true }), ["3.3", "3.2"]);
   assert.deepEqual(minors({ production: false }), ["3.3", "3.2"]);
-  assert.deepEqual(minors(stage), ["4.1", "3.3", "3.2"]);
+  assert.deepEqual(minors(stage), ["4.3", "4.1", "3.3", "3.2"]);
   assert.throws(
     () => minors({ ...stage, production: true }),
     /local builds only/,
@@ -86,7 +86,7 @@ test("a production 4.x client follows checker promotion and keeps the overlap", 
     /requires the checker/,
   );
   assert.throws(
-    () => releaseEngines("4.0.0", "4.1,3.3"),
+    () => releaseEngines("4.0.0", "4.1,3.3,3.2"),
     /requires the checker/,
   );
   const checked = reelEngines(undefined, { stage4: true });

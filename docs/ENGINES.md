@@ -39,7 +39,7 @@ loopback build. It selects one tagged engine in the temporary pitch page and use
 that engine's timed throw. This tests engine negotiation and reconnects with
 today's browser code. It does not simulate an old installed application.
 
-Use the pinned 4.1.8 engine in a development build.
+A development build plays the pinned 4.3 and 4.1 engines.
 
     KUBB_STAGE_4=true KUBB_NODE_PITCH=1 npm run dev
 
@@ -68,9 +68,9 @@ The build refuses `KUBB_STAGE_4=true` together with production or a custom
 `KUBB_MODES_SOURCES`. Leave it unset to run the shipping registry. The separate
 `staged` pin in `vendor/engine.json` comes from
 `npm run vendor:sync -- --staged --tag v4.1.8 --repo ../kubb-engine`.
-The staged Kubb registry plays 4.1, 3.3 and 3.2. Staged modes use 4.1 and
-carry the 4.0 preview. A game always uses the control of its engine.
-The local checker package contains all four bundles. The production Kubb
+The staged Kubb registry plays 4.3 (`vendor/engine-served/`), 4.1, 3.3 and 3.2. Staged modes
+use 4.3 and 4.1, and carry the 4.0 preview. A game always uses the control of its engine.
+The local checker package contains every one of these bundles. The production Kubb
 allow-list remains 3.3 and 3.2. Promotion and the site stack update are separate
 release steps.
 
@@ -84,7 +84,7 @@ The static check builds the candidate locally against the engines packaged by
 its checker, then validates that site and restores a loopback build. This test
 fixture never changes the recorded deployment or the production CLI gate.
 
-A production build of app 4.x requires the recorded checker list `4.1,3.3,3.2`.
+A production build of app 4.x requires the recorded checker list `4.3,4.1,3.3,3.2`.
 Follow [Adding an engine](CHECKS.md#engines) with the service changes first.
 Run the site plan and apply with `KUBB_RELEASE_4=true` for the first addition of 4.1.
 The pitches stack takes the list from the site output. Verify both services before
@@ -234,7 +234,7 @@ byte for byte, never edited by hand. The supported set is written in that one fi
 ### The pitch server's engine
 
 `vendor/engine-served/` (`served` in `vendor/engine.json`) is the engine the pitch server plays
-matches with ([SERVER-GAMES.md](SERVER-GAMES.md)). No page is built with it.
+matches with ([SERVER-GAMES.md](SERVER-GAMES.md)), and the newest engine of a 4.x page.
 `node tools/vendor.mjs sync --served --tag v4.3.0` moves it; then change `SERVES` in
 `backend/pitch-server/src/engine.ts` and raise the server's VERSION. A match is served only on
 this engine's major.minor, so it moves to a new minor before any app does.

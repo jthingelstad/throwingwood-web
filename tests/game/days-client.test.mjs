@@ -1,6 +1,6 @@
 // A shared mode's game played over days, in real browsers against the pitch server and api
 // run on this machine (PROTOCOL.md section 4e): the maker opens it on another device before
-// the friend has come, and the one who threw first to go never comes back to show the baton.
+// the friend has come, and a player who never comes back.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -26,7 +26,7 @@ before(async () => {
   if (!available) return;
   local = await startPitchServer({
     modes: ["baseball"],
-    options: { limits: { claimAfterMs: AFTER_MS } },
+    options: { limits: { claimAfterMs: AFTER_MS, laneAwayMs: 1500 } },
   });
   site = await serve({ stage4: true, togo: true, api: local.httpUrl });
 });
@@ -135,35 +135,32 @@ browserTest(
   },
 );
 
-// one throw to go through the hand's own button
+// this side's throw to go: the count starts the swing, and the hand stops it in time. A
+// busy machine can be too late, which is a miss: both go again, as they would for a player.
 async function throwToGo(page) {
   await page.waitForFunction(
     () => {
       const g = window.__kubb?.game;
-      return (
-        g?.need?.kind === "togo" &&
-        g.phase === "aim" &&
-        g.mayAct() &&
-        !g.modal &&
-        !g.modeHost?.holding &&
-        !!g.out?.dial?.timing
-      );
+      if (!g?.need || g.need.kind === "over") return false;
+      if (g.need.kind !== "togo") return true;
+      const t = g.out?.dial?.timing;
+      const s = g.timedSwing;
+      if (!s || !t) return false;
+      const now = performance.now() / 1000;
+      const at =
+        s.phase === "descent"
+          ? s.t0 + t.back / t.descent
+          : s.swingAt + (s.back + t.stop) / s.sweep;
+      if (now >= at) g.throwButton(now, 0);
+      return false;
     },
     null,
-    { timeout: 30000 },
+    { timeout: 60000 },
   );
-  await page.evaluate(() => {
-    const g = window.__kubb.game;
-    const t = g.out.dial.timing;
-    const at = performance.now() / 1000;
-    const power = at + t.back / t.descent;
-    for (const time of [at, power, power + (t.back + t.stop) / t.sweep])
-      if (!g.throwButton(time, 0)) throw new Error("Button unavailable");
-  });
 }
 
 browserTest(
-  "the opening throw's first player never comes back: the other ends the game after the week",
+  "a player who never comes back: the throw to go goes on without them, and the other ends the game after the week",
   async (t) => {
     const a = await player("Cy Birch", "cy@example.test");
     const b = await player("Di Ash", "di@example.test");
@@ -172,35 +169,33 @@ browserTest(
     const link = site.base + `/p/${code}?${q()}`;
     await b.page.goto(link);
     for (const { page } of [a, b]) await matched(page);
-    await throwToGo(b.page);
-    await b.page.waitForFunction(
-      () => {
-        const { game, pitch } = window.__kubb;
-        const mine = pitch.state().playing;
-        return (
-          game.need?.blind?.committed?.[mine] && !pitch.room.pending.length
-        );
-      },
-      null,
-      { timeout: 20000 },
-    );
     const side = await b.page.evaluate(
       () => window.__kubb.pitch.state().playing,
     );
     await b.page.close();
+    // the count waits a while for them, then it is a miss
     await throwToGo(a.page);
-    // shown at once, so the game waits on the other's alone; and back later
+    await a.page
+      .locator("[data-test=bat-last]")
+      .click({ timeout: AFTER_MS + 40000 });
     await a.page.waitForFunction(
-      () => {
+      (side) => {
         const { game, pitch } = window.__kubb;
         return (
-          game.need?.thrown?.[pitch.state().playing] &&
+          game.need?.kind === "throw" &&
+          game.need.side === side &&
           !pitch.room.pending.length
         );
       },
-      null,
+      side,
       { timeout: 20000 },
     );
+    const acts = local.pitch(code).match.acts;
+    assert.ok(
+      acts.some((r) => r.a.type === "togoMiss" && r.a.side === side && r.srv),
+      "the pitch counted the absent side's miss",
+    );
+    assert.equal(acts.at(-1).a.type, "variant", "and the other chose");
     await a.page.goto(link);
     const asked = a.page.locator("[data-test=mode-long]");
     await asked.waitFor({ timeout: AFTER_MS + 30000 });

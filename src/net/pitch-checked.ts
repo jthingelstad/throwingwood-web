@@ -66,7 +66,12 @@ export class PitchChecked {
   // pitch has not refused it. Every engine the web carries (3.2 on) has applyFrom and
   // rebuild, so the match's own engine is not asked.
   trusted(this: Pitch) {
-    return this.mode === "match" && !this.refused && this.matchMm !== undefined;
+    return (
+      this.mode === "match" &&
+      !this.refused &&
+      !this.served && // (the pitch checked every move of one it plays)
+      this.matchMm !== undefined
+    );
   }
 
   // Every member who has been host during this match (the socket keeps them with the
@@ -474,7 +479,7 @@ export class PitchChecked {
     const side = g?.localSide;
     const need = g?.need;
     if (
-      !g?.engine?.version?.startsWith("4.1.") ||
+      !/^4\.[12]\./.test(g?.engine?.version ?? "") ||
       this.mode !== "match" ||
       this.observe ||
       this.refused ||

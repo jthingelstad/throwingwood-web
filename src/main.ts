@@ -418,8 +418,9 @@ const modeGamesUrl = () =>
 
 // Every engine the site carries, each made the first time it is asked for
 // (docs/ENGINES.md). The page plays on the newest.
-// The preview has its own engine. On a staged build the same 4.1 bundle
-// serves Kubb and modes, while the old preview remains separate from Kubb.
+// The preview has its own engine. On a staged build the newest bundle serves Kubb and
+// modes, an older 4.x one a mode's pitch with an app that has only it, while the old
+// preview remains separate from Kubb.
 const lessonPage =
   config.mode === "practice" &&
   (!!params.get("variant") ||
@@ -430,6 +431,13 @@ const modeMinor = majorMinor(config.modeEngine?.version);
 const previewMinor = config.stage4 && majorMinor(config.modePreview?.version);
 const modeEngines = {
   ...(modeMinor ? { [modeMinor]: config.modeEngine } : {}),
+  ...(config.stage4
+    ? Object.fromEntries(
+        Object.entries(config.engines ?? {}).filter(
+          ([mm]) => mm !== modeMinor && mm.startsWith("4."),
+        ),
+      )
+    : {}),
   ...(previewMinor
     ? { [previewMinor]: { ...config.modePreview, live: true } }
     : {}),
@@ -2516,6 +2524,8 @@ function startSolo(
       set: o!.set,
       // the throw to go (engine 1.4): on unless the card turned it off
       ...(takesTogo() ? { togo: o!.togo !== "off" && !togoOff } : {}),
+      // both throw at once, on a count (engine 4.3: src/game/togo-count.ts)
+      ...(game.engine.has("togoTogether") ? { togoTogether: true } : {}),
       // Kubb Stacking (engine 3.3): off unless the card turned it on
       ...(takesStacking() && o!.stacking === "on" ? { stacking: true } : {}),
       start: startStamp(now),

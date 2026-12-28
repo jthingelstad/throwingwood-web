@@ -8,7 +8,7 @@ import fs from "node:fs/promises";
 import test from "node:test";
 import { bundleReels } from "../../tools/reels-bundle.mjs";
 import { replayUpdate, replayCodeOnly } from "../../tools/replay-update.mjs";
-import { majorMinor, parseEngines } from "../../backend/reels/tag.ts";
+import { atLeast, majorMinor, parseEngines } from "../../backend/reels/tag.ts";
 
 const json = async (file) => JSON.parse(await fs.readFile(file, "utf8"));
 
@@ -18,6 +18,9 @@ test("engines", () => {
   assert.equal(majorMinor("x"), null);
   assert.deepEqual(parseEngines("0.7, 0.8.2,junk"), ["0.7", "0.8"]);
   assert.deepEqual(parseEngines(undefined), []);
+  for (const mm of ["4.1", "4.3", "4.10", "5.0"]) assert.ok(atLeast(mm, "4.1"));
+  for (const mm of ["4.0", "3.9", "4.1.8", "", null, undefined])
+    assert.ok(!atLeast(mm, "4.1"));
 });
 
 test("the reel function: arm64 Node 24, 3008 MB, 5 minutes, two games' sections and more at a time, nothing that renders", async () => {

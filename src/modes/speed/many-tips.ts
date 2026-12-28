@@ -2,7 +2,13 @@
 // on this browser (many-hud.ts shows them where the callouts stand, clear of the aim).
 import { phrase, sentence } from "../../game/translate.ts";
 import { prefs } from "../../game/prefs.ts";
-import { crackComing, fieldOf, isIn, lastHit } from "./many-view.ts";
+import {
+  crackComing,
+  fieldOf,
+  isIn,
+  landsAlone,
+  lastHit,
+} from "./many-view.ts";
 
 // what matters most first
 export const TIPS = [
@@ -20,7 +26,10 @@ export const TIPS = [
     id: "coming",
     when: (v: Record<string, any>, me: string) =>
       (v.lanes[me].incoming ?? 0) > 0,
-    words: () => phrase("Kubbs are coming to you. They land as you throw."),
+    words: (v: Record<string, any>) =>
+      landsAlone(v)
+        ? phrase("Kubbs are coming to you. Each kubb you hit stops one.")
+        : phrase("Kubbs are coming to you. They land as you throw."),
   },
   {
     id: "send",

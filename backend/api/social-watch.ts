@@ -32,6 +32,7 @@ import {
 } from "./social.ts";
 import { hiddenFrom } from "./backyard.ts";
 import { hasPin, letIn, rememberLetIn, takeOff } from "./pitch-door.ts";
+import { atLeast } from "../reels/tag.ts";
 import { TURN_NOTICES_SK, mayFinish } from "./modes-flag.ts";
 import { modeScene } from "../pitch-server/variants.ts";
 import type {
@@ -274,7 +275,7 @@ export function createWatch({
     // a match on an engine from before 4.0's goes by the account's own flag alone, as
     // its client does (API.md "Modes")
     const rule =
-      engineOf(state?.snap) === policy?.client.engine
+      policy && atLeast(engineOf(state?.snap), policy.client.engine)
         ? policy
         : policy && { ...policy, listed: [] };
     for (const id of accounts) {

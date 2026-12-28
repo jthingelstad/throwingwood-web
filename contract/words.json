@@ -7121,6 +7121,14 @@
       "fr": "Des kubbs t’arrivent. Ils se posent quand tu lances.",
       "nl": "Er komen kubbs naar je toe. Ze landen als je gooit."
     },
+    "Kubbs are coming to you. Each kubb you hit stops one.": {
+      "sv": "Kubbar är på väg mot dig. Varje kubb du fäller stoppar en.",
+      "de": "Kubbs sind auf dem Weg zu dir. Jeder Kubb, den du triffst, hält einen auf.",
+      "es": "Te están enviando kubbs. Cada kubb que derribas detiene uno.",
+      "da": "Der er kubber på vej til dig. Hver kubb, du vælter, stopper en.",
+      "fr": "Des kubbs t’arrivent. Chaque kubb touché en arrête un.",
+      "nl": "Er komen kubbs naar je toe. Elke kubb die je raakt, houdt er een tegen."
+    },
     "Kubbs sent to you stand in your field, with their sender's number. Take those first, then your five, then the king.": {
       "sv": "Kubbar som skickas till dig blir fältkubbar på din plan, med avsändarens nummer. Fäll dem först, sedan dina fem och sist kungen.",
       "de": "Zugeschickte Kubbs stehen mit der Nummer des Absenders in deinem Feld. Wirf zuerst diese um, dann deine fünf und zuletzt den König.",

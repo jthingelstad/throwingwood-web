@@ -546,6 +546,10 @@ whether this page plays the match and the pitch has not refused it.
   (`Pitch.takeLeft`). In a race's lanes it goes as it was, under its own id, where that
   lane's count is still the one before it. Anything else is dropped. The pitch sees the same
   `act` as ever.
+- **The throw to go together.** On a match the pitch plays (engine 4.3), the host starts it
+  with `togoTogether: true`: both swings start at once on the pitch's count, and the pitch
+  keeps each baton until both are in (PROTOCOL.md 5c; docs/CLIENT.md). What follows is the
+  older form, for a match an app on engine 4.1 is in.
 - **The blind throw to go.** When the match's engine has `togoBlind`
   (`pitch.features(mm).togoBlind`; every player runs the match's major.minor) and the
   throw to go is on, the host adds `togoBlind: true` to the match's options, so it is in
@@ -1293,6 +1297,9 @@ kubb }`, the end the engine's), a `not lying` refusal redrawn;
   as 32 lowercase hex, the commitment sent, the reveal kept beside the match and sent
   once every person's side has committed (applied here too), a lost commitment applied
   and sent again.
+- The throw to go together (engine 4.3): on a match the pitch plays, `togoTogether: true`
+  in place of `togoBlind`, the 3, 2, 1 drawn from the pitch's `togo` frame and the swing
+  started by the app at its `at` ("The throw to go together" above).
 - Names (engine 1.13.11, docs/VERSIONS.md "/names-words.json"): on an engine with feature
   `"servedNames"`, fetch `https://throwingwood.com/names-words.json` over HTTPS at launch
   and when the app comes back to the front with old words, and call

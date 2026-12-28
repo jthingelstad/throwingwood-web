@@ -222,6 +222,51 @@
   margin: 0 0 4px;
   font-size: 14px;
 }
+/* the throw to go: 3, 2, 1 then GO, and both swings start (src/game/togo-count.ts) */
+.togo-count {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  /* under the hand's instruction (hud.css .hand-cue), which is up from GO */
+  top: max(42%, calc(var(--safe-top) + 322px));
+  margin: -60px 0 0 -120px;
+  width: 240px;
+  text-align: center;
+  pointer-events: none;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 120px;
+  line-height: 1;
+  color: #f25c54;
+  -webkit-text-stroke: 12px var(--ink);
+  paint-order: stroke fill;
+  animation: togo-tick 1s ease-out;
+}
+/* GO grows less: the instruction is up over it by then */
+.togo-count.go {
+  --from: 1.12;
+  color: #4fe08f;
+}
+@media (max-height: 520px) {
+  .togo-count {
+    top: calc(var(--safe-top) + 222px);
+    margin-top: -48px;
+    font-size: 96px;
+  }
+}
+.togo-count.calm {
+  animation: none;
+}
+@keyframes togo-tick {
+  from {
+    transform: scale(var(--from, 1.5));
+    opacity: 0.2;
+  }
+  25% {
+    transform: none;
+    opacity: 1;
+  }
+}
 /* a turn that opens with a computer player (engine 0.17): who, and at what level */
 .cue-card .handoff-cpu {
   margin-top: 4px;
