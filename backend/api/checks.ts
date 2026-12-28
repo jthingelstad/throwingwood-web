@@ -279,7 +279,7 @@ export function checkReport(msg: Message, bytes: number, limits: any = LIMITS) {
   for (const k of ["pitch", "room"])
     if (r[k] !== undefined && r[k] !== null)
       if (typeof r[k] !== "string" || !PITCH_CODE.test(r[k]))
-        fail("bad-pitch", "That is not a pitch code.");
+        fail("bad-pitch", "That isn't a pitch code.");
   if (r.paint !== undefined && r.paint !== null) {
     const why = paintProblem(r.paint, limits.paint ?? PAINT_LIMITS);
     if (why) fail("bad-message", why);

@@ -1247,7 +1247,7 @@ export function createBadges({
     const code =
       typeof msg.pitch === "string" && PITCH_CODE.test(msg.pitch)
         ? msg.pitch
-        : fail("bad-pitch", "That is not a pitch code.");
+        : fail("bad-pitch", "That isn't a pitch code.");
     const n =
       Number.isSafeInteger(msg.n) && msg.n >= 1 && msg.n <= 9999
         ? msg.n

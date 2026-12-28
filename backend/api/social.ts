@@ -695,7 +695,7 @@ const offsetOf = (text: string | null) => {
 const codeIn = (path: string) => {
   const m = /^\/(?:account\/watch|pitch)\/([^/]+)/.exec(path);
   const code = m?.[1] ?? "";
-  if (!PITCH_CODE.test(code)) fail("bad-pitch", "That is not a pitch code.");
+  if (!PITCH_CODE.test(code)) fail("bad-pitch", "That isn't a pitch code.");
   return code;
 };
 

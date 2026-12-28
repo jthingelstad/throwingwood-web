@@ -1107,7 +1107,7 @@
         "headers": {},
         "body": {
           "error": "bad-pitch",
-          "message": "That is not a pitch code."
+          "message": "That isn't a pitch code."
         }
       }
     },
@@ -2287,7 +2287,7 @@
         "headers": {},
         "body": {
           "error": "bad-pitch",
-          "message": "That is not a pitch code."
+          "message": "That isn't a pitch code."
         }
       }
     },
@@ -2359,7 +2359,7 @@
         "headers": {},
         "body": {
           "error": "bad-pitch",
-          "message": "That is not a pitch code."
+          "message": "That isn't a pitch code."
         }
       }
     },
@@ -5608,7 +5608,7 @@
         "headers": {},
         "body": {
           "error": "bad-pitch",
-          "message": "That is not a pitch code."
+          "message": "That isn't a pitch code."
         }
       }
     },

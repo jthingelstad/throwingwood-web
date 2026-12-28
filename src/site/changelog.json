@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "4.0.35",
+    "date": "2026-12-28",
+    "engine": "4.3.4",
+    "notes": [
+      "A few more lines are shorter: a name that can’t be used now says “No links.” or “Keep it friendly.”"
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.34",
     "date": "2026-12-28",
     "engine": "4.3.4",

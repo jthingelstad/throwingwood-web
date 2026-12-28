@@ -524,15 +524,15 @@
     "de": "Ein Spiel gegen den Computer wird auf diesem Gerät gespeichert",
     "es": "La partida contra la computadora se guarda en este dispositivo"
   },
-  "A name cannot be a link.": {
-    "sv": "Ett namn får inte vara en länk.",
-    "de": "Ein Name darf kein Link sein.",
-    "es": "El nombre no puede ser un enlace."
+  "No links.": {
+    "sv": "Inga länkar.",
+    "de": "Keine Links.",
+    "es": "Sin enlaces."
   },
-  "A name cannot be an email or a handle.": {
-    "sv": "Ett namn får inte vara en e-postadress eller ett användarnamn med @.",
-    "de": "Ein Name darf keine E-Mail-Adresse oder @-Kennung sein.",
-    "es": "El nombre no puede ser una dirección de correo ni un usuario con @."
+  "No emails or handles.": {
+    "sv": "Inga e-postadresser eller användarnamn med @.",
+    "de": "Keine E-Mail-Adressen oder @-Kennungen.",
+    "es": "Sin correos ni usuarios con @."
   },
   "A name needs a letter.": {
     "sv": "Ett namn behöver en bokstav.",
@@ -809,7 +809,7 @@
     "de": "Konto",
     "es": "Cuenta"
   },
-  "Accounts are not open yet.": {
+  "Accounts aren't open yet.": {
     "sv": "Konton är inte tillgängliga än.",
     "de": "Konten sind noch nicht verfügbar.",
     "es": "Las cuentas aún no están disponibles."
@@ -3894,7 +3894,7 @@
     "de": "Namen lassen sich gerade nicht prüfen. Lass das Feld leer, um das Tag zu verwenden.",
     "es": "Ahora no se pueden comprobar los nombres. Déjalo en blanco para identificar el campo por su etiqueta."
   },
-  "Names cannot be checked right now. Pick one instead.": {
+  "Can't check names right now. Pick one instead.": {
     "sv": "Namn kan inte kontrolleras just nu. Välj ett förslag i stället.",
     "de": "Namen lassen sich gerade nicht prüfen. Wähle einen Vorschlag.",
     "es": "Ahora no se pueden comprobar los nombres. Elige uno de la lista."
@@ -6839,12 +6839,12 @@
     "de": "Ungültiger TV-Code. Er besteht aus acht Buchstaben und Ziffern.",
     "es": "Eso no es un código de televisor. Debe tener 8 letras y números."
   },
-  "That is not a name.": {
+  "That isn't a name.": {
     "sv": "Det är inget namn.",
     "de": "Das ist kein Name.",
     "es": "Eso no es un nombre."
   },
-  "That is not a pitch code.": {
+  "That isn't a pitch code.": {
     "sv": "Det är ingen plankod.",
     "de": "Das ist kein Spielfeldcode.",
     "es": "Eso no es un código de campo."
@@ -6884,10 +6884,10 @@
     "de": "Der Name ist nicht verfügbar. Würfle einen neuen aus.",
     "es": "No se puede usar ese nombre. Mezcla los nombres para elegir otro."
   },
-  "That name is not family friendly.": {
-    "sv": "Namnet passar inte för alla åldrar.",
-    "de": "Der Name ist nicht familienfreundlich.",
-    "es": "Ese nombre no es apto para toda la familia."
+  "Keep it friendly.": {
+    "sv": "Håll det trevligt.",
+    "de": "Bleib freundlich.",
+    "es": "Que sea amable."
   },
   "That name is the game's own.": {
     "sv": "Namnet är reserverat för spelet.",

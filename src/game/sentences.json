@@ -1149,7 +1149,7 @@
     "sv": "{0} har ändrats sedan du började. Starta ett nytt spel med de nya reglerna.",
     "es": "{0} cambió desde que empezaste. Inicia otra partida para jugar con las reglas actuales."
   },
-  "{0} has not thrown for a week": {
+  "{0} hasn't thrown for a week": {
     "de": "{0} hat seit einer Woche nicht geworfen",
     "sv": "{0} har inte kastat på en vecka",
     "es": "{0} lleva una semana sin lanzar"
