@@ -12,7 +12,7 @@
 // Lua reads `__kubbClock()` (milliseconds, the caller's clock) and `__kubbSources`.
 
 // The engine this module's C belongs to (tools/manifest.mjs holds it to version.lua).
-export const ENGINE = '4.3.0';
+export const ENGINE = '4.3.3';
 
 export const BOOT = `
 local imported = {}
@@ -22,7 +22,9 @@ function import(name)
   imported[name] = true
   local s = __kubbSources[name]
   if not s then error("import: no module " .. name, 2) end
-  return assert(load(s, "@" .. name))()
+  local chunk = assert(load(s, "@" .. name))
+  __kubbSources[name] = nil
+  return chunk()
 end
 import "session/api"
 `;

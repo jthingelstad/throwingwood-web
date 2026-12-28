@@ -360,8 +360,8 @@ end
 local LYING = { "x", "y", "z", "qw", "qx", "qy", "qz" }
 -- Lane L after a throw: compacted, and (`changed`) its throw set up again from its state.
 local function settle(r, L, changed)
-	local json, session = tw.web.json, tw.web.session
-	local d = json.decode(r.lanes[L]:snapshot())
+	-- save.pack already detached the game and debris. Compact that copy directly.
+	local d = r.lanes[L]:snapshotTable()
 	local ex = d.save and d.save.debris and d.save.debris.exact
 	if type(ex) == "table" then
 		local kubbs = d.save.game.kubbs
@@ -377,7 +377,14 @@ local function settle(r, L, changed)
 			if v ~= e[k] then e[k] = v; changed = true end
 		end
 	end
-	if changed then r:_setLane(L, session.restore(json.encode(d), nil, nil)) end
+	if changed then
+		-- The rest of a snapshot can still refer to the live lane (options, aim
+		-- memory, etc.). Give restore its own tables as the text round trip did.
+		for k, v in pairs(d) do
+			if k ~= "save" and type(v) == "table" then d[k] = tw.save.plain(v) end
+		end
+		r:_setLane(L, tw.web.session.restore(d, nil, nil))
+	end
 end
 
 local arrivals -- below

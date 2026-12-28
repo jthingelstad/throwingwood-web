@@ -76,6 +76,17 @@ local function str(s)
 	return '"' .. s:gsub('[%c"\\]', function(c) return ESC[c] or fmt("\\u%04x", c:byte()) end) .. '"'
 end
 
+-- Only cache fixed, frequent snapshot keys. Arbitrary input cannot grow this table.
+local member = {}
+for key in ([[
+	x y id kind standing pose angle thrown where half established name z qz qy qx qw B A cpu players game
+	batons start level turn ey ex side ids set year v teams surface opts opening month min hour first day
+	variant rules lane taken splits sent open most landed landAt known hits got field down cracks clock
+	clears cancelled base seatAnchor king wind throws seed raising phase match engine scene
+]]):gmatch("%S+") do
+	member[key] = str(key) .. ":"
+end
+
 local encodeTo
 encodeTo = function(v, out, n, path)
 	local t = type(v)
@@ -106,7 +117,7 @@ encodeTo = function(v, out, n, path)
 			n = n + 1; out[n] = "{"
 			for i, k in ipairs(keys) do
 				if i > 1 then n = n + 1; out[n] = "," end
-				n = n + 1; out[n] = str(k) .. ":"
+				n = n + 1; out[n] = member[k] or str(k) .. ":"
 				n = encodeTo(v[k], out, n, path .. "." .. k)
 			end
 			n = n + 1; out[n] = "}"
@@ -138,8 +149,11 @@ local value
 
 local function decodeString(s, i)
 	-- i is just after the opening quote
+	-- A plain key or value needs only one scan and no parts table.
+	local j = find(s, '["\\]', i)
+	if not j then fail(s, #s + 1, "unterminated string") end
+	if byte(s, j) == 34 then return sub(s, i, j - 1), j + 1 end
 	local parts, n = {}, 0
-	local j = i
 	while true do
 		local c = byte(s, j)
 		if not c then fail(s, j, "unterminated string") end

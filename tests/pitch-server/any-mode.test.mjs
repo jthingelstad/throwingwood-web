@@ -112,6 +112,16 @@ test("an app without every mode is told to update, and takes its place back late
   assert.equal(h.join("b", "bert", { rev: 3 }).t, "joined");
 });
 
+test("the host hears that a guest who comes plays every mode, with no card to show", () => {
+  const h = pitch();
+  enter(h, "a", "anna");
+  h.take("a");
+  enter(h, "b", "bert");
+  const said = h.take("a").find((f) => f.t === "member");
+  assert.deepEqual([said.member.id, said.member.any], [id("bert"), true]);
+  assert.equal("card" in said.member, false);
+});
+
 test("a new scene in the same game takes nobody off", () => {
   const h = pitch();
   enter(h, "a", "anna");
