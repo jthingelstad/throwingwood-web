@@ -1962,9 +1962,12 @@ async function boot() {
     howto: () => howto(),
     home,
     resign: () => {
-      // a mode's opening throw: at once, as in the apps, not when the throw is made
+      // at once, as in the apps: a mode's opening throw, and a mode's game with others
+      // whoever's turn it is (Baseball's other half can be a long wait)
       const now =
-        !!mod && game.need?.kind === "togo" && game.engine.has("resignNow");
+        !!mod &&
+        (game.need?.kind === "togo" || (!!pitch && mod.pace !== "race")) &&
+        game.engine.has("resignNow");
       const r = game.resign(game.localSide || "A", { now });
       if (r?.ok !== false) count.action("match_resigned");
       return r;

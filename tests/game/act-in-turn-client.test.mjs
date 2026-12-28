@@ -90,6 +90,27 @@ test("a player acts only once others' moves are played", () => {
   assert.equal(game.mayAct(need), true);
 });
 
+test("a resignation made while others' moves are played keeps its `now`", () => {
+  const sent = [];
+  const game = Object.create(Game.prototype);
+  let waiting = 1;
+  Object.assign(game, {
+    mode: "match",
+    phase: "play",
+    resignNext: null,
+    behind: () => waiting > 0,
+    stamp: () => null,
+    emit: (a) => sent.push(a),
+    resignationWaits: () => false,
+    engine: { need: () => ({ kind: "throw" }), apply: () => ({ ok: true }) },
+  });
+  game.resign("A", { now: true });
+  assert.deepEqual(sent, []);
+  waiting = 0;
+  game.caughtUp();
+  assert.deepEqual(sent, [{ type: "resign", side: "A", now: true }]);
+});
+
 test("a move made on a state others have gone on from is never sent", () => {
   const pitch = Object.create(Pitch.prototype);
   const did = [];

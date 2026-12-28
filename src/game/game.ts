@@ -429,6 +429,7 @@ export class Game {
   declare liftSkip: boolean;
   declare backlog: any;
   declare resignNext: any;
+  declare resignNow: boolean;
   declare punishAt: any;
   declare quiet: boolean;
   declare covered: boolean;
@@ -3499,6 +3500,7 @@ export class Game {
     // others' actions still to be played here: after them (caughtUp)
     if (this.behind()) {
       this.resignNext = side;
+      this.resignNow = now;
       return { ok: true, waiting: true };
     }
     const at = this.stamp();
@@ -3526,7 +3528,7 @@ export class Game {
     if (!side || this.behind() || this.engine.job) return;
     this.resignNext = null;
     if (this.mode === "match" && this.engine.need()?.kind !== "over")
-      this.resign(side);
+      this.resign(side, { now: !!this.resignNow });
   }
 
   // Whether a resignation against the computer is still to take, with something between

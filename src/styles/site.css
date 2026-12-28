@@ -59,6 +59,8 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--jt-font-body);
+  /* Inter draws an x between two digits as a times sign; pitch codes and tags have both */
+  font-variant-ligatures: no-contextual;
   font-size: var(--jt-size-base);
   line-height: var(--jt-line-height);
   -webkit-text-size-adjust: 100%;

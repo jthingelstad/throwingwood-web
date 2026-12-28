@@ -1809,10 +1809,12 @@ function onJoin(cx: Context, conn: string, c: Conn, msg: Message) {
       : null;
   const stale = joinCard ? releasedCard(st, joinCard, now) : false;
   // a mode's match, or its lobby, taken up on another device: this join is its account's
-  // seat there
+  // seat there. In Kubb too for an app that plays every mode on its pitch (server 82).
+  const anyMode = rev >= CARD_REVISION && msg.variant === ANY_MODE;
   const seat =
     role === "player" && !stale
-      ? (seatHeldBy(st, joinCard?.acct) ?? placeHeldBy(st, joinCard?.acct, id))
+      ? (seatHeldBy(st, joinCard?.acct, anyMode) ??
+        placeHeldBy(st, joinCard?.acct, id, anyMode))
       : null;
   if (seat) id = seat;
   if (c.member && c.member !== id)
@@ -2945,8 +2947,9 @@ function checkVariant(
 // The member id an account's seat in a mode's running match is played by, or null: a
 // player whose signed card is that account's takes the seat up from any device, as that
 // member. The accounts are the cards' as the match started.
-function seatHeldBy(st: PitchState, acct: string | undefined) {
-  if (!variantOf(st) || !running(st) || !acct) return null;
+// `any`: Kubb's as well, for an app that plays every mode on its pitch.
+function seatHeldBy(st: PitchState, acct: string | undefined, any = false) {
+  if (!(any || variantOf(st)) || !running(st) || !acct) return null;
   const { accounts, badge } = st.match;
   const playing = matchPlayers(st);
   for (const side of seatKeys(st, accounts)) {
@@ -2962,8 +2965,13 @@ function seatHeldBy(st: PitchState, acct: string | undefined) {
 // The member id an account's place in a mode's lobby is held by (its game not begun, or
 // over), or null: a player whose card is that account's joins as that member from any
 // device, as in a running match. `id`, the joining device's own, keeps a place it has.
-function placeHeldBy(st: PitchState, acct: string | undefined, id: string) {
-  if (!variantOf(st) || running(st) || !acct) return null;
+function placeHeldBy(
+  st: PitchState,
+  acct: string | undefined,
+  id: string,
+  any = false,
+) {
+  if (!(any || variantOf(st)) || running(st) || !acct) return null;
   const placed = lobbyPeople(st);
   if (placed.includes(id)) return null;
   const held = (x: string) => {
