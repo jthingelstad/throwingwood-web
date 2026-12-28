@@ -361,6 +361,10 @@ export class ModePitch extends ServedPitch {
     return true;
   }
 
+  firstGame(): string | null {
+    return this.mod.pitchGames?.[0]?.id ?? null;
+  }
+
   // (a page that cannot say it plays any mode names its own)
   joinWith() {
     return {
@@ -385,7 +389,7 @@ export class ModePitch extends ServedPitch {
     return super.followGame(doc);
   }
   sameGame(game: string | null) {
-    const first = this.mod.pitchGames?.[0]?.id ?? null;
+    const first = this.firstGame();
     return (game ?? first) === (this.gameId ?? first);
   }
 

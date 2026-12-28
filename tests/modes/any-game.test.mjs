@@ -6,6 +6,7 @@ import { fakeDom } from "../ui/fake-dom.mjs";
 import { Engine } from "../../src/engine/index.ts";
 import { bundleLua, servedEngine } from "../../tools/lua-bundle.mjs";
 import { gameIn, lobbyOf, useRoomEngine } from "../../src/net/lobby.ts";
+import { rowOf } from "../../src/modes/other.ts";
 import { ModePitch } from "../../src/modes/pitch.ts";
 import { Pitch } from "../../src/net/pitch.ts";
 
@@ -92,7 +93,9 @@ test("a page goes where the pitch does, and stays while it plays its own game", 
   const { doc } = p.room;
   const many = page(ModePitch, { ...speed, gameId: "many", doc });
   assert.equal(many.followGame(), false);
-  await many.playNext({ variant: "speed", game: "kingrace" });
+  // the row for a mode's first game names no game (rowOf), as a page that came to play it
+  assert.equal(await many.playNext(rowOf("speed")), true);
+  assert.equal(gameIn(many.room.doc).game, "kingrace");
   for (const gameId of [null, "kingrace"]) {
     const race = page(ModePitch, { ...speed, gameId, doc: many.room.doc });
     race.ready = true;
