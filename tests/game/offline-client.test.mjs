@@ -391,7 +391,7 @@ test("an installed 4.x build has all mode modules, art and engines before the fi
     assert.equal(entries.size, 9);
     await ctx.setOffline(true);
     await page.goto(env.base + "/p/" + CODE + "?solo=1");
-    await page.click("[data-test=hand-skip]");
+    // no lesson: this device has thrown before
     await page.waitForSelector("body[data-ready='1']");
     await page.evaluate(
       async (entries) => {

@@ -1712,9 +1712,10 @@ function loadProfileOnce() {
 
 // Whether nobody here has played before: not on this device, nor the account signed in,
 // which is asked once and only where the device knows of no throw. No answer in time is no
-// reason to teach somebody who is signed in.
+// reason to teach: it may be somebody who has played for a year.
 async function newPlayer() {
-  if (!firstVisit(prefs) || access.returning()) return false;
+  // (a build without the 4.0 modes calls everybody returning)
+  if (!firstVisit(prefs) || (config.stage4 && access.returning())) return false;
   const soon = <T>(asked: Promise<T>) =>
     Promise.race([
       asked.catch(() => undefined),
@@ -1722,8 +1723,10 @@ async function newPlayer() {
         setTimeout(() => done(undefined), switchWaitMs),
       ),
     ]);
+  if (!socialOn("accounts") || !apiUrl()) return true;
   await soon(loadProfileOnce());
-  if (!profileSignedIn()) return true;
+  const signedIn = profileSignedIn();
+  if (signedIn !== true) return signedIn === false;
   const games = await soon(accountApi({ base: apiUrl() }).everPlayed());
   if (games === false) return true;
   if (games) prefs.set("playedMatch", true);
