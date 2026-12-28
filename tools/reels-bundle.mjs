@@ -17,7 +17,12 @@ import { build } from "esbuild";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { bundleLua, clientEngines, packagedEngines } from "./lua-bundle.mjs";
+import {
+  bundleLua,
+  clientEngines,
+  packagedEngines,
+  servedEngine,
+} from "./lua-bundle.mjs";
 import { WASM_FILE } from "../src/engine/lua.ts";
 import { contentHash, zipFiles } from "./pages-bundle.mjs";
 
@@ -27,11 +32,13 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => fs.readFileSync(path.join(root, p));
 
 // REEL_ENGINES for the package bundleReels makes: the carried major.minors, newest
-// first, "0.7" or "0.8,0.7" (tools/infra.mjs passes it to both stacks).
-export const reelEngines = (vendorDir, { stage4 = false } = {}) =>
-  clientEngines(vendorDir, { stage4 })
-    .map((e) => e.mm)
-    .join(",");
+// first, "0.7" or "0.8,0.7" (tools/infra.mjs passes it to both stacks). With 4.x it takes
+// the pitch server's engine too, ahead of the page that will play it.
+export const reelEngines = (vendorDir, { stage4 = false } = {}) => {
+  const served = stage4 ? servedEngine(vendorDir)?.mm : null;
+  const page = clientEngines(vendorDir, { stage4 }).map((e) => e.mm);
+  return [...new Set([...(served ? [served] : []), ...page])].join(",");
+};
 
 // The package's engines: engines/<mm>.json per carried engine, { engine, sources }.
 // The same bytes for the same vendored engines (bundleLua sorts its keys).

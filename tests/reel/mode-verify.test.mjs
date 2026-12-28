@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import { stagedEngine } from "../../tools/lua-bundle.mjs";
+import { servedEngine, stagedEngine } from "../../tools/lua-bundle.mjs";
 import { engineEntries, reelEngines } from "../../tools/reels-bundle.mjs";
 import { revStep, verifyMatch } from "../../backend/reels/verify.ts";
 import { sectionsOf } from "../../backend/reels/cuts.ts";
@@ -73,9 +73,9 @@ test("every length of a Baseball game is checked, and only as the length it was"
   }
 });
 
-test("the package carries the preview and staged engine outside shipping Kubb's list", () => {
+test("the package carries the preview, staged and served engines outside shipping Kubb's list", () => {
   const names = engineEntries().map((e) => e.name);
-  const extra = [own.mm, stagedEngine().mm];
+  const extra = [own.mm, stagedEngine().mm, servedEngine().mm];
   assert.deepEqual(
     names,
     [...engines, ...extra].map((mm) => `engines/${mm}.json`),

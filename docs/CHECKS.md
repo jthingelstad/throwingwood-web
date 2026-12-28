@@ -163,6 +163,9 @@ match on the one it was played on: a pitch's `match.engine`, a shared match's `e
   rewritten `infra/deployment.json` in a pull request. Until then the api asks the old
   code (web 3.2.9's fast pay ran on the replay path until the apply on 2026-12-18).
 - **`REEL_ENGINES`** is the same set, by major.minor and newest first (`reelEngines()`).
+  The engine the pitch server plays with (`vendor/engine-served/`) is in both ahead of the
+  page: the checker carries it first, and a production build only asks that the checker has
+  every engine the page has.
   `tools/infra.mjs` passes it to the site stack; the pitches stack takes it from the
   site stack's `ReelEngines` output, so the api never names an engine the function
   lacks. `infra/deployment.json` records it in `reels.engines`.
