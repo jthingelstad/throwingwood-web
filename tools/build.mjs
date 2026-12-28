@@ -345,10 +345,11 @@ export function staticImports(outputs, entryPoint, { offline = false } = {}) {
 export function releaseEngines(version, checked) {
   if (!version.startsWith("4.")) return null;
   const carried = clientEngines(undefined, { stage4: true });
-  const expected = carried.map((e) => e.mm).join(",");
-  if (checked !== expected)
+  // the checker may be ahead of the page (docs/CHECKS.md "Adding an engine")
+  const has = (checked ?? "").split(",");
+  if (!carried.every((e) => has.includes(e.mm)))
     throw new Error(
-      `4.x requires the checker and API on ${expected} before building for production`,
+      `4.x requires the checker and API on ${carried.map((e) => e.mm).join(",")} before building for production`,
     );
   return carried;
 }

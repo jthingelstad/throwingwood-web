@@ -63,8 +63,8 @@ export function stagedEngine(vendorDir = path.join(root, "vendor")) {
   return { mm: majorMinor(version), version, dir };
 }
 
-// The engine the pitch server plays shared matches with (docs/SERVER-GAMES.md), in none
-// of the lists here: { mm, version, dir }, or null while none is vendored.
+// The engine the pitch server plays shared matches with (docs/SERVER-GAMES.md), which
+// the checker carries and no page is built with: { mm, version, dir }, or null while none is vendored.
 export function servedEngine(vendorDir = path.join(root, "vendor")) {
   const dir = path.join(vendorDir, "engine-served");
   if (!fs.existsSync(dir)) return null;
@@ -80,11 +80,16 @@ export function clientEngines(vendorDir, { stage4 = false } = {}) {
   return [staged, ...live];
 }
 
-// The checker needs both the live game and preview, plus the staged minor.
+// The checker needs both the live game and preview, plus the staged minor and the pitch
+// server's.
 // Packaging a minor does not add it to production's list of allowed starts.
 export function packagedEngines(vendorDir) {
   const list = carriedEngines(vendorDir);
-  for (const engine of [modesEngine(vendorDir), stagedEngine(vendorDir)]) {
+  for (const engine of [
+    modesEngine(vendorDir),
+    stagedEngine(vendorDir),
+    servedEngine(vendorDir),
+  ]) {
     if (engine && !list.some((e) => e.mm === engine.mm)) list.push(engine);
   }
   return list;

@@ -90,7 +90,8 @@ test("a production 4.x client follows checker promotion and keeps the overlap", 
     /requires the checker/,
   );
   const checked = reelEngines(undefined, { stage4: true });
-  assert.equal(checked, "4.1,3.3,3.2");
+  // the pitch server's engine first: the checker may be ahead of the page
+  assert.equal(checked, "4.3,4.1,3.3,3.2");
   assert.deepEqual(
     releaseEngines("4.0.0", checked),
     stagingEngines({ stage4: true }),

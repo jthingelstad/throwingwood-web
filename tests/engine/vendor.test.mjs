@@ -322,10 +322,14 @@ test("--served keeps the pitch server's engine apart from the page's", (t) => {
   assert.equal(readPin(root).served.tag, "v0.9.0");
   assert.equal(readPin(root).tag, "v0.7.4");
   assert.equal(servedEngine(vendor).version, "0.9.0");
-  // no page is built with it
+  // no page is built with it, and the checker carries it
+  assert.deepEqual(
+    clientEngines(vendor).map((e) => e.mm),
+    ["0.7"],
+  );
   assert.deepEqual(
     packagedEngines(vendor).map((e) => e.mm),
-    ["0.7"],
+    ["0.7", "0.9"],
   );
   assert.deepEqual(check({ root }).problems, []);
   fs.appendFileSync(
