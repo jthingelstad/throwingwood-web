@@ -1497,23 +1497,23 @@ test("/playdate/: the reel near the top, the download and the steps, all here", 
   // the same file the Playdate games site offers, by its URL there
   assert.equal(
     PLAYDATE_BUILD.url,
-    "https://playdate.thingelstad.xyz/throwing-wood/downloads/ThrowingWood-3.2.0.pdx.zip",
+    "https://playdate.thingelstad.xyz/throwing-wood/downloads/ThrowingWood-4.0.0.pdx.zip",
   );
   assert.match(
     html,
-    /<a class="button button--start" href="https:\/\/playdate\.thingelstad\.xyz\/throwing-wood\/downloads\/ThrowingWood-3\.2\.0\.pdx\.zip" rel="noopener" data-test="playdate-download">Download the game<\/a>/,
+    /<a class="button button--start" href="https:\/\/playdate\.thingelstad\.xyz\/throwing-wood\/downloads\/ThrowingWood-4\.0\.0\.pdx\.zip" rel="noopener" data-test="playdate-download">Download the game<\/a>/,
   );
   const warning = html.indexOf("Finish your match before updating.");
   assert.ok(warning >= 0 && warning < html.indexOf(PLAYDATE_BUILD.url));
-  assert.match(html, /can’t resume a match started in 1\.7\.1/);
+  assert.match(html, /can’t resume a match started in 3\.2\.0/);
   // the version shown is the file's own
-  assert.equal(playdateBuildVersion(), "3.2.0");
+  assert.equal(playdateBuildVersion(), "4.0.0");
   assert.equal(
     playdateBuildVersion("https://x.test/ThrowingWood-1.2.3.pdx.zip"),
     "1.2.3",
   );
-  assert.match(html, /test build 3\.2\.0\./);
-  assert.match(html, /<h3>New in 3\.2\.0<\/h3>/);
+  assert.match(html, /test build 4\.0\.0\./);
+  assert.match(html, /<h3>New in 4\.0\.0<\/h3>/);
   // the reel: a real video, with controls, poster and size, in the hero,
   // never autoplaying from the markup (public/js/reel.js plays it muted, and
   // only without reduced motion)

@@ -752,13 +752,13 @@ ${signup()}`;
 export const PLAYDATE_MEDIA = "https://playdate.thingelstad.xyz/throwing-wood";
 export const PLAYDATE_REEL = `${PLAYDATE_MEDIA}/reel/throwing-wood-3.2.0`;
 export const PLAYDATE_BUILD = {
-  url: "https://playdate.thingelstad.xyz/throwing-wood/downloads/ThrowingWood-3.2.0.pdx.zip",
-  size: "999 KB", // 1,023,101 bytes
+  url: "https://playdate.thingelstad.xyz/throwing-wood/downloads/ThrowingWood-4.0.0.pdx.zip",
+  size: "1286 KB", // 1,316,599 bytes
   notes: [
-    "The new Throwing Wood logo puts the crowned king and two kubbs on the title screen and launcher.",
-    "Easy slows the forward swing. Look for POWER ON when you wind the crank the right distance and ON TIME when you release on the mark.",
-    "In pass and play, the handoff shows who throws next and how many throws they have. You can also see how many are left when you resume a match.",
-    "When kubbs land close together, the Playdate keeps responding while it looks for room to stand them up.",
+    "Play Baseball Kubb against the Playdate, for 6 to 9 innings. Andy Terveer created Baseball Kubb.",
+    "Turn on Stacking, and kubbs that touch stand as one stack.",
+    "Throws run smoother, with no long pause at the end.",
+    "A dot shows where your drilled kubb will land.",
   ],
 };
 export const playdateBuildFile = (url = PLAYDATE_BUILD.url) =>
@@ -783,8 +783,12 @@ const PLAYDATE_SCREENS = [
     "Team B takes the Playdate to throw two kubbs followed by four batons.",
   ],
   [
+    "baseball",
+    "Baseball Kubb in the bottom of the first. The Playdate leads 1 to 0, with six batons left to throw.",
+  ],
+  [
     "winner",
-    "Team B wins by toppling the king in eight turns with a 71% baton hit rate.",
+    "Team B wins by toppling the king in six turns with a 79% baton hit rate.",
   ],
 ];
 
@@ -847,6 +851,7 @@ function playdate({
   <h2 class="display" id="modes">What you can play</h2>
   <ul class="features">
     <li><h3>Play the Playdate</h3><p>Choose Beginner, Club or Pro. Watch the computer’s throws from the side.</p></li>
+    <li><h3>Baseball Kubb</h3><p>Innings and runs, against the Playdate.</p></li>
     <li><h3>Pass and play</h3><p>Pass the Playdate around. One to six can play on each side.</p></li>
     <li><h3>Saved players</h3><p>Each player keeps their own throw level, games and drill records. Easy slows the swing. Hard narrows the mark.</p></li>
     <li><h3>Seven drills</h3><p>8 Meters, The House, King Shots, Blast, The Wall, Around the Pitch and Doubles. Or just throw on an open pitch.</p></li>
@@ -870,7 +875,7 @@ function playdate({
   <div class="frame prose">
     <h2 class="display" id="get">Put it on your Playdate</h2>
     <p class="section__lede">This is test build ${esc(version)}. It is free. It may still change, and a thing or two may break.</p>
-    <p><strong>Finish your match before updating.</strong> You can’t resume a match started in 1.7.1. Your players, histories, finished games and drill records carry over.</p>
+    <p><strong>Finish your match before updating.</strong> You can’t resume a match started in 3.2.0. Your players, histories, finished games and drill records carry over.</p>
     <p class="actions"><a class="button button--start" href="${esc(PLAYDATE_BUILD.url)}" rel="noopener" data-test="playdate-download">Download the game</a></p>
     <p class="actions__note">${esc(playdateBuildFile())}, ${esc(PLAYDATE_BUILD.size)}. A zipped Playdate game.</p>
     <ol class="steps pd-install">

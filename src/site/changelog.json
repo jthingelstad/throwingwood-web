@@ -1,6 +1,26 @@
 [
   {
     "part": "web",
+    "version": "4.0.36",
+    "date": "2026-12-28",
+    "engine": "4.3.4",
+    "notes": ["The Playdate page has the new 4.0.0 test build."]
+  },
+  {
+    "part": "playdate",
+    "version": "4.0.0",
+    "date": "2026-12-28",
+    "build": 32,
+    "engine": "4.3.4",
+    "notes": [
+      "Finish your 3.2.0 match before updating because it can’t resume on 4.0.0.",
+      "Play Baseball Kubb against the Playdate, for 6 to 9 innings. Turn on Stacking, and kubbs that touch stand as one stack.",
+      "Throws run smoother, with no long pause at the end.",
+      "A dot shows where your drilled kubb will land."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.35",
     "date": "2026-12-28",
     "engine": "4.3.4",
