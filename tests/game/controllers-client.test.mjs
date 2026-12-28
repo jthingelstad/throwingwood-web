@@ -26,11 +26,22 @@ function fakeController() {
     timestamp: 0,
   };
   let input = null;
+  let due = null;
   window.pushPad = (control, stamp) => {
     input = { control, stamp, down: true };
   };
+  // a press stamped `stamp()` (null: not known yet), seen by the first poll at least
+  // 20 ms after it: however slow the machine is, nothing is drawn in between
+  window.pushPadLate = (control, stamp) => {
+    due = { control, stamp };
+  };
   Object.defineProperty(navigator, "getGamepads", {
     value: () => {
+      const at = input ? null : due?.stamp();
+      if (at != null && performance.now() >= at + 20) {
+        input = { control: due.control, stamp: at, down: true };
+        due = null;
+      }
       if (input) {
         const { control, stamp, down } = input;
         if (typeof control === "number") pad.buttons[control].pressed = down;
@@ -42,7 +53,7 @@ function fakeController() {
       return [pad];
     },
   });
-  window.padIdle = () => !input;
+  window.padIdle = () => !input && !due;
 }
 
 // The CI browser job installs Chromium and runs this file. The unit shards don't.
@@ -155,17 +166,31 @@ test("a saved correction applies to the two judged timestamps, even on a late fr
   await waitPhase(page, "aim", 10000);
   const throwAt = await page.evaluate(() => performance.now());
   await press(page, 0, throwAt);
-  const stroke = () => page.evaluate(() => window.__kubb.game.timedSwing);
-  assert.ok(Math.abs((await stroke()).t0 * 1000 - throwAt) < 0.01);
-  const latePoll = async (button, mark) => {
-    const stamp = mark + lag;
-    await page.waitForFunction((t) => performance.now() >= t + 20, stamp);
-    await press(page, button, stamp);
-  };
-  await latePoll(7, throwAt + 1000);
-  const power = await stroke();
+  // both late presses are the page's own: a trip to this process and back can take
+  // longer than the swing waits
+  const power = await page.evaluate(
+    ([throwAt, lag]) =>
+      new Promise((done) => {
+        const { game } = window.__kubb;
+        const t0 = game.timedSwing.t0;
+        window.pushPadLate(7, () => throwAt + 1000 + lag);
+        const next = () => {
+          const s = game.timedSwing;
+          if (s?.phase !== "swing" || !window.padIdle())
+            return requestAnimationFrame(next);
+          window.pushPadLate(
+            0,
+            () => 1000 * (s.swingAt + (s.back + 60) / s.sweep) + lag,
+          );
+          done({ t0, swingAt: s.swingAt });
+        };
+        next();
+      }),
+    [throwAt, lag],
+  );
+  assert.ok(Math.abs(power.t0 * 1000 - throwAt) < 0.01);
   assert.ok(Math.abs(power.swingAt * 1000 - throwAt - 1000) < 0.01);
-  await latePoll(0, 1000 * (power.swingAt + (power.back + 60) / power.sweep));
+  await page.waitForFunction(() => window.__kubb.game.timedLast);
   const stop = await page.evaluate(() => window.__kubb.game.timedLast.stop);
   assert.ok(Math.abs(stop - 60) < 0.01);
   assert.deepEqual(page.errors, []);
