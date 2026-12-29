@@ -1902,7 +1902,14 @@ function onJoin(cx: Context, conn: string, c: Conn, msg: Message) {
   // pitch is never asked again. A revision 2 client cannot ask for one: update.
   if (!m && !seat && hasPin(st)) checkPin(cx, conn, c, msg, rev);
   // checked once the card is read (typedOf), below
-  const me = mergeMe(m ? m.me : {}, msg.me, L, undefined);
+  // A client leaves `throw` out at Standard and `ready` out until it is pressed, so one
+  // coming back says both afresh: what it had before it left does not stand.
+  const before = { ...m?.me };
+  if (isObject(msg.me)) {
+    delete before.throw;
+    delete before.ready;
+  }
+  const me = mergeMe(before, msg.me, L, undefined);
 
   if (stale && role === "player") throw new PitchError("elsewhere", ELSEWHERE);
 

@@ -966,6 +966,10 @@ it on every person's seat, and it changes there live with each `member`. The mat
 (`doc.match.players`) takes each seat's `throw` from its member's `me` at START (the
 engine's `pitch/lobby.lua`).
 
+A join says `throw` and `ready` afresh (server 84): a client leaves them out at Standard and
+until READY is pressed, so a member that comes back without one has none, whatever it had
+before it left. The other fields are merged. A join with no `me` changes nothing.
+
 **Locked for the match** (server 40). While a match runs (started, its last action not
 `over`), a member whose id is a seat of the match header keeps `me.throw` at that seat's
 `throw` (none when the seat has none), whatever a `me` or a join (a reconnect) says. The

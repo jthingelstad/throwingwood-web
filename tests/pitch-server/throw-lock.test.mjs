@@ -59,3 +59,24 @@ test("a seated player's throw is kept at its seat's while the match runs", () =>
   h.send("a", { t: "me", me: { throw: "hard" } });
   assert.equal(lastMember(h, "b2", "anna").me.throw, "hard");
 });
+
+test("one who comes back says their throw and READY afresh (server 84)", () => {
+  const h = new Harness();
+  const bert = () => h.state.members.get(id("bert")).me;
+  h.join("a", "anna", { me: { name: "Mighty Maple" } });
+  h.join("b", "bert", {
+    me: { name: "Lucky Larch", throw: "hard", ready: true },
+  });
+  assert.equal(bert().throw, "hard");
+  h.close("b");
+  // Standard is left out of a join, and so is a READY not pressed
+  h.join("b2", "bert", { me: { name: "Lucky Larch" } });
+  assert.equal(bert().throw, undefined);
+  assert.equal(bert().ready, undefined);
+  // a line that dropped joins again with both
+  h.close("b2");
+  h.join("b3", "bert", {
+    me: { name: "Lucky Larch", throw: "easy", ready: true },
+  });
+  assert.deepEqual([bert().throw, bert().ready], ["easy", true]);
+});
