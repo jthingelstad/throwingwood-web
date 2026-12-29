@@ -456,6 +456,7 @@ function blank(code: string, now: number, opts: PitchOptions): PitchState {
     // (freshGapMs); null while a player is on, or for a pitch never played
     playerGone: null,
     matchLeft: null,
+    leftAt: {},
     quietAt: null, // when the connections are next looked at for one gone quiet
     members: new Map(), // id -> { joined, since, role, me, conn }
     conns: new Map(), // conn -> { member, msg, cast, msgWarned, castWarned }
@@ -1265,6 +1266,11 @@ function dropMember(cx: Context, id: string) {
   const people = matchPlayers(st);
   if (people ? !people.has(id) : m.role !== "player") return;
   st.matchLeft = cx.now;
+  // (only this match's people: an earlier one's are forgotten here)
+  st.leftAt = Object.fromEntries(
+    Object.entries(st.leftAt).filter(([k]) => people?.has(k)),
+  );
+  st.leftAt[id] = cx.now;
   cx.dirty.pitch = true;
 }
 
@@ -4538,6 +4544,10 @@ function onServedAct(cx: Context, conn: string, who: Who, msg: Message) {
   done(r, M.lanes ? {} : { s: r.s, ts: r.ts });
 }
 
+// When somebody of the match left the pitch (a match older than server 83 has only the last
+// leaving of anybody).
+const leftAt = (st: PitchState, id: string) => st.leftAt[id] ?? st.matchLeft;
+
 // A race's people who have been away too long, each { lane, at }: when they are out.
 function lanesGoing(st: PitchState) {
   const M = st.match!;
@@ -4547,7 +4557,7 @@ function lanesGoing(st: PitchState) {
     if (!id || (st.game?.n === M.n && st.game.gone.has(lane))) continue;
     const m = st.members.get(id);
     if (m?.conn) continue;
-    const since = Math.max(M.at, m ? m.since : (st.matchLeft ?? M.at));
+    const since = Math.max(M.at, m ? m.since : (leftAt(st, id) ?? M.at));
     out.push({ lane, at: since + st.opts.limits.laneAwayMs });
   }
   return out;
@@ -4622,11 +4632,11 @@ const laneOf = (r: Pick<Act, "lane" | "k">) =>
   r.lane === undefined ? {} : { lane: r.lane, k: r.k };
 
 // How long a race's player has been away, ms; 0 while they are here. One who left the pitch
-// is counted from the last leaving of a player, for they may be back on the same device.
+// is counted from their leaving, whoever left after them, for they may be back on the same device.
 function laneAway(st: PitchState, id: string, now: number) {
   const m = st.members.get(id);
   if (m?.conn) return 0;
-  return now - (m ? m.since : (st.matchLeft ?? now));
+  return now - (m ? m.since : (leftAt(st, id) ?? now));
 }
 
 // A lane's action (section 5b): stored where it arrives. Its lane is its member's alone,
@@ -5522,6 +5532,7 @@ const pitchRecord = (st: PitchState) => ({
   hostHome: st.hostHome,
   playerGone: st.playerGone,
   matchLeft: st.matchLeft,
+  leftAt: st.leftAt,
   quietAt: st.quietAt,
   open: st.open,
   listing: st.listing,
@@ -5755,6 +5766,7 @@ export function rebuildPitch(
     hostHome: typeof P.hostHome === "string" ? P.hostHome : null,
     playerGone: Number.isFinite(P.playerGone) ? P.playerGone : null,
     matchLeft: Number.isFinite(P.matchLeft) ? P.matchLeft : null,
+    leftAt: isObject(P.leftAt) ? P.leftAt : {},
     quietAt: Number.isFinite(P.quietAt) ? P.quietAt : null,
     open: P.open,
     listing: P.listing ?? { entry: null, at: null },

@@ -498,6 +498,36 @@ test("King race: a player who gives up in the count has given up", () => {
   assert.equal(h.pushes.filter((x) => x.topic === "keep").length, 1);
 });
 
+for (const game of ["many", "kingrace"])
+  test(`${game}: a throw before GO is refused, and one after it is taken`, () => {
+    const people = ["anna", "bert"];
+    const g = begin({ variant: "speed", game, people, lanes: 2 });
+    const { h } = g;
+    const bert = new Phone(h, "bert");
+    bert.open(h.state.match);
+    // a throw as its app makes it, had it not waited for GO
+    let msg;
+    for (let now = bert.go + 50; !msg; now += 50) {
+      bert.run(now);
+      msg = bert.up.shift()?.msg;
+    }
+    const before = h.state.match.h;
+    h.now = bert.go - 1;
+    const no = answer(h, "bert", msg);
+    assert.equal(no.t, "refused", JSON.stringify(no));
+    assert.deepEqual([no.why, no.because], ["engine", "before GO"]);
+    assert.equal(no.lane, "B");
+    assert.equal(JSON.parse(no.state).rec.batons, 0);
+    assert.equal(h.state.match.seq, 0);
+    assert.equal(h.state.match.h, before);
+    // its app puts the lane back, and may throw it again
+    const { lane, state } = no;
+    assert.equal(bert.e.call("take", { lane, state, reset: true }).ok, true);
+    h.now = bert.go + 2000;
+    assert.equal(answer(h, "bert", { ...msg, id: "b-2" }).t, "ok");
+    assert.deepEqual(failures(h), []);
+  });
+
 // (whole races of twelve take minutes of engines here: 2026-12-27 both ran to their end)
 for (const game of ["many", "kingrace"])
   test(`${game}: twelve people on one pitch all throw at once`, () => {
@@ -644,6 +674,43 @@ test("Kubb 99: a player gone too long is out, and the race goes on", () => {
   });
   assert.ok(h.now - g.at >= h.state.opts.limits.laneAwayMs);
   assert.equal(h.state.match.over, false);
+  assert.deepEqual(failures(h), []);
+});
+
+test("Kubb 99: two gone are out 30 seconds after each went, through a sleep", () => {
+  const g = begin({
+    variant: "speed",
+    game: "many",
+    people: ["anna", "bert", "cleo"],
+    lanes: 3,
+  });
+  const { h } = g;
+  const anna = new Phone(h, "anna");
+  anna.idle = true;
+  const out = {};
+  const went = {};
+  const leaves = (n) => {
+    h.send(n, { t: "leave" });
+    went[n] = h.now;
+  };
+  leaves("cleo");
+  play({
+    ...g,
+    phones: [anna],
+    ms: 100,
+    stop: (t) => {
+      if (t >= 20_000 && !went.bert) {
+        leaves("bert");
+        h.wake();
+      }
+      for (const r of h.state.match.acts)
+        if (r.a.act === "leave") out[r.lane] ??= h.now;
+      return Boolean(out.B);
+    },
+  });
+  const away = h.state.opts.limits.laneAwayMs;
+  assert.ok(Math.abs(out.C - went.cleo - away) <= 200, JSON.stringify(out));
+  assert.ok(Math.abs(out.B - went.bert - away) <= 200, JSON.stringify(out));
   assert.deepEqual(failures(h), []);
 });
 
