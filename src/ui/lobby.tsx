@@ -794,7 +794,8 @@ function MenuCard({ v, act }: { v?: any; act?: any }) {
   const sub = [
     v.quick ? L.quickLine : v.mode ? L.modes[v.mode] : null,
     v.maker ? L.madeBy(v.maker) : null,
-    tag,
+    // with no name the title is the tag already
+    tag === v.title ? null : tag,
   ]
     .filter(Boolean)
     .join(" · ");
