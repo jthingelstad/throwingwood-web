@@ -330,7 +330,7 @@ export function createModeGames({
       winner?: string | null;
     },
   ) {
-    // one of a game in lanes has a seat for each, A to H
+    // one of a game in lanes has a seat for each, A to L
     const seats = seatsByLane(meta, accounts) ?? seatsOfMatch(meta, accounts);
     const kept = {} as Sides<any[]>;
     const sideOf = new Map<any, any>();
