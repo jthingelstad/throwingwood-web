@@ -412,7 +412,13 @@ export class Hud {
     this.stepsProps = { shown: false, now: "throw", row: false };
     this.hintV = element(LookHint, {});
     this.hint = this.hintV.el;
-    this.hintProps = { text: "", gold: false, act: false, press: false };
+    this.hintProps = {
+      text: "",
+      gold: false,
+      act: false,
+      wait: false,
+      press: false,
+    };
     // the hint is the THROW button while this player's throw waits or runs: a press
     // is THROW, POWER or RELEASE at the press's own time, as Space is (the canvas
     // under it never hears it, so a finger on it never aims). A click with no
@@ -878,11 +884,13 @@ export class Hud {
       !!st.mayAct &&
       !!st.aiming &&
       !st.playing &&
-      !st.watching;
+      !st.watching &&
+      !st.counting;
     this.lookHint({
       text: hint.text,
       gold: !!hint.gold,
       act,
+      wait: !!hint.text && !!st.mayAct && !!st.counting,
       press: act && !!st.ghostPress,
     });
     const cue = act && st.cue;
@@ -927,6 +935,7 @@ export class Hud {
       next.text === o.text &&
       next.gold === o.gold &&
       next.act === o.act &&
+      next.wait === o.wait &&
       next.press === o.press
     )
       return;

@@ -290,3 +290,31 @@ test("the throw's stand-in says the throw there is: the hand in 4.x, the ring be
   assert.match(said({ hand4: false }), /the ring drops/);
   assert.match(said({ hand4: true, watching: true }), /watching only/);
 });
+
+test("THROW is dimmed while a race counts to GO, and not to be pressed", () => {
+  const hud = Object.assign(Object.create(Hud.prototype), {
+    root: { querySelector: () => null },
+    cache: new Map([
+      ["lookMode", "bar"],
+      ["lookSwing", false],
+    ]),
+    place() {},
+    placeCue() {},
+    cue: {},
+    hint: { dataset: {} },
+    hintProps: {},
+    lookSteps() {},
+    hintV: { update: (p) => (hud.shown = p) },
+  });
+  const st = { layout: {}, aiming: true, mayAct: true };
+  hud.updateLook({ ...st, counting: true });
+  assert.deepEqual(
+    [hud.shown.text, hud.shown.act, hud.shown.wait],
+    ["THROW", false, true],
+  );
+  hud.updateLook({ ...st, counting: false });
+  assert.deepEqual(
+    [hud.shown.text, hud.shown.act, hud.shown.wait],
+    ["THROW", true, false],
+  );
+});

@@ -4623,6 +4623,8 @@ export class Game {
       need: this.need,
       aiming: !this.modal && !this.cards?.open,
       mayAct: may && !watching,
+      // a race counting to GO: the aim may be set, the throw waits
+      counting: this.racing && (this.raceNow() ?? 0) < 0,
       practice: this.mode === "practice",
       watching,
       // the meter says WATCH itself (on the thrower's colour): no pill too

@@ -177,24 +177,26 @@ export function LookSteps({
 // text: hud.ts hintFor's words ("" hides it); gold while POWER and RELEASE run.
 // act: it is the THROW button (web 3.1.15; Jamie, 2026-12-14: "I think the throw
 // button should do it"): a press is THROW, then POWER, then RELEASE (hud.ts listens,
-// Game.throwButton). Out of the tab order: Space throws from anywhere. press: the idle
+// Game.throwButton). wait: a race counting to GO, dimmed until it may be thrown. Out of the tab order: Space throws from anywhere. press: the idle
 // ghost's tap on it (Game.drawGhostOn), drawn pressed in.
 export function LookHint({
   text = "",
   gold = false,
   act = false,
+  wait = false,
   press = false,
 }: {
   text?: string;
   gold?: boolean;
   act?: boolean;
+  wait?: boolean;
   press?: boolean;
 }) {
   return (
     <button
       type="button"
       tabIndex={-1}
-      class={`hud look-hint${gold ? " gold" : ""}${act ? " act" : ""}${press ? " ghost-press" : ""}`}
+      class={`hud look-hint${gold ? " gold" : ""}${act ? " act" : ""}${wait ? " wait" : ""}${press ? " ghost-press" : ""}`}
       data-test="look-hint"
       aria-hidden={act ? undefined : "true"}
       disabled={!act}

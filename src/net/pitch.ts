@@ -108,6 +108,7 @@ import { engineHasBadges } from "../game/badge-flow.ts";
 const SNAPSHOT_BYTES = 64 * 1024; // the existing pitch wire limit
 // The first engine whose matches the pitch plays itself (PROTOCOL.md 5c).
 const SERVED_FROM = "4.3";
+const RESIGN_NOTE_MS = 4000; // how long a refused resignation is said
 const utf8 = new TextEncoder();
 
 // The line under the status pill when the member whose turn it is has gone (awayLine):
@@ -211,6 +212,7 @@ export class Pitch {
   declare rebuilding: any;
   declare control: any;
   declare watchNoteUntil: number;
+  declare resignNoteUntil: number;
   declare observe: boolean;
   declare welcomes: boolean;
   declare aimOut: AimSender;
@@ -426,6 +428,7 @@ export class Pitch {
     this.rebuilding = null;
     this.control = null;
     this.watchNoteUntil = 0;
+    this.resignNoteUntil = 0; // a resignation the pitch refused, being said (renderNet)
     this.observe = !!env.observe;
     // what this page plays: a game mode and which of its games (src/modes/pitch.ts), or
     // null for Kubb and for a mode's first
@@ -660,7 +663,10 @@ export class Pitch {
     // revision 2: the match's start and log, after a full state (rebuildMatch)
     room.on("log", () => this.onLog());
     room.on("ok", (e: any) => this.onOk(e));
-    room.on("refused", (e: any) => this.onRefused(e));
+    room.on("refused", (e: any) => {
+      this.resignRefused(e);
+      this.onRefused(e);
+    });
     room.on("cast", (e: any) => this.onCast(e));
     room.on("emote", (e: any) => this.onEmote(e));
     room.on("move", (e: any) => this.onMove(e));
@@ -2265,6 +2271,17 @@ export class Pitch {
     this.watchTogo(); // a resignation made here counts once the pitch has it
   }
 
+  // This player's resignation was not taken and the match goes on: said over the pitch for
+  // a moment, or the menu's RESIGN looks as if it did nothing. (A match already over, or
+  // another one by now, has nothing to say.)
+  resignRefused({ n, why, a }: { n?: any; why?: any; a?: any }) {
+    if (a?.type !== "resign" || n !== this.local?.n) return;
+    if (["over", "match", "no-match"].includes(why)) return;
+    this.resignNoteUntil = Date.now() + RESIGN_NOTE_MS;
+    this.renderNet();
+    setTimeout(() => this.renderNet(), RESIGN_NOTE_MS + 50);
+  }
+
   // Someone else committed this seq first: their action is on its way, or already here;
   // the whole pitch is asked for and its snapshot taken (onState).
   onRefused({ n, seq, why }: { n?: any; seq?: any; why?: any }) {
@@ -3268,6 +3285,11 @@ export class Pitch {
         text = phrase("RECONNECTING");
       else if ((text = this.resignLine() || this.awayLine())) {
         // a side has resigned, or someone whose turn it is is away
+      } else if (
+        Date.now() < this.resignNoteUntil &&
+        this.game.need?.kind !== "over"
+      ) {
+        text = phrase("That didn't work. Try again.").toUpperCase();
       } else if (
         Date.now() < this.watchNoteUntil &&
         // a match that is over is not under way (QA play-through 2026-12-02: a
