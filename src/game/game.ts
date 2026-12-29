@@ -1947,8 +1947,9 @@ export class Game {
       learning.finished(this);
     }
     this.cards?.tick?.(this);
-    this.showCard();
+    // (first, so that a moment it plays is known when the turn's cue asks: showCard)
     this.modeHost?.enter(n);
+    this.showCard();
     this.onNeed?.(n, this);
     // a blind throw to go's reveal (or a commitment to send again): once what is
     // running now is done (a shared pitch checks each action's hash right after it is
@@ -1980,14 +1981,14 @@ export class Game {
   // The engine's cards (hand-off, pass, settle), each shown once. A cue stands where
   // the verdict does (layout.ts verdictBox), so while the last throw's verdict is up
   // the cue waits for it to go (its flagFor, or the first aim input), and the frame
-  // shows it then (QA 2026-12-10: the turn's cue stacked on the verdict).
+  // shows it then (QA 2026-12-10: the turn's cue stacked on the verdict). A game mode's
+  // moment is the same: the turn's cue stood over Baseball's card between halves.
   showCard() {
     const n = this.need;
     this.cardWait = false;
     if (!n || !this.cards || this.noCards) return;
     if (
-      this.result &&
-      this.result.age < tune.flagFor &&
+      (this.result?.age < tune.flagFor || this.modeHost?.holding) &&
       (n.card || n.kind === "togo")
     ) {
       this.cardWait = true;
@@ -2117,8 +2118,13 @@ export class Game {
     this.variantCpuTick(dt);
     this.autoRaiseTick(dt);
     if (this.result) this.result.age += dt;
-    // a cue that waited for the verdict to go (showCard)
-    if (this.cardWait && !(this.result?.age < tune.flagFor)) this.showCard();
+    // a cue that waited for the verdict or a mode's moment to go (showCard)
+    if (
+      this.cardWait &&
+      !(this.result?.age < tune.flagFor) &&
+      !this.modeHost?.holding
+    )
+      this.showCard();
     this.driver?.(dt);
   }
 
