@@ -187,6 +187,8 @@ export function typedNameField({
         (typeof err.message === "string" ? err.message : WHY.never);
       suggest(err.body.suggestions);
       if (err.body.picker === true) onPicker?.();
+      // said up at the field, which may be off the top of a long card
+      el.scrollIntoView?.({ block: "nearest" });
       return true;
     },
     focus: () => input.focus(),
