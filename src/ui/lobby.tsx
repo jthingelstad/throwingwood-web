@@ -567,7 +567,7 @@ function WhoHead({
 }
 
 const ringOf = (v: any, side: any) =>
-  !side ? null : side === (v.mySide ?? "A") ? "us" : "them";
+  !side ? null : v.list || side === (v.mySide ?? "A") ? "us" : "them";
 
 // LSeatPerson: their profile; for the host MOVE TO the other side and REMOVE.
 function PersonCard({ s, v, act }: { s?: any; v?: any; act?: any }) {

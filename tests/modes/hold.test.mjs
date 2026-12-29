@@ -59,3 +59,21 @@ test("a race's playback: real flight, fast settle, only for your own throw", asy
   g.modeHost = { pace: null };
   assert.equal(g.racePace({ local: true }), false);
 });
+
+// Baseball's card between halves and the turn's cue both stand at the foot of the pitch
+test("the turn's cue waits for the moment, then shows once", () => {
+  const shown = [];
+  const g = Object.assign(held("aim"), {
+    need: { kind: "throw", turn: 2, throws: 6, card: { kind: "handoff" } },
+    shownCards: new Set(),
+    cards: { engineCard: (card) => shown.push(card.kind) },
+  });
+  g.showCard();
+  assert.deepEqual(shown, []);
+  assert.equal(g.cardWait, true);
+  g.modeHost.holding = false;
+  g.showCard();
+  g.showCard();
+  assert.deepEqual(shown, ["handoff"]);
+  assert.equal(g.cardWait, false);
+});
