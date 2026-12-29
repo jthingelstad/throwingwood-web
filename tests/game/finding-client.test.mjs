@@ -1499,6 +1499,15 @@ browserTest(
         true,
         "the tag once",
       );
+      // and once in the lobby's menu, whose title it is
+      await maker.click("[data-test=lobby-menu]");
+      const head = "[data-test=lobby-menu-card] .lk-card-";
+      assert.equal(await maker.textContent(`${head}title`), pitch.tag);
+      assert.doesNotMatch(
+        await maker.textContent(`${head}sub`),
+        new RegExp(pitch.tag),
+      );
+      await maker.keyboard.press("Escape");
       assert.equal(await maker.evaluate(() => window.__kubb.pitch.fixed), true);
       assert.deepEqual(maker.errors, []);
 
