@@ -173,6 +173,36 @@ test("pitch client: a match, actions both ways, never waiting for ok", async () 
   closeAll();
 });
 
+test("pitch client: leaving sends every action made, the one still waiting its turn too", async () => {
+  const code = makePitchCode();
+  const a = join(code, "hanna");
+  await a.ready;
+  const b = join(code, "gus");
+  await b.ready;
+  const heardB = hear(b);
+  await a.start({
+    doc: { started: true, match: { n: 1 } },
+    n: 1,
+    h: "h0",
+    snap: "snap-0",
+    meta: { v: 1, setup: { seed: 1 } },
+  });
+  a.act(act(1));
+  a.act(act(2));
+  assert.deepEqual(
+    a.pending.map((p) => p.sent),
+    [true, false],
+  );
+  a.leave();
+  await until(() => heardB.length === 2, 2000, "both actions");
+  assert.deepEqual(
+    heardB.map((x) => x.seq),
+    [1, 2],
+  );
+  await until(() => b.members.length === 1, 2000, "hanna gone");
+  closeAll();
+});
+
 test("pitch client: a player away while others act resumes with exactly the missed actions", async () => {
   const code = makePitchCode();
   const a = join(code, "hanna");

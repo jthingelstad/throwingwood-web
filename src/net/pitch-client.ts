@@ -734,6 +734,14 @@ export class PitchClient {
 
   /** Off the pitch for good (the member is forgotten), then closed. */
   leave() {
+    // an action waiting for the answer to the one before it has no later turn: they go
+    // now, in order, and the pitch takes them in that order before the leave
+    if (this.joined)
+      for (const p of this.pending) {
+        if (p.sent || p.whole) continue;
+        p.sent = true;
+        this.sendRaw(p.msg);
+      }
     this.sendRaw({ t: "leave" });
     this.close();
   }
