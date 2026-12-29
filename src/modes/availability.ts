@@ -1,6 +1,6 @@
 // Which modes this page offers (docs/MODES.md "Who may open one"). A 4.x page offers every
 // mode it carries, to everybody, and takes away only those the last good `GET /modes` said
-// are paused (`disabled`), kept on the device and good for MODES_FRESH_MS on the pages
+// are paused (`disabled`), kept on the device and good for MODES_FRESH_MS to the pages
 // opened after it, as the home's own is (src/net/home.ts). No answer, an old server's or an error
 // hides nothing. The build before 4.0 goes by the account's own list.
 import { apiCall } from "../net/api.ts";
@@ -50,11 +50,13 @@ export function availability({
     const age = now() - store.get("publicModesAt", 0);
     return !!latest && age >= 0 && age < MODES_FRESH_MS;
   };
-  function refresh() {
+  // `kept`: a page opening takes the last answer while it is fresh. Before a new game, and
+  // back online, the api is asked.
+  function refresh({ kept = false } = {}) {
     if (!stage4 || !base() || !online()) return Promise.resolve();
     if (!reading)
       reading = first(() =>
-        fresh()
+        kept && fresh()
           ? Promise.resolve(null)
           : ask({ base: base(), call: "modes", timeoutMs: 2500 }),
       )

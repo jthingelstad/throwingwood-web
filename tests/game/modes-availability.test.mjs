@@ -28,14 +28,11 @@ test("4.x offers every mode to everybody, less what the last good answer paused"
   let online = true;
   let answer = async () => ({ ...policy, public: [], disabled: [] });
   let hits = 0;
-  // each ask below comes after the last answer has gone stale
-  let clock = 1e12;
   const store = new Map();
   const make = (stage4 = true) =>
     availability({
       stage4,
       store,
-      now: () => (clock += MODES_FRESH_MS),
       base: () => "/api",
       online: () => online,
       ask: ({ call }) => {
@@ -112,18 +109,20 @@ test("the last good answer is good for five minutes, on the next page too", asyn
       online: () => true,
       ask: async () => (hits++, policy),
     });
-  await make().refresh();
+  await make().refresh({ kept: true });
   clock += MODES_FRESH_MS - 1;
   const next = make();
-  await next.refresh();
+  await next.refresh({ kept: true });
   assert.equal(hits, 1);
   assert.deepEqual(next.visible(null), ["baseball", "speed"]);
   clock += 1;
-  await next.refresh();
+  await next.refresh({ kept: true });
   assert.equal(hits, 2);
   clock -= 60_000;
-  await next.refresh();
+  await next.refresh({ kept: true });
   assert.equal(hits, 3, "a clock set back asks again");
+  await next.refresh();
+  assert.equal(hits, 4, "before a new game the api is asked");
 });
 test("a first match unlocks Home", () => {
   const store = new Map();
