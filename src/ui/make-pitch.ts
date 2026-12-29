@@ -263,6 +263,7 @@ export function makePitchCard({
     labelledBy: "make-pin-label",
     onPick: (v: string) => {
       pinOn = v === "on";
+      said.textContent = "";
       pinBoxes.hidden = !pinOn;
       if (pinOn) pinInput.focus();
     },
