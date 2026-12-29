@@ -118,6 +118,12 @@ export function makePitchCard({
     role: "status",
     "data-test": "make-pitch-said",
   });
+  // The buttons stay at the foot of a phone's screen, over a card taller than it: a
+  // refusal is scrolled out from behind them.
+  const refuse = (words: string) => {
+    said.textContent = words;
+    said.scrollIntoView?.({ block: "nearest" });
+  };
 
   // the name: typed, or none (a lasting pitch only, while typing is on)
   const field =
@@ -279,7 +285,7 @@ export function makePitchCard({
           busy = false;
           signInBtn.disabled = false;
           drawMode();
-          if (!ok) said.textContent = M.notSignedIn;
+          if (!ok) refuse(M.notSignedIn);
         },
         "go",
         { "data-default": true, "data-test": "make-pitch-sign-in-go" },
@@ -335,15 +341,15 @@ export function makePitchCard({
     said.textContent = "";
     const pin = !pinOffered || !pinOn ? "" : pinInput.value;
     if ((pinOn && pinOffered && !pin) || (pin && !isPin(pin))) {
-      said.textContent = M.badPin;
+      refuse(M.badPin);
       return;
     }
     if (chosen === "nearby" && !signedIn) {
-      said.textContent = W.visSignIn;
+      refuse(W.visSignIn);
       return;
     }
     if (chosen === "nearby" && !point) {
-      said.textContent = W.placeWords["bad-point"];
+      refuse(W.placeWords["bad-point"]);
       return;
     }
     // an empty name is none: the pitch goes by its tag
@@ -362,10 +368,11 @@ export function makePitchCard({
     } catch (err) {
       // a typed name the api refused: said under the field, with its suggestions
       if (typedName && typedName.refused(err)) return;
-      said.textContent =
+      refuse(
         M.errors[err?.code] ??
-        W.placeWords[err?.code] ??
-        (err?.code === "access" ? W.visFailed : M.failed);
+          W.placeWords[err?.code] ??
+          (err?.code === "access" ? W.visFailed : M.failed),
+      );
     } finally {
       busy = false;
       makeBtn.textContent = M.make;
