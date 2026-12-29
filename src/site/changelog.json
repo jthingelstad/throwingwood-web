@@ -1,6 +1,17 @@
 [
   {
     "part": "web",
+    "version": "4.0.46",
+    "date": "2026-12-29",
+    "engine": "4.3.4",
+    "notes": [
+      "Throwing Wood 4.3.4 is in the App Store for Apple TV. The game looks the same and moves much more smoothly.",
+      "Games with friends now run on our server, so everyone sees the same game.",
+      "To play on that TV before the new iPhone app is out, open the pitch in your phone's browser."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.45",
     "date": "2026-12-29",
     "engine": "4.3.4",
