@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { availability, publicModes } from "../../src/modes/availability.ts";
+import { MODES_FRESH_MS } from "../../src/net/home.ts";
 const policy = {
   engine: "4.1",
   public: ["baseball", "power"],
@@ -27,11 +28,14 @@ test("4.x offers every mode to everybody, less what the last good answer paused"
   let online = true;
   let answer = async () => ({ ...policy, public: [], disabled: [] });
   let hits = 0;
+  // each ask below comes after the last answer has gone stale
+  let clock = 1e12;
   const store = new Map();
   const make = (stage4 = true) =>
     availability({
       stage4,
       store,
+      now: () => (clock += MODES_FRESH_MS),
       base: () => "/api",
       online: () => online,
       ask: ({ call }) => {
@@ -94,6 +98,32 @@ test("4.x offers every mode to everybody, less what the last good answer paused"
   ]);
   assert.deepEqual(old.visible(null), []);
   assert.equal(hits, before);
+});
+test("the last good answer is good for five minutes, on the next page too", async () => {
+  let clock = 1e12;
+  let hits = 0;
+  const store = new Map();
+  const make = () =>
+    availability({
+      stage4: true,
+      store,
+      now: () => clock,
+      base: () => "/api",
+      online: () => true,
+      ask: async () => (hits++, policy),
+    });
+  await make().refresh();
+  clock += MODES_FRESH_MS - 1;
+  const next = make();
+  await next.refresh();
+  assert.equal(hits, 1);
+  assert.deepEqual(next.visible(null), ["baseball", "speed"]);
+  clock += 1;
+  await next.refresh();
+  assert.equal(hits, 2);
+  clock -= 60_000;
+  await next.refresh();
+  assert.equal(hits, 3, "a clock set back asks again");
 });
 test("a first match unlocks Home", () => {
   const store = new Map();

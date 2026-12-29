@@ -612,7 +612,11 @@ test("a new account on the pitch gets its own emotes, never the last one's", asy
           done({ ok: true, status: 200, json: async () => body }),
         ),
       ),
-    cardKeep: { renew: async () => null, get: () => null },
+    cardKeep: {
+      ensure: async () => null,
+      renew: async () => null,
+      get: () => null,
+    },
     setCardName() {},
     loadRecord() {},
   });
