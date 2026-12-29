@@ -560,6 +560,10 @@ button.look-hint {
 #ui .look-hint.ghost-press {
   transform: translateY(1px) scale(0.97);
 }
+/* a race counting to GO: there to see, not yet to press */
+.look-hint.wait {
+  opacity: 0.45;
+}
 /* the idle ghost's tap (Game.drawGhostOn): pressed in, with a light ring */
 #ui .look-hint.ghost-press {
   box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.55);

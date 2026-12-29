@@ -1499,6 +1499,7 @@ export class PitchClient {
       seq: m.seq,
       why: m.why,
       head: m.head ?? null,
+      a: p.msg?.a ?? null, // what it was
       ...(p.lane ? { lane: p.lane, k: p.k } : {}),
       ...(p.whole ? { whole: p.whole } : {}),
       ...(p.served
