@@ -262,6 +262,7 @@ export class Pitch {
   declare togoOff: any;
   declare makeOff: any;
   declare recordAsk: number;
+  declare readAhead: any;
   // the page is to have the pitch play what it is (pickOnComing)
   declare wants: boolean;
   declare sat?: boolean; // a mode's page has had its place (src/modes/pitch.ts fill)
@@ -843,6 +844,8 @@ export class Pitch {
     const { finding } = this;
     if (!finding) return;
     const rec = await finding.pitchRecord(this.code).catch(() => null);
+    // the lobby's head, a moment later, reads this one (loadRecord)
+    if (rec && rec.faded == null) this.readAhead = rec;
     if (!rec?.backyard && !this.broughtHere()) return;
     if (rec?.scene && rec.faded == null)
       this.madeWith = {
@@ -1109,9 +1112,10 @@ export class Pitch {
     if (!this.finding || this.observe) return;
     const ask = (this.recordAsk = (this.recordAsk ?? 0) + 1);
     this.renderLobby();
-    let rec: any = null;
+    let rec: any = this.readAhead;
+    this.readAhead = null;
     try {
-      rec = await this.finding.pitchRecord(this.code);
+      rec ??= await this.finding.pitchRecord(this.code);
     } catch {
       rec = null;
     }

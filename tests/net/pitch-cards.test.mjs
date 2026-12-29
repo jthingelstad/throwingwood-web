@@ -40,6 +40,7 @@ function pitchWith(members, { renew = null } = {}) {
   p.welcome = { setProfile: (n) => seen.welcome.push(n) };
   p.cardKeep = {
     get: () => null,
+    ensure: async () => null,
     renew: async () => renew,
   };
   return { p, seen };
@@ -131,6 +132,66 @@ test("the page's first profile answer naming the card already joined with change
   await p.profileChanged();
   assert.equal(p.room.rejoined, 0);
   setProfile(null);
+});
+
+test("a profile heard while its card is still on its way asks for nothing twice", async () => {
+  const { p, seen } = pitchWith([{ id: "m1", me: { name: "Lucky Larch" } }]);
+  const asked = [];
+  p.cardName = null;
+  p.cardKeep.ensure = async () => token("Grandma Jo");
+  p.cardKeep.renew = async () => asked.push("card");
+  p.loadRecord = async () => asked.push("record");
+  p.loadEmoteMine = async () => asked.push("emotes");
+  setProfile({ card: { name: "Grandma Jo" } });
+  await p.profileChanged();
+  assert.deepEqual(asked, []);
+  assert.deepEqual(seen.lobby, ["Grandma Jo"]);
+  assert.equal(p.room.rejoined, 1);
+  // somebody else signed in: everything of theirs
+  setProfile({ card: { name: "Mighty Maple" } });
+  p.cardKeep.renew = async () => (asked.push("card"), token("Mighty Maple"));
+  await p.profileChanged();
+  assert.deepEqual(asked, ["card", "record", "emotes"]);
+  assert.equal(p.cardName, "Mighty Maple");
+  setProfile(null);
+});
+
+test("the pitches a player follows are asked for only where the head offers FOLLOW", async () => {
+  const { p } = pitchWith([{ id: "m1", me: { name: "Lucky Larch" } }]);
+  let asked = 0;
+  p.code = "3ysk9rxqeug2";
+  p.signedIn = true;
+  p.finding = { watching: async () => (asked++, [{ code: p.code }]) };
+  for (const record of [
+    null,
+    { mine: true, faded: null },
+    { quick: true, faded: null },
+    { faded: 5 },
+  ]) {
+    p.record = record;
+    await p.loadFollowing();
+    assert.equal(p.following, null);
+  }
+  assert.equal(asked, 0);
+  p.record = { mine: false, faded: null };
+  await p.loadFollowing();
+  assert.equal(p.following, true);
+  assert.equal(asked, 1);
+});
+
+test("a record read on the way in is the lobby's first, and is asked for again after", async () => {
+  const { p } = pitchWith([{ id: "m1", me: { name: "Lucky Larch" } }]);
+  let asked = 0;
+  const rec = { mine: true, backyard: true, scene: "day", faded: null };
+  p.code = "3ysk9rxqeug2";
+  p.broughtHere = () => false;
+  p.finding = { pitchRecord: async () => (asked++, { ...rec, n: asked }) };
+  await p.movedHere();
+  await p.loadRecord();
+  assert.equal(asked, 1);
+  assert.equal(p.record.n, 1);
+  await p.loadRecord();
+  assert.equal(p.record.n, 2);
 });
 
 test("a card that came after the join's wait: its name, and the pitch joined again with it", () => {

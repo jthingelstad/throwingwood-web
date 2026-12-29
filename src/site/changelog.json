@@ -1,6 +1,13 @@
 [
   {
     "part": "web",
+    "version": "4.0.40",
+    "date": "2026-12-28",
+    "engine": "4.3.4",
+    "notes": ["A pitch opens with less loading when you are signed in."]
+  },
+  {
+    "part": "web",
     "version": "4.0.39",
     "date": "2026-12-28",
     "engine": "4.3.4",

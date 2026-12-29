@@ -82,6 +82,11 @@ export class PitchCards {
     // the page's first ask for the profile (main.js loadProfileOnce) naming the card
     // this pitch already joined with: nothing changed
     if (profileName() === this.cardName && this.cardKeep.get()) return;
+    // or that card still on its way: it names the same player, and what the page has
+    // read of the pitch is already theirs
+    const first = await this.cardKeep.ensure();
+    if (first && cardPayload(first)?.name === profileName())
+      return this.cardCame(first);
     let token: any = null;
     try {
       token = await this.cardKeep.renew();
@@ -279,10 +284,18 @@ export class PitchCards {
     let signedIn = false;
     if (this.accounts) {
       try {
+        // the page asked as it opened (main.ts loadProfileOnce): that answer
         const acc = await accountApi({
           base: this.accountUrl,
           ...(this.fetch ? { fetch: this.fetch } : {}),
-        }).me();
+        }).me({
+          cached: true,
+          onFresh: (now: any) => {
+            if (this.signedIn === !!now) return;
+            this.signedIn = !!now;
+            void this.loadRecord();
+          },
+        });
         signedIn = !!acc;
       } catch {
         signedIn = false;
@@ -417,7 +430,16 @@ export class PitchCards {
 
   // Whether the signed-in player follows this pitch (GET account/watch), for FOLLOW.
   async loadFollowing(this: Pitch) {
-    if (!this.signedIn || !this.finding?.watching) {
+    const rec = this.record;
+    // (only where the head offers FOLLOW: headOf)
+    if (
+      !this.signedIn ||
+      !this.finding?.watching ||
+      !rec ||
+      rec.mine ||
+      rec.quick ||
+      rec.faded != null
+    ) {
       this.following = null;
       return;
     }

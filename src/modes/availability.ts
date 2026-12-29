@@ -1,8 +1,10 @@
 // Which modes this page offers (docs/MODES.md "Who may open one"). A 4.x page offers every
 // mode it carries, to everybody, and takes away only those the last good `GET /modes` said
-// are paused (`disabled`), kept on the device. No answer, an old server's or an error
+// are paused (`disabled`), kept on the device and good for MODES_FRESH_MS on the pages
+// opened after it, as the home's own is (src/net/home.ts). No answer, an old server's or an error
 // hides nothing. The build before 4.0 goes by the account's own list.
 import { apiCall } from "../net/api.ts";
+import { MODES_FRESH_MS } from "../net/home.ts";
 import { prefs } from "../game/prefs.ts";
 import { modeIds, modesFor } from "./index.ts";
 import { finishedModeGames } from "./saves.ts";
@@ -31,6 +33,7 @@ export function availability({
   online = () => globalThis.navigator?.onLine !== false,
   // the home's one call has the modes too (src/net/home.ts modes): asked before our own
   first = (own) => own(),
+  now = () => Date.now(),
 }: {
   stage4?: any;
   base?: any;
@@ -38,20 +41,29 @@ export function availability({
   ask?: (...args: any[]) => any;
   online?: (...args: any[]) => any;
   first?: (own: () => Promise<any>) => Promise<any>;
+  now?: () => number;
 }) {
   let latest = stage4 && publicModes(store.get("publicModes"));
   let reading: any;
+  // (a clock set back makes it old, never good for longer)
+  const fresh = () => {
+    const age = now() - store.get("publicModesAt", 0);
+    return !!latest && age >= 0 && age < MODES_FRESH_MS;
+  };
   function refresh() {
     if (!stage4 || !base() || !online()) return Promise.resolve();
     if (!reading)
       reading = first(() =>
-        ask({ base: base(), call: "modes", timeoutMs: 2500 }),
+        fresh()
+          ? Promise.resolve(null)
+          : ask({ base: base(), call: "modes", timeoutMs: 2500 }),
       )
-        .then((reply: Record<string, any>) => {
+        .then((reply: Record<string, any> | null) => {
           const safe = publicModes(reply);
           if (!safe) return;
           latest = safe;
           store.set("publicModes", safe);
+          store.set("publicModesAt", now());
         })
         .catch(() => {})
         .finally(() => {
