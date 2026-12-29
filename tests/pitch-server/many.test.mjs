@@ -273,6 +273,18 @@ test("one who left the pitch is out after as long; the host's own lane goes to t
   assert.equal(answer(h, "bert", leave("A", 1)).t, "ok");
 });
 
+test("each who leaves is out after their own 30 seconds, whoever leaves after them", () => {
+  const h = race(["anna", "bert", "cleo"]);
+  h.send("cleo", { t: "leave" });
+  h.now += 20_000;
+  h.send("bert", { t: "leave" });
+  h.now += LIMITS.laneAwayMs - 20_000;
+  assert.equal(answer(h, "anna", leave("C", 1)).t, "ok");
+  assert.equal(answer(h, "anna", leave("B", 1)).why, "not-away");
+  h.now += 20_000;
+  assert.equal(answer(h, "anna", leave("B", 1)).t, "ok");
+});
+
 test("in a King Race the pitch only relays nobody puts a racer out", () => {
   const h = pitch(null);
   for (const n of ["anna", "bert"]) enter(h, n);

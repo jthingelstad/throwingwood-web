@@ -250,13 +250,18 @@ export class Game {
     now: number;
   }): Answer {
     if (this.race) {
+      // Nothing but giving up is taken in the count before GO (PROTOCOL.md section 5b). The
+      // engine would stamp the throw as of GO, and one after another ahead of the clock. Asked
+      // of a throw with no aim, which it never takes, it says how the lane stands.
+      const early = now < this.go && a.type !== "resign";
       const out = this.engine.call("serveAct", {
-        a,
+        a: early ? { type: a.type, lane: a.lane } : a,
         from,
         ctx: { host: NOBODY },
         // (given up in the count before GO: as of GO, the first time a race has)
         now: a.type === "resign" ? Math.max(0, now - this.go) : now - this.go,
       });
+      if (early && !out.ok && out.refused !== "sender") out.why = "before GO";
       return this.raced(
         out,
         now,

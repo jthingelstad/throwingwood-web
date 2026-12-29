@@ -249,6 +249,8 @@ export type PitchState = {
   hostHome: string | null;
   playerGone: number | null;
   matchLeft: number | null;
+  // when each person of the running match left the pitch, by member id
+  leftAt: Record<string, number>;
   quietAt: number | null;
   members: Map<string, Member>;
   conns: Map<string, Conn>;
