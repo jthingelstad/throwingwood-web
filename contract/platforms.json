@@ -20,7 +20,7 @@
   },
   "references": {
     "backend/api/API.md": "a3b8de1adcd77ac853e0dd6b750faf2746a6d9ce17f97db4a77a0dd4d893035b",
-    "backend/pitch-server/PROTOCOL.md": "ae81ac01c8658ad121c912a3a20b1e49ba85cdd104f9a1092396dfa17d23df7d",
+    "backend/pitch-server/PROTOCOL.md": "c721de7296cb099a0a8c030dc674a92e27214d2833ba3874e8a75a144e001a1c",
     "contract/about.json": "db243f3ef80c971ef80401d807e4208dadf0365947e52fbb608ab8ab5cbf232a",
     "contract/api-exchanges.json": "3822ff3a080b670004a683aad4a4be741fc2fa902fc4bf00c10279d96ac0060c",
     "tests/fixtures/baseball-hand.json": "87cca0d7d664d7526ce6516d9e42b3a2632582dda8627a658a0d2c1fe13198d7",
