@@ -1189,12 +1189,12 @@ async function bootHome() {
     });
   }
   const modesRetryMs = [2000, 8000, 30000];
-  addEventListener("online", () => loadModes());
+  addEventListener("online", () => loadModes(false));
   if (config.stage4) addEventListener("offline", () => loadModes());
   let checkingHistory: any = null;
   // at once with what the device knows, and again once the api has said what is paused
-  function loadModes() {
-    access.refresh().then(drawModes);
+  function loadModes(kept = true) {
+    access.refresh({ kept }).then(drawModes);
     return drawModes();
   }
   // The paused modes with a game under way with somebody else, and its address: a game
@@ -1795,7 +1795,7 @@ const others = {
 // kept on this device, or a pitch's own link.
 async function modeDoor(cards: any) {
   await switches();
-  await Promise.all([loadProfileOnce(), access.refresh()]);
+  await Promise.all([loadProfileOnce(), access.refresh({ kept: true })]);
   const solo = params.get("solo") === "1" || lessonPage;
   loading.hidden = true;
   const mod = await openDoor(variant, {
