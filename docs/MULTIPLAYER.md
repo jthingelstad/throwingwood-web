@@ -657,7 +657,7 @@ Games of turns, Kubb's among them, never use any of this.
 
 ### Kubb 99 with other people
 
-Speed Kubb's second game is a race of eight lanes (PROTOCOL.md sections 4e and 5b; the engine's
+Speed Kubb's second game is a race of up to twelve lanes (PROTOCOL.md sections 4e and 5b; the engine's
 `games[many].pitch`). What the web does, and the apps follow:
 
 - **Making one.** Play a friend asks which game, King Race or Kubb 99. Play something else has a

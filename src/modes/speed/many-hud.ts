@@ -1,4 +1,4 @@
-// Speed Kubb's second game on the page: up to eight lanes, and the kubbs you knock down land
+// Speed Kubb's second game on the page: up to twelve lanes, and the kubbs you knock down land
 // on a rival (the engine's modes/speed/many.lua; its view is `need.variant.many` and each
 // lane's cracks, incoming and the rest; many-view.ts reads it). On a phone, from the top:
 //

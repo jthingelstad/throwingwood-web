@@ -16,6 +16,10 @@ const { Lobby } = await import("../../src/ui/lobby.ts");
 const { hintOf } = await import("../../src/ui/lobby.tsx");
 const { lineup } = await import("../../src/net/lobby.ts");
 const { language } = await import("../../src/game/language.ts");
+const { checkedLineup, withCardNames } =
+  await import("../../src/net/pitch-names.ts");
+const { LANE, sidesIn } = await import("../../src/net/sides.ts");
+const server = await import("../../backend/pitch-server/variants.ts");
 
 const SPEED = [
   { id: "kingrace", name: "King Race" },
@@ -122,6 +126,32 @@ for (const [game, fill, alone] of [
     assert.ok(!kinds(full).includes("open"));
   });
 
+for (const game of ["many", "kingrace"])
+  test(`everyone of twelve in ${game} is in the match PLAY makes`, () => {
+    const members = Array.from({ length: 12 }, (_, i) => ({
+      id: `m${i}`,
+      me: { name: `Player ${i + 1}` },
+    }));
+    const lu = lineup(
+      seated(12, { variant: "speed", game }),
+      members,
+      engine.version,
+    );
+    const everyone = members.map((m) => m.id);
+    const racers = (l) => sidesIn(l.players).map((s) => l.players[s][0].id);
+    assert.deepEqual(racers(lu), everyone);
+    const cards = new Map(members.map((m) => [m.id, "Tall Pine"]));
+    const named = withCardNames(lu, cards);
+    assert.deepEqual(racers(named), everyone);
+    const checked = checkedLineup(named, {
+      passing: new Set(),
+      passes: () => true,
+      fallback: (k) => `Player ${k}`,
+    });
+    assert.deepEqual(racers(checked), everyone);
+    assert.equal(Object.keys(checked.players).length, 12);
+  });
+
 test("the computers in the list are named in the player's language", () => {
   language.deviceChanged(["de"]);
   const { base } = lobbyOn(seated(1, { variant: "speed", game: "many" }), {
@@ -142,4 +172,8 @@ test("a paused mode says so over PLAY, whatever is drawn after", () => {
   );
   lobby.shut(null);
   assert.equal(lobby.view.value.engineNote || null, null);
+});
+
+test("the page and the pitch server read the same lanes", () => {
+  assert.equal(String(LANE), String(server.LANE));
 });

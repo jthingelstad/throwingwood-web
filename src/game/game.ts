@@ -941,7 +941,7 @@ export class Game {
   }
 
   set localSide(side) {
-    // (a side, or a lane of a race of more: A to H)
+    // (a side, or a lane of a race of more: A to L)
     this._localSide = LANE.test(side ?? "") ? side : null;
     this.applySideView();
   }

@@ -139,7 +139,7 @@ const int = (x: number | string, lo: number, hi: number) =>
 // A `keep` push's `emotes` (PROTOCOL.md "Pushes", docs/EMOTES.md "Kept with the game"):
 // each { s, d, by, seat?, id, acct? } checked, an id the catalog does not have or an
 // entry of another shape left out, at most `keptMax`. Anything but a list is none (the
-// push is still taken). `lanes`: a game mode's keep, whose players may be in lanes A to H.
+// push is still taken). `lanes`: a game mode's keep, whose players may be in lanes A to L.
 export function keptEmotesOf(
   list: any,
   max = EMOTE_LIMITS.keptMax,

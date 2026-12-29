@@ -302,7 +302,7 @@ export function readPush(
 // account a 16-character id. Null when there is none, or it is not that shape (the push
 // is still taken: a match's record is worth more than its accounts).
 const ACCOUNT = /^[A-Za-z0-9_-]{16}$/;
-// Whether a push may name its seats by lane, A to H: a game mode's alone. A game of two
+// Whether a push may name its seats by lane, A to L: a game mode's alone. A game of two
 // has the two sides, and a Kubb match never more.
 const lanesOf = (body: any) => typeof body.variant === "string";
 const seatKeys = (x: any, lanes: boolean) =>

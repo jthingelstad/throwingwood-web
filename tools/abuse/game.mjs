@@ -643,9 +643,9 @@ async function account(world, g, spec, p, { say, bad }) {
   const v = g.variant;
   const over = p.last;
   const side = spec.shared ? (over.pitch?.side ?? p.side ?? p.who) : "A";
-  // a race has up to eight lanes, A to H
+  // a race has up to twelve lanes, A to L
   const won =
-    over.winner === side ? true : /^[A-H]$/.test(over.winner) ? false : null;
+    over.winner === side ? true : /^[A-L]$/.test(over.winner) ? false : null;
   // the check runs after the end: until this game's line has its verdict
   let row = null;
   const asked = Date.now();
