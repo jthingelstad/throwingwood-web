@@ -148,13 +148,18 @@ function addFinished(
 }
 
 // Game `gameId` of mode `id` has ended here: out of the slot, into the finished games.
+// `last` is the end as the page has it, for a device too full to have kept it: the slot has
+// an earlier turn of the same game then, which must not come back.
 export function finishModeGame(
   id: string,
   gameId: string | null,
   store: any = prefs,
+  last: Record<string, any> | null = null,
 ) {
-  const s = store.get(openKey(id), null);
-  if (!s?.over || s.id !== gameId) return false;
+  const kept = store.get(openKey(id), null);
+  if (!kept || kept.id !== gameId) return false;
+  const s = kept.over ? kept : { ...kept, at: Date.now(), ...last };
+  if (!s.over) return false;
   store.set(openKey(id), null);
   addFinished(id, s, store);
   return true;

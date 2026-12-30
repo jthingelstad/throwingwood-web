@@ -203,6 +203,63 @@ test("pitch client: leaving sends every action made, the one still waiting its t
   closeAll();
 });
 
+test("pitch client: joined and dropped again and again, it waits longer each time", async () => {
+  const code = makePitchCode();
+  let dials = 0;
+  const f = flakyWs();
+  class Short extends f.WebSocket {
+    constructor(...of) {
+      super(...of);
+      dials++;
+    }
+  }
+  const a = join(code, "hanna", {
+    WebSocket: Short,
+    tune: { firstRetryMs: 1, retryMs: 200, retryMaxMs: 1000, retryJitter: 0 },
+  });
+  a.on("status", (s) => s === "open" && setTimeout(() => a.ws?.close(), 5));
+  await a.ready;
+  await new Promise((r) => setTimeout(r, 500));
+  // at once, after 0.2 s, and the next only after 0.4 s more
+  assert.ok(dials >= 2 && dials <= 3, `${dials} connections in half a second`);
+  closeAll();
+});
+
+test("pitch client: a throw lost on leaving goes again before the one refused behind it", async () => {
+  const code = makePitchCode();
+  let drops = 0;
+  const f = flakyWs();
+  class Lossy extends f.WebSocket {
+    send(x) {
+      if (drops && x.includes('"t":"act"')) drops--;
+      else super.send(x);
+    }
+  }
+  const a = join(code, "hanna", { WebSocket: Lossy });
+  await a.ready;
+  a.tune.rateRetryMs = 50;
+  const b = join(code, "gus");
+  await b.ready;
+  const heardB = hear(b);
+  await a.start({
+    doc: { started: true, match: { n: 1 } },
+    n: 1,
+    h: "h0",
+    snap: "snap-0",
+    meta: { v: 1, setup: { seed: 1 } },
+  });
+  drops = 1;
+  a.act(act(1));
+  a.act(act(2));
+  a.leave();
+  await until(() => heardB.length === 2, 2000, "both actions");
+  assert.deepEqual(
+    heardB.map((x) => x.seq),
+    [1, 2],
+  );
+  closeAll();
+});
+
 test("pitch client: leaving just after a throw was dropped for its rate sends it again first", async () => {
   const code = makePitchCode();
   // as the pitch does past its budget: the message is dropped, and it does not say which

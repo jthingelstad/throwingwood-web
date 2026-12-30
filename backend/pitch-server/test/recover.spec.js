@@ -69,6 +69,33 @@ it("a pitch whose rows could not be read either is read again for the next conne
   expect(a2.joined.match).toMatchObject({ n: 1, seq: 0 });
 });
 
+it("what fell due while nobody was there and was not kept is not there for the next connection", async () => {
+  const { code, a, b } = await started();
+  a.send(actMsg(1));
+  await a.next((f) => f.t === "ok" && f.re === "act");
+  a.close();
+  b.close();
+  await evictDurableObject(stub(code));
+  const seen = await runInDurableObject(stub(code), (p) => {
+    const { apply } = p;
+    p.state = null;
+    p.apply = () => {
+      p.apply = apply;
+      throw new Error("the write failed");
+    };
+    let threw = false;
+    try {
+      p.build(code, p.readStored(), []);
+    } catch {
+      threw = true;
+    }
+    return [threw, p.state];
+  });
+  expect(seen).toEqual([true, null]);
+  const c = await join(code, "anna");
+  expect(c.joined.match).toMatchObject({ n: 1, seq: 1 });
+});
+
 it("a pitch that cannot be read for a while is tried again by its alarm, with nobody there", async () => {
   const { code, a, b } = await started();
   await runInDurableObject(stub(code), (p) => {

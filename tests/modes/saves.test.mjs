@@ -87,6 +87,21 @@ test("other rules or another engine: the game is there and cannot go on", () => 
   assert.equal(keptModeGame("one", {}, store), null);
 });
 
+test("a finished game whose end the full device never kept leaves the slot all the same", () => {
+  const store = memory();
+  keepModeGame("one", game(), "4.0", about, store);
+  const id = keptModeGame("one", {}, store).id;
+  const last = { over: true, brief: "Won" };
+  assert.equal(finishModeGame("one", "another", store, last), false);
+  assert.equal(finishModeGame("one", id, store, { over: false }), false);
+  assert.ok(finishModeGame("one", id, store, last));
+  assert.equal(keptModeGame("one", {}, store), null);
+  assert.deepEqual(
+    finishedModeGames("one", store).map((g) => [g.id, g.brief]),
+    [[id, "Won"]],
+  );
+});
+
 test("a finished game leaves the slot for the finished ones once its end is shown", () => {
   const store = memory();
   keepModeGame("one", game(), "4.0", about, store);
