@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "4.0.52",
+    "date": "2026-12-30",
+    "engine": "4.3.5",
+    "notes": [
+      "Throwing Wood 4.3.5 is in the App Store for Apple TV. A throw is no longer lost when the connection drops, and a lost connection is tried again more calmly."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.51",
     "date": "2026-12-29",
     "engine": "4.3.5",
