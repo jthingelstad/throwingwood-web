@@ -12,13 +12,13 @@
 // The core already orders the effects for its `commitOrder`, so applying them in order,
 // synchronously, gives each order exactly:
 //
-//   relay-first (the default): the `send` effects come before the `persist`. The frames
+//   relay-first: the `send` effects come before the `persist`. The frames
 //     leave on ws.send() before the SQL write exists, so no gate holds them; the write
 //     follows in the same synchronous turn. If the object dies between the two, the
 //     action was shown and not kept: the next action's `seq` or the hash check catches
 //     it and the clients resync (tests/pitch-server). (A write still in flight from an
 //     earlier event can hold these frames too; the gate is per object, not per write.)
-//   write-first: the `persist` comes first. Every frame sent after it is held by the
+//   write-first (the default): the `persist` comes first. Every frame sent after it is held by the
 //     output gate until SQLite has confirmed the write, so nobody sees an action that
 //     could be lost.
 //
@@ -1063,7 +1063,7 @@ export class PitchDO extends DurableObject {
     return Response.json({
       pitch: code,
       version: this.env.VERSION ?? "0",
-      commitOrder: pitchOptions(this.env, code).commitOrder ?? "relay-first",
+      commitOrder: pitchOptions(this.env, code).commitOrder ?? "write-first",
       bornAt: this.bornAt,
       sinceWakeMs: Date.now() - this.bornAt,
       wokeFrom: this.woke,

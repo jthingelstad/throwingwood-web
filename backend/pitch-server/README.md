@@ -78,7 +78,7 @@ Plain variables (`env` in `cloudflare.config.ts`, `vars` in `wrangler.jsonc`;
 | `COMMIT`                 | `/health`'s `X-Pitch-Commit`; `PITCH_COMMIT` from `tools/publish-pitch.mjs`, else `unknown`      |
 | `ALLOWED_ORIGINS`        | comma separated; an origin without a port matches any port (`http://localhost`)                  |
 | `PUSH_URL`               | the AWS receiver; unset, nothing is pushed and the outbox waits                                  |
-| `COMMIT_ORDER`           | `relay-first` (the core's default) or `write-first`                                              |
+| `COMMIT_ORDER`           | `write-first` (the core's default) or `relay-first`                                              |
 | `DEV_WRITE_FIRST_PREFIX` | local only: codes starting with it run write first, to compare the two                           |
 | `UNKNOWN_PITCH`          | `open` (default) or `refuse`                                                                     |
 | `HOUSE_PITCHES`          | `on`: the three house pitches and GET /open's `house` (PROTOCOL.md 4b); `off`                    |

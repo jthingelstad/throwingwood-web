@@ -167,7 +167,7 @@ test("a socket whose member is gone is detached on waking", () => {
 });
 
 test("relay-first: an action shown and then lost when the object dies is caught", () => {
-  const h = new Harness(); // relay-first, the default
+  const h = new Harness({ options: { commitOrder: "relay-first" } });
   run(h, before.slice(0, 7), 10); // up to act 1
   for (const c of ["a", "b", "o"]) h.take(c);
   // act 2 is relayed, then the object dies before the write
@@ -320,7 +320,7 @@ test("waking without the real alarm always sets it again", () => {
 });
 
 test("a host back on a socket whose rejoin was never written keeps hosting after a restart", () => {
-  const h = new Harness(); // relay-first: the rejoin is relayed and attached before the write
+  const h = new Harness({ options: { commitOrder: "relay-first" } }); // the rejoin is relayed and attached before the write
   run(h, before, 10);
   h.close("a", { dt: 10 });
   assert.equal(h.store.pitch.hostAway, h.now);
