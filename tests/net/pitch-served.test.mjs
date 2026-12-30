@@ -165,6 +165,90 @@ test("a match in turns: a page that comes back takes the pitch's own state", asy
   assert.equal(back.logPages ?? null, null, "no log is waited for");
 });
 
+test("a match in turns: back after giving up, with a throw taken before it, the page asks for the match", async () => {
+  const { all, snap } = await begin(["anna", "bert"]);
+  const [anna, bert] = all;
+  const e = engine();
+  e.call("restore", { snap });
+  e.call("setControl", { sides: ["A"], cpu: false });
+  const states = [];
+  bert.on("state", (x) => states.push(x.match));
+  // bert's line is up but brings nothing more: he hears neither the throw nor his answer
+  const line = bert.ws;
+  line.onmessage = null;
+  anna.act({ n: 1, seq: 1, a: throwing(e) });
+  await heard(anna, "ok");
+  bert.act({ n: 1, seq: 1, a: { type: "resign", side: "B" }, h: "his own" });
+  await until(() => anna.match.seq === 2, "the resignation");
+  line.close();
+  bert.dropped(null);
+  await until(() => states.some((m) => m?.full), "the whole match");
+  assert.deepEqual([bert.match.seq, bert.match.h], [2, anna.match.h]);
+  assert.equal(bert.pending.length, 0);
+  assert.equal(
+    bert.heard.filter((x) => x.type === "acts").length,
+    0,
+    "nothing is played on top of what he had",
+  );
+});
+
+test("a baton to go made with no line, and the page loaded again: it still goes to the pitch", async () => {
+  const stored = new Map();
+  const unsent = {
+    read: () => stored.get("v") ?? null,
+    put: (who, n, list) =>
+      stored.set("v", structuredClone({ member: who, n, list })),
+    prune() {},
+  };
+  const { code, all, snap } = await begin(["anna", "bert"], {
+    made: { first: undefined, togo: true, togoTogether: true },
+    mode: { unsent: null },
+  });
+  const [anna, bert] = all;
+  await until(() => anna.match?.togo?.at && bert.match?.togo?.at, "the count");
+  anna.unsent = unsent;
+  anna.dial = () => {};
+  anna.ws.close();
+  await until(() => !anna.joined, "the line down");
+  const e = engine();
+  e.call("restore", { snap });
+  e.call("setControl", { sides: ["A"], cpu: false });
+  anna.act({ n: 1, seq: 1, a: throwing(e), unplayed: true });
+  assert.equal(stored.get("v").list.length, 1);
+  anna.close();
+  const back = join(code, "anna", { unsent, key: anna.key });
+  await back.ready;
+  await until(() => bert.match?.togo?.held.includes("A"), "anna's held");
+  assert.equal(back.pending[0].unplayed, true);
+});
+
+test("a race's throw made with no line, and the page loaded again: it goes under its own id", () => {
+  const back = Object.create(Object.getPrototypeOf(clients[0]));
+  const left = { id: "a7", seq: 4, h: "h", race: true, a: { type: "throw" } };
+  const take = (mt) => {
+    Object.assign(back, {
+      you: "anna",
+      pending: [],
+      unsent: {
+        read: () => ({ member: "anna", n: 1, list: [left] }),
+        prune() {},
+      },
+    });
+    back.takeUnsent({ n: 1, seq: 9, over: false, ...mt });
+    return back.pending;
+  };
+  const [p] = take({ served: true, lanes: {} });
+  assert.deepEqual(p.msg, { t: "act", id: "a7", n: 1, a: left.a, c: "web" });
+  assert.deepEqual(
+    [p.race, p.served, p.again, p.sent],
+    [true, true, true, false],
+  );
+  // a match that is no race, one that is over, the next one
+  assert.equal(take({ served: true }).length, 0);
+  assert.equal(take({ served: true, lanes: {}, over: true }).length, 0);
+  assert.equal(take({ served: true, lanes: {}, n: 2 }).length, 0);
+});
+
 // ---------- a race's page, on what the pitch says ----------
 test("the throw to go: each baton waits on the pitch, and both pages play the same two", async () => {
   const { all, snap } = await begin(["anna", "bert"], {

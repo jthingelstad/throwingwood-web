@@ -654,6 +654,9 @@ export class PitchClient {
   ping(now = false) {
     if (this.status !== "open" || !this.ws) return;
     const t = this.now();
+    // the device's clock was set back: counted from here, or no ping would go for as long
+    if (t < this.pinged) this.pinged = 0;
+    if (this.pingAt && t < this.pingAt) this.pingAt = t;
     if (this.pingAt && t - this.pingAt > this.tune.pongMs) {
       const ws = this.ws;
       try {
@@ -734,6 +737,24 @@ export class PitchClient {
 
   /** Off the pitch for good (the member is forgotten), then closed. */
   leave() {
+    // the pitch dropped messages for their rate a moment ago: what it dropped goes again
+    // when it would have, on this connection, with this screen already gone
+    const again = this.pending.filter(
+      (p: Record<string, any>) => !p.held && !p.whole,
+    );
+    const ws = this.ws;
+    if (this.joined && this.rateTimer && again.length && ws) {
+      this.ws = null; // `close` stops everything but the connection
+      this.close();
+      setTimeout(() => {
+        try {
+          for (const p of again) ws.send(JSON.stringify(p.msg));
+          ws.send(JSON.stringify({ t: "leave" }));
+          ws.close();
+        } catch {}
+      }, this.tune.rateRetryMs);
+      return;
+    }
     // an action waiting for the answer to the one before it has no later turn: they go
     // now, in order, and the pitch takes them in that order before the leave
     if (this.joined)
@@ -961,7 +982,7 @@ export class PitchClient {
   keepUnsent() {
     if (!this.unsent) return;
     const list = this.pending
-      .filter((p: Record<string, any>) => !p.whole && !p.race && !p.unplayed)
+      .filter((p: Record<string, any>) => !p.whole)
       .map(
         ({
           id,
@@ -969,9 +990,13 @@ export class PitchClient {
           lane,
           k,
           h,
+          race,
+          unplayed,
           msg,
         }: {
           id?: any;
+          race?: any;
+          unplayed?: any;
           h?: any;
           seq?: any;
           lane?: any;
@@ -980,6 +1005,8 @@ export class PitchClient {
         }) => ({
           id,
           ...(lane ? { lane, k } : { seq, h: h ?? msg.h }),
+          ...(race ? { race } : {}),
+          ...(unplayed ? { unplayed } : {}),
           a: msg.a,
         }),
       );
@@ -992,8 +1019,9 @@ export class PitchClient {
   // `mt` stands exactly as it did then: the same one, not over, with nothing taken since
   // but the first of these (in a race's lanes, nothing in that lane): one can reach the
   // pitch as the page goes, its answer unheard. Anything else is dropped: the pitch has
-  // it, or the match has gone on. A lane's go as they are, under their own ids; the others are
-  // the game's to play again first (`left`, Pitch.takeLeft).
+  // it, or the match has gone on. A lane's go as they are, under their own ids, and so do a
+  // race's on a match the pitch plays and a baton to go it has not said is in; the others
+  // are the game's to play again first (`left`, Pitch.takeLeft).
   takeUnsent(mt: Record<string, any> | null) {
     const v = this.unsent?.read();
     this.unsent?.prune();
@@ -1008,7 +1036,35 @@ export class PitchClient {
     const had = !!last?.h && last.h === mt.h;
     for (const x of v.list) {
       if (!x?.a || typeof x.id !== "string") return;
-      if (x.lane && mt.lanes) {
+      if (x.race || x.unplayed) {
+        const fits = x.race
+          ? mt.lanes
+          : !mt.lanes && mt.togo && x.seq === mt.seq + 1;
+        if (!mt.served || !fits) continue;
+        const { id, a, h } = x;
+        const race = !!x.race;
+        this.pending.push({
+          id,
+          n: mt.n,
+          seq: x.seq,
+          msg: {
+            t: "act",
+            id,
+            n: mt.n,
+            ...(race ? {} : { seq: x.seq }),
+            a,
+            c: "web",
+          },
+          sent: false,
+          served: true,
+          race,
+          h,
+          over: false,
+          anywhere: true,
+          again: true, // the page before this one made it: the pitch may have it
+          ...(x.unplayed ? { unplayed: true } : {}),
+        });
+      } else if (x.lane && mt.lanes) {
         const k = (next[x.lane] ??= mt.k?.[x.lane] ?? 0) + 1;
         if (x.k !== k) continue;
         next[x.lane] = k;
@@ -1119,6 +1175,9 @@ export class PitchClient {
       if (this.log?.n !== mt.n) this.log = null;
       // (before an answer among them lets ours for the whole race go)
       const ours = new Set(this.pending.map((p: Record<string, any>) => p.id));
+      // ours went in after somebody else's: what is played here is not the match (the live
+      // answer says so to Pitch.onOk), so the whole of it is asked for
+      let misplaced = false;
       if (
         this.match?.lanes &&
         (mt.acts ?? []).some((a: Record<string, any>) => !ours.has(a.id))
@@ -1126,8 +1185,13 @@ export class PitchClient {
         this.dropWhole();
       for (const a of mt.acts ?? []) {
         // in order into the log: our own as each is acknowledged, the others here
-        if (!this.dropHeld(a.id) && this.ack(a.id, a.n, a.seq, a.ts, a.h))
+        const own = this.pending.find(
+          (p: Record<string, any>) => p.id === a.id,
+        );
+        if (!this.dropHeld(a.id) && this.ack(a.id, a.n, a.seq, a.ts, a.h)) {
+          if (own.served && !own.race && own.seq !== a.seq) misplaced = true;
           continue;
+        }
         // a missed action: the host as of its frame is not known here (host frames
         // are not replayed), so `hosts`, every host of the match, stands for it
         const x = actOf(a, null, Array.isArray(mt.hosts) ? mt.hosts : null);
@@ -1152,7 +1216,8 @@ export class PitchClient {
         over: !!mt.over,
         ...(mt.served ? { served: true } : {}),
       };
-      resumed = acts;
+      if (misplaced) this.stateOwed = true;
+      else resumed = acts;
       // every host of the match, as the pitch says (one may have changed while away)
       if (this.log?.n === mt.n && Array.isArray(mt.hosts))
         this.log.start.hosts = [...mt.hosts];
@@ -1423,6 +1488,7 @@ export class PitchClient {
           // a match the pitch plays: the place and the hash this page gave it beside
           // the pitch's own
           ...(p?.served ? { served: true, was: p.seq, own: p.h, h: m.h } : {}),
+          ...(p?.again ? { again: true } : {}),
         });
       return;
     }
@@ -1710,12 +1776,9 @@ export class PitchClient {
       clearTimeout(w.timer);
       w.reject(new PitchError(m.code, m.message || phrase("Refused.")));
     }
-    if (
-      m.code === "rate" &&
-      m.re == null &&
-      (this.pending.length || this.stateOwed)
-    )
-      this.rateLimited();
+    // (said once for all it drops in a row: an action made after this word may be dropped
+    // with nothing more said, so what is out a moment later goes again whatever is out now)
+    if (m.code === "rate" && m.re == null) this.rateLimited();
     this.emit("error", { code: m.code, message: m.message, re: m.re });
   }
 
@@ -1887,7 +1950,9 @@ export class PitchClient {
     const T = this.tune;
     const t = this.now();
     const b = this.actBucket ?? { tokens: T.actBurst, at: t };
-    b.tokens = Math.min(T.actBurst, b.tokens + ((t - b.at) * T.actRate) / 1000);
+    // (a device's clock set back is no time gone by, never a debt)
+    const gone = Math.max(0, t - b.at);
+    b.tokens = Math.min(T.actBurst, b.tokens + (gone * T.actRate) / 1000);
     b.at = t;
     this.actBucket = b;
     let out = this.pending.filter(

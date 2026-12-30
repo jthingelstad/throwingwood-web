@@ -203,6 +203,108 @@ test("pitch client: leaving sends every action made, the one still waiting its t
   closeAll();
 });
 
+test("pitch client: leaving just after a throw was dropped for its rate sends it again first", async () => {
+  const code = makePitchCode();
+  // as the pitch does past its budget: the message is dropped, and it does not say which
+  let drops = 0;
+  const f = flakyWs();
+  class Rated extends f.WebSocket {
+    send(x) {
+      if (drops && x.includes('"t":"act"')) {
+        drops--;
+        const data = JSON.stringify({ t: "error", code: "rate" });
+        setTimeout(() => this.onmessage?.({ data }));
+      } else super.send(x);
+    }
+  }
+  const a = join(code, "hanna", { WebSocket: Rated });
+  await a.ready;
+  a.tune.rateRetryMs = 50;
+  const b = join(code, "gus");
+  await b.ready;
+  const heardB = hear(b);
+  await a.start({
+    doc: { started: true, match: { n: 1 } },
+    n: 1,
+    h: "h0",
+    snap: "snap-0",
+    meta: { v: 1, setup: { seed: 1 } },
+  });
+  drops = 1;
+  a.act(act(1));
+  a.act(act(2));
+  await until(() => a.rateTimer);
+  a.leave();
+  assert.equal(a.status, "closed");
+  await until(() => heardB.length === 2, 2000, "both throws");
+  assert.deepEqual(
+    heardB.map((x) => x.seq),
+    [1, 2],
+  );
+  await until(() => b.members.length === 1, 2000, "hanna gone");
+  closeAll();
+});
+
+// Two players in a started match, the first with these options, and what the second hears.
+async function pair(opts = {}) {
+  const code = makePitchCode();
+  const a = join(code, "hanna", opts);
+  await a.ready;
+  const b = join(code, "gus");
+  await b.ready;
+  await a.start({
+    doc: { started: true, match: { n: 1 } },
+    n: 1,
+    h: "h0",
+    snap: "snap-0",
+    meta: { v: 1, setup: { seed: 1 } },
+  });
+  return { a, b, heardB: hear(b) };
+}
+
+test("pitch client: a throw dropped after the word about the rate goes again", async () => {
+  // the pitch says it once for all it drops in a row: the aims before a throw take the word
+  let drop = false;
+  const f = flakyWs();
+  class Rated extends f.WebSocket {
+    send(x) {
+      if (drop && x.includes('"t":"act"')) drop = false;
+      else super.send(x);
+    }
+  }
+  const { a, heardB } = await pair({ WebSocket: Rated });
+  a.tune.rateRetryMs = 30;
+  assert.equal(a.pending.length, 0);
+  a.onError({ t: "error", code: "rate" });
+  drop = true;
+  a.act(act(1));
+  await until(() => heardB.length === 1, 2000, "the throw");
+  assert.equal(drop, false);
+  await until(() => a.pending.length === 0, 2000, "its answer");
+  closeAll();
+});
+
+test("pitch client: a device's clock set back holds up neither throws nor pings", async () => {
+  let back = 0;
+  const { a, heardB } = await pair({ now: () => Date.now() - back });
+  a.act(act(1));
+  await until(() => a.pending.length === 0, 2000, "the first");
+  a.ping(true);
+  back = 3600_000;
+  a.act(act(2));
+  await until(() => heardB.length === 2, 2000, "the second");
+  let pinged = 0;
+  const { sendRaw } = a;
+  a.sendRaw = function (m) {
+    if (m === "ping") pinged++;
+    return sendRaw.call(this, m);
+  };
+  a.pingAt = 0;
+  a.ping();
+  assert.equal(pinged, 1);
+  closeAll();
+});
+
 test("pitch client: a player away while others act resumes with exactly the missed actions", async () => {
   const code = makePitchCode();
   const a = join(code, "hanna");
