@@ -1,6 +1,27 @@
 [
   {
     "part": "web",
+    "version": "4.0.53",
+    "date": "2026-12-30",
+    "engine": "4.3.5",
+    "notes": ["Throwing Wood 4.3.5 is in the App Store for iPhone and iPad."]
+  },
+  {
+    "part": "iphone",
+    "version": "4.3.5",
+    "channel": "app-store",
+    "date": "2026-12-30",
+    "build": 1117,
+    "engine": "4.3.5",
+    "notes": [
+      "Four games now: Baseball Kubb, Speed Kubb and Power Kubb join Kubb. A hand swings the baton in all of them, and a new tutorial teaches the throw.",
+      "The game moves much more smoothly and is easier on your battery. On an iPhone 16 Pro, a big Kubb 99 game uses less than half the battery it did.",
+      "Games with friends run on our server, so everyone sees the same game. Up to twelve can play together, and everyone needs the new version or a browser.",
+      "The game speaks Swedish, German, Spanish, Danish, French and Dutch as well as English."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.52",
     "date": "2026-12-30",
     "engine": "4.3.5",
