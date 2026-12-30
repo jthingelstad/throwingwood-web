@@ -60,8 +60,6 @@ export function colourOf(
 // order of their lanes: "Lucky Larch" and "Lucky Larch II". The engine's view, with the names
 // as they are shown; done twice it changes nothing.
 export function tellApart(view: Record<string, any>) {
-  // (King Race between two says You and the other one)
-  if (!view?.many && lanesIn(view).length < 3) return view;
   const people = lanesIn(view).filter(
     (L) => !view.lanes[L].cpu && view.lanes[L].name,
   );

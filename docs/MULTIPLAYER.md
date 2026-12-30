@@ -699,7 +699,9 @@ did is lost or doubled:
 
 - **When**: a socket that closes or errors is tried again at a random wait under 300 ms
   (so a deploy that drops every socket at once does not bring them all back in the same
-  instant), then 1 s, doubling to 10 s, each with a quarter of jitter either way. The
+  instant), then 1 s, doubling to 10 s, each with a quarter of jitter either way. The waits
+  start anew only after a connection that held for 10 s, so a pitch that drops everybody as
+  they join is not asked again at once each time. The
   page coming back online or becoming visible tries at once.
 - **Dead sockets**: every 20 s, whatever it hears, the client sends the literal `ping`;
   no answer in 10 s and it connects again. The join promises that (`pings: 20`), so the

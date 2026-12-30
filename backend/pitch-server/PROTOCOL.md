@@ -2184,7 +2184,8 @@ with `write-first` (the default) before them. `push`, `listing`, `lobby` and `al
 
 When an event fails halfway, as when its `persist` does (server 88), the pitch goes back to what is
 stored and closes every connection with code 1012. A client takes that as a lost line: it joins again
-and sends every action it has no answer to.
+and sends every action it has no answer to. The same holds for a pitch being made again from what
+is stored (server 89): if what fell due meanwhile cannot be kept, nobody joins that copy of it.
 
 ### Persisted records
 

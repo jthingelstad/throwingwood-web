@@ -457,7 +457,10 @@ test("a guest's finished game is not sent, and its end screen asks them to sign 
 
 // One game in a page of its own on `kept`, the device's memory: begun, or gone on with
 // (`resume`), then finished. What was sent, and what a guest's end asked.
-async function onDevice(kept, { resume = false, who, finish = true }) {
+async function onDevice(
+  kept,
+  { resume = false, who, finish = true, games, pick, again = false },
+) {
   const was = globalThis.localStorage;
   globalThis.localStorage = {
     getItem: (k) => kept.get(k) ?? null,
@@ -468,10 +471,12 @@ async function onDevice(kept, { resume = false, who, finish = true }) {
     opts: {
       seed: 7,
       start: { year: 2026, month: 12, day: 24, hour: 9, min: 5 },
+      ...(games && { game: resume ? games[0].id : (pick ?? games[0].id) }),
     },
   });
   const sent = [];
   const asked = [];
+  const begun = [];
   const need = { kind: "throw" };
   const trail = { kind: "match", start, now: "{}", actions: [], hashes: [] };
   const game = {
@@ -479,25 +484,35 @@ async function onDevice(kept, { resume = false, who, finish = true }) {
     engine: {
       version: "4.0.9",
       has: () => false,
-      call: () => ({ modes: [{ id: "one", rev: 1 }] }),
+      call: () => ({ modes: [{ id: "one", rev: 1, games }] }),
       need: () => need,
     },
-    newMatch() {
+    newMatch(opts) {
+      begun.push(opts.game ?? "first");
       this.trail = trail;
     },
     resumeMatch() {
       this.trail = trail;
     },
     newPractice() {},
-    useMode() {},
+    useMode(_, o) {
+      actions = o.actions;
+    },
   };
+  let actions;
   try {
     await startModeSolo({
       game,
       cards: { close() {}, tick() {}, notice() {} },
-      mod: { id: "one", name: "One", end: () => ({}) },
+      mod: {
+        id: "one",
+        name: "One",
+        end: () => ({}),
+        games: games?.map((g) => g.id),
+      },
       you: () => ({ name: "Mighty Maple" }),
       resume,
+      pick,
       send: (o) => (sent.push(o.owner ?? null), Promise.resolve({ ok: false })),
       guest: (o) => (asked.push(o.id), null),
       home() {},
@@ -509,10 +524,11 @@ async function onDevice(kept, { resume = false, who, finish = true }) {
       game.onNeed({ kind: "over" });
       await new Promise((done) => setTimeout(done));
     }
+    if (again) await actions.again();
   } finally {
     globalThis.localStorage = was;
   }
-  return { sent, asked };
+  return { sent, asked, ...(games && { begun }) };
 }
 const never = new Promise(() => {});
 const unknown = {
@@ -524,6 +540,23 @@ const knownAs = (id) => ({
   account: () => id,
   known: () => true,
   accountAsked: Promise.resolve(),
+});
+
+test("Play Again after a kept game plays that game, whatever the link named", async () => {
+  const kept = new Map();
+  const games = [
+    { id: "first", name: "First" },
+    { id: "other", name: "Other" },
+  ];
+  await onDevice(kept, { who: unknown, finish: false, games, pick: "first" });
+  const r = await onDevice(kept, {
+    resume: true,
+    who: unknown,
+    games,
+    pick: "other",
+    again: true,
+  });
+  assert.deepEqual(r.begun, ["first"]);
 });
 
 test("a game reloaded before the account answered goes to the account once it has", async () => {

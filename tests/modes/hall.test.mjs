@@ -158,6 +158,12 @@ test("two people with one name are told apart in the race as in the lobby", () =
       ["Lucky Larch II", "L2"],
     ],
   );
+  // King Race's two as well: a watcher sees both by name
+  const two = {
+    lanes: { A: { name: "Lucky Larch" }, B: { name: "Lucky Larch" } },
+  };
+  tellApart(two);
+  assert.equal(two.lanes.B.name, "Lucky Larch II");
   // the lobby's order is the lanes', whoever came first
   const p = Object.create(ModePitch.prototype);
   Object.defineProperty(p, "hall", { value: { seats: 4, lanes: 8 } });

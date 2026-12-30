@@ -303,6 +303,7 @@ export class PitchClient {
   declare waitState: boolean;
   declare stateOwed: boolean;
   declare attempt: number;
+  declare joinedAt: number; // when this connection joined
   declare retryTimer: any;
   declare pingTimer: any;
   declare lastHeard: any;
@@ -624,6 +625,10 @@ export class PitchClient {
   }
 
   dropped(code: number | null) {
+    // One that joins and is dropped at once, again and again, waits longer each time: only
+    // a connection that held for as long as the longest wait starts the waits anew.
+    if (this.joined && this.now() - this.joinedAt >= this.tune.retryMaxMs)
+      this.attempt = 0;
     this.ws = null;
     this.joined = false;
     this.waitState = false;
@@ -768,6 +773,8 @@ export class PitchClient {
         try {
           m = JSON.parse(e.data);
         } catch {} // a pong
+        // behind one that was dropped: they go again together, in order
+        if (m?.t === "refused" && m.why === "seq") return;
         if (m?.id && again.delete(m.id) && !again.size) go();
       };
       return;
@@ -957,7 +964,7 @@ export class PitchClient {
     const first = !this.ever;
     this.joined = true;
     this.ever = true;
-    this.attempt = 0;
+    this.joinedAt = this.now();
     this.you = m.you ?? this.member;
     // a game mode's pitch gives an account its own seat back on any device (section 4e):
     // this page is that member from here on

@@ -317,7 +317,13 @@ export class PitchDO extends DurableObject {
       alarm: this.alarmSet,
     });
     this.state = r.state;
-    this.apply(r.effects);
+    try {
+      this.apply(r.effects);
+    } catch (err) {
+      // what fell due meanwhile was not kept: nobody may join a pitch that has it
+      this.state = null;
+      throw err;
+    }
   }
 
   // ---------- events ----------

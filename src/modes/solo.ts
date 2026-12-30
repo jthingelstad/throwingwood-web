@@ -496,7 +496,8 @@ export async function startModeSolo({
       drop = true,
     }: { title?: any; text?: any; test?: any; drop?: boolean },
   ) => {
-    which ??= offered.find((g: any) => g.id === gameOfSave(save))?.id ?? null;
+    which =
+      offered.find((g: any) => g.id === gameOfSave(save))?.id ?? which ?? null;
     if (drop) {
       if (keptModeGame(mod.id)?.id === save.id) dropModeGame(mod.id);
       offeredSave = null;
@@ -567,7 +568,8 @@ export async function startModeSolo({
       claim();
       // a rematch plays the game resumed
       if (offered.length)
-        which ??=
+        // (whatever the link that opened this page named)
+        which =
           offered.find((g) => g.id === gameOfSave(save))?.id ?? offered[0].id;
       keep(true);
     } catch (err) {
@@ -601,7 +603,11 @@ export async function startModeSolo({
         which,
         options: picked,
       });
-    finishModeGame(mod.id, id);
+    const need = game.engine.need();
+    finishModeGame(mod.id, id, undefined, {
+      over: need.kind === "over",
+      brief: mod.brief?.(need.variant, need) ?? null,
+    });
     unlock();
     claim();
     // an account's goes to it, or waits for it while the page cannot tell who is here; one

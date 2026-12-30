@@ -1,6 +1,17 @@
 [
   {
     "part": "web",
+    "version": "4.0.51",
+    "date": "2026-12-29",
+    "engine": "4.3.5",
+    "notes": [
+      "Play Again starts the game you just played, also when your browser's storage is full.",
+      "Two players with the same name are told apart in King Race.",
+      "A lost connection is tried again more calmly."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.50",
     "date": "2026-12-29",
     "engine": "4.3.5",
