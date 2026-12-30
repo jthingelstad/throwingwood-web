@@ -21,7 +21,7 @@ function playing(options) {
 }
 
 test("the defaults are the spec's", () => {
-  assert.equal(OPTIONS.commitOrder, "relay-first");
+  assert.equal(OPTIONS.commitOrder, "write-first");
   assert.equal(OPTIONS.unknownPitch, "open");
   assert.equal(LIMITS.observers, 20);
   assert.equal(LIMITS.observerCastMs, 100);

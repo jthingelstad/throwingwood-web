@@ -269,9 +269,10 @@ export const LIMITS = Object.freeze({
 // The owner's open calls (docs/PITCH-SERVER.md section 11), each a named option with
 // the spec's recommended default where it gives one.
 export const OPTIONS = Object.freeze({
-  // "relay-first": relay an action (and a lobby write) and then persist it, 25 ms
-  // median against 42 to 51 for "write-first" (section 6). Recommended, to confirm.
-  commitOrder: "relay-first",
+  // "write-first": persist an action (and a lobby write) and then relay it, so a throw a
+  // player was told counted is never lost (Jamie, 2026-12-29). It costs about 20 ms: 42 to
+  // 51 ms median against 25 for "relay-first" (section 6).
+  commitOrder: "write-first",
   // "open": joining a code nobody has used opens an empty pitch (today's behaviour).
   // "refuse": such a join is answered `no-pitch` unless it says `create: true`.
   unknownPitch: "open",

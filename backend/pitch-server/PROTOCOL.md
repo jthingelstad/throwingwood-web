@@ -2179,8 +2179,8 @@ Object, `tools/pitch-dev.mjs` and the tests' harness each run their effects thro
 | `wipe`        | none                                                                      | `deleteAll()`: the pitch is new again                                                                                                          |
 | `note`        | `what`, and fields                                                        | log it (`keep-too-long`, `outbox-full`, `abandoned`, `own-away`); nothing else changes                                                         |
 
-With `commitOrder: "relay-first"` (the default) the `persist` comes after the frames;
-with `write-first` before them. `push`, `listing`, `lobby` and `alarm` always come last.
+With `commitOrder: "relay-first"` the `persist` comes after the frames;
+with `write-first` (the default) before them. `push`, `listing`, `lobby` and `alarm` always come last.
 
 ### Persisted records
 

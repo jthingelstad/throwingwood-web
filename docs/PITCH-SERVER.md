@@ -189,11 +189,11 @@ The full contract, as built, is `backend/pitch-server/PROTOCOL.md`. What it does
   turn" on the server means the wrong match, a finished match or the wrong sequence;
   seats stay the engine's rules in the clients.
 
-Recommended, still to confirm: relay an action first and write it right after
-(`commitOrder: "relay-first"`, the core's default; `write-first` is the other).
-Measured 25 ms median against 42 to 51 ms for writing first. The cost: an action could be
-shown and then lost if the object dies between the two. The next commit's sequence or the
-hash check catches it, and the client resyncs (a test in `tests/pitch-server/` shows it).
+An action is written first and relayed once it is stored (`commitOrder: "write-first"`, the
+core's default since 2026-12-29; Jamie's call). So a throw a player was told counted is
+never lost. It costs about 20 ms: 42 to 51 ms median against 25 for `relay-first`, the
+order before, which could show an action and then lose it if the object died between the
+two. `COMMIT_ORDER` on the Worker sets the other order without a change to the code.
 
 ## 7. Client work
 
