@@ -63,12 +63,13 @@ export const lobbyOnly = (doc: Doc) => ({
 });
 
 // What a waiting member is sent in place of a frame of the match. Each stamped frame moves
-// `s` by one and a gap makes an app ask for everything again, so an action becomes a `host`
-// frame that says what the app already knows.
+// `s` by one and a gap makes an app ask for everything again, so an action, or the
+// count of a throw to go, becomes a `host` frame that says what the app already knows.
 export function waitingFrame(st: PitchState, f: Frame) {
   const at = { s: f.s, ts: f.ts };
   if (f.t === "doc" || f.t === "start")
     return { t: "doc", v: f.v, by: f.by, doc: lobbyOnly(f.doc), ...at };
-  if (f.t === "act") return { t: "host", host: st.host, ...at };
+  if (f.t === "act" || f.t === "togo")
+    return { t: "host", host: st.host, ...at };
   return null; // a cast: nothing to see it on
 }

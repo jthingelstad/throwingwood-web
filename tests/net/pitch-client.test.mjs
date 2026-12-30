@@ -245,6 +245,41 @@ test("pitch client: leaving just after a throw was dropped for its rate sends it
   closeAll();
 });
 
+test("pitch client: leaving before the word that a throw was dropped sends it again", async () => {
+  let drop = true;
+  const f = flakyWs();
+  class Rated extends f.WebSocket {
+    send(x) {
+      if (drop && x.includes('"t":"act"')) {
+        drop = false;
+        const data = JSON.stringify({ t: "error", code: "rate" });
+        setTimeout(() => this.onmessage?.({ data }), 50);
+      } else super.send(x);
+    }
+  }
+  const { a, b, heardB } = await pair({ WebSocket: Rated });
+  a.act(act(1));
+  a.leave();
+  assert.equal(a.status, "closed");
+  await until(() => heardB.length === 1, 3000, "the throw");
+  await until(() => b.members.length === 1, 2000, "hanna gone");
+  closeAll();
+});
+
+test("pitch client: a throw waiting behind a lost answer goes after the whole match came", async () => {
+  const f = flakyWs();
+  const { a, heardB } = await pair({ WebSocket: f.WebSocket });
+  f.ctl.lose.add("ok");
+  a.act(act(1));
+  a.act(act(2));
+  await until(() => heardB.length === 1 && !f.ctl.lose.size, 2000, "the first");
+  assert.equal(a.pending.length, 2);
+  a.resync();
+  await until(() => heardB.length === 2, 2000, "the second");
+  await until(() => a.pending.length === 0, 2000, "both answered");
+  closeAll();
+});
+
 // Two players in a started match, the first with these options, and what the second hears.
 async function pair(opts = {}) {
   const code = makePitchCode();

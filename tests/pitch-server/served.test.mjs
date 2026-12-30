@@ -677,6 +677,24 @@ test("Kubb 99: a player gone too long is out, and the race goes on", () => {
   assert.deepEqual(failures(h), []);
 });
 
+test("Kubb 99: a player back after their time is out, before any timer rings", () => {
+  const { h } = begin({
+    variant: "speed",
+    game: "many",
+    people: ["anna", "bert", "cleo"],
+    lanes: 3,
+  });
+  h.now += 5100;
+  h.close("bert");
+  h.now += h.state.opts.limits.laneAwayMs + 250;
+  h.now -= 10_000; // (enter's own)
+  enter(h, "bert", "speed");
+  assert.deepEqual(
+    h.state.match.acts.filter((r) => r.lane === "B").map((r) => r.a.act),
+    ["leave"],
+  );
+});
+
 test("Kubb 99: two gone are out 30 seconds after each went, through a sleep", () => {
   const g = begin({
     variant: "speed",
@@ -1019,6 +1037,22 @@ test("the throw to go: a resignation that waits for its turn shows nobody the ba
   assert.equal(e.call("hash").hash, M().h);
   e.close();
   assert.equal(M().togo.round, 2);
+});
+
+test("the throw to go: a baton that comes once its time is over misses, before any timer rings", () => {
+  const { h } = begin({ people: ["anna", "bert"], opts: TOGETHER });
+  h.now = h.state.match.togo.at + 1600;
+  const [a, b] = ["anna", "bert"].map((n) => {
+    const p = new Phone(h, n);
+    p.open(h.state.match);
+    p.turn(h.now);
+    return p.up.shift().msg;
+  });
+  h.send("anna", a);
+  h.now = h.alarm + 250;
+  h.take("bert");
+  h.send("bert", b);
+  assert.deepEqual(kinds(h).slice(0, 2), ["togo", "togoMiss srv"]);
 });
 
 test("the throw to go: a silent side misses, two silent ones end it at the third round", () => {

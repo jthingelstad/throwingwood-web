@@ -737,32 +737,41 @@ export class PitchClient {
 
   /** Off the pitch for good (the member is forgotten), then closed. */
   leave() {
-    // the pitch dropped messages for their rate a moment ago: what it dropped goes again
-    // when it would have, on this connection, with this screen already gone
-    const again = this.pending.filter(
-      (p: Record<string, any>) => !p.held && !p.whole,
+    // Actions nobody answered yet: the pitch may have dropped them for their rate, and
+    // its word of that may still be on its way. The connection stays, with this screen
+    // already gone, until each is answered; what is not by then goes once more.
+    const again = new Map<string, Record<string, any>>(
+      this.pending
+        .filter((p: Record<string, any>) => !p.held && !p.whole)
+        .map((p: Record<string, any>) => [p.id, p] as const),
     );
     const ws = this.ws;
-    if (this.joined && this.rateTimer && again.length && ws) {
+    if (this.joined && again.size && ws) {
+      // one waiting for the answer to the one before it has no later turn: they go now,
+      // in order (told of the rate, they wait with the rest)
+      if (!this.rateTimer)
+        for (const p of again.values()) if (!p.sent) this.sendRaw(p.msg);
       this.ws = null; // `close` stops everything but the connection
       this.close();
-      setTimeout(() => {
+      const go = () => {
+        clearTimeout(timer);
+        ws.onmessage = null;
         try {
-          for (const p of again) ws.send(JSON.stringify(p.msg));
+          for (const p of again.values()) ws.send(JSON.stringify(p.msg));
           ws.send(JSON.stringify({ t: "leave" }));
           ws.close();
         } catch {}
-      }, this.tune.rateRetryMs);
+      };
+      const timer = setTimeout(go, this.tune.rateRetryMs);
+      ws.onmessage = (e: Record<string, any>) => {
+        let m: any = null;
+        try {
+          m = JSON.parse(e.data);
+        } catch {} // a pong
+        if (m?.id && again.delete(m.id) && !again.size) go();
+      };
       return;
     }
-    // an action waiting for the answer to the one before it has no later turn: they go
-    // now, in order, and the pitch takes them in that order before the leave
-    if (this.joined)
-      for (const p of this.pending) {
-        if (p.sent || p.whole) continue;
-        p.sent = true;
-        this.sendRaw(p.msg);
-      }
     this.sendRaw({ t: "leave" });
     this.close();
   }
@@ -1120,6 +1129,11 @@ export class PitchClient {
   onState(m: Record<string, any>) {
     this.waitState = false;
     this.whole(m);
+    // whatever is still unanswered goes again, as after a join: its answer may be what
+    // was lost, and the next one waits for it (told of the rate, rateLimited does it)
+    if (this.rateTimer) return;
+    for (const p of this.pending) if (!p.held) p.sent = false;
+    this.flushActs();
   }
 
   // Whether the pitch has a PIN (a revision 3 `joined`, `state` or `pin` frame)
