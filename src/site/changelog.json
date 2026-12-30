@@ -1,6 +1,23 @@
 [
   {
     "part": "web",
+    "version": "4.0.49",
+    "date": "2026-12-29",
+    "engine": "4.3.5",
+    "notes": ["Games on a pitch run on engine 4.3.5."]
+  },
+  {
+    "part": "engine",
+    "version": "4.3.5",
+    "date": "2026-12-29",
+    "throws": "same",
+    "notes": [
+      "A throw into a big crowd of kubbs comes out the same on every device.",
+      "A saved game that cannot be read leaves the game you are in as it was."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.48",
     "date": "2026-12-29",
     "engine": "4.3.4",

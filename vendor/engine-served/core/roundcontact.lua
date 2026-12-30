@@ -293,6 +293,8 @@ end
 -- original penetrating sample lies within 'shift' of B after this move.
 -- Pull the witness on A back by exactly that translation. The vector
 -- between it and its mate on B now supplies both the depth and normal.
+-- Gives whether the samples can be used, then whether the bodies were exchanged. Two answers and not
+-- a nil beside a false: the C has one value for both.
 local function recover(A,B)
 	-- Stable order for ties in the separating axes and the patch spread.
 	local flip = A.index > B.index
@@ -303,12 +305,12 @@ local function recover(A,B)
 	if flip then A,B = B,A end
 	local shift,nx,ny,nz = separation(A,B)
 	-- Leave ordinary contact, including the whole rounded shoulder, alone.
-	if shift <= math.max(A.sideRadius or 0,B.sideRadius or 0) then return false end
+	if shift <= math.max(A.sideRadius or 0,B.sideRadius or 0) then return true,false end
 	count = 0
 	sample(A,B,shift,0,1,nil,nx,ny,nz,shift)
 	local forward = count
 	sample(B,A,shift,512,-1,nil,nx,ny,nz,-shift)
-	if count == 0 then return nil end
+	if count == 0 then return false,false end
 	local qx,qy,qz = shift*nx,shift*ny,shift*nz
 	local cutoff = G[deepest]+band
 	for i=1,count do
@@ -318,14 +320,14 @@ local function recover(A,B)
 			if i <= forward then PX[i],PY[i],PZ[i] = PX[i]-qx,PY[i]-qy,PZ[i]-qz end
 			local x,y,z = qx-g*NX[i],qy-g*NY[i],qz-g*NZ[i]
 			local depth = sqrt(x*x+y*y+z*z)
-			if not (depth > 1e-12 and depth < math.huge) then return nil end
+			if not (depth > 1e-12 and depth < math.huge) then return false,false end
 			NX[i],NY[i],NZ[i],G[i] = x/depth,y/depth,z/depth,-depth
 			if G[i]<G[deepest] then deepest=i end
 		else
 			G[i] = math.huge
 		end
 	end
-	return flip
+	return true,flip
 end
 
 -- Keep the deepest point, then fill the patch from its most distant
@@ -348,8 +350,9 @@ function contact.pair(C,A,B,margin,overlap,nx,ny,nz)
 	local flip = false
 	if tw.body.tune.recoverContact > 0 and G[deepest] < -math.max(A.endRadius or 0,B.endRadius or 0)
 		and wrongExit(A,B) then
-		flip = recover(A,B)
-		if flip == nil then
+		local usable
+		usable,flip = recover(A,B)
+		if not usable then
 			-- No usable translation. Rebuild the original patch in the
 			-- shared scratch, before writing any contacts to the solver.
 			count = 0
