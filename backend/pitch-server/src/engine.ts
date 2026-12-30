@@ -15,7 +15,7 @@ import { bootEngine, sharedGames } from "../engines.ts";
 // The release, by name: this file is one of the sources VERSION answers for
 // (tools/pitch-version.mjs), so a new engine asks for a new VERSION
 // (tests/pitch-server/engines.test.mjs holds it to the pin).
-export const SERVES = "4.3.4";
+export const SERVES = "4.3.5";
 if (ENGINE !== SERVES)
   throw new Error(`the Worker has engine ${ENGINE}, not ${SERVES}`);
 

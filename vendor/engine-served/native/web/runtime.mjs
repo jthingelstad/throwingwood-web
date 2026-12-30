@@ -12,7 +12,7 @@
 // Lua reads `__kubbClock()` (milliseconds, the caller's clock) and `__kubbSources`.
 
 // The engine this module's C belongs to (tools/manifest.mjs holds it to version.lua).
-export const ENGINE = '4.3.4';
+export const ENGINE = '4.3.5';
 
 export const BOOT = `
 local imported = {}

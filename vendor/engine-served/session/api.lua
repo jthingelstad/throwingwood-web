@@ -605,6 +605,21 @@ local namespaces = {
 	badges = tw.web.badges.call,
 }
 
+-- The calls that put another game in place of this one.
+local REPLACES = { new = true, restore = true, restorePractice = true, replayLoad = true }
+local function answer(method, f, arg)
+	local r
+	if method == "restore" then
+		r = f(nil, arg)
+	else
+		r = f(arg and arg ~= "" and json.decode(arg) or nil)
+	end
+	r = wideOut(method, r)
+	banterSeed()
+	if r == nil then r = json.object() end
+	return json.encode(r)
+end
+
 local function call(method, arg)
 	if type(method) == "string" then
 		local dot = method:find(".", 1, true)
@@ -626,17 +641,18 @@ local function call(method, arg)
 	if method == "snapshot" then return need():snapshot() end
 	local f = M[method]
 	if not f then error("unknown call " .. tostring(method), 0) end
-	local a = nil
-	if method == "restore" then
-		local out = json.encode(wideOut(method, f(nil, arg)))
-		banterSeed()
-		return out
+	if REPLACES[method] then
+		-- A damaged save can pass the shape's check and fail in the view or in banter. The game
+		-- that was here stays, as if the call had not been made.
+		local s, replay, job, chat = S, R, J, B
+		local ok, r = pcall(answer, method, f, arg)
+		if not ok then
+			S, R, J, B = s, replay, job, chat
+			error(r, 0)
+		end
+		return r
 	end
-	if arg and arg ~= "" then a = json.decode(arg) end
-	local r = wideOut(method, f(a))
-	banterSeed()
-	if r == nil then r = json.object() end
-	return json.encode(r)
+	return answer(method, f, arg)
 end
 
 -- Every call kubbCall answers (3.3.1; engine.json "calls", written by `make manifest` through
