@@ -152,6 +152,8 @@ export function pitchOptions(env: Env, code: string) {
 
 // How near a served match's deadline is for a timer to ring for it, ms.
 const SOON_MS = 6000;
+// How long after the alarm could not be set it is tried again, ms.
+const ALARM_AGAIN_MS = 1000;
 
 const ALPHA = "abcdefghijklmnopqrstuvwxyz0123456789";
 const newConn = () =>
@@ -363,7 +365,7 @@ export class PitchDO extends DurableObject {
         this.handle({ type: "release", acct: r.acct, d: r.d, u: r.u });
       return new Response(null, { status: 204 });
     }
-    if (!this.state) this.build(code, {}, []);
+    if (!this.state) this.build(code, this.readStored(), []);
     // the place it comes from, as this pitch names it (never the address itself);
     // worked out before the room is counted, so nothing awaits between the count and
     // the accept (concurrent upgrades would otherwise all pass room())
@@ -568,6 +570,7 @@ export class PitchDO extends DurableObject {
   async onAlarm() {
     if (this.wiping) await this.wiping;
     this.alarmSet = null; // it fired
+    if (!this.state) this.rebuild();
     if (!this.state) return;
     // The alarm is shared by the core's deadlines and the push retries; a tick the core
     // did not need changes nothing.
@@ -599,8 +602,47 @@ export class PitchDO extends DurableObject {
   }
 
   handle(event: Untimed<PitchEvent>) {
-    const r = step(this.state!, { ...event, now: this.clock() });
-    this.apply(r.effects);
+    try {
+      const r = step(this.state!, { ...event, now: this.clock() });
+      this.apply(r.effects);
+    } catch (err) {
+      this.startOver();
+      throw err;
+    }
+  }
+
+  // An event that failed halfway, as when its write did: the state here has a throw the
+  // storage does not, and would answer it `dup` when it came again. So the pitch is what
+  // is stored, and every connection is closed: whoever was on joins again with the
+  // actions nobody answered, and is told what they missed.
+  startOver() {
+    this.state = null;
+    for (const ws of this.ctx.getWebSockets())
+      try {
+        ws.close(1012, "again");
+      } catch {}
+    this.sockets.clear();
+    this.rebuild();
+  }
+
+  // The pitch from its rows, with nobody on. When that fails too it stays null: the next
+  // connection or alarm tries again.
+  rebuild() {
+    try {
+      const stored = this.readStored();
+      const code = stored.pitch?.code;
+      if (!code) return;
+      this.build(code, stored, []);
+      this.syncAlarm();
+    } catch (err) {
+      this.state = null;
+      say(this.env, "exception", {
+        where: "rebuild",
+        pitch: this.code,
+        name: (err as Error)?.name,
+        message: short(err),
+      });
+    }
   }
 
   // ---------- effects ----------
@@ -863,9 +905,16 @@ export class PitchDO extends DurableObject {
       at === null
         ? this.ctx.storage.deleteAlarm()
         : this.ctx.storage.setAlarm(at);
-    p?.catch?.((err: unknown) =>
-      say(this.env, "alarm-failed", { pitch: this.code, message: short(err) }),
-    );
+    p?.catch?.((err: unknown) => {
+      say(this.env, "alarm-failed", { pitch: this.code, message: short(err) });
+      if (this.alarmSet !== at) return; // another was asked for since
+      this.alarmSet = null;
+      setTimeout(() => {
+        void this.caught("alarm-again", () => {
+          if (!this.wiping && this.state) this.syncAlarm();
+        });
+      }, ALARM_AGAIN_MS);
+    });
   }
 
   // A match the server plays has something due every second or so, and an alarm may ring

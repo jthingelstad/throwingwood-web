@@ -2,7 +2,7 @@
 // carry engines 3.3 and 3.2 (3.3.0) or 3.2 alone (3.2.0, Android Preview 3).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { carried } from "../../backend/pitch-server/old-apps.ts";
+import { carried, waitingFrame } from "../../backend/pitch-server/old-apps.ts";
 import { Harness, act, id, start } from "./harness.mjs";
 
 const me = (...engines) => ({ engine: `${engines[0]}+engines`, engines });
@@ -139,6 +139,19 @@ for (const [app, join] of Object.entries(APPS)) {
     assert.equal(h.state.host, id("tina"), "it hosts again after the match");
   });
 }
+
+test("the count of a throw to go moves a waiting app along too", () => {
+  const h = pair();
+  const at = { s: 7, ts: 5 };
+  assert.deepEqual(
+    waitingFrame(h.state, { t: "togo", n: 1, round: 1, ...at }),
+    {
+      t: "host",
+      host: h.state.host,
+      ...at,
+    },
+  );
+});
 
 test("a match every client here can play is sent as ever", () => {
   const h = pair();

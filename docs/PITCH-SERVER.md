@@ -194,6 +194,8 @@ core's default since 2026-12-29; Jamie's call). So a throw a player was told cou
 never lost. It costs about 20 ms: 42 to 51 ms median against 25 for `relay-first`, the
 order before, which could show an action and then lose it if the object died between the
 two. `COMMIT_ORDER` on the Worker sets the other order without a change to the code.
+When the write fails, the pitch goes back to its rows and closes every connection
+(1012), so each app joins again and sends what nobody answered.
 
 ## 7. Client work
 

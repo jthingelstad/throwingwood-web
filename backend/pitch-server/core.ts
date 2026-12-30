@@ -671,6 +671,8 @@ export function step(st: PitchState, event: PitchEvent) {
   if (event.type === "frame") {
     if (typeof event.addr === "string" && event.addr)
       connState(st, event.conn, now).addr = event.addr;
+    // what was due before it came is played first: a player back too late is gone
+    serveDue(cx);
     onFrame(cx, event.conn, event.text);
   } else if (event.type === "close") onClose(cx, event.conn);
   else if (event.type === "pushed" || event.type === "dropped")
