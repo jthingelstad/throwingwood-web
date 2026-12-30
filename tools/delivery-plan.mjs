@@ -30,6 +30,8 @@ const mime = {
   ".xml": "application/xml; charset=utf-8",
   ".svg": "image/svg+xml",
   ".png": "image/png",
+  // the newsletter's pictures (public/mail/): mail apps do not all read webp
+  ".jpg": "image/jpeg",
   ".webp": "image/webp",
   ".woff2": "font/woff2",
   ".wav": "audio/wav",
