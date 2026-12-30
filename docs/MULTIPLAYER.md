@@ -531,7 +531,8 @@ whether this page plays the match and the pitch has not refused it.
   taken. It plays it on the match made again from
   the log, under the checks another member's action has, to the same hash, and commits it
   (`Pitch.takeLeft`). In a race's lanes it goes as it was, under its own id, where that
-  lane's count is still the one before it. Anything else is dropped. The pitch sees the same
+  lane's count is still the one before it. On a match the pitch plays, a race's throw and a
+  baton to go also go as they were, under their own ids, and the pitch says whether they count. Anything else is dropped. The pitch sees the same
   `act` as ever.
 - **The throw to go together.** On a match the pitch plays (engine 4.3), the host starts it
   with `togoTogether: true`: both swings start at once on the pitch's count, and the pitch

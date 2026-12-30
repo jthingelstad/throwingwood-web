@@ -25,3 +25,36 @@ test("pitch: own unanswered actions that follow the head are kept on top of it",
   assert.deepEqual(pitchWith([own(1, 3, "h3")]).ownAhead({ n: 1, seq: 1 }), []);
   assert.deepEqual(pitchWith([]).ownAhead({ n: 1, seq: 1 }), []);
 });
+
+test("pitch: a throw still being computed as the whole match comes is this browser's own", () => {
+  const p = pitchWith([own(1, 1, "h1")]);
+  const taken = [];
+  Object.assign(p, {
+    mode: "match",
+    local: { n: 1, seq: 1 },
+    followGame: () => false,
+    trusted: () => false,
+    adoptMatch: () => taken.push("adopted"),
+    retryTogo() {},
+    retryRace() {},
+    onMembers() {},
+    note() {},
+  });
+  // asking the engine for its hash ends the throw, which is committed as it ends
+  p.game = {
+    engine: {
+      hash() {
+        if (p.local.seq === 1) {
+          p.local.seq = 2;
+          p.room.pending.push(own(1, 2, "h2"));
+        }
+        return { hash: "h2" };
+      },
+    },
+  };
+  p.onState({
+    doc: { started: true, match: {} },
+    match: { full: true, n: 1, seq: 0, h: "h0", snap: "s" },
+  });
+  assert.deepEqual(taken, []);
+});

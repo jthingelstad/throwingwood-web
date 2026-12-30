@@ -1,6 +1,17 @@
 [
   {
     "part": "web",
+    "version": "4.0.48",
+    "date": "2026-12-29",
+    "engine": "4.3.4",
+    "notes": [
+      "A throw always reaches the pitch, on a slow connection and when your device's clock changes.",
+      "A throw made in a race with no connection is kept when you reload the page.",
+      "When you come back to a game that ended while you were away, you see that it ended."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.47",
     "date": "2026-12-29",
     "engine": "4.3.4",

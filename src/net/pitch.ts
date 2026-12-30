@@ -2410,17 +2410,18 @@ export class Pitch {
         // is not the head's. This browser's own actions not answered yet (the pitch
         // client sends them again now) may stand between the head and here: then here
         // is the head with them played, and nothing is taken.
+        // (the hash first: asking for it ends a throw still being computed, which is then
+        // one of this browser's own)
+        let hash: any = null;
+        try {
+          hash = this.game.engine.hash().hash;
+        } catch {}
         const own = this.ownAhead(match);
         const behind = this.local.seq !== match.seq + own.length;
-        let differs = false;
         const redo = this.refusedWait;
         this.refusedWait = false;
-        try {
-          differs =
-            redo || this.game.engine.hash().hash !== (own.at(-1)?.h ?? match.h);
-        } catch {
-          differs = true;
-        }
+        const differs =
+          redo || hash === null || hash !== (own.at(-1)?.h ?? match.h);
         if (this.outOfStep) {
           // out of step: the match stays where it last agreed (a new match clears it)
         } else if (this.trusted()) {

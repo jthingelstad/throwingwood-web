@@ -58,6 +58,9 @@ export class ServedPitch extends LanePitch {
   onOk(e: any) {
     if (!this.servedRace) return super.onOk(e);
     this.note("ok", e.seq, e.dup ? "dup" : "");
+    // one the page before this one made was in the state this page took, and was played on
+    // top of it: the pitch's state is taken as it is
+    if (e.again && e.dup) this.takeAgain();
   }
 
   onRefused(e: Record<string, any>) {
