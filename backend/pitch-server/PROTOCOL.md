@@ -2182,7 +2182,7 @@ Object, `tools/pitch-dev.mjs` and the tests' harness each run their effects thro
 With `commitOrder: "relay-first"` the `persist` comes after the frames;
 with `write-first` (the default) before them. `push`, `listing`, `lobby` and `alarm` always come last.
 
-When an event fails halfway, as when its `persist` does (server 87), the pitch goes back to what is
+When an event fails halfway, as when its `persist` does (server 88), the pitch goes back to what is
 stored and closes every connection with code 1012. A client takes that as a lost line: it joins again
 and sends every action it has no answer to.
 

@@ -152,6 +152,8 @@ export function pitchOptions(env: Env, code: string) {
 
 // How near a served match's deadline is for a timer to ring for it, ms.
 const SOON_MS = 6000;
+// How long after its rows could not be read a pitch with nobody on is tried again, ms.
+const REBUILD_AGAIN_MS = 30_000;
 // How long after the alarm could not be set it is tried again, ms.
 const ALARM_AGAIN_MS = 1000;
 
@@ -570,7 +572,9 @@ export class PitchDO extends DurableObject {
   async onAlarm() {
     if (this.wiping) await this.wiping;
     this.alarmSet = null; // it fired
-    if (!this.state) this.rebuild();
+    if (!this.state && !this.rebuild())
+      // (failing as well, the runtime tries this alarm again itself)
+      await this.ctx.storage.setAlarm(this.clock() + REBUILD_AGAIN_MS);
     if (!this.state) return;
     // The alarm is shared by the core's deadlines and the push retries; a tick the core
     // did not need changes nothing.
@@ -622,18 +626,25 @@ export class PitchDO extends DurableObject {
         ws.close(1012, "again");
       } catch {}
     this.sockets.clear();
-    this.rebuild();
+    if (this.rebuild()) return;
+    this.alarmSet = null;
+    void this.caught("rebuild-alarm", () =>
+      this.ctx.storage.setAlarm(this.clock() + REBUILD_AGAIN_MS),
+    ).catch(() => {}); // logged; the next connection tries
   }
 
   // The pitch from its rows, with nobody on. When that fails too it stays null: the next
-  // connection or alarm tries again.
-  rebuild() {
+  // connection or alarm tries again, and an alarm that found it so sets another. False when
+  // it failed.
+  rebuild(): boolean {
     try {
       const stored = this.readStored();
       const code = stored.pitch?.code;
-      if (!code) return;
+      if (!code) return true;
       this.build(code, stored, []);
+      this.alarmSet = null; // whatever is set may be of the pitch that failed
       this.syncAlarm();
+      return true;
     } catch (err) {
       this.state = null;
       say(this.env, "exception", {
@@ -642,6 +653,7 @@ export class PitchDO extends DurableObject {
         name: (err as Error)?.name,
         message: short(err),
       });
+      return false;
     }
   }
 
