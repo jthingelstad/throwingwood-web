@@ -69,6 +69,44 @@ it("a pitch whose rows could not be read either is read again for the next conne
   expect(a2.joined.match).toMatchObject({ n: 1, seq: 0 });
 });
 
+it("a pitch that cannot be read for a while is tried again by its alarm, with nobody there", async () => {
+  const { code, a, b } = await started();
+  await runInDurableObject(stub(code), (p) => {
+    const { persist } = p;
+    p.persist = (e) => {
+      if (!e.acts?.length) return persist.call(p, e);
+      p.persist = persist;
+      throw new Error("the write failed");
+    };
+    p.readStored = () => {
+      throw new Error("the read failed");
+    };
+  });
+  a.send(actMsg(1));
+  await waitUntil(() => a.closed && b.closed);
+  const look = () =>
+    runInDurableObject(stub(code), async (p, state) => [
+      !!p.state,
+      (await state.storage.getAlarm()) - Date.now(),
+    ]);
+  await waitUntil(async () => (await look())[1] > 20_000);
+  // it rings, and the storage is still away
+  await runInDurableObject(stub(code), async (p, state) => {
+    await state.storage.deleteAlarm();
+    await p.onAlarm();
+  });
+  const [there, wait] = await look();
+  expect(there).toBe(false);
+  expect(wait).toBeGreaterThan(20_000);
+  // and back
+  const back = await runInDurableObject(stub(code), async (p) => {
+    delete p.readStored;
+    await p.onAlarm();
+    return p.state?.pitch?.match?.n ?? !!p.state;
+  });
+  expect(back).toBeTruthy();
+});
+
 it("an alarm that could not be set is set a moment later", async () => {
   const { code } = await started();
   const wanted = await runInDurableObject(stub(code), async (p, state) => {
