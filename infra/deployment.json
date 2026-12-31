@@ -34,14 +34,14 @@
     }
   },
   "pages": {
-    "codeKey": "pages/3ce0d046a42b70c038ec28a2c01c4e8e3980a851e9a65b48d49b76416a668836.zip",
+    "codeKey": "pages/ed221d1b9e17d800c062c3ec3967f423a550fddee750353d20f7dab68541e30e.zip",
     "endpointDomain": "7t0zxpdy22vtgxb5.btq.lambda-web.us-east-1.on.aws",
-    "revisionId": "rev-27ity"
+    "revisionId": "rev-wairj"
   },
   "reels": {
     "functionArn": "arn:aws:lambda:us-east-1:999153317627:function:kubb-xyz-site-reels",
     "engines": "4.3,4.1,3.3,3.2",
-    "codeKey": "reels/f4ef953d1a413479ee0957b11357279bf93fc0a352f3335758ef7b08ba97e530.zip"
+    "codeKey": "reels/bb1bb10a4bde7b7117a8b9d31cee25a05015b8629f8d7d5761d4469482e38562.zip"
   },
   "pitches": {
     "functionName": "throwing-wood-api",
