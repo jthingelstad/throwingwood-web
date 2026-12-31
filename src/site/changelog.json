@@ -1,6 +1,13 @@
 [
   {
     "part": "web",
+    "version": "4.0.54",
+    "date": "2026-12-30",
+    "engine": "4.3.5",
+    "notes": ["The engine page no longer links to a newsletter issue."]
+  },
+  {
+    "part": "web",
     "version": "4.0.53",
     "date": "2026-12-30",
     "engine": "4.3.5",
