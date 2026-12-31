@@ -3,6 +3,8 @@
 // in a fixed form, and compared with conformance/<name>.json. A change in what the
 // server says fails this test; `npx vitest run -u test/conformance.spec.js` writes the
 // fixtures again, in the same pull request as the change, for every client to take.
+import { env } from "cloudflare:workers";
+import { runInDurableObject } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
 import { connect, settle } from "./helpers.js";
 
@@ -511,8 +513,17 @@ const SCENARIOS = [
     },
     play: async (r) => {
       await r.join("alice");
+      // the pitch's clock stands still, so the rate gives nothing back while a slow
+      // machine is still sending the burst of 12
+      const now = Date.now();
+      await runInDurableObject(
+        env.PITCH.get(env.PITCH.idFromName(r.code)),
+        (inst) => {
+          inst.clock = () => now;
+        },
+      );
       // each write as soon as the last is answered, as a client that waits for its
-      // answers does: the burst of 12 is spent well inside the rate's 250 ms
+      // answers does
       const sock = r.socks.get("alice");
       for (let i = 0; i < 13; i++) {
         const frame = {
