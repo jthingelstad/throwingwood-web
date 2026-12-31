@@ -43,7 +43,6 @@ import {
   TESTFLIGHT_URL,
   ref,
   WEEKLY,
-  WEEKLY_BUILD_ISSUE,
   TURNSTILE_ORIGIN,
 } from "../../src/site/site.ts";
 import { NEWSLETTER_PAGES, signup } from "../../src/site/newsletter.ts";
@@ -934,7 +933,7 @@ test("links to Jamie's other sites carry ?ref=kubb-<placement>", () => {
   );
 });
 
-test("the Weekly Thing is linked from the footer and /engine/, each with its own ref", () => {
+test("the Weekly Thing is linked from the footer with its ref, and /engine/ links no issue", () => {
   assert.equal(WEEKLY.url, "https://weekly.thingelstad.com/");
   assert.ok(
     footer(null, "/").includes(
@@ -944,15 +943,8 @@ test("the Weekly Thing is linked from the footer and /engine/, each with its own
   const engine = PAGES.find((p) => p.path === "/engine/").render({
     config: {},
   });
-  assert.ok(
-    engine.includes(
-      `<a href="${WEEKLY_BUILD_ISSUE}?ref=kubb-engine">Weekly Thing 356, Throwing Wood</a>`,
-    ),
-  );
-  assert.equal(
-    WEEKLY_BUILD_ISSUE,
-    "https://weekly.thingelstad.com/archive/356/",
-  );
+  assert.ok(!engine.includes("ref=kubb-engine"));
+  assert.ok(!engine.includes("weekly.thingelstad.com/archive/"));
 });
 
 test("the version label: package.json's version and the newest engine's, never the commit", async () => {
