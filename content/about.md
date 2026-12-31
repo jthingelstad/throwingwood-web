@@ -10,8 +10,8 @@ credits: en
 
 ## Where it began
 
-It began as a game for the [Playdate](/playdate/) and grew into the web game and the apps. They all throw wood with the same [Kubb Engine](/engine/). [Kubb sites we love](/love/) has more of the people who keep the real game going.
+It began as a game for the [Playdate](/playdate/) and grew into the web game and the apps. They all throw wood with the same [Kubb Engine](/engine/). [Other kubb sites](/love/) has more of the people who keep the real game going.
 
 ## Say hello
 
-The [support page](/support/) says how to reach Jamie. The [press kit](/press/) has facts and pictures, and [Privacy](/privacy/) says what the game keeps.
+The [support page](/support/) says how to reach Jamie. [Share Throwing Wood](/share/) has pictures and the logo to use, and [Privacy](/privacy/) says what the game keeps.

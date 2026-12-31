@@ -103,52 +103,6 @@ export function ground(width: number, top: number, height: number) {
   return `<rect x="0" y="${top}" width="${width}" height="${height}" fill="${C.grass}"/>${dashes.join("")}<rect x="0" y="${top - 3}" width="${width}" height="6" fill="${C.ink}"/>`;
 }
 
-// The hero scene on the home page: a baton flying in at a row of kubbs with
-// the king behind them. 1200 x 320, scaled by the page.
-export function heroScene() {
-  const W = 1200;
-  const G = 250;
-  return `<svg class="hero__scene" viewBox="0 0 ${W} 320" role="img" aria-label="A baton in flight toward a row of kubbs with the king standing behind them" preserveAspectRatio="xMidYMax slice">
-${ground(W, G, 70)}
-${speedLines(250, 92)}
-${baton(340, 110, 150, -32)}
-${king(640, G, 150)}
-${[760, 850, 940, 1030, 1120].map((x) => kubb(x, G, 70)).join("\n")}
-${kubb(120, G, 54)}
-</svg>`;
-}
-
-// The share image (1200 x 630): the title in cut wood over the pitch.
-export function shareImage() {
-  const W = 1200;
-  const H = 630;
-  const G = 520;
-  const word = (
-    text: string,
-    x: number,
-    y: number,
-    size: number,
-    fill: string,
-  ) =>
-    `<text x="${x + size * 0.06}" y="${y + size * 0.06}" font-size="${size}" fill="${C.ink}" stroke="${C.ink}" stroke-width="${size * 0.08}" stroke-linejoin="round">${text}</text>
-<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" stroke="${C.ink}" stroke-width="${size * 0.07}" stroke-linejoin="round" paint-order="stroke">${text}</text>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-<rect width="${W}" height="${H}" fill="${C.paper}"/>
-<g font-family="Londrina Solid" font-weight="900" text-anchor="start">
-${word("KUBB", 70, 250, 250, C.wood)}
-<rect x="70" y="285" width="660" height="92" fill="${C.ink}"/>
-<text x="94" y="357" font-size="72" fill="${C.paper}" letter-spacing="2">THROWING WOOD</text>
-<text x="72" y="440" font-size="40" fill="${C.ink}" letter-spacing="1">ON THE WEB · START A PITCH, SEND THE LINK</text>
-</g>
-${ground(W, G, H - G)}
-${speedLines(760, 120)}
-${baton(860, 140, 160, -28)}
-${king(1030, G, 190)}
-${kubb(900, G, 80)}
-${kubb(1140, G, 80)}
-</svg>`;
-}
-
 // Kubb: Pitchside's share image (1200 x 630, public/share/pitchside.png): the
 // same cut wood as the game's, PITCHSIDE in the ink band, and the pitch with a
 // kubb down and a tally beside it, because this one keeps score of the real thing.

@@ -88,7 +88,8 @@ single part runs every file: see "CI" below.
 - `infra/site.json` carries copies of `infra/viewer-request.js`, the embed response
   function and the CSP from `src/site/csp.ts`; edit the sources and run
   `node tools/site-template.mjs` (the check fails on drift).
-- `npm run images` redraws the share images and favicon (`src/site/art.ts`) and scales
+- `npm run images` redraws the link card (the game's home screen, its logo and the four
+  games' characters), Pitchside's and the favicon (`src/site/art.ts`), and scales
   the app icons from `art/app-icon.png`, a copy of the iPhone app's default icon; the
   PNGs are committed. Prettier formats everything but `vendor/`, `dist/` and `build/`.
 - The test hooks (`window.__kubb`, `?pitchserver=`, `?api=`, the `testTogo` pref) exist on
@@ -153,18 +154,18 @@ single part runs every file: see "CI" below.
 
 ## The site
 
-`/` is the one landing page and the web game's page, and its job is to sell the game to new
-players and bring back the ones who played before (the marketing design, 2026-12-15: PLAY
-NOW and the store badge over the Park; the facts; game night in three taps; the throw and
-the bots; chips, emotes and badges, their numbers read from `src/chips/chips.json` and the
-emote catalog; the nine scenes; `#platforms`, the seven screens including the Android preview, Apple TV and Vision Pro "In
-beta" until `APPLE_TV_IN_STORE` and `VISION_IN_STORE` say otherwise; `#new`, what changed;
-`#play`: Play a bot, Start a pitch, Practice, Watch the bots, Settings, open games,
-Pitchside; the newsletter, which is on every page about the game). PLAY NOW is its one
-marigold button; every other button is plain. It is a reading page, never the game or its lobby (a site check holds that).
+`/` is the one landing page and the web game's page (`src/site/home.ts`, the design of
+2026-12-31, "Games first"). It has four jobs: get people playing; show the four games, play
+with friends and the languages; make the Kubb Engine known; help people share the game. In
+order: the game's own home screen with PLAY and the App Store and Android beside it; the
+four games; what is new; play with friends, with the Apple TV and the languages; the Kubb
+Engine, with a throw in 3D; `#play`, the ways to play and `#platforms` (Steam as "coming
+soon", Jamie, 2026-12-31); Share; the newsletter. PLAY is its one marigold button; every
+other button is plain. Its words are plain full sentences, never "we". It is a reading page,
+never the game or its lobby (a site check holds that).
 The other pages: `/ios/`, `/playdate/`, `/engine/`, `/love/`, `/pitchside/` (with its own
 `support/`, `privacy/` and `stats/`), `/rules/`, `/privacy/`, `/support/`, `/changelog/`,
-`/settings/` (`src/site/`). Rules that pages keep:
+`/share/`, `/settings/` (`src/site/`). Rules that pages keep:
 
 - Announce nothing that is not live: no dates, no features in progress. Every claim on
   `/engine/` has a source in the engine's docs or tests; every `/pitchside/` claim one in
@@ -183,11 +184,31 @@ The other pages: `/ios/`, `/playdate/`, `/engine/`, `/love/`, `/pitchside/` (wit
   `PLAYDATE_REEL`); the CSP allows that origin for images and media only.
 - The newsletter is one plain form posting to Buttondown (`signup()`,
   `NEWSLETTER_LIST`), no script.
-- Gameplay clips are fixed files, 960 by 540, in `public/landing/video/` with a poster
-  each, made by the highlight-reel renderer before it went (web 3.0.24, docs/CHECKS.md);
-  nothing here makes new ones. A page loads only the poster
-  until a clip is played (`clip()` in `src/site/landing.ts`, a `.mp4` "image" line in
-  Markdown).
+- Gameplay clips are fixed files, 960 by 540 and 32 s, in `public/landing/video/` with a
+  poster each: a match against a bot on each pitch, recorded from the iPhone simulator on its
+  side (2026-12-31). A page loads only the poster until a clip is played (`clip()` in
+  `src/site/landing.ts`, a `.mp4` "image" line in Markdown).
+- **A throw in 3D** (`throwStage()` in `src/site/engine-show.ts`, on `/` and `/engine/`). The
+  build plays nine throws on the engine new games use (`tools/throws.mjs`) and writes where
+  every piece is, sixty times a second; `public/js/throw3d.js` only draws them. Hidden without
+  WebGL, and still until asked where less motion is wanted. `tests/site/throws.test.mjs` holds
+  that each throw knocks something down.
+- **Pictures to share** (`/share/`, `src/site/share.ts`; /press/ answers 301 there). Each is
+  a file in `public/share/` at the size the app draws it, `throwing-wood-<what>.png`, and a
+  small WebP the page shows, `public/share/small/<what>.webp`. They are the app's own
+  screens, taken with throwingwood-apple's `tools/store-pictures.sh` (invented names, no
+  service but this Mac), then `pngquant --quality 85-100`; the small ones are
+  `cwebp -q 82 -resize 480 0` (800 for the wide ones, 880 for the logo). The code on the TV
+  picture opens play.throwingwood.com. The video is cut from the iPhone simulator's own
+  recordings. Take them again when a screen they show changes. It is
+  a page for people, never a press release (Jamie, 2026-12-31), and it names Steam as coming
+  soon because Jamie said so that day.
+- **The engine's numbers** (`src/site/figures/`, shown by `src/site/engine-show.ts`). The
+  drawn throw and its three hit pictures are one throw traced from the engine, and
+  `selfplay.json` counts games the engine played against itself, bots at every level, each to
+  its end. Both were made on engine 4.3.5 with the scripts in the private repo's
+  `trials/engine-show/`. Run them again for a new engine's numbers, and change the engine
+  named in the file; never write a number by hand.
 - `/love/` pins Jamie's six sites in his order. `robots.txt` disallows the game, replay
   and share paths for crawlers but lets link-preview fetchers in (`PREVIEW_AGENTS`).
 

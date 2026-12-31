@@ -41,6 +41,7 @@ const seconds = {
   "tests/ui/emote-shop.test.mjs": 2,
   "tests/net/blind-kept.test.mjs": 2,
   "tests/site/pieces.test.mjs": 2,
+  "tests/site/throws.test.mjs": 2,
   "tests/net/pitch-shuffle.test.mjs": 2,
   "tests/game/timed.test.mjs": 2,
   "tests/net/trust.test.mjs": 2,

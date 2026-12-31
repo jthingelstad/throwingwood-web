@@ -3,7 +3,7 @@ path: /throw/
 tab: How the throw works
 title: How the throw works
 description: Aim and time three taps to throw in Kubb: Throwing Wood. Real physics takes it from there.
-lede: Your aim and timing decide where the wood goes. There is no dice roll.
+lede: Your aim and timing decide where the wood goes.
 ---
 
 ## Throw, power, release
@@ -34,13 +34,13 @@ Or just throw: the circle starts on a good target and the arc is picked for you.
 | AUTO, AUTO ALL             | Let the game raise this kubb, or the rest of this turn's. MENU, Raising does it for the rest of the game. |
 | Drag or tap, then PLACE IT | Put a punishment kubb in the defenders' half, clear of the stakes and the king.                           |
 | SKIP, or Space             | Skip to the end of a throw.                                                                               |
-| MENU, FEEDBACK             | Tell us a throw looked wrong, or anything else.                                                           |
+| MENU, FEEDBACK             | Say a throw looked wrong, or anything else.                                                               |
 
 ## What happens after you let go
 
-The game doesn't decide whether a throw hits. It works out the flight of a real baton, 30 centimetres of wood turning end over end, and what happens when it meets the grass, a kubb or another baton. A clipped corner, a kubb tipping into the next one, a baton skidding on snow: all of it comes from the physics.
+The game works out how the baton flies and what happens when it meets the grass, a kubb or another baton. It uses the size and weight of a real baton, 30 centimeters long. That is why a baton can clip a corner or skid on snow, and why one kubb can tip into the next.
 
-That physics is the [Kubb Engine](/engine/).
+The [Kubb Engine](/engine/) does this math.
 
 ## On other devices
 

@@ -25,21 +25,21 @@ export const NEWSLETTER_PAGES = [
   "/play-together/",
   "/scenes/",
   "/faq/",
-  "/press/",
+  "/share/",
   "/modes/",
   "/about/",
 ];
 
 const LEDE = {
-  big: "Sign up and we’ll tell you when there is something new to throw. No spam. Just kubb.",
-  small: "Get an email when there’s something new. Unsubscribe any time.",
+  big: "You’ll get an email when there’s something new in the game.",
+  small: "You’ll get an email when there’s something new in the game.",
 };
 
 export function signup({ size = "small" }: { size?: string } = {}) {
   const big = size === "big";
   return `<section class="frame news${big ? " news--big" : ""}" aria-labelledby="news" data-test="newsletter">
   <div class="news__inner">
-    <h2 class="display" id="news">News from the pitch</h2>
+    <h2 class="display" id="news">Get the email</h2>
     <p class="news__lede">${esc(LEDE[big ? "big" : "small"])}</p>
     <form class="news__form" action="${esc(NEWSLETTER_ACTION)}" method="post">
       <label class="label" for="news-email">Your email</label>

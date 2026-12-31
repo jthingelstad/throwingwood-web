@@ -11,7 +11,7 @@ If you are new here, the game's home shows Kubb first. Finish a game or the thro
 - **[Kubb](/modes/#kubb).** The lawn game. Knock down their kubbs, then the king.
 - **[Baseball Kubb](/modes/#baseball-kubb).** Six innings. Each baseline kubb is a run.
 - **[Speed Kubb](/modes/#speed-kubb).** A race. Everyone throws at once, each on their own pitch.
-- **[Power Kubb (Preview)](/modes/#power-kubb-preview).** Kubb where your throws earn power, and power buys a move for your throws.
+- **[Power Kubb (Preview)](/modes/#power-kubb-preview).** Kubb where good throws earn power to spend on special moves.
 
 ## Kubb
 
@@ -64,7 +64,7 @@ Knock your king over too early and you are out. If the game reaches ten minutes,
 
 ## Power Kubb (Preview)
 
-Kubb, but your throws earn power. Spend it on moves. It plays at the Forge, with up to six a side. This mode is a preview, so its moves and prices may change.
+Kubb where good throws earn power to spend on special moves. You play it at the Forge, with up to six a side. This mode is a preview, so its moves and prices may change.
 
 Each side starts with no power and can hold up to 600. You earn it in the game. You can't buy it with chips.
 

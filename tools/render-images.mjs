@@ -20,7 +20,7 @@
 // PNGs are committed; run this again after changing a drawing.
 import fs from "node:fs/promises";
 import { chromium } from "playwright";
-import { iconImage, pitchsideShareImage, shareImage } from "../src/site/art.ts";
+import { iconImage, pitchsideShareImage } from "../src/site/art.ts";
 
 const font = (
   await fs.readFile("public/fonts/LondrinaSolid-Black.woff2")
@@ -35,10 +35,35 @@ const appIcon = `<img src="data:image/png;base64,${(
   await fs.readFile("art/app-icon.png")
 ).toString("base64")}">`;
 
+// The link card: the game's own home screen (its park, the logo and the four games'
+// characters), so a link looks like the game it opens.
+const data = async (file) =>
+  `data:image/${file.endsWith("svg") ? "svg+xml" : "png"};base64,${(await fs.readFile(file)).toString("base64")}`;
+const shareCard = `<style>
+.card { position: relative; width: 1200px; height: 630px; overflow: hidden; }
+.card img { position: absolute; }
+.card .park { left: 0; bottom: -40px; width: 1200px; height: 800px; object-fit: cover; }
+.card .logo { left: 270px; top: 20px; width: 660px; height: 330px; object-fit: contain; }
+.card .one { bottom: 34px; width: 230px; height: 230px; object-fit: contain; }
+</style><div class="card"><img class="park" src="${await data("src/ui/look/kubb-home-background.svg")}"><img class="logo" src="${await data("public/art/opening.png")}">${(
+  await Promise.all(
+    [
+      "src/ui/look/kubb-mode.svg",
+      "src/modes/baseball/art.svg",
+      "src/modes/speed/art.svg",
+      "src/modes/power/art.svg",
+    ].map(data),
+  )
+)
+  .map(
+    (src, i) => `<img class="one" style="left:${80 + i * 270}px" src="${src}">`,
+  )
+  .join("")}</div>`;
+
 const browser = await chromium.launch();
 try {
   for (const [file, svg, size] of [
-    ["public/share/kubb.png", shareImage(), [1200, 630]],
+    ["public/share/kubb.png", shareCard, [1200, 630]],
     ["public/share/pitchside.png", pitchsideShareImage(), [1200, 630]],
     ["public/favicon.png", iconImage(64), [64, 64]],
     ["public/apple-touch-icon.png", appIcon, [180, 180]],

@@ -1,3 +1,5 @@
-/* A reading page's one stylesheet (tools/build.mjs): the shared tokens, then the site's. */
+/* A reading page's one stylesheet (tools/build.mjs): the shared tokens, then the site's
+   and the home and engine pages'. */
 @import "../../../public/shared/tokens.css";
 @import "../site.css";
+@import "../show.css";

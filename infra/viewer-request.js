@@ -13,6 +13,8 @@
 //                    reads the tag from its address (src/net/tags.js tagInPath)
 //   /web, /web/      301 to /#play, keeping the query: the web game's page was
 //                    folded into the landing page (the 1.0 design, 2026-11-21)
+//   /press, /press/  301 to /share/, keeping the query: the press kit became the page
+//                    for sharing the game (2026-12-31)
 //   /x/         /x/index.html
 //   /x          301 to /x/, keeping the query
 //
@@ -132,6 +134,12 @@ function handler(event) {
       headers: {
         location: { value: "/" + (query ? "?" + query : "") + "#play" },
       },
+    };
+  if (uri === "/press" || uri === "/press/" || uri === "/press/index.html")
+    return {
+      statusCode: 301,
+      statusDescription: "Moved Permanently",
+      headers: { location: { value: "/share/" + (query ? "?" + query : "") } },
     };
   if (uri === "/p" || uri === "/p/") {
     // A new code for a browser without scripts: 12 characters, as the pages make
