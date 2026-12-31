@@ -8,7 +8,7 @@ The finer points, from the U.S. National Kubb Championship rules.
 
 ### The pitch and the pieces
 
-The pitch is 5 metres wide and 8 metres long, marked by four corner stakes and two more at the ends of the centre line. Each team's five base kubbs stand on its baseline. The king stands in the middle of the pitch.
+The pitch is 5 meters wide and 8 meters long, marked by four corner stakes and two more at the ends of the center line. Each team's five base kubbs stand on its baseline. The king stands in the middle of the pitch.
 
 | Piece | Size                               |
 | ----- | ---------------------------------- |
@@ -32,7 +32,7 @@ Who throws first can be settled by a throw to go. Each team throws one baton fro
 
 ### The advantage line
 
-If the other team leaves field kubbs standing at the end of its turn, you get to throw from closer. The advantage line runs across the pitch through the field kubb nearest the centre line, and you may step up to it. From there, at field kubbs, a baton may fly straight without turning over. Base kubbs and the king are always thrown at from your baseline.
+If the other team leaves field kubbs standing at the end of its turn, you get to throw from closer. The advantage line runs across the pitch through the field kubb nearest the center line, and you may step up to it. From there, at field kubbs, a baton may fly straight without turning over. Base kubbs and the king are always thrown at from your baseline.
 
 ### Throwing kubbs in
 

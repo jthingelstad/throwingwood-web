@@ -36,18 +36,19 @@ On play.throwingwood.com:
 
 On throwingwood.com (a game path there answers 301 to play.):
 
-| Path                                                                   | What                                                                                |
-| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `/`                                                                    | The landing page: what the game is, every platform, the nine scenes, the newsletter |
-| `/ios/`                                                                | The iPhone, iPad, Apple TV and Vision Pro apps (src/site/site.ts)                   |
-| `/playdate/`                                                           | The Playdate game                                                                   |
-| `/engine/`                                                             | The Kubb Engine                                                                     |
-| `/kubb/`, `/throw/`, `/play-together/`, `/scenes/`, `/faq/`, `/press/` | Reading pages in Markdown (`content/`)                                              |
-| `/rules/`                                                              | How Kubb is played, and the rules in full                                           |
-| `/changelog/`                                                          | What's new                                                                          |
-| `/love/`                                                               | Kubb sites we love                                                                  |
-| `/pitchside/`                                                          | Kubb: Pitchside, with its support, privacy and stats pages                          |
-| `/support/`                                                            | Quick answers and how to reach us (the App Store listing's Support URL)             |
+| Path                                                        | What                                                                                                             |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `/`                                                         | The landing page: what the game is, every platform, the nine scenes, the newsletter                              |
+| `/ios/`                                                     | The iPhone, iPad, Apple TV and Vision Pro apps (src/site/site.ts)                                                |
+| `/playdate/`                                                | The Playdate game                                                                                                |
+| `/engine/`                                                  | The Kubb Engine                                                                                                  |
+| `/kubb/`, `/throw/`, `/play-together/`, `/scenes/`, `/faq/` | Reading pages in Markdown (`content/`)                                                                           |
+| `/share/`                                                   | Pictures, the logo and a video to use when writing about the game (`src/site/share.ts`); `/press/` forwards here |
+| `/rules/`                                                   | How Kubb is played, and the rules in full                                                                        |
+| `/changelog/`                                               | What's new                                                                                                       |
+| `/love/`                                                    | Kubb sites we love                                                                                               |
+| `/pitchside/`                                               | Kubb: Pitchside, with its support, privacy and stats pages                                                       |
+| `/support/`                                                 | Quick answers and how to reach us (the App Store listing's Support URL)                                          |
 
 Finished games offer **Pitchside stats** on their score sheet. You can also open a
 completed standard-rules `.pkn` or `.txt` file directly in the [web report](https://throwingwood.com/pitchside/stats/).

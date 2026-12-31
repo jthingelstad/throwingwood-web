@@ -199,12 +199,11 @@ for (const { href, page = href } of NAV) {
   assert.match(landing, new RegExp(`<a href="${href}"`), `/ links ${href}`);
 }
 // / is the landing page and, since the 1.0 design, the web game's page too
-// (/web/ was folded in and answers 301 to /#play): PLAY NOW in its hero, then
-// under #play the three ways to start, watching the computer, settings and the
-// open games. It is still a reading page, never the game's own page or its lobby:
-// no canvas, no game client.
+// (/web/ was folded in and answers 301 to /#play): PLAY in its hero, then
+// under #play the ways to start. It is still a reading page, never the game's own page or
+// its lobby: no pitch and no game client (its one canvas is the throw in 3D).
 assert.ok(
-  !/<canvas|id="kubb-config"|id="ui"/.test(landing),
+  !/<canvas id="pitch"|id="kubb-config"|id="ui"/.test(landing),
   "/ is a reading page, not the game",
 );
 // The game's links go to its own host where it is live (gameBase: the deploy build with

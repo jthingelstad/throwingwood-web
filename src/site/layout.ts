@@ -135,52 +135,69 @@ ${jsonLd(ld)}${OWNER.relMe.map((href: string) => `<link rel="me" href="${href}">
 export const SHARE = {
   image: "/share/kubb.png",
   imageAlt:
-    "KUBB in cut wood letters over THROWING WOOD, a baton flying at a kubb and the king on green grass",
+    "The Throwing Wood logo over a park by a lake, with the characters of its four games: Kubb, Baseball Kubb, Speed Kubb and Power Kubb",
 };
 
-// The site's header and footer (the Throwing Wood 1.0 design's build list,
-// "Navigation"): the header names the ways in, the footer the rest, with the
-// version. Play is the landing page's own section (the web game's page, /web/,
-// was folded into / and answers 301 to /#play). `page` is the page an entry
-// opens, for validate:site and aria-current.
-// Since 2026-12-04 the header sells the game (Jamie: show the platforms, bring the
-// scenes out of the footer, highlight the engine, more ways to sign up): the ways to
-// start, every platform (/'s #platforms, which links each one's page), the scenes, the
-// rules, the engine and the newsletter's block on /.
-export const NAV = [
-  { href: "/#play", page: "/", label: "Play" },
-  { href: "/#platforms", page: "/", label: "Platforms" },
-  { href: "/scenes/", label: "Scenes" },
-  { href: "/rules/", label: "How to play" },
-  { href: "/engine/", label: "Engine" },
-  { href: "/#news", page: "/", label: "Newsletter" },
+// The site's header and footer. The header names the four things the site is for (the
+// design of 2026-12-31): the games, playing with friends, the Kubb Engine and sharing.
+// Its logo goes home, where the ways to start are (/#play). The footer has every page,
+// in four groups, with the version. `page` is the page an entry opens when `href` is a
+// section of one, for validate:site.
+export const NAV: { href: string; label: string; page?: string }[] = [
+  { href: "/modes/", label: "Games" },
+  { href: "/play-together/", label: "Play together" },
+  { href: "/engine/", label: "Kubb Engine" },
+  { href: "/share/", label: "Share" },
 ];
 // Pitchside is the scorekeeper's page, /pitchside/ (src/site/pitchside.ts):
-// in the footer only, not on the home page, while the app is not in the store.
+// in the footer and a line on the home page.
 // What’s new is the changelog, /changelog/ (src/site/changelog.ts).
 // Support is the support page, /support/ (src/site/pages.ts): the site's one
 // support text, where the App Store listing's Support URL points too.
-export const footNav = () => [
-  { href: "/ios/", label: `${appList()}, TV and Vision Pro` },
-  { href: "/#on-android", label: `Android ${ANDROID_PREVIEW.label}` },
-  { href: "/playdate/", label: "Playdate" },
-  { href: "/kubb/", label: "What is kubb" },
-  { href: "/rules/", label: "Rules" },
-  { href: "/modes/", label: "Game modes" },
-  { href: "/throw/", label: "The throw" },
-  { href: "/play-together/", label: "Play together" },
-  { href: "/scenes/", label: "Scenes" },
-  { href: "/engine/", label: "The engine" },
-  { href: "/changelog/", label: "What’s new" },
-  { href: "/love/", label: "Kubb sites we love" },
-  { href: "/pitchside/", label: "Pitchside" },
-  { href: NEWSLETTER_URL, label: "Newsletter", external: true },
-  { href: "/about/", label: "About" },
-  { href: "/faq/", label: "Questions" },
-  { href: "/support/", label: "Support" },
-  { href: "/privacy/", label: "Privacy" },
-  { href: "/press/", label: "Press kit" },
+type Entry = { href: string; label: string; external?: boolean };
+export const footGroups = (): { title: string; links: Entry[] }[] => [
+  {
+    title: "The game",
+    links: [
+      { href: "/#play", label: "Start a game" },
+      { href: "/modes/", label: "Game modes" },
+      { href: "/play-together/", label: "Play together" },
+      { href: "/throw/", label: "The throw" },
+      { href: "/scenes/", label: "Scenes" },
+      { href: "/changelog/", label: "What’s new" },
+    ],
+  },
+  {
+    title: "Get it",
+    links: [
+      { href: "/ios/", label: `${appList()}, TV and Vision Pro` },
+      { href: "/#on-android", label: `Android ${ANDROID_PREVIEW.label}` },
+      { href: "/playdate/", label: "Playdate" },
+      { href: NEWSLETTER_URL, label: "Newsletter", external: true },
+    ],
+  },
+  {
+    title: "Real kubb",
+    links: [
+      { href: "/kubb/", label: "What is kubb" },
+      { href: "/rules/", label: "Rules" },
+      { href: "/pitchside/", label: "Pitchside" },
+      { href: "/love/", label: "Other kubb sites" },
+    ],
+  },
+  {
+    title: "About",
+    links: [
+      { href: "/engine/", label: "The Kubb Engine" },
+      { href: "/share/", label: "Share the game" },
+      { href: "/about/", label: "About" },
+      { href: "/faq/", label: "Questions" },
+      { href: "/support/", label: "Support" },
+      { href: "/privacy/", label: "Privacy" },
+    ],
+  },
 ];
+export const footNav = () => footGroups().flatMap((g) => g.links);
 // an entry is the current page only when it opens the page itself, not a section
 const current = (href: string, path: string) =>
   href === path ? ' aria-current="page"' : "";
@@ -198,27 +215,22 @@ export function footer(
     : "";
   return `<footer class="foot">
   <div class="frame">
-    <nav class="foot__nav" aria-label="Throwing Wood"><ul>${footNav()
+    <nav class="foot__nav" aria-label="Throwing Wood">${footGroups()
       .map(
-        ({
-          href,
-          label,
-          external,
-        }: {
-          href?: any;
-          label?: any;
-          external?: any;
-        }) =>
-          `<li><a href="${href}"${external ? ' rel="noopener"' : current(href, path)}>${esc(label)}</a></li>`,
+        ({ title, links }) =>
+          `<div><h2 class="foot__title">${title}</h2><ul>${links
+            .map(
+              ({ href, label, external }) =>
+                `<li><a href="${href}"${external ? ' rel="noopener"' : current(href, path)}>${esc(label)}</a></li>`,
+            )
+            .join("")}</ul></div>`,
       )
-      .join(
-        "",
-      )}</ul>${release ? `<p class="foot__release" data-release>Version ${esc(release)}</p>` : ""}</nav>
+      .join("")}</nav>
     <p>Made by
       <a class="h-card" href="${OWNER.url}" rel="me author">${avatar}<span class="p-name">${esc(OWNER.name)}</span><data class="u-url" value="${OWNER.url}"></data><data class="p-note" value="${esc(OWNER.note)}"></data></a>.
       Throw wood in your browser, on ${appList()}, Android (preview), Apple TV and Apple Vision Pro, or on <a href="/playdate/">Playdate</a>. Jamie’s other projects are on <a href="${ref("https://thingelstad.xyz/", "footer")}">Things I’ve built</a>. He also writes the <a href="${ref(WEEKLY.url, "footer")}">${esc(WEEKLY.name)}</a>, a weekly email of links and ideas.
     </p>
-    <p class="foot__small">Playdate is a trademark of Panic Inc. This game is not made by Panic. iPhone, iPad, Mac, Apple TV and Apple Vision Pro are trademarks of Apple Inc., and App Store is its service mark.</p>
+${release ? `    <p class="foot__release" data-release>Version ${esc(release)}</p>\n` : ""}    <p class="foot__small">Playdate is a trademark of Panic Inc. This game is not made by Panic. iPhone, iPad, Mac, Apple TV and Apple Vision Pro are trademarks of Apple Inc., and App Store is its service mark.</p>
   </div>
 </footer>`;
 }
@@ -269,7 +281,7 @@ ${noReferrer ? '<meta name="referrer" content="no-referrer">\n' : ""}${head({ ti
 <a class="skip" href="#main">Skip to the page</a>
 <header class="rail">
   <div class="frame rail__inner">
-    <a class="rail__brand" href="/"${current("/", path)}>Kubb: Throwing Wood</a>
+    <a class="rail__brand" href="/"${current("/", path)}><img class="rail__logo" src="/share/small/logo.webp" width="880" height="440" alt="Kubb: Throwing Wood"></a>
     <nav class="rail__nav" aria-label="Site"><ul>${NAV.map(
       ({ href, label }: { href?: any; label?: any }) =>
         `<li><a href="${href}"${current(href, path)}>${esc(label)}</a></li>`,

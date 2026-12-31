@@ -1,0 +1,13 @@
+{
+  "about": "What the Kubb Engine did when it played itself: bots against bots, every game to its end (docs/AGENT-REFERENCE.md \"The engine's numbers\").",
+  "engine": "4.3.5",
+  "games": {
+    "kubb": 12000,
+    "baseball": 2000,
+    "kingrace": 2000,
+    "kubb99": 2000,
+    "power": 2000
+  },
+  "throws": 1735123,
+  "steps": 755241152
+}

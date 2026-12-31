@@ -8,7 +8,7 @@
 //
 //   const data = await piecesData();   // { engine, sets: [{ id, name }], meshes, sizes, paints }
 import { Engine } from "../src/engine/index.ts";
-import { bundleLua } from "./lua-bundle.mjs";
+import { bundleLua, servedEngine } from "./lua-bundle.mjs";
 import { checkRenderPaints } from "./render-paints.mjs";
 
 const KINDS = ["kubb", "king", "baton"];
@@ -16,7 +16,7 @@ const KINDS = ["kubb", "king", "baton"];
 const round = (list, step) => list.map((v) => Math.round(v / step) * step);
 const tidy = (list, step) => round(list, step).map((v) => Number(v.toFixed(6)));
 
-export async function piecesData(sources = bundleLua()) {
+export async function piecesData(sources = bundleLua(servedEngine()?.dir)) {
   const engine = await Engine.create({ sources });
   try {
     const catalogue = engine.call("wood.sets");

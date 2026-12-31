@@ -68,20 +68,21 @@ import {
   LOVE,
   GOLDEN_COUNT,
   PLAYDATE_BUILD,
-  PLAY_NOW,
-  HOME_COUNTS,
-  MODE_TILES,
-  SCENE_TILES,
   modesInApp,
   appleTvVision,
   iosBeta,
   iosJoin,
-  playNow,
-  platforms,
   playdateBuildVersion,
-  storeLink,
   storeSections,
 } from "../../src/site/landing.ts";
+import { LANGUAGES, MODES, platforms } from "../../src/site/home.ts";
+import { table as SPOKEN } from "../../src/languages/index.ts";
+import {
+  PLAY_NOW,
+  androidLink,
+  playNow,
+  storeLink,
+} from "../../src/site/links.ts";
 import { PAGES } from "../../src/site/pages.ts";
 import {
   PITCHSIDE_PAGES,
@@ -444,6 +445,27 @@ test("/web/ was folded into /: it answers 301 to /#play, keeping the query", () 
   for (const p of PAGES) {
     const html = p.render({ config: {}, assets: { main: "/m.js" } });
     assert.ok(!html.includes('href="/web/"'), `${p.path} links /web/`);
+  }
+});
+
+test("/press/ became /share/: it answers 301 there, keeping the query", () => {
+  for (const [address, location] of [
+    ["/press/", "/share/"],
+    ["/press", "/share/"],
+    ["/press/index.html", "/share/"],
+    ["/press/?ref=x", "/share/?ref=x"],
+  ]) {
+    const result = request(address);
+    assert.equal(result.statusCode, 301, address);
+    assert.equal(result.headers.location.value, location, address);
+  }
+  assert.equal(request("/share/").uri, "/share/index.html");
+  // the share cards keep their own addresses in the same folder
+  assert.equal(request("/share/kubb.png").uri, "/share/kubb.png");
+  assert.ok(!PAGES.some((p) => p.path === "/press/"));
+  for (const p of PAGES) {
+    const html = p.render({ config: {}, assets: { main: "/m.js" } });
+    assert.ok(!html.includes('href="/press/"'), `${p.path} links /press/`);
   }
 });
 
@@ -888,7 +910,7 @@ test("published files are typed and cached right", () => {
   assert.equal(wasm.ContentType, "application/wasm");
   assert.equal(wasm.CacheControl, "public, max-age=31536000, immutable");
   assert.equal(
-    prepareObject("landing/web-throw.webp", Buffer.from("x")).ContentType,
+    prepareObject("landing/tv.webp", Buffer.from("x")).ContentType,
     "image/webp",
   );
   assert.equal(
@@ -985,44 +1007,42 @@ test("the landing site: / is the game and its web game, each nav entry a page", 
     assert.ok(paths.includes(page), href);
   for (const p of ["/", "/rules/", "/privacy/"])
     assert.ok(paths.includes(p), p);
-  // the header sells the game (Jamie, 2026-12-04): the ways to start, every
-  // platform, the scenes, the rules, the engine and the newsletter
+  // the header names what the site is for (the design of 2026-12-31): the games,
+  // playing with friends, the Kubb Engine and sharing
   assert.deepEqual(
     NAV.map((n) => [n.label, n.href]),
     [
-      ["Play", "/#play"],
-      ["Platforms", "/#platforms"],
-      ["Scenes", "/scenes/"],
-      ["How to play", "/rules/"],
-      ["Engine", "/engine/"],
-      ["Newsletter", "/#news"],
+      ["Games", "/modes/"],
+      ["Play together", "/play-together/"],
+      ["Kubb Engine", "/engine/"],
+      ["Share", "/share/"],
     ],
   );
-  // the footer: the reading pages, Newsletter (Buttondown's own page), Questions,
-  // Support (the support page), Privacy and the press kit, then the version; the
-  // current page marked
+  // the footer: every reading page in four groups, Newsletter (Buttondown's own page)
+  // among them, then the version; the current page marked
   assert.deepEqual(
     footNav().map((n) => n.label),
     [
+      "Start a game",
+      "Game modes",
+      "Play together",
+      "The throw",
+      "Scenes",
+      "What’s new",
       `${appList()}, TV and Vision Pro`,
       "Android 4.0 PREVIEW",
       "Playdate",
+      "Newsletter",
       "What is kubb",
       "Rules",
-      "Game modes",
-      "The throw",
-      "Play together",
-      "Scenes",
-      "The engine",
-      "What’s new",
-      "Kubb sites we love",
       "Pitchside",
-      "Newsletter",
+      "Other kubb sites",
+      "The Kubb Engine",
+      "Share the game",
       "About",
       "Questions",
       "Support",
       "Privacy",
-      "Press kit",
     ],
   );
   const foot = footer("0.8.0 (0.9.0)", "/love/");
@@ -1192,18 +1212,15 @@ test("/privacy/: the match kept on the device and the footer photo's host", () =
     );
 });
 
-test("/: the one landing page, PLAY NOW its one go button, the web game under #play", () => {
+test("/: the one landing page, PLAY its one go button, the web game under #play", () => {
   const html = PAGES.find((p) => p.path === "/").render({
     config: { pitchUrl: "wss://x.test" },
   });
-  // the h1 is the promise, playing together (the marketing design, 2026-12-15)
-  assert.match(
-    html,
-    /<h1 class="hero__title hero__headline">Grab your friends\. Topple the king\.<\/h1>/,
-  );
+  // the h1 is the four games (the design of 2026-12-31)
+  assert.match(html, /<h1 class="top__title">Play four kinds of kubb<\/h1>/);
   assert.equal(PLAY_NOW, "?solo=1&play=1");
   const hero = html.slice(0, html.indexOf("</section>"));
-  assert.ok(hero.includes(playNow()), "PLAY NOW in the hero");
+  assert.ok(hero.includes(playNow()), "PLAY in the hero");
   assert.match(
     playNow(),
     /^<a class="button button--start" href="\/p\/\?solo=1&amp;play=1" data-pitch="\?solo=1&amp;play=1"/,
@@ -1213,20 +1230,21 @@ test("/: the one landing page, PLAY NOW its one go button, the web game under #p
   assert.ok(hero.includes(storeLink()));
   assert.match(storeLink(), /data-test="app-store"/);
   assert.ok(!html.includes("TestFlight"), "the TestFlight is on /ios/ only");
-  // the sections, in the order that sells the game (2026-12-15): what's new for
-  // players coming back, then the facts, playing together, the throw and the bots,
-  // chips, emotes and badges, the scenes, every screen, what changed, the ways in
+  // Android beside it, and Steam as coming soon (Jamie, 2026-12-31)
+  assert.ok(hero.includes(androidLink()));
+  assert.match(hero, /Coming soon to Steam\./);
+  // the sections, in the order of the design (2026-12-31): the games, what is new for
+  // players coming back, playing together, the engine, the ways in, every screen, sharing,
+  // real kubb and the newsletter
   const order = [
-    'href="#new"',
-    'class="facts"',
-    'id="together"',
-    'id="throw"',
-    'id="rewards"',
-    'id="scenes-title"',
-    'id="platforms"',
+    'id="modes"',
     'id="new"',
+    'id="together"',
+    'id="engine"',
     'id="play"',
     'id="open-games"',
+    'id="platforms"',
+    'id="share"',
     'href="/pitchside/"',
     'data-test="newsletter"',
   ].map((m) => html.indexOf(m));
@@ -1246,6 +1264,7 @@ test("/: the one landing page, PLAY NOW its one go button, the web game under #p
   assert.ok(play.includes('data-pitch="?watch=1"'));
   assert.ok(play.includes('href="/practice/"'));
   assert.ok(play.includes('<a href="/settings/">Settings</a>'));
+  assert.ok(play.includes('<a href="/play/">Sign in</a>'));
   assert.ok(play.includes('data-pitchserver="wss://x.test"'));
   assert.match(html, /<script src="\/js\/start\.js" defer>/);
   assert.match(html, /<script src="\/js\/open-games\.js" defer>/);
@@ -1367,7 +1386,7 @@ test("the newsletter: a plain post to Buttondown's one list, on every page that 
     "/play-together/",
     "/scenes/",
     "/faq/",
-    "/press/",
+    "/share/",
     "/modes/",
     "/about/",
   ]);
@@ -1673,7 +1692,7 @@ test("/engine/ says what is true of old matches", () => {
 test("/engine/ counts the golden corpus the site vendors", () => {
   const html = PAGES.find((p) => p.path === "/engine/").render({});
   assert.deepEqual(GOLDEN_COUNT, { matches: 35, hashes: 1251 });
-  assert.match(html, /We keep 1,251 hashes from 35 test matches\./);
+  assert.match(html, /checked against 1,251 hashes from 35 test matches/);
 });
 
 const pitchsidePage = (path) =>
@@ -1914,7 +1933,13 @@ test("Apple return URL is a private fallback with no code exchange or trackers",
   assert.ok(entry.noindex);
   assert.match(html, /Return to the game/);
   assert.match(html, /name="referrer" content="no-referrer"/);
-  assert.doesNotMatch(html, /<script|<form|<img|tinylytics|appleid\.|\/api\//i);
+  // the header's logo is the page's one picture
+  assert.equal(html.split("<img").length - 1, 1);
+  assert.match(
+    html,
+    /<img class="rail__logo" src="\/share\/small\/logo\.webp"/,
+  );
+  assert.doesNotMatch(html, /<script|<form|tinylytics|appleid\.|\/api\//i);
 });
 
 test("Apple sign-in only adds the SDK and button image to the site policy", () => {
@@ -2003,38 +2028,33 @@ test("security.txt names the support page, never an address, and is current", as
   assert.ok(build.includes("securityTxt(ORIGIN)"), "the build writes it");
 });
 
-// The home page sells the game (Jamie, 2026-12-04; the marketing design, 2026-12-15):
-// its numbers come from the files the game reads, and its art is the game's own.
-test("/: chips, emotes and badges, numbers from the game's own files", async () => {
-  const catalog = JSON.parse(
-    await fs.readFile("public/art/emotes/catalog.json", "utf8"),
-  );
-  const chips = JSON.parse(await fs.readFile("src/chips/chips.json", "utf8"));
-  assert.equal(HOME_COUNTS.emotes, catalog.emotes.length);
-  assert.equal(
-    HOME_COUNTS.freeEmotes,
-    catalog.emotes.filter((e) => e.defaultAvailable).length,
-  );
-  assert.equal(HOME_COUNTS.clubWin, chips.played + chips.win.club);
+// The home page's words are about the game, never "we", its pictures are there, and the
+// languages it names are the ones the game speaks.
+test("/: every picture is there, every language is the game's, no first person", async () => {
   const home = PAGES.find((p) => p.path === "/").render({ config: {} });
-  assert.ok(home.includes(`<h3>${HOME_COUNTS.emotes} emotes</h3>`));
-  assert.ok(home.includes(`>+${HOME_COUNTS.clubWin}<`));
-  assert.ok(home.includes(`first ${chips.perDay} Kubb matches each day`));
-  assert.doesNotMatch(home, /every match pays|chips for every match/i);
-  // every picture it names is in public/
-  for (const [, src] of home.matchAll(/ src="(\/(?:art|landing)\/[^"]+)"/g))
+  for (const [, src] of home.matchAll(
+    / src="(\/(?:art|landing|share)\/[^"]+)"/g,
+  ))
     await fs.access(`public${src}`);
-  // the game's home holds signing in; emotes need an account, and the page says so
-  assert.match(home, /<a class="button" href="\/play\/">Sign in<\/a>/);
-  assert.match(home, /Signed in, you can send one back/);
+  assert.deepEqual(
+    Object.fromEntries(LANGUAGES),
+    Object.fromEntries(
+      Object.entries(SPOKEN).map(([code, { name }]) => [code, name]),
+    ),
+    "the languages on the page",
+  );
+  const words = home
+    .slice(home.indexOf("<main"), home.indexOf("</main>"))
+    .replace(/<[^>]+>/g, " ");
+  assert.doesNotMatch(words, /\b(we|our|us|my)\b/i);
 });
 
 test("/: the Android preview links to the published APK and its install steps", () => {
   const home = PAGES.find((p) => p.path === "/").render({ config: {} });
   const hero = home.slice(0, home.indexOf("</section>"));
-  assert.match(hero, /href="#on-android">Android <span>4\.0 PREVIEW<\/span>/);
+  assert.match(hero, /class="android-get" href="\/#on-android"/);
   const android = home.match(/id="on-android">([\s\S]+?)<\/li>/)[1];
-  assert.match(android, /Android <span class="platform__tag">4\.0 PREVIEW</);
+  assert.match(android, /Android <span class="tag">4\.0 PREVIEW</);
   assert.match(android, /64-bit device running Android 10 or newer/);
   const releases =
     "https://github.com/jthingelstad/throwingwood-kotlin/releases";
@@ -2061,7 +2081,10 @@ test("the Mac is in every list of where the game runs once it is in the store, a
     ],
   );
   for (const [path, words] of [
-    ["/", `Also on ${appList()}, Android (preview)`],
+    [
+      "/",
+      `Also on ${appList()}, Apple TV and Apple Vision Pro, with a preview for Android.`,
+    ],
     ["/ios/", `On ${appOn()}</h1>`],
     ["/playdate/", `on ${appList()}, Apple TV and Apple Vision Pro</a>`],
     ["/support/", `${appOn()}</a>: the app`],
@@ -2090,20 +2113,20 @@ test("/support/: a mode's pitch names an app version only once the store has it"
   );
 });
 
-test("/: seven platforms; Apple TV and Vision Pro say In beta until each is in the store", () => {
+test("/: every place it runs; Apple TV and Vision Pro say In beta until each is in the store", () => {
   const beta = platforms({}, { tv: false, vision: false });
   const ids = [...beta.matchAll(/id="on-([a-z]+)"/g)].map((m) => m[1]);
   assert.deepEqual(ids, [
-    "android",
     "web",
     "iphone",
-    "ipad",
     "tv",
     "vision",
+    "android",
     "playdate",
+    "steam",
   ]);
   assert.equal(
-    beta.split('class="platform__tag">In beta').length - 1,
+    beta.split(">In beta: how to try it<").length - 1,
     2,
     "two in beta",
   );
@@ -2113,7 +2136,15 @@ test("/: seven platforms; Apple TV and Vision Pro say In beta until each is in t
   assert.ok(!beta.includes("testflight"), "no TestFlight link on /");
   const live = platforms({}, { tv: true, vision: true });
   assert.ok(!live.includes("In beta"), "no beta tag once released");
-  assert.equal(live.split('data-test="app-store"').length - 1, 4);
+  assert.equal(
+    live.split(`href="${APP_STORE_URL}"`).length - 1,
+    3,
+    "the App Store for the phone, the TV and Vision Pro",
+  );
+  assert.match(
+    live,
+    /id="on-steam"><h3>Steam<\/h3><p>Coming soon\.<\/p><\/li>/,
+  );
   // and /ios/ has the sections the cards point at
   const ios = PAGES.find((p) => p.path === "/ios/").render({ config: {} });
   assert.ok(ios.includes('id="tv"') && ios.includes('id="vision"'));
@@ -2130,32 +2161,31 @@ test("/: seven platforms; Apple TV and Vision Pro say In beta until each is in t
 test("/: the four modes, each a link to its part of /modes/; /ios/ names them once the store has 4.0", () => {
   const html = (path) =>
     PAGES.find((p) => p.path === path).render({ config: {} });
-  assert.equal(MODE_TILES.length, 4);
-  for (const [, name, , id] of MODE_TILES) {
+  assert.equal(MODES.length, 4);
+  for (const { name, id } of MODES) {
     assert.ok(html("/").includes(`href="/modes/#${id}"`), name);
     assert.ok(html("/modes/").includes(`id="${id}"`), `/modes/ has #${id}`);
   }
   assert.equal(modesInApp("3.3.0"), false);
   assert.equal(modesInApp("4.0.0"), true);
   assert.equal(modesInApp(null), false);
-  assert.equal(html("/ios/").includes("<h3>Game modes</h3>"), modesInApp());
+  // the store's own newest version (changelog.json), not versions.ts IOS, which can wait
+  // for the Mac
+  assert.equal(modesInApp(), true);
+  assert.equal(html("/ios/").includes("<h3>Four games</h3>"), modesInApp());
 });
 
-test("/: the nine scenes, each a link to its part of /scenes/", () => {
-  const home = PAGES.find((p) => p.path === "/").render({ config: {} });
+test("/scenes/: nine pitches, each with its clip and the picture before it", async () => {
   const scenes = PAGES.find((p) => p.path === "/scenes/").render({
     config: {},
   });
-  assert.equal(SCENE_TILES.length, 9);
-  for (const [file, name] of SCENE_TILES) {
-    const id = name
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "");
-    assert.ok(home.includes(`href="/scenes/#${id}"`), name);
-    assert.ok(scenes.includes(`id="${id}"`), `/scenes/ has #${id}`);
-    assert.ok(home.includes(`src="/landing/scene-${file}.webp"`), file);
-  }
+  const clips = [
+    ...scenes.matchAll(/src="(\/landing\/video\/[a-z]+)\.mp4"/g),
+  ].map((m) => m[1]);
+  assert.equal(new Set(clips).size, 9);
+  for (const clip of clips)
+    for (const kind of ["mp4", "webp"])
+      await fs.access(`public${clip}.${kind}`);
 });
 
 test("batons and kubbs, never sticks and blocks of wood, on any reading page", () => {
@@ -2259,7 +2289,7 @@ test("4.0 explains private language choices, device fallback and anonymous pract
   assert.match(support, /Signing out brings back your guest setting/);
   assert.match(support, /last device language sent to the game, then English/);
   for (const html of [privacy, support])
-    assert.doesNotMatch(html, /Baseball Kubb|Speed Kubb|Power Kubb/);
+    assert.doesNotMatch(mainOf(html), /Baseball Kubb|Speed Kubb|Power Kubb/);
   for (const path of ["/privacy/", "/support/"])
     assert.doesNotMatch(
       render(path, false),

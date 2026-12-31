@@ -13,7 +13,7 @@ Sign in, open Pitches and choose NEW PITCH. Your friends don't need an account. 
 - **Up to six a side.** In Kubb, each team throws in turn, in the order the lobby shows. Everyone gets their share of the batons.
 - **Invite only or open.** An invite-only pitch is for people with the link. Look for open pitches on Pitches, where you can join a side or watch.
 - **Phones and browsers together.** The [iPhone and iPad app](/ios/) joins the same pitches as a browser, as long as it is up to date.
-- **Your own throw.** Each person picks Easy, Standard or Hard for their own throw. The lobby shows everyone's, so a handicap is out in the open.
+- **Your own throw.** Each person picks Easy, Standard or Hard for their own throw. The lobby shows what everyone picked.
 
 ## Other modes with a friend
 
@@ -27,7 +27,7 @@ The host can add bots to either side, each at its own level: Beginner, Club or P
 
 - **Watch every throw.** When it is someone else's turn, you see their aim move as they line up, then the throw itself.
 - **Emotes.** Guests can see them. Sign in to send one back with a tap. Nobody can type a message.
-- **Drop out and back.** Lose the signal and the page reconnects by itself, without losing a throw. Close it and open the link again on the same device, and you are back in your seat.
+- **If you lose the connection.** The page reconnects by itself, and no throw is lost. If you closed it, open the link again on the same device and carry on.
 
 ## Watching
 

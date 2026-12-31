@@ -11,6 +11,7 @@ import {
 import { LANDING_PAGES, modesInApp } from "./landing.ts";
 import { PITCHSIDE_PAGES } from "./pitchside.ts";
 import { CHANGELOG_PAGES } from "./changelog.ts";
+import { SHARE_PAGES } from "./share.ts";
 import { MARKDOWN_PAGES, fragment } from "./markdown.ts";
 import { SOCIAL } from "./versions.ts";
 import { signup } from "./newsletter.ts";
@@ -648,6 +649,7 @@ export const PAGES = [
   },
   ...MARKDOWN_PAGES,
   ...CHANGELOG_PAGES,
+  ...SHARE_PAGES,
   ...PITCHSIDE_PAGES,
   {
     path: "/404.html",

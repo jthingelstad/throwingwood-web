@@ -8,15 +8,15 @@ lede: A lawn game from Sweden. Two teams throw wooden batons at each other's kub
 
 ## The game in a minute
 
-Two teams face each other across a patch of lawn 8 metres long. Each team has five kubbs standing on its baseline. A kubb is a squared-off piece of wood, and the word is Swedish for a block of wood. The king, taller and crowned, stands in the middle.
+Two teams face each other across a patch of lawn 8 meters long. Each team has five kubbs standing on its baseline. A kubb is a squared-off piece of wood, and the word is Swedish for a block of wood. The king, taller and crowned, stands in the middle.
 
 On a turn you throw six batons underarm, end over end, at the other team's kubbs. Every kubb you knock down, they throw back into your half, and you stand it up where it lands. Now it is a field kubb, and they have to knock those down first. Clear every kubb on their side and you can go for the king. Knock him over and you win. Knock him over too early and you lose.
 
-The rules fit on a card. What takes practice is the throwing: a good team throws its kubbs in close together, so it can take two with one baton, and clears the field before the other team gets a turn closer to the king. [How to play](/rules/) has the rules, five short cards and then the details.
+The rules are short, but the throwing takes practice. A good team throws its kubbs in close together, so it can knock down two with one baton and clear the field in one turn. [How to play](/rules/) has the rules, five short cards and then the details.
 
 ## What you need
 
-A kubb set: ten kubbs, one king, six batons and six stakes to mark the corners and the centre line. Sizes are on [How to play](/rules/#the-rules-in-full). A flat patch of lawn, sand or snow 5 by 8 metres. Two teams, from one player against one up to six a side.
+A kubb set: ten kubbs, one king, six batons and six stakes to mark the corners and the center line. Sizes are on [How to play](/rules/#the-rules-in-full). A flat patch of lawn, sand or snow 5 by 8 meters. Two teams, from one player against one up to six a side.
 
 ## Where it comes from
 
@@ -24,14 +24,14 @@ Kubb is Swedish, and the island of Gotland calls it its own. You will often hear
 
 ## Kubb today
 
-In back yards and parks, on beaches, in the snow, and in tournaments.
+People play kubb in back yards and parks, on beaches and in the snow, and there are tournaments in many countries.
 
 - **The Kubb World Championship** has been played in Rone, on Gotland, every August since 1995. The first one had 28 teams, most of them from Gotland. ([Kubb World Championship](https://www.kubb.world/the-game), [Wikipedia](https://en.wikipedia.org/wiki/Kubb))
 - **The U.S. National Kubb Championship** began in Eau Claire, Wisconsin, in 2007, with 15 teams. In 2024 it had 144, the most yet. It calls itself the oldest and biggest kubb tournament outside Europe, and this game plays its rules. ([USA Kubb](https://www.usakubb.org/history), [Sports Travel](https://www.sportstravelmagazine.com/?p=73838))
 - **Eau Claire** became the Kubb Capital of North America by a vote of its city council in December 2011. ([Visit Eau Claire](https://www.visiteauclaire.com/things-to-do/kubb/))
-- **Winter kubb** is real: Minnesota holds what it calls the world's biggest winter kubb tournament. ([Minnesota Kubb](http://minnesotakubb.com))
+- **Winter kubb** is played in the snow. Minnesota holds what it calls the world's biggest winter kubb tournament. ([Minnesota Kubb](http://minnesotakubb.com))
 
-[Kubb sites we love](/love/) lists the people who keep the game going.
+[Other kubb sites](/love/) lists the people who keep the game going.
 
 ## Words players use
 

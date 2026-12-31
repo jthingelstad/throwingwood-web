@@ -39,6 +39,7 @@ import { build } from "esbuild";
 import { PAGES } from "../src/site/pages.ts";
 import { gamePage, setPreloads, setStylesheets } from "../src/site/layout.ts";
 import { piecesData } from "./pieces.mjs";
+import { THROW_CHOICES, throwsData } from "./throws.mjs";
 import { makeRelease } from "../src/site/release.ts";
 import { versionsFile } from "../src/site/versions.ts";
 import { Engine } from "../src/engine/index.ts";
@@ -519,11 +520,17 @@ export async function buildSite({
   const piecesJson = JSON.stringify(await piecesData());
   const piecesFile = `assets/pieces-${hash(Buffer.from(piecesJson))}.json`;
   await fs.writeFile(path.join("dist", piecesFile), piecesJson);
+  // the throw to play with on the home page and /engine/ (tools/throws.mjs,
+  // public/js/throw3d.js), recorded from the engine people play
+  const throwsJson = JSON.stringify(await throwsData());
+  const throwsFile = `assets/throws-${hash(Buffer.from(throwsJson))}.json`;
+  await fs.writeFile(path.join("dist", throwsFile), throwsJson);
   const config = {
     pieces: {
       url: `/${piecesFile}`,
       sets: JSON.parse(piecesJson).sets,
     },
+    throws: { url: `/${throwsFile}`, ...THROW_CHOICES },
     version: pkg.version,
     commit,
     pitchUrl: pitchUrl(production),

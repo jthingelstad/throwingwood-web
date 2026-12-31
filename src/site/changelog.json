@@ -1,6 +1,18 @@
 [
   {
     "part": "web",
+    "version": "4.0.55",
+    "date": "2026-12-31",
+    "engine": "4.3.5",
+    "notes": [
+      "The website has a new home page. It starts with the four games: Kubb, Baseball Kubb, Speed Kubb and Power Kubb.",
+      "On the home page and the Kubb Engine page you can throw a baton at a row, a pair or a group of kubbs in 3D. Slow it down and look from any side.",
+      "A new Share page has pictures, a video and the logo to use when you write about the game or show it to your club.",
+      "The pictures and clips on the site are new."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.54",
     "date": "2026-12-30",
     "engine": "4.3.5",
