@@ -462,6 +462,17 @@ test(
         "[data-test=emote-" + place + '][data-emote="' + id + '"]',
         { timeout: 4000 },
       );
+    // Each throws once their own screen has the turn: the other's throw may still be
+    // playing there when the one who made it is done.
+    const throwToGo = async () => {
+      for (const [who, how] of [
+        [host, undefined],
+        [guest, { miss: true }],
+      ]) {
+        await state((all) => all[peers.indexOf(who)].mayAct);
+        await who.send("throw", how);
+      }
+    };
     const { code } = host;
     for (const [current, next] of [
       ["power", "speed"],
@@ -488,8 +499,7 @@ test(
         else await shown(who === host ? guest : host, "far", who.favorite);
       }
       if (current === "baseball") {
-        await host.send("throw");
-        await guest.send("throw", { miss: true });
+        await throwToGo();
         const choice = await state((all) =>
           all.some((x) => x.kind === "variant" && x.mayAct),
         );
@@ -528,8 +538,7 @@ test(
       kubb.map((x) => x.observing),
       [false, false, true],
     );
-    await host.send("throw");
-    await guest.send("throw", { miss: true });
+    await throwToGo();
     const thrower = await state((all) =>
       all.some((x) => x.kind === "throw" && x.mayAct),
     );
