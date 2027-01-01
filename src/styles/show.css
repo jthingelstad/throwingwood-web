@@ -296,6 +296,10 @@ main > section.friends {
   width: 100%;
   height: auto;
 }
+/* Steam: the picture on the left where there is room, under the words on a phone */
+.steam .friends__inner {
+  flex-direction: row-reverse;
+}
 @media (max-width: 600px) {
   .friends__text,
   .friends__screen {
@@ -674,7 +678,7 @@ main > section.ways {
 
 /* Share, and the last two */
 main > section.sharing {
-  padding-block: 0 clamp(2.2rem, 6.5vw, 6rem);
+  padding-block: clamp(2.2rem, 6.5vw, 6rem);
 }
 .sharing__head {
   display: flex;
