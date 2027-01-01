@@ -33,6 +33,7 @@ const mime = {
   // the newsletter's pictures (public/mail/): mail apps do not all read webp
   ".jpg": "image/jpeg",
   ".webp": "image/webp",
+  ".zip": "application/zip",
   ".woff2": "font/woff2",
   ".wav": "audio/wav",
   // the gameplay clips on the reading pages (public/landing/video/)

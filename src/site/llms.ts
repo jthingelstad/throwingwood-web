@@ -72,7 +72,7 @@ ${rules}
 - [Support](${ORIGIN}/support/): how to reach ${OWNER.name}, who makes the game, and quick answers.
 - [Privacy](${ORIGIN}/privacy/): what the game keeps, on the web and on iPhone.
 - [Newsletter](${NEWSLETTER_URL}): news when there is something new to throw, sent by Buttondown.
-- [Share the game](${ORIGIN}/share/): pictures, a video, the logo and a few facts, free to use when writing about the game.
+- [Share the game](${ORIGIN}/share/): the story of the game, an interview with Jamie, pictures, a video and the logo, free to use when writing about the game.
 
 ## Related
 
