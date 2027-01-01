@@ -93,6 +93,6 @@ Knock over the king too early and you lose, even if a move did it.
 
 You can play every mode against a Beginner, Club or Pro bot, or with friends on a pitch you share by its link. You need an account to make a pitch, but not to play on one.
 
-Baseball, Speed and Power play in your browser, in version 4.0 or newer of the app and in the Android preview. Apple Vision Pro and Playdate have Kubb alone.
+Baseball, Speed and Power play in your browser, in version 4.0 or newer of the app and in the Android preview. The Playdate has Kubb alone.
 
 [Play now]({{play}}).

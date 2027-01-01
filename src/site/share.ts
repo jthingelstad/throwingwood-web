@@ -16,7 +16,6 @@ import {
   APPLE_TV_IN_STORE,
   ORIGIN,
   SITE_TITLE,
-  VISION_IN_STORE,
   appList,
 } from "./site.ts";
 
@@ -157,11 +156,7 @@ function share({
   tinylytics?: any;
   config?: any;
 }) {
-  const store = [
-    appList(),
-    APPLE_TV_IN_STORE && "Apple TV",
-    VISION_IN_STORE && "Apple Vision Pro",
-  ]
+  const store = [appList(), APPLE_TV_IN_STORE && "Apple TV"]
     .filter(Boolean)
     .join(", ");
   const poster = webpSize(

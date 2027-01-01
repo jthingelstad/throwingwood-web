@@ -34,7 +34,6 @@ import {
   HOME_TITLE,
   MAC_IN_STORE,
   SITE_TITLE,
-  VISION_IN_STORE,
   appList,
   appOn,
 } from "./site.ts";
@@ -260,12 +259,11 @@ function start(config: any = {}) {
 }
 
 // Every place the game runs (Jamie, 2026-12-04: the site "doesn't do an adequate job
-// of showing the different 'platforms'"), one line each. The TV and the headset say "in
-// beta" and point at /ios/ until App Review releases them; the TestFlight link itself
+// of showing the different 'platforms'"), one line each. The TV says "in
+// beta" and points at /ios/ until App Review releases it; the TestFlight link itself
 // stays on /ios/ alone.
 export function platforms(config: any = {}, inStore: any = {}) {
   const tv = inStore.tv ?? APPLE_TV_IN_STORE;
-  const vision = inStore.vision ?? VISION_IN_STORE;
   const store = external(APP_STORE_URL, "App Store");
   const get = (live: boolean, href: string) =>
     live ? store : `<a href="${href}">In beta: how to try it</a>`;
@@ -287,12 +285,6 @@ export function platforms(config: any = {}, inStore: any = {}) {
       "Apple TV",
       "One big pitch for everyone in the room.",
       get(tv, "/ios/#tv"),
-    ],
-    [
-      "vision",
-      "Apple Vision Pro",
-      "A life-size pitch on your own floor.",
-      get(vision, "/ios/#vision"),
     ],
     [
       "android",
@@ -396,7 +388,7 @@ ${share()}
     path: "/",
     title: HOME_TITLE,
     shareTitle: SITE_TITLE,
-    description: `Play kubb free in your browser with friends or a bot: Kubb, Baseball Kubb, Speed Kubb and Power Kubb. Also on ${appList()}, Apple TV and Apple Vision Pro, with a preview for Android.`,
+    description: `Play kubb free in your browser with friends or a bot: Kubb, Baseball Kubb, Speed Kubb and Power Kubb. Also on ${appList()} and Apple TV, with a preview for Android.`,
     body,
     bodyClass: "wide",
     tinylytics,
