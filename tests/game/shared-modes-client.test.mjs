@@ -296,22 +296,34 @@ test(
       }
       assert.fail("Peers did not converge: " + JSON.stringify(all));
     };
-    // the first side to bat fells a kubb or two, which the other throws in and then misses
+    // The first side to bat fells a kubb or two, which the other throws in and then misses.
+    // A throw that means to miss can still fell one on its way, so the batter throws two
+    // good ones in every half it bats, until the other side leaves a kubb standing.
     let batter = null,
-      hits = 0,
+      half = null,
+      good = 0,
+      earlier = 0,
       views;
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 100; i++) {
       views = await settled();
       const actor = views.findIndex((v) => v.mayAct);
       const v = views[actor];
-      if (v.kind === "variant" && v.phase === "place") break;
+      if (v.kind === "variant" && v.phase === "place") {
+        if (actor === batter) break;
+        // one the batter left standing, after a stray throw: the other side's to place
+        earlier++;
+      }
       if (v.kind === "throw") batter ??= actor;
       if (v.kind === "togo")
         await peers[actor].send("throw", { miss: actor === 1 });
       else if (v.kind === "throw") {
-        const good = v.toss || (actor === batter && hits < 2);
-        if (!v.toss) hits++;
-        await peers[actor].send("throw", { miss: !good });
+        if (half !== v.inning + v.half) {
+          half = v.inning + v.half;
+          good = 0;
+        }
+        const hit = v.toss || (actor === batter && good < 2);
+        if (!v.toss) good++;
+        await peers[actor].send("throw", { miss: !hit });
       } else await peers[actor].send(v.kind === "variant" ? v.phase : v.kind);
     }
     const [{ left }] = views;
@@ -349,7 +361,7 @@ test(
     }
     assert.ok(kept?.checked?.ok, JSON.stringify(kept?.checked));
     const placed = JSON.parse(kept.data).log.filter((e) => e.a.act === "place");
-    assert.equal(placed.length, left);
+    assert.equal(placed.length, earlier + left);
   },
 );
 
