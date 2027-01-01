@@ -146,16 +146,39 @@ browserTest(
       assert.equal(await text(guest, "lobby-you-name"), picked);
       await guest.keyboard.press("Escape");
       await sit(guest, "B");
-      await host.waitForFunction(
-        (n) =>
-          [
-            ...document.querySelectorAll(
-              "[data-test=team-B] [data-test=player-name]",
-            ),
-          ].some((e) => e.textContent === n),
-        picked,
-        { timeout: 10000 },
-      );
+      await host
+        .waitForFunction(
+          (n) =>
+            [
+              ...document.querySelectorAll(
+                "[data-test=team-B] [data-test=player-name]",
+              ),
+            ].some((e) => e.textContent === n),
+          picked,
+          { timeout: 10000 },
+        )
+        .catch(async (error) => {
+          // twice on GitHub (2026-12-28, 2027-01-01) and never in 200 tries on a Mac: say
+          // what each side has, so the next one tells whether an update was lost
+          const has = (page) =>
+            page.evaluate(() => {
+              const room = window.__kubb.pitch?.room;
+              return {
+                status: room?.status,
+                teams: room?.doc?.teams,
+                shown: document.querySelector("[data-test=team-B]")?.innerText,
+              };
+            });
+          throw new Error(
+            `the host never saw the guest: ${JSON.stringify({
+              picked,
+              host: await has(host),
+              guest: await has(guest),
+              server: members(code),
+            })}`,
+            { cause: error },
+          );
+        });
       // one visitor, one member: the player that joined behind the welcome is the one
       // that took the side
       assert.deepEqual(members(code), [
