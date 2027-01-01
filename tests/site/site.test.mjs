@@ -2185,9 +2185,13 @@ test("/scenes/: nine pitches, each with its clip and the picture before it", asy
 });
 
 test("batons and kubbs, never sticks and blocks of wood, on any reading page", () => {
+  // but for /share/'s interview, where Jamie said it of other physics, in these words
+  const said = "throwing blocks of wood in a physics engine and playing kubb";
   for (const p of PAGES.filter((q) => !q.game))
     assert.doesNotMatch(
-      p.render({ config: {}, assets: { main: "/m.js" } }),
+      p
+        .render({ config: {}, assets: { main: "/m.js" } })
+        .replace(p.path === "/share/" ? said : "", ""),
       /sticks of wood|blocks of wood/i,
       p.path,
     );

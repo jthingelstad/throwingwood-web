@@ -201,7 +201,11 @@ The other pages: `/ios/`, `/playdate/`, `/engine/`, `/love/`, `/pitchside/` (wit
   `cwebp -q 82 -resize 480 0` (800 for the wide ones, 880 for the logo). The code on the TV
   picture opens play.throwingwood.com. The video is cut from the iPhone simulator's own
   recordings. Take them again when a screen they show changes. It is
-  a page for people, never a press release (Jamie, 2026-12-31), and it names Steam as coming
+  a page for people, never a press release (Jamie, 2026-12-31). Its words to copy and
+  Jamie's answers are `src/site/share-words.ts`: the answers are what Jamie said on
+  2027-01-01, tidied, so never write Jamie a new one. The photos are Jamie's, from the blog,
+  with `jpegtran -copy none`. `throwing-wood-pictures.zip` holds every picture: make it
+  again when one changes (`zip -X -9`; the test names a file that differs). It names Steam as coming
   soon because Jamie said so that day.
 - **The engine's numbers** (`src/site/figures/`, shown by `src/site/engine-show.ts`). The
   drawn throw and its three hit pictures are one throw traced from the engine, and

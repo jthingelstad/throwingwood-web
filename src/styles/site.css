@@ -652,6 +652,52 @@ figure {
   display: block;
   font-size: var(--jt-size-small);
 }
+/* long addresses wrap, so the table fits a phone */
+.places th {
+  padding-right: 1rem;
+  text-align: left;
+}
+.places td {
+  overflow-wrap: anywhere;
+}
+.jump {
+  list-style: none;
+  margin: 1.2rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
+  font-weight: 700;
+}
+.words {
+  margin-top: 1.8rem;
+  max-width: var(--jt-measure);
+}
+.words__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.words h3,
+.answers h3 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.answers h3 {
+  margin-top: 1.8rem;
+}
+.words__head p {
+  margin: 0;
+}
+.button.copy {
+  flex: none;
+  min-height: 44px;
+  font-size: 1rem;
+}
+.button.copy[hidden] {
+  display: none;
+}
 .keep-video {
   max-width: 300px;
   margin: 1.4rem 0 0;
