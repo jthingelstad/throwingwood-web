@@ -1231,7 +1231,14 @@ test("/: the one landing page, PLAY its one go button, the web game under #play"
   assert.ok(!html.includes("TestFlight"), "the TestFlight is on /ios/ only");
   // Android beside it, and Steam as coming soon (Jamie, 2026-12-31)
   assert.ok(hero.includes(androidLink()));
-  assert.match(hero, /Coming soon to Steam\./);
+  assert.match(hero, /<a [^>]*href="#steam">Coming soon to Steam\.<\/a>/);
+  // its own section, with no store page to link to yet (Jamie, 2027-01-01)
+  const steam = html.slice(
+    html.indexOf('id="steam"'),
+    html.indexOf('id="share"'),
+  );
+  assert.ok(steam.includes('href="#news"') && html.includes('id="news"'));
+  assert.ok(!html.includes("steampowered"), "no Steam page yet");
   // the sections, in the order of the design (2026-12-31): the games, what is new for
   // players coming back, playing together, the engine, the ways in, every screen, sharing,
   // real kubb and the newsletter
@@ -1243,6 +1250,7 @@ test("/: the one landing page, PLAY its one go button, the web game under #play"
     'id="play"',
     'id="open-games"',
     'id="platforms"',
+    'id="steam"',
     'id="share"',
     'href="/pitchside/"',
     'data-test="newsletter"',

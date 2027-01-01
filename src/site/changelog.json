@@ -1,6 +1,13 @@
 [
   {
     "part": "web",
+    "version": "4.0.56",
+    "date": "2027-01-01",
+    "engine": "4.3.5",
+    "notes": ["The home page has a section about the Steam version."]
+  },
+  {
+    "part": "web",
     "version": "4.0.55",
     "date": "2026-12-31",
     "engine": "4.3.5",

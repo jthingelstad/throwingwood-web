@@ -64,7 +64,7 @@ function hero(base: string) {
       ${playNow(base)}
       <div class="top__stores">${storeLink()}${androidLink()}</div>
     </div>
-    <p class="top__on">On ${inTheStore()}. <span class="nowrap">Coming soon to Steam.</span></p>
+    <p class="top__on">On ${inTheStore()}. <a class="nowrap" href="#steam">Coming soon to Steam.</a></p>
     ${BUILDING}
   </div>
 </section>`;
@@ -313,6 +313,23 @@ export function platforms(config: any = {}, inStore: any = {}) {
     </div>`;
 }
 
+// The desktop game, before it is on Steam (Jamie, 2027-01-01: "tease a 'Steam coming
+// soon' section"). It has no store page yet: when it does, the link goes here, in
+// platforms() and in the hero. The picture is the real desktop game with a controller
+// (throwingwood-kotlin docs/DESKTOP.md "Playing it from a terminal").
+function steam() {
+  return `<section class="friends steam" id="steam" aria-labelledby="steam-title">
+  <div class="frame friends__inner">
+    <div class="friends__text">
+      <h2 class="display big" id="steam-title">Coming soon to Steam</h2>
+      <p>Play Throwing Wood full screen on your computer. Plug in a controller and throw, or use your mouse and keyboard.</p>
+      <p><a class="more" href="#news">Get an email when it’s out</a></p>
+    </div>
+    <div class="friends__screen">${img("steam", "A game of kubb on a computer, in the middle of a throw, with a controller’s buttons on the screen", { cls: "friends__picture" })}</div>
+  </div>
+</section>`;
+}
+
 // What /share/ has, for the people who write about the game or show it to their club.
 const SHARE_TILES = [
   [
@@ -377,6 +394,7 @@ ${engineSection(config)}
     ${platforms(config)}
   </div>
 </section>
+${steam()}
 ${share()}
 <div class="last">
   <div class="frame last__inner">
