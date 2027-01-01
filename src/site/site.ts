@@ -141,11 +141,13 @@ export const TESTFLIGHT_URL = "https://testflight.apple.com/join/rTx8uTn1";
 // the TestFlight wording.
 export const APP_STORE_URL =
   "https://apps.apple.com/us/app/kubb-throwing-wood/id6836326990";
-// Apple TV and Apple Vision Pro are platforms of the same App Store record as the
-// iPhone app (APP_STORE_URL), but App Review releases each on its own. false: the
-// platform is in beta, and the home page's card points at its section on /ios/; true:
-// it is in the App Store, and the card carries Apple's badge. Flip each the day Apple
-// releases it. Vision Pro 2.0.0 was released on 2026-12-07, Apple TV 2.0.0 on 2026-12-09.
+// Apple TV is a platform of the same App Store record as the iPhone app (APP_STORE_URL),
+// but App Review releases it on its own. false: it is in beta, and the home page's card
+// points at its section on /ios/; true: it is in the App Store, and the card carries
+// Apple's badge. Apple TV 2.0.0 was released on 2026-12-09.
+// Apple Vision Pro has no switch: its app stays in the App Store (versions.ts VISIONOS),
+// but it is retired and the site does not promote it (Jamie, 2027-01-01). Only /privacy/
+// and old /changelog/ entries name it; tools/validate-site.mjs holds that.
 export const APPLE_TV_IN_STORE = true;
 // The Mac app reads the iPhone's entry in /versions.json and has no switch there, so
 // this one alone says whether the site names it. The web goes out before the apps
@@ -157,7 +159,6 @@ export const appOn = (mac = MAC_IN_STORE) =>
   mac ? "iPhone, iPad and Mac" : "iPhone and iPad";
 export const appList = (mac = MAC_IN_STORE) =>
   mac ? "iPhone, iPad, Mac" : "iPhone, iPad";
-export const VISION_IN_STORE = true;
 export const APP_STORE_BADGE = "/landing/app-store-badge.svg";
 // The app's App Store id (public; the number in APP_STORE_URL): Safari's Smart App
 // Banner on /, /ios/ and /rules/ (`appBanner` in src/site/layout.ts), and on a pitch's

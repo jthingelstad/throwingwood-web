@@ -26,7 +26,6 @@ import {
   PLAYDATE_REPO,
   SITE_TITLE,
   TESTFLIGHT_URL,
-  VISION_IN_STORE,
   WEB_REPO,
   appList,
   appOn,
@@ -106,33 +105,24 @@ export function storeSections() {
 </section>`;
 }
 
-// /ios/'s Apple TV and Apple Vision Pro, the same App Store record as the iPhone app.
-// Their words are their App Store listings' (throwingwood-apple docs/store/LISTING.md,
-// tvOS and visionOS 1.9.0). Until App Review releases one (APPLE_TV_IN_STORE,
-// VISION_IN_STORE) its section says it is in beta and points at the TestFlight
-// section below; once released, at the App Store.
-export function appleTvVision(inStore: any = {}, testflight = TESTFLIGHT_URL) {
+// /ios/'s Apple TV, the same App Store record as the iPhone app. Until App Review
+// releases it (APPLE_TV_IN_STORE) the section says it is in beta and points at the
+// TestFlight section below; once released, at the App Store.
+export function appleTv(inStore: any = {}, testflight = TESTFLIGHT_URL) {
   const tv = inStore.tv ?? APPLE_TV_IN_STORE;
-  const vision = inStore.vision ?? VISION_IN_STORE;
   const way = (live: boolean) =>
     live
       ? `<p class="actions">${storeLink()}</p>`
       : testflight
         ? `<p data-test="beta-note">It is in beta. Join the TestFlight below to try it now.</p>`
         : `<p data-test="beta-note">It is in beta, by invitation for now.</p>`;
-  return `<section class="band band--baton" aria-label="Apple TV and Apple Vision Pro">
+  return `<section class="band band--baton" aria-label="Apple TV">
   <div class="frame screens">
     <div class="screens__one" id="tv">
       <h2 class="display">On Apple TV</h2>
       <p>Play kubb on your TV with everyone in the room. Start a pitch with the remote, and each person joins and throws from their own phone.</p>
       <p>When nobody is playing, two bots play each other and a code sits in the corner. Scan it with a phone and pick a team to start a match.</p>
       ${way(tv)}
-    </div>
-    <div class="screens__one" id="vision">
-      <h2 class="display">On Apple Vision Pro</h2>
-      <p>A full-size kubb pitch, 5 by 8 meters, lies on your own floor. Pinch the baton at your hip, swing underhand and open your fingers.</p>
-      <p>Play a bot from Beginner to Pro, or practice. If you don’t have the space, you can put the pitch on a table.</p>
-      ${way(vision)}
     </div>
   </div>
 </section>`;
@@ -153,7 +143,7 @@ function ios({ tinylytics, config = {} }: { tinylytics?: any; config?: any }) {
     <div class="hero__text">
       ${APP_STORE_URL ? "" : `<p class="label kicker">In beta on TestFlight</p>`}
       <h1 class="display">On ${appOn()}</h1>
-      <p class="lede">Play kubb on your iPhone or iPad. ${modesInApp() ? "Tap to swing, tap for power and tap to let go." : "Wind up with your thumb and feel the meter tick."} There is also an app for <a href="#tv">Apple TV</a> and one for <a href="#vision">Apple Vision Pro</a>.</p>
+      <p class="lede">Play kubb on your iPhone or iPad. ${modesInApp() ? "Tap to swing, tap for power and tap to let go." : "Wind up with your thumb and feel the meter tick."} There is also an app for <a href="#tv">Apple TV</a>.</p>
       ${iosJoin()}
     </div>
     <div class="phones">
@@ -185,7 +175,7 @@ function ios({ tinylytics, config = {} }: { tinylytics?: any; config?: any }) {
     <p><a class="more" href="/engine/">How the Kubb Engine does it</a></p>
   </div>
 </section>
-${appleTvVision()}
+${appleTv()}
 ${iosBeta()}
 <section class="frame prose" aria-labelledby="source">
   <h2 class="display" id="source">Open source</h2>
@@ -195,7 +185,7 @@ ${storeSections()}
 ${signup()}`;
   return page({
     path: "/ios/",
-    title: `${appList()}, Apple TV and Vision Pro · ${SITE_TITLE}`,
+    title: `${appList()} and Apple TV · ${SITE_TITLE}`,
     description: `Kubb: Throwing Wood for ${appOn()}${APP_STORE_URL ? ", free on the App Store" : ", in beta on TestFlight"}. Throw with your thumb and play friends on the web.`,
     body,
     tinylytics,
@@ -359,7 +349,7 @@ function playdate({
 </section>
 <section class="frame prose" aria-labelledby="open">
   <h2 class="display" id="open">The same game, in color</h2>
-  <p>No Playdate? The same game plays <a href="/#play">in your browser</a> and <a href="/ios/">on ${appList()}, Apple TV and Apple Vision Pro</a>, in color. They grew from this one, and all of them run the same <a href="/engine/">Kubb Engine</a>.</p>
+  <p>No Playdate? The same game plays <a href="/#play">in your browser</a> and <a href="/ios/">on ${appList()} and Apple TV</a>, in color. They grew from this one, and all of them run the same <a href="/engine/">Kubb Engine</a>.</p>
   <p>The Playdate game is open source. Its code is ${external(PLAYDATE_REPO, "on GitHub")}.</p>
 </section>
 ${signup()}`;

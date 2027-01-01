@@ -34,7 +34,6 @@ import {
   MAC_IN_STORE,
   appList,
   appOn,
-  VISION_IN_STORE,
   PITCHSIDE_APP_STORE_ID,
   SUPPORT_EMAIL,
   SUPPORT_PAGES,
@@ -69,7 +68,7 @@ import {
   GOLDEN_COUNT,
   PLAYDATE_BUILD,
   modesInApp,
-  appleTvVision,
+  appleTv,
   iosBeta,
   iosJoin,
   playdateBuildVersion,
@@ -1029,7 +1028,7 @@ test("the landing site: / is the game and its web game, each nav entry a page", 
       "The throw",
       "Scenes",
       "What’s new",
-      `${appList()}, TV and Vision Pro`,
+      `${appList()} and TV`,
       "Android 4.0 PREVIEW",
       "Playdate",
       "Newsletter",
@@ -1329,8 +1328,8 @@ test("/ios/: the App Store first, the TestFlight for testing new versions", () =
   assert.ok(!hero.includes("TestFlight"));
   assert.ok(!html.includes("In beta on TestFlight"));
   assert.equal(hero.split('data-test="app-store"').length - 1, 1);
-  // and one more for each of Apple TV and Vision Pro once it is in the store
-  const live = [APPLE_TV_IN_STORE, VISION_IN_STORE].filter(Boolean).length;
+  // and one more for Apple TV once it is in the store
+  const live = APPLE_TV_IN_STORE ? 1 : 0;
   assert.equal(html.split('data-test="app-store"').length - 1, 1 + live);
   // the second way in: one plain TestFlight button, below, in its own section
   assert.equal(html.split('data-test="testflight"').length - 1, 1);
@@ -2081,12 +2080,9 @@ test("the Mac is in every list of where the game runs once it is in the store, a
     ],
   );
   for (const [path, words] of [
-    [
-      "/",
-      `Also on ${appList()}, Apple TV and Apple Vision Pro, with a preview for Android.`,
-    ],
+    ["/", `Also on ${appList()} and Apple TV, with a preview for Android.`],
     ["/ios/", `On ${appOn()}</h1>`],
-    ["/playdate/", `on ${appList()}, Apple TV and Apple Vision Pro</a>`],
+    ["/playdate/", `on ${appList()} and Apple TV</a>`],
     ["/support/", `${appOn()}</a>: the app`],
     ["/changelog/", `the ${appOn()} app and the Playdate game`],
   ]) {
@@ -2113,49 +2109,41 @@ test("/support/: a mode's pitch names an app version only once the store has it"
   );
 });
 
-test("/: every place it runs; Apple TV and Vision Pro say In beta until each is in the store", () => {
-  const beta = platforms({}, { tv: false, vision: false });
+test("/: every place it runs; Apple TV says In beta until it is in the store", () => {
+  const beta = platforms({}, { tv: false });
   const ids = [...beta.matchAll(/id="on-([a-z]+)"/g)].map((m) => m[1]);
   assert.deepEqual(ids, [
     "web",
     "iphone",
     "tv",
-    "vision",
     "android",
     "playdate",
     "steam",
   ]);
   assert.equal(
     beta.split(">In beta: how to try it<").length - 1,
-    2,
-    "two in beta",
+    1,
+    "one in beta",
   );
   assert.ok(beta.includes('href="/ios/#tv"'));
-  assert.ok(beta.includes('href="/ios/#vision"'));
   // the TestFlight link stays on /ios/ alone
   assert.ok(!beta.includes("testflight"), "no TestFlight link on /");
-  const live = platforms({}, { tv: true, vision: true });
+  const live = platforms({}, { tv: true });
   assert.ok(!live.includes("In beta"), "no beta tag once released");
   assert.equal(
     live.split(`href="${APP_STORE_URL}"`).length - 1,
-    3,
-    "the App Store for the phone, the TV and Vision Pro",
+    2,
+    "the App Store for the phone and the TV",
   );
   assert.match(
     live,
     /id="on-steam"><h3>Steam<\/h3><p>Coming soon\.<\/p><\/li>/,
   );
-  // and /ios/ has the sections the cards point at
+  // and /ios/ has the section the card points at
   const ios = PAGES.find((p) => p.path === "/ios/").render({ config: {} });
-  assert.ok(ios.includes('id="tv"') && ios.includes('id="vision"'));
-  assert.match(
-    appleTvVision({ tv: false, vision: false }),
-    /data-test="beta-note"/,
-  );
-  assert.doesNotMatch(
-    appleTvVision({ tv: true, vision: true }),
-    /data-test="beta-note"/,
-  );
+  assert.ok(ios.includes('id="tv"'));
+  assert.match(appleTv({ tv: false }), /data-test="beta-note"/);
+  assert.doesNotMatch(appleTv({ tv: true }), /data-test="beta-note"/);
 });
 
 test("/: the four modes, each a link to its part of /modes/; /ios/ names them once the store has 4.0", () => {

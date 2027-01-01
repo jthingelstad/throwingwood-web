@@ -25,7 +25,6 @@ import {
   PLAY_ORIGIN,
   PITCH_URL,
   APPLE_TV_IN_STORE,
-  VISION_IN_STORE,
   gameBase,
 } from "../src/site/site.ts";
 import { COLLECTOR as COUNTS_COLLECTOR } from "../src/net/counts.ts";
@@ -182,6 +181,16 @@ for (const page of PAGES) {
   const image = html.match(/property="og:image" content="([^"]+)"/)[1];
   assert.ok(keys.has(new URL(image).pathname.slice(1)), `og:image ${image}`);
 }
+
+// Apple Vision Pro is retired: its app stays in the App Store, and the site does not
+// promote it (Jamie, 2027-01-01). /privacy/ covers the app people have, and /changelog/
+// is the history.
+for (const key of keys)
+  if (
+    (key.endsWith(".html") || key === "llms.txt") &&
+    !["privacy/index.html", "changelog/index.html"].includes(key)
+  )
+    assert.doesNotMatch(await read(key), /vision ?pro|visionos/i, key);
 
 // The site's pages: each served with and without its trailing slash,
 // indexed, in llms.txt and in the header every reading page carries. An entry
@@ -463,7 +472,6 @@ for (const file of files.filter((f) => TEXT.includes(path.extname(f)))) {
   assert.equal(versions.pitch.servers[0], PITCH_URL);
   assert.deepEqual(versions.pitch.servers, [...PITCH_SERVERS]);
   assert.equal(versions.tvos.appStore !== null, APPLE_TV_IN_STORE);
-  assert.equal(versions.visionos.appStore !== null, VISION_IN_STORE);
   assert.ok((await read("versions.json")).length < 2048, "versions.json grew");
 }
 // /names-words.json (docs/VERSIONS.md "names-words.json"): served on both hosts as

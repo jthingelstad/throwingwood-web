@@ -148,7 +148,7 @@ floor on a platform not in the store, an address that is not a throwingwood.work
 `wss://`, a switch (in `FEATURES` or `SOCIAL`) that is not true or false or not on the list, an announcement that is
 not one plain line. `tests/site/versions.test.mjs` holds the shape and today's values;
 `validate:site` holds the built file to the source, the first pitch server to the web's own
-`PITCH_URL`, each platform's `appStore` to `APPLE_TV_IN_STORE` and `VISION_IN_STORE`
+`PITCH_URL`, the Apple TV's `appStore` to `APPLE_TV_IN_STORE`
 (`src/site/site.ts`), and the file under 2 KB (the apps read at most 16 KB).
 
 `onlinePlay` may be newer than `appStore` while the version that plays online with the
@@ -219,10 +219,10 @@ tools/vendor.mjs retire <mm>`, docs/ENGINES.md), in the same pull request or aft
    so set it only for a reason a player would accept, and put it back to null when the
    reason has gone.
 
-4. **Apple TV or Vision Pro is released**: set that platform's `appStore` (in `TVOS` or
-   `VISIONOS`) the day Apple releases it, with `APPLE_TV_IN_STORE` or `VISION_IN_STORE` in
-   `src/site/site.ts` in the same pull request (validate:site holds them together), and
-   its floors as the iPhone's where they apply.
+4. **Apple TV is released**: set `appStore` in `TVOS` the day Apple releases it, with
+   `APPLE_TV_IN_STORE` in `src/site/site.ts` in the same pull request (validate:site holds
+   them together), and its floors as the iPhone's where they apply. Vision Pro is retired:
+   `VISIONOS` stays as it is.
 5. **A feature misbehaves in the field**: set its switch in `FEATURES` to `false`; set it
    back to `true` once a build with the fix is out (and `onlinePlay` or `appStore` sends
    players to it).

@@ -39,7 +39,7 @@ On throwingwood.com (a game path there answers 301 to play.):
 | Path                                                        | What                                                                                                             |
 | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `/`                                                         | The landing page: what the game is, every platform, the nine scenes, the newsletter                              |
-| `/ios/`                                                     | The iPhone, iPad, Apple TV and Vision Pro apps (src/site/site.ts)                                                |
+| `/ios/`                                                     | The iPhone, iPad and Apple TV apps (src/site/site.ts)                                                            |
 | `/playdate/`                                                | The Playdate game                                                                                                |
 | `/engine/`                                                  | The Kubb Engine                                                                                                  |
 | `/kubb/`, `/throw/`, `/play-together/`, `/scenes/`, `/faq/` | Reading pages in Markdown (`content/`)                                                                           |

@@ -29,11 +29,7 @@ import {
   onlineNote,
   versionsFile,
 } from "../../src/site/versions.ts";
-import {
-  APPLE_TV_IN_STORE,
-  PITCH_URL,
-  VISION_IN_STORE,
-} from "../../src/site/site.ts";
+import { APPLE_TV_IN_STORE, PITCH_URL } from "../../src/site/site.ts";
 import { releaseOf } from "../../tools/build.mjs";
 import { carriedEngines } from "../../tools/lua-bundle.mjs";
 import { cacheControl } from "../../tools/delivery-plan.mjs";
@@ -192,7 +188,6 @@ test("the App Store's version is the one set by hand, never the repository's", (
 
 test("a platform has an App Store version exactly when the site says it is in the store", () => {
   assert.equal(TVOS.appStore !== null, APPLE_TV_IN_STORE);
-  assert.equal(VISION_IN_STORE, VISIONOS.appStore !== null);
   // the iPhone's is never null: builds from 1.2.0 take a file without it as no file
   assert.throws(() => checkIos({ ...IOS, appStore: null }), /not a version/);
   // a platform not in the store asks nothing of its builds
