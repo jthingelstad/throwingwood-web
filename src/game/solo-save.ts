@@ -188,6 +188,13 @@ export function offeredSave(store: any = prefs) {
   return store.get(SAVE_KEY, null) ?? store.get(NEWER_KEY, null);
 }
 
+// The engines a kept match can go on on here: the page's `own`, and of those on trial only
+// the one it was made on, so another trial never makes a newer version's match look old.
+export function engineKeeps(trials: string[], own: string[], store = prefs) {
+  const made = offeredSave(store)?.engine;
+  return [...trials.filter((mm) => mm === made), ...own];
+}
+
 // The kept match if it can be offered (keptSave's `save`), or null.
 export function readSave(engines: any, store: any = prefs) {
   return keptSave(engines, store).save;
