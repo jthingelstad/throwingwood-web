@@ -164,6 +164,13 @@ for (const page of PAGES) {
     assert.ok(keys.has(config.wasmUrl.slice(1)), `${page.file}: wasm`);
     if (config.luaUrl)
       assert.ok(keys.has(config.luaUrl.slice(1)), `${page.file}: Lua`);
+    // an engine on trial comes whole (docs/ENGINES.md "An engine on trial")
+    for (const [mm, trial] of Object.entries(config.experimental ?? {}))
+      for (const key of ["luaUrl", "wasmUrl", "runtimeUrl"])
+        assert.ok(
+          keys.has(trial[key]?.slice(1)),
+          `${page.file}: ${key} of the engine on trial ${mm}`,
+        );
   } else {
     // The h-card every site carries, with its explicit url.
     assert.match(html, /class="h-card"[^>]*>.*class="u-url"/s, "h-card url");
