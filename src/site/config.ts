@@ -69,7 +69,8 @@ export function luaFor(config: any = {}, version: string | null) {
     typeof version === "string"
       ? version.split(".").slice(0, 2).join(".")
       : null;
-  const url = (mm && config.engines?.[mm]?.luaUrl) || config.luaUrl;
+  const own = (from: any) => mm && from?.[mm]?.luaUrl;
+  const url = own(config.engines) || own(config.experimental) || config.luaUrl;
   return url ? String(url).split("/").pop() : null;
 }
 
