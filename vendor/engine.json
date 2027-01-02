@@ -53,13 +53,13 @@
   },
   "experimental": {
     "4.4": {
-      "tag": "try-4.4.0-1",
-      "commit": "98698f4469dc12ac25bc8a027028c25710036e63",
+      "tag": "try-4.4.0-2",
+      "commit": "728cd890300351024cfe86675ec9ed5828fa123e",
       "files": {
-        "engine.json": "53611c9794cfca4b4101afe37e9f57894d11ace1a9c0fb002ee7ac3f3d44561b",
+        "engine.json": "d093731a3925f979806edb6921f0ebff286695e636771515e62316d6851344e5",
         "LICENSE": "de0c7d070681e50fdd7aa83fa32408c86867238eeedaa75ccea617fe854de4b3",
         "golden/drive.lua": "05bda5d2e846814e6e416542ef1a97ea251383eb1005bcb599cffdd52e619673",
-        "golden/hashes.json": "b1c78cdbdb56f7e8cb178449f98965d3d6f33ca4b079a22c78444c92b590744c"
+        "golden/hashes.json": "15df446b8c9929b7a3b735b32a607bbfde0d2e7d2edb76b07f31511f2a236faa"
       }
     }
   }

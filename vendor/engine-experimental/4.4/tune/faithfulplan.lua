@@ -94,6 +94,11 @@ tune.presses = {
 	club = { power = 90, release = 57.6, drill = 0.6, king = 0.75 },
 	pro = { power = 33.6, release = 23.8, drill = 0.45 },
 }
+-- A drill near the far baseline misses three times as much as one at the basket (an estimate,
+-- not a measurement: the owner, 2027-01-02, has seen very few drillers who could place one at
+-- 7.5 m). Pro then lines up about one in three in front of a base kubb; at the basket's error
+-- it lined up nearly all of them.
+tune.deepDrill = 3
 tune.knows = { "line", "depth" }   -- cpu.tune plays club learns
 tune.raising = { club = "par" }
 
@@ -126,6 +131,7 @@ function tune.apply()
 	for lv, errs in pairs(tune.presses) do
 		for k, v in pairs(errs) do autothrow.tune.presses[lv][k] = v end
 	end
+	autothrow.tune.deepDrill.times = tune.deepDrill
 	for _, name in ipairs(tune.knows) do cpu.tune[name].club = 1 end
 	for lv, policy in pairs(tune.raising) do cpu.raising[lv] = policy end
 	for _, id in ipairs { "field.line", "inkast.depth", "raise.par" } do

@@ -110,7 +110,7 @@ function rehearse.better(s, r, level, d)
 	if #ks < K.field then return d end
 	-- field.double, at a level that knows it: a kubb with a base kubb close behind it is worth less
 	-- while others stand, and a base kubb felled with the last of them counts (II.B.4a)
-	local dt = tw.cpu.knows("double", level) and tw.cpu.tune.double
+	local dt = tw.cpu.knows("double", level, s) and tw.cpu.tune.double
 	if dt and dt.chase ~= 0 then
 		for _, p in ipairs(ks) do if tw.cpu.baseBehind(s, p) then field[p.id] = dt.hold end end
 	else dt = nil end

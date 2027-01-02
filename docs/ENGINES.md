@@ -255,7 +255,7 @@ bots and for Watch bots. Everything online plays on the engines above, always.
 
 | Command                                                   | What it does                                                                       |
 | --------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `npm run vendor:sync -- --experimental --tag try-4.4.0-1` | Puts that minor on trial, or moves its trial to another try.                       |
+| `npm run vendor:sync -- --experimental --tag try-4.4.0-2` | Puts that minor on trial, or moves its trial to another try.                       |
 | `node tools/vendor.mjs drop --experimental 4.4`           | Ends the trial, before or when the site takes that minor (`vendor:check` says so). |
 | `KUBB_DEV_ENGINES=1 npm run dev`                          | Every account on this machine's api has every engine on trial.                     |
 
