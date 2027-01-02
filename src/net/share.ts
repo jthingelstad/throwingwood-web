@@ -49,7 +49,7 @@ export const SHARE_WORDS = Object.freeze(
     checkingText: "This takes a few seconds.",
     link: "The link:",
     failed: "This match couldn't be shared.",
-    notThisTime: "This match couldn't be shared. Not this time.",
+    notThisTime: "This match couldn't be shared.",
     offline: "No connection.",
     name: wordTable({
       pick: "Pick a name for your side.",

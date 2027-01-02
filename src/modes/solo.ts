@@ -47,7 +47,7 @@ export const SOLO_WORDS = wordTable({
   // it is being played in another tab
   elsewhere: "Your game is open in another tab",
   elsewhereText:
-    "Go on with it there, or close that tab and pick it up here. A new game takes its place.",
+    "Keep playing there, or close that tab and play here. Starting a new game replaces it.",
   retry: "TRY AGAIN",
   again: "PLAY AGAIN",
   games: "GAMES",

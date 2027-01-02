@@ -42,13 +42,13 @@ Numbered pitches side by side on mown grass, with other matches going on next to
 
 ![Half a minute of a match against a bot in the Court scene.](/landing/video/court.mp4)
 
-Indoors, on a foam mat laid over a hard floor, with distance bands and low boards round the edge. No wind. The foam gives a little under the wood, and pieces can bounce off the boards.
+Indoors, on a foam mat laid over a hard floor, with distance bands and low boards around the edge. No wind. The foam gives a little under the wood, and pieces can bounce off the boards.
 
 ### Snow
 
 ![Half a minute of a match against a bot in the Snow scene.](/landing/video/snow.mp4)
 
-A winter park with snowbanks and birches, and the snow spraying where the wood lands. Packed snow is slick: the wood doesn't dig in, and a kubb that lands flat can slide a long way. People play kubb in the snow too, and Minnesota holds the world's biggest winter tournament.
+A winter park with snowbanks and birches, and the snow spraying where the wood lands. Packed snow is slick: the wood doesn't dig in, and a kubb that lands flat can slide a long way. People play kubb in the snow too, and Minnesota has what it calls the world's biggest winter tournament.
 
 ## Unreal
 
@@ -68,7 +68,7 @@ A dark grid floor and colored lights, with a ring of light wherever the wood hit
 
 ![Half a minute of a match against a bot in the Mars scene.](/landing/video/mars.mp4)
 
-A red pitch with rocks on it and long shadows, and a rover that follows the throw. Gravity is Mars's, a little over a third of Earth's, and the air is too thin for wind. The wood hangs in the air longer, and a rock can get in the way.
+A red pitch with rocks on it and long shadows, and a rover that follows the throw. Gravity is a little over a third of Earth's, and the air is too thin for wind. The wood hangs in the air longer, and a rock can get in the way.
 
 ## Play one
 

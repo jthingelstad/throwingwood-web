@@ -585,6 +585,6 @@ test("a bot's turn in a team is never somebody away", () => {
   assert.equal(line({ id: "x", key: "cpu:1", cpu: true }, true), "");
   assert.equal(
     line({ id: "x", key: "bo" }),
-    "Bo Ash is away. It is their turn: it keeps for a week.",
+    "It's Bo Ash's turn, but they're away. They have a week to throw.",
   );
 });

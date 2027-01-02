@@ -76,7 +76,8 @@ function headline(
         why: sentence`The king fell before your ${kubbsOf(view)} kubbs`,
       };
     if (how === "last" || how === "out")
-      if (won || !player) return { won, title, why: phrase("The last one in") };
+      if (won || !player)
+        return { won, title, why: phrase("The last one left") };
     if (player && !won)
       return {
         won,
@@ -394,7 +395,7 @@ export function manyRules(view: Record<string, any> | null) {
   const max = view?.many?.fieldMax ?? 5;
   const out = view?.many?.cracksOut ?? 3;
   return [
-    sentence`${n} players, each on their own pitch, all at once. The last one in wins.`,
+    sentence`${n} players, each on their own pitch, all at once. The last one left wins.`,
     phrase(
       "A kubb you knock down flies to a rival, or stops one coming at you.",
     ),

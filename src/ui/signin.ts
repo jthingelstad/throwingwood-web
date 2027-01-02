@@ -19,7 +19,7 @@ export const SIGNIN_TEXT = wordTable({
   title: "Sign in",
   off: "Signing in isn't open yet.",
   noLink:
-    "This link isn't complete. Open the newest sign-in mail again, or sign in from Settings.",
+    "This link isn't complete. Open the newest sign-in email again, or sign in from Settings.",
   checking: "Checking the link...",
   ask: (email: any) => sentence`Sign in as ${email}?`,
   signIn: "SIGN IN",

@@ -256,7 +256,7 @@ test("an empty list says why in one line; signed out, three filters ask to sign 
   });
   assert.deepEqual(emptyWords("playing"), {
     title: "Nobody is playing right now.",
-    text: "A house pitch always has a spot.",
+    text: "Try a house pitch. There are always bots to play.",
   });
   assert.equal(emptyWords("yours").make, true);
   assert.equal(emptyWords("all", { q: "zzq" }).title, 'No pitch called "zzq".');

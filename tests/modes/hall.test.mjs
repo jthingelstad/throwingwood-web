@@ -232,7 +232,7 @@ test("the end for somebody who only watched names the winner", () => {
   const head = manyHead(v, null, (L) => `Lane ${L}`);
   assert.deepEqual(
     [head.won, head.title, head.why],
-    [false, "Lane C wins", "The last one in"],
+    [false, "Lane C wins", "The last one left"],
   );
   assert.equal(manyHead(v, "C", () => "x").won, true);
 });

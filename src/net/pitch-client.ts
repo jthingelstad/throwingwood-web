@@ -1830,7 +1830,9 @@ export class PitchClient {
       const timer = setTimeout(() => {
         if (!this.writes.has(msg.id)) return;
         this.writes.delete(msg.id);
-        reject(new PitchError("uncertain", "No answer from the pitch."));
+        reject(
+          new PitchError("uncertain", "The pitch didn't answer. Try again."),
+        );
         // the socket may be dead: connect again to find out
         const ws = this.ws;
         try {
@@ -1860,7 +1862,7 @@ export class PitchClient {
       );
       if (r) return r;
     }
-    throw new PitchError("busy", "The pitch kept changing.");
+    throw new PitchError("busy", "That didn't work. Try again.");
   }
 
   /**

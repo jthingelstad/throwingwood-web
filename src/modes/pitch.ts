@@ -61,7 +61,7 @@ export const PITCH_WORDS = wordTable({
   },
   shareText: (name: any) => localize("sharePitch.modeMessage", { name }),
   away: (name: any) =>
-    sentence`${name} is away. It is their turn: it keeps for a week.`,
+    sentence`It's ${name}'s turn, but they're away. They have a week to throw.`,
   // a week without a throw from the one the game waits for
   longTitle: (name: any) => sentence`${name} hasn't thrown for a week`,
   longText: (name: any) =>

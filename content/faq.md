@@ -10,7 +10,7 @@ lede: What people ask about the game. For help with something that went wrong, t
 
 ### Is it free?
 
-Yes. Play free in your browser, on [iPhone and iPad](/ios/), with the [Android preview](/#on-android) or with the [Playdate](/playdate/) test build. An account is optional. There are no ads, and nothing is ever sold.
+Yes. Play free in your browser, on [iPhone, iPad](/ios/) and Apple TV, with the [Android preview](/#on-android) or with the [Playdate](/playdate/) test build. An account is optional. There are no ads, and nothing is ever sold.
 
 ### Do I need to download anything?
 

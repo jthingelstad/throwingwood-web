@@ -223,9 +223,7 @@ export class PaintPad {
 
   say() {
     this.full.hidden = false;
-    this.full.textContent = phrase(
-      "That is as much paint as one report can carry.",
-    );
+    this.full.textContent = phrase("That's all the paint you can use.");
   }
 
   changed() {

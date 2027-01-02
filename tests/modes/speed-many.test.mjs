@@ -102,7 +102,7 @@ test("the end: the last one in wins, and your place", () => {
     why: "You came 2nd of 3",
   });
   assert.equal(manyHead(over, "A", nameOf).title, "You win");
-  assert.equal(manyHead(over, "A", nameOf).why, "The last one in");
+  assert.equal(manyHead(over, "A", nameOf).why, "The last one left");
   // won when the time ran out, with others still in
   assert.equal(
     manyHead({ ...over, how: "time" }, "A", nameOf).why,

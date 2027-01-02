@@ -72,7 +72,7 @@ export const GAMES_TEXT = wordTable({
   signIn: "SIGN IN",
   failed: "Your games didn't load. Try again in a moment.",
   tryAgain: "TRY AGAIN",
-  gone: "That game isn't kept any more.",
+  gone: "That game isn't kept anymore.",
   how: {
     king: (t: number) => sentence`king down on turn ${t}`,
     "king toppled early": (t: number) =>

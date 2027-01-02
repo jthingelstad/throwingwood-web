@@ -1189,7 +1189,7 @@
     "sv": "{0} omgångar",
     "es": "{0} entradas"
   },
-  "{0} is away. It is their turn: it keeps for a week.": {
+  "It's {0}'s turn, but they're away. They have a week to throw.": {
     "de": "{0} ist gerade nicht da, ist aber am Zug. Das Spiel bleibt eine Woche offen.",
     "sv": "{0} är på tur men är borta just nu. Spelet väntar i en vecka.",
     "es": "{0} está ausente. Tiene una semana para jugar su turno."
@@ -1439,7 +1439,7 @@
     "sv": "{0} spelare",
     "es": "{0} jugadores"
   },
-  "{0} players, each on their own pitch, all at once. The last one in wins.": {
+  "{0} players, each on their own pitch, all at once. The last one left wins.": {
     "de": "{0} Spieler gleichzeitig, alle auf dem eigenen Spielfeld. Wer zuletzt übrig bleibt, gewinnt.",
     "sv": "{0} spelare samtidigt, var och en på sin egen plan. Den som är kvar sist vinner.",
     "es": "{0} jugadores a la vez, cada uno en su campo. Gana quien quede en juego al final."

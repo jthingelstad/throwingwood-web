@@ -80,7 +80,7 @@ export const ACCOUNT_TEXT = wordTable({
   remove: "DELETE ACCOUNT",
   // asking first (the Confirms board)
   removeTitle: "Delete your account?",
-  removeGoes: "Your name, profile, badges and pitches go for good.",
+  removeGoes: "Your name, profile, badges and pitches will be deleted.",
   removeStays: (tag: string) =>
     sentence`Games you played stay in the other players' logs under your tag, ${tag}.`,
   removeFinal: "This can't be undone.",
@@ -88,7 +88,7 @@ export const ACCOUNT_TEXT = wordTable({
   everywhereLead: "Your games and badges stay.",
   cardTitle: "Your profile",
   name: "Your name",
-  unkind: "Pick another name. That one isn't kind.",
+  unkind: "Pick another name. Keep it friendly.",
   king: "Your king",
   kingFirst: "Pick a king to save.",
   kingNote: (name: string, n: any) =>

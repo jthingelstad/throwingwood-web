@@ -601,7 +601,7 @@ export function emptyWords(
     case "playing":
       return {
         title: phrase("Nobody is playing right now."),
-        text: phrase("A house pitch always has a spot."),
+        text: phrase("Try a house pitch. There are always bots to play."),
       };
     case "need":
       return {

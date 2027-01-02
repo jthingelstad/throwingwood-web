@@ -568,7 +568,7 @@ browserTest(
     await page.waitForSelector("[data-test=card-name-typed-chip]");
     assert.equal(
       await page.textContent("[data-test=card-name-typed-said]"),
-      "Pick another name. That one isn't kind.",
+      "Pick another name. Keep it friendly.",
     );
     assert.equal(await count(page, "card-name-typed-chip"), 3);
     await page.click("[data-test=card-name-typed-chip] >> nth=1");

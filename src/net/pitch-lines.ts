@@ -43,8 +43,8 @@ export const startRefused = (err: { code: string; message: string }) =>
 
 export function plainError(err: any) {
   const c = err?.code;
-  if (c === "rate") return phrase("Give the pitch a moment, then try again.");
-  if (c === "too-big") return phrase("That was too big for the pitch.");
+  if (c === "rate") return phrase("Wait a moment, then try again.");
+  if (c === "too-big") return phrase("That was too big to send.");
   if (c === "closed") return phrase("The connection to the pitch is closed.");
   // a lobby write while a match is played is the host's alone (PROTOCOL.md `set`)
   // the game's options are the host's on every pitch (3.0, PROTOCOL.md 4d)

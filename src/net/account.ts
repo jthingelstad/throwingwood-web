@@ -67,8 +67,8 @@ export const ACCOUNT_WORDS = wordTable({
   turnstile: "The check didn't go through. Try again.",
   "slow-down": "Too many tries. Wait a few minutes and try again.",
   expired:
-    "That code or link has run out. Send a new one, or start again on the TV.",
-  "bad-code": "That code isn't right. Check the mail and try again.",
+    "That code or link has expired. Send a new one, or start again on the TV.",
+  "bad-code": "That code isn't right. Check your email and try again.",
   "signed-out": "You are signed out.",
   "bad-name": "That name can't be used. Shuffle for another.",
   "bad-king": "Pick one of the kings.",

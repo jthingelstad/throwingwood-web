@@ -126,7 +126,7 @@ opens it again.
 | `busy`                      | Sharing is busy right now. Try again later.                                                                                            |
 | `unavailable`, unknown whys | Matches can't be shared right now.                                                                                                     |
 | `too-many`                  | Too many matches shared at once. Try again later.                                                                                      |
-| The error `failed`          | This match couldn't be shared. (TRY AGAIN once, then "This match couldn't be shared. Not this time.")                                  |
+| The error `failed`          | This match couldn't be shared. (TRY AGAIN once, then "This match couldn't be shared.")                                                 |
 | No connection               | No connection. (TRY AGAIN as often as pressed)                                                                                         |
 
 The iPhone, Apple TV and Vision Pro apps still say SHARE AND MAKE THE REEL and "Name on

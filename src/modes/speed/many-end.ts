@@ -48,7 +48,9 @@ export function manyHead(
       title: view.winner ? sentence`${nameOf(view.winner)} wins` : WORDS.dead,
       why: view.winner
         ? phrase(
-            view.how === "time" ? "Ahead when time ran out" : "The last one in",
+            view.how === "time"
+              ? "Ahead when time ran out"
+              : "The last one left",
           )
         : "",
     };
@@ -58,7 +60,7 @@ export function manyHead(
       title: phrase("You win"),
       // (won on kubbs when the time ran out: others were still in)
       why: phrase(
-        view.how === "time" ? "Ahead when time ran out" : "The last one in",
+        view.how === "time" ? "Ahead when time ran out" : "The last one left",
       ),
     };
   // (level to the last kubb when the time ran out)

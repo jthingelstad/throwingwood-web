@@ -107,8 +107,8 @@ export class PitchResult {
         if (!(await b.signIn())) return null;
         const r = await this.pitch.claimMatch(m.n);
         return r?.pending
-          ? phrase("Kept. Your badges are counted in a moment.")
-          : phrase("Kept. This game is yours.");
+          ? phrase("Saved. Your badges will update in a moment.")
+          : phrase("Saved to your account.");
       };
       card().setGuest(extras.guest);
     };
@@ -250,7 +250,7 @@ export class PitchResult {
         if (!(await b.signIn())) return null;
         const r = await this.pitch.claimMatch(m.n);
         return r?.pending
-          ? phrase("Kept. Your badges are counted in a moment.")
+          ? phrase("Saved. Your badges will update in a moment.")
           : phrase("Saved!");
       },
     });

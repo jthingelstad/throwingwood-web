@@ -510,7 +510,7 @@ export const LOVE = [
   {
     name: "Minnesota Kubb",
     url: "http://minnesotakubb.com",
-    text: "Home of the world’s biggest winter kubb tournament. It has leagues too, and a guide to the game.",
+    text: "Home of what it calls the world’s biggest winter kubb tournament. It has leagues too, and a guide to the game.",
   },
   {
     name: "Planet Kubb",

@@ -85,7 +85,7 @@ export const FIND_WORDS = wordTable({
         ? phrase("1 on now")
         : sentence`${n} on now`,
   joinTitle: "Join a pitch",
-  joinNone: "No open games want players right now.",
+  joinNone: "No open games need players right now.",
   watchTitle: "Watch a pitch",
   watchNone: "No open games are under way right now.",
   seatsFree: (n: number | string) =>
@@ -152,9 +152,9 @@ export const FIND_WORDS = wordTable({
       .join(" · "),
   watchingTitle: "Pitches you follow",
   watchingNone:
-    "No pitches yet. Every pitch you play on signed in is followed for you, but the house pitches.",
+    "No pitches yet. When you're signed in, you follow every pitch you play on, except house pitches.",
   watchingNote:
-    "You follow every pitch you play on, but the house pitches, so you can find it again. UNFOLLOW takes one off.",
+    "You follow every pitch you play on, except house pitches. Use UNFOLLOW to stop.",
   unwatch: "Unfollow",
   aPitch: "A pitch",
   bot: "BOT",

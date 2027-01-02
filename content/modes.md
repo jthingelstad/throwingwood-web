@@ -52,7 +52,7 @@ Knock your king over before your five kubbs are down and you are out. If nobody 
 
 ### Kubb 99
 
-Up to twelve players, each on their own pitch, all at once. The last one in wins. Play it alone against seven bots, or with friends on a shared pitch.
+Up to twelve players, each on their own pitch, all at once. The last one left wins. Play it alone against seven bots, or with friends on a shared pitch.
 
 - **Send kubbs.** Each kubb you knock down flies to a rival's pitch, or stops one that is on its way to yours.
 - **Clear your field.** Kubbs sent to you stand in your field. Knock those down first, then your five baseline kubbs, then the king.
@@ -93,6 +93,6 @@ Knock over the king too early and you lose, even if a move did it.
 
 You can play every mode against a Beginner, Club or Pro bot, or with friends on a pitch you share by its link. You need an account to make a pitch, but not to play on one.
 
-Baseball, Speed and Power play in your browser, in version 4.0 or newer of the app and in the Android preview. The Playdate has Kubb alone.
+Baseball, Speed and Power play in your browser, in version 4.0 or newer of the app and in the Android preview. The Playdate has Kubb and Baseball Kubb.
 
 [Play now]({{play}}).
