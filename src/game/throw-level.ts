@@ -59,22 +59,25 @@ export function soloOptions(saved: Record<string, any> | null) {
 }
 
 // A person's throw (engine 1.3 on; the engine's docs/SESSION.md "A person's throw
-// level"): the meter they throw on, Easy, Standard or Hard, never luck. Since engine 3.1.1
-// Easy is Standard's meter swung slower (timed.ts timedTune, by level) and Hard has the
+// level"): the meter they throw on, Slow, Standard or Precise (easy, standard and hard as
+// values), never luck. Since engine 3.1.1 Slow is Standard's meter swung slower (timed.ts timedTune, by level) and Precise has the
 // engine's smaller targets (Jamie, 2026-12-14). It is the device's (the `throw` pref,
 // Standard until picked): Settings and MENU, the solo card and the lobby pick it; the
 // solo match's and practice's player entries carry it, and a shared pitch hears it as
 // `me.throw`. A match on an engine before 1.3 (the iPhone's 1.0 on a mixed pitch) has
 // no such thing, and the rows that pick it are not shown there. The older `level` pref
 // above is a separate, older value and is left as it was.
+// The words say what each does (2027-01-02): the throw is help for the player's own hand,
+// and how hard a game is comes from the bot. The values stay easy, standard and hard: the
+// engine, a pitch and every older client read those.
 export const THROWS = wordRows([
-  ["easy", "Easy"],
+  ["easy", "Slow"],
   ["standard", "Standard"],
-  ["hard", "Hard"],
+  ["hard", "Precise"],
 ]);
 export const THROW_WORD = wordTable(Object.fromEntries(THROWS));
 export const THROW_DEFAULT = "standard";
-export const THROW_NOTE = "Easy swings slower. Hard has smaller targets.";
+export const THROW_NOTE = "Precise has smaller targets.";
 // Why the throw cannot change: a match on a pitch has started (Jamie, 2026-12-19). The
 // lobby's words carry it too (LOBBY_TEXT.throwLocked, contract/words.json).
 export const THROW_LOCKED = "Locked until this game ends.";

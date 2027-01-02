@@ -203,7 +203,7 @@ export function headerLine({
   if (count) parts.push(count);
   // a computer player throws (engine 0.17, need.setup.thrower.cpu): "· computer · Pro"
   if (cpu) parts.push(bot("computer"), cpu);
-  // a person's throw level other than Standard (engine 1.3 on): "· easy throw"
+  // a person's throw level other than Standard (engine 1.3 on): "· slow throw"
   if (throwWord) parts.push(sentence`${throwWord} throw`);
   const t = parts.join(" · ").toLowerCase();
   return t.charAt(0).toUpperCase() + t.slice(1);

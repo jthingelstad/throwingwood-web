@@ -2149,16 +2149,6 @@
     "de": "Verdient",
     "es": "Obtenida"
   },
-  "Easy": {
-    "sv": "Lätt",
-    "de": "Leicht",
-    "es": "Fácil"
-  },
-  "Easy swings slower. Hard has smaller targets.": {
-    "sv": "Lätt ger långsammare svingar. Svårt ger mindre mål.",
-    "de": "Bei Leicht schwingst du langsamer. Bei Schwer sind die Ziele kleiner.",
-    "es": "En Fácil, el brazo se mueve más despacio. En Difícil, los objetivos son más pequeños."
-  },
   "Eight metres": {
     "sv": "Åtta meter",
     "de": "Acht Meter",
@@ -2788,11 +2778,6 @@
     "sv": "Haptik",
     "de": "Haptik",
     "es": "Vibración"
-  },
-  "Hard": {
-    "sv": "Svårt",
-    "de": "Schwer",
-    "es": "Difícil"
   },
   "Head in Sand": {
     "sv": "Huvudet i sanden",
@@ -5339,6 +5324,16 @@
     "de": "Üben",
     "es": "Práctica"
   },
+  "Precise": {
+    "sv": "Exakt",
+    "de": "Präzise",
+    "es": "Preciso"
+  },
+  "Precise has smaller targets.": {
+    "sv": "Exakt ger mindre mål.",
+    "de": "Bei Präzise sind die Ziele kleiner.",
+    "es": "En Preciso, los objetivos son más pequeños."
+  },
   "Preparing Apple sign-in…": {
     "sv": "Förbereder inloggning med Apple…",
     "de": "Anmeldung mit Apple wird vorbereitet…",
@@ -6288,6 +6283,11 @@
     "sv": "Hoppa över datorns tur",
     "de": "Computerzug überspringen",
     "es": "Omitir el turno de la computadora"
+  },
+  "Slow": {
+    "sv": "Långsam",
+    "de": "Langsam",
+    "es": "Lento"
   },
   "Slow Clap": {
     "sv": "Långsam applåd",
@@ -7943,6 +7943,11 @@
     "sv": "Prova ett av dessa:",
     "de": "Versuche einen dieser Vorschläge:",
     "es": "Prueba una de estas opciones:"
+  },
+  "TRY SLOW THROW": {
+    "sv": "PROVA LÅNGSAMT KAST",
+    "de": "LANGSAMEN WURF TESTEN",
+    "es": "PROBAR TIRO LENTO"
   },
   "Turnstile didn't load": {
     "sv": "Turnstile kunde inte läsas in",

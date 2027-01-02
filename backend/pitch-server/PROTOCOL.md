@@ -2536,7 +2536,7 @@ false`) take `hosts` from the `match` there. `log` is not stamped (it
       RB. The pitch takes any emote the card's `e` owns (section 3b): a client that
       buys one asks for a new card and joins again before sending it.
     - **(c) The throw on every seat, locked for the match.** Each person's seat in the
-      lobby shows their throw (`lobby.throwLine`, "Easy throw", "Standard throw", "Hard
+      lobby shows their throw (`lobby.throwLine`, "Slow throw", "Standard throw", "Precise
       throw"; Standard when `me.throw` is absent) on a line of its own, updated by each
       `member`. While a match the device plays a seat in runs, its throw picker is
       disabled with `lobby.throwLocked`, and the pitch keeps the seat's level (section

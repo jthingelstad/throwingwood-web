@@ -13,7 +13,7 @@ Sign in, open Pitches and choose NEW PITCH. Your friends don't need an account. 
 - **Up to six a side.** In Kubb, each team throws in turn, in the order the lobby shows. Everyone gets their share of the batons.
 - **Invite only or open.** An invite-only pitch is for people with the link. Look for open pitches on Pitches, where you can join a side or watch.
 - **Phones and browsers together.** The [iPhone and iPad app](/ios/) joins the same pitches as a browser, as long as it is up to date.
-- **Your own throw.** Each person picks Easy, Standard or Hard for their own throw. The lobby shows what everyone picked.
+- **Your own throw.** Each person picks Slow, Standard or Precise for their own throw. The lobby shows what everyone picked.
 
 ## Other modes with a friend
 

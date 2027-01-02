@@ -178,6 +178,7 @@ const SAMPLES = {
   "end.chips": [[25], [1250]],
   "end.balance": [[0], [1250]],
   "end.onTurn": [[7]],
+  "end.tryBot": [["Club Bot"]],
   "end.left": [
     ["{who}", 1],
     ["{who}", 3],

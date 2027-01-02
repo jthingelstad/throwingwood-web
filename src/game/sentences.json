@@ -604,6 +604,11 @@
     "sv": "För många försök. Försök igen om {0} min.",
     "es": "Demasiados intentos. Vuelve a intentarlo en {0} minuto{1}."
   },
+  "TRY {0}": {
+    "sv": "PROVA {0}",
+    "de": "{0} TESTEN",
+    "es": "PROBAR {0}"
+  },
   "Turn {0}": {
     "de": "Zug {0}",
     "sv": "Omgång {0}",
@@ -1003,11 +1008,6 @@
     "de": "{0} WIRFT · {1} · {2}",
     "sv": "{0} KASTAR · {1} · {2}",
     "es": "{0} LANZA · {1} · {2}"
-  },
-  "{0} This game only.": {
-    "de": "{0} Nur für dieses Spiel.",
-    "sv": "{0} Bara det här spelet.",
-    "es": "{0} Solo en esta partida."
   },
   "{0} ahead": {
     "de": "{0} vorn",

@@ -169,7 +169,7 @@ on this device, no signal needed, the engine's solo session. Its row says the sc
 the lineup ("Park · you vs Club Bot", "2 v 2 with bots"); PLAY on the row starts at once
 with the last lineup (`/p/?solo=1&play=1`), the rest of the row opens the Backyard lobby
 (`/p/?solo=1`). The lobby: the scene (CHANGE SCENE opens the scene sheet), your seat with your
-throw (Easy, Std, Hard, this game only, where the device takes a throw level), Team A and
+throw (Slow, Standard, Precise, kept as Settings keeps it, where the device takes a throw level), Team A and
 Team B with a Level on each bot (a sheet), ADD A BOT (a level sheet; it seats the bot on the
 team with fewer players, you counted on Team A, and on Team A when they are even, so the
 teams may stand one apart; at most 6 a team), SIDES 1, 2, 3 or 6 (both teams even), the game line with OPTIONS
@@ -439,7 +439,7 @@ sweep's 400°/s a tap's timing error is four times the backswing error and the s
 cannot be hit (Jamie: "way too fast"). Where an untapped
 swing is let down ("TOO LATE"). The next tap is POWER (`powerTap`): its depth is
 the backswing, exactly what a pull to that depth was, and the forward swing starts from it
-at the throw's tempo (400°/s; Easy's slower, below). POWER reads the active engine's
+at the throw's tempo (400°/s; Slow's slower, below). POWER reads the active engine's
 `dial.deadDeg` (currently 30°). A shallower tap shows TOO EARLY before RELEASE.
 RELEASE uses the tap time for feedback and accepts through 180°. When the engine
 supplies `dial.timedStopMax`, `timedSamples` caps the emitted stroke at that last
@@ -482,7 +482,9 @@ speed is the backswing error. The Gym check below (the engine's session, n 300 a
 level's base and field rates inside docs/reference/PLAY.md while making power a skill of
 its own, where a faster ring dropped beginners and clubs below it.
 
-**Easy swings slower, Hard has smaller targets.** Jamie,
+**Easy swings slower, Hard has smaller targets.** (Shown as Slow and Precise since 2027-01-02:
+the throw is help for the player's own hand, and how hard a game is comes from the bot. The values
+stay `easy`, `standard` and `hard` in the engine, on a pitch and in kept games.) Jamie,
 2026-12-14: "the diff between easy and standard should be the speed of the throw with easy
 slower. And then standard to hard should be the targets are smaller." `timedTune.sweep` and
 `timedTune.descent` are by throw level: Easy 240 and 54°/s, Standard and Hard 400 and 90°/s
@@ -499,7 +501,7 @@ easier (a beginner near club at 4 m, between beginner and club farther out) whil
 still reaches 130° of backswing in about 2.4 s; 0.5 would match club everywhere but takes
 3.9 s to the bottom. The probe scales the recorded pull's misses, an approximation of a
 slower ring's; the timed-power probe above was not rerun. Settings' note says it in a line
-(`THROW_NOTE`: "Easy swings slower. Hard has smaller targets.").
+(`THROW_NOTE`: "Precise has smaller targets.").
 
 | Throw (engine 3.1.0, n 300)                            | Level    | Pull: hits | Timed: hits | Power off by (pull → timed) |
 | ------------------------------------------------------ | -------- | ---------- | ----------- | --------------------------- |
@@ -819,6 +821,9 @@ GTray). `layout.ts` `layoutFor` has every place, `hud.ts` draws the parts, `game
   Raising and View, RESIGN and HOME quiet) and the end card (`end-card.ts`: the result as
   a pop title, the winners' faces beside how it ended, the chips this match paid with the
   balance, the badge levels, PLAY AGAIN across, REPLAY and SHARE under it, HOME last) are lk cards over the pitch, 420 to 440 px wide.
+  In the Backyard, one against one, three wins in a row add TRY <next bot> under PLAY AGAIN,
+  and three losses TRY <gentler bot>, or TRY SLOW THROW under Beginner (`src/game/next-bot.ts`).
+  It opens the Backyard on that pick. Nothing changes without the press.
 - **Moments** (`src/ui/motion.ts`; Jamie, 2026-12-15: "add some animation and
   impact to certain game events"): a chips balance counts to its new value
   (`src/ui/look/count-up.tsx` `CountUp`: the end card from before the match to after, the

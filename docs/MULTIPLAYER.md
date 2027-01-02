@@ -89,8 +89,8 @@ the class Pitch drives `src/ui/lobby.ts`, its words and seat rules
 - **The seats**, one box of two columns: **Us** (your side, at the left) and **Them**; someone with no seat reads the teams' names, "Team A"
   and "Team B" or the names they play as. Each seat is a card (the GSeat part): a face
   ringed in the side's colour, the name, one line (`you`, `host`, `ready`, `away`, else
-  `guest`) and, on every person's seat, their throw on a tag of its own ("Easy throw",
-  "Standard throw", "Hard throw": `me.throw`, live with each `member`; Jamie,
+  `guest`) and, on every person's seat, their throw on a tag of its own ("Slow throw",
+  "Standard throw", "Precise throw": `me.throw`, live with each `member`; Jamie,
   2026-12-19). Once a match this browser plays starts, MENU's Throw row is disabled,
   "Locked until this game ends.", and the pitch keeps the seat's level (PROTOCOL.md
   section 5 "me"). A bot's seat is "Club Bot" with
@@ -117,13 +117,13 @@ bottom), one at a time, over the lobby; Escape, its × or a tap outside closes i
   your own side), **INVITE BY LINK** (the share), "Or tell them the tag #K2M8QXRT" on an
   Open or Open nearby pitch (an Invite pitch's tag lets nobody in), and for the host "Or add a bot" over Beginner, Club and Pro: one tap
   seats that bot and closes.
-- **A person** (LSeatPerson): the face, the name, "<Scene> king · <city> · #TAG · Easy
+- **A person** (LSeatPerson): the face, the name, "<Scene> king · <city> · #TAG · Slow
   throw · with us"; a guest's says `guest` and "No profile yet."; **VIEW PROFILE** (not a
   guest's), and for the host **MOVE TO THEM** (the
   engine's `joinTeam` written by the host) and **REMOVE FROM PITCH** (the pitch's `kick`,
   asked first).
-- **You**: your name, NEW NAME (a guest with no seat), **Your throw** Easy | Standard |
-  Hard (`me.throw`, while the room engine has `THROW_LEVELS`), **MOVE TO THEM** (your own
+- **You**: your name, NEW NAME (a guest with no seat), **Your throw** Slow | Standard |
+  Precise (`me.throw`, while the room engine has `THROW_LEVELS`), **MOVE TO THEM** (your own
   `joinTeam`) and **JUST WATCH**.
 - **A bot** (LSeatBot): "Club Bot" and its line (Beginner "Tosses its kubbs and misses
   plenty.", Club "A fair fight.", Pro "Rarely
@@ -1270,7 +1270,7 @@ keep these the same, or the two disagree on screen:
 - Pace: 0.8 s rest after a throw; an automatic raise's first kubb 0.4 s, then half a
   second a kubb, 4 s at most.
 - Engine 1.4: `me.throw` (`"easy"`, `"hard"`, absent for Standard) and the
-  roster's "· Easy throw" words; the host's `settings.togo` "on" by default, written
+  roster's "· Slow throw" words; the host's `settings.togo` "on" by default, written
   when the pitch is made and once into a pitch that lacks it before START; the throw to go's control from `controlFor { ctx, me, need }`, "WAITING FOR
   <TEAM>" with nothing of the other baton shown, the recording played and the verdict
   words after; a baton to go refused for its seq applied again and committed after
@@ -1387,7 +1387,7 @@ kubb }`, the end the engine's), a `not lying` refusal redrawn;
   offline, the list dims under "No signal. The other pitches come back when you are
   online."; an empty filter's one line then the api's `fallback` rows; "No
   pitch called "<q>"."; the foot: YOUR GAMES, install, the version. The Backyard lobby:
-  the scene with CHANGE SCENE, your seat with your throw (Easy, Std, Hard; this game only), Team
+  the scene with CHANGE SCENE, your seat with your throw (Slow, Standard, Precise), Team
   A and Team B with each bot's Level, ADD A BOT (to the team with fewer players, you
   counted on Team A, and Team A when they are even; 6 a team at most), SIDES 1, 2, 3, 6, the
   game line with OPTIONS, PLAY. 1 v 1 is the match against the computer; more a

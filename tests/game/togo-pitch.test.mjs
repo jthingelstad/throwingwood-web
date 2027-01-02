@@ -175,7 +175,7 @@ for (const mm of carriedEngines().map((e) => e.mm))
             ),
           );
         // the Throw row on your own seat's card, and each person's throw on their
-        // seat (the LSeatPerson board: "Easy throw")
+        // seat (the LSeatPerson board: "Slow throw")
         await host.click("[data-test=lobby-you]");
         assert.equal(
           await host.locator("[data-test=lobby-opt-throw]").isVisible(),
@@ -200,11 +200,11 @@ for (const mm of carriedEngines().map((e) => e.mm))
           await guest.textContent(
             "[data-test=seat-person] [data-test=seat-throw]",
           ),
-          /Easy throw/,
+          /Slow throw/,
         );
         await guest.evaluate(() => window.__kubb.game.setThrowLevel("hard"));
         await waitFor(host, () =>
-          /Hard throw/.test(
+          /Precise throw/.test(
             document.querySelector(
               "[data-test=seat-person] [data-test=seat-throw]",
             )?.textContent || "",

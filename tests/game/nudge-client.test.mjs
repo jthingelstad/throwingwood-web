@@ -40,8 +40,8 @@ after(async () => {
   if (env) await env.close();
 });
 
-// The Backyard's "Your throw" lasts one match. The engine sets the bands from
-// that player's entry. Both the idle demonstration and THROW must use its pace.
+// The Backyard's "Your throw" is the player's own, kept for the next match and Settings
+// too. The engine sets the bands from that player's entry. Both the idle demonstration and THROW must use its pace.
 for (const [device, level, togo] of [
   ["standard", "easy", false],
   ["easy", "hard", false],
@@ -87,7 +87,7 @@ for (const [device, level, togo] of [
           await page.evaluate(() =>
             JSON.parse(localStorage.getItem("kubb:throw")),
           ),
-          device,
+          level,
         );
         assert.deepEqual(page.errors, []);
       } finally {

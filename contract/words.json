@@ -5113,22 +5113,6 @@
       "fr": "Obtenu",
       "nl": "Verdiend"
     },
-    "Easy": {
-      "sv": "Lätt",
-      "de": "Leicht",
-      "es": "Fácil",
-      "da": "Let",
-      "fr": "Facile",
-      "nl": "Makkelijk"
-    },
-    "Easy swings slower. Hard has smaller targets.": {
-      "sv": "Lätt ger långsammare svingar. Svårt ger mindre mål.",
-      "de": "Bei Leicht schwingst du langsamer. Bei Schwer sind die Ziele kleiner.",
-      "es": "En Fácil, el brazo se mueve más despacio. En Difícil, los objetivos son más pequeños.",
-      "da": "Let giver langsommere sving. Svær giver mindre mål.",
-      "fr": "En Facile, le bras va moins vite. En Difficile, les cibles sont plus petites.",
-      "nl": "Makkelijk zwaait trager. Moeilijk heeft kleinere doelen."
-    },
     "Eight metres": {
       "sv": "Åtta meter",
       "de": "Acht Meter",
@@ -6136,14 +6120,6 @@
       "da": "Vibration",
       "fr": "Vibrations",
       "nl": "Trillingen"
-    },
-    "Hard": {
-      "sv": "Svårt",
-      "de": "Schwer",
-      "es": "Difícil",
-      "da": "Svær",
-      "fr": "Difficile",
-      "nl": "Moeilijk"
     },
     "Head in Sand": {
       "sv": "Huvudet i sanden",
@@ -10217,6 +10193,22 @@
       "fr": "Entraînement",
       "nl": "Oefenen"
     },
+    "Precise": {
+      "sv": "Exakt",
+      "de": "Präzise",
+      "es": "Preciso",
+      "da": "Præcis",
+      "fr": "Précis",
+      "nl": "Precies"
+    },
+    "Precise has smaller targets.": {
+      "sv": "Exakt ger mindre mål.",
+      "de": "Bei Präzise sind die Ziele kleiner.",
+      "es": "En Preciso, los objetivos son más pequeños.",
+      "da": "Præcis giver mindre mål.",
+      "fr": "En Précis, les cibles sont plus petites.",
+      "nl": "Precies heeft kleinere doelen."
+    },
     "Preparing Apple sign-in…": {
       "sv": "Förbereder inloggning med Apple…",
       "de": "Anmeldung mit Apple wird vorbereitet…",
@@ -11736,6 +11728,14 @@
       "da": "Spring computerens tur over",
       "fr": "Passer le tour de l’ordinateur",
       "nl": "Beurt van de computer overslaan"
+    },
+    "Slow": {
+      "sv": "Långsam",
+      "de": "Langsam",
+      "es": "Lento",
+      "da": "Langsom",
+      "fr": "Lent",
+      "nl": "Langzaam"
     },
     "Slow Clap": {
       "sv": "Långsam applåd",
@@ -14384,6 +14384,14 @@
       "da": "Prøv et af disse:",
       "fr": "Essaie un de ceux-ci :",
       "nl": "Probeer een van deze:"
+    },
+    "TRY SLOW THROW": {
+      "sv": "PROVA LÅNGSAMT KAST",
+      "de": "LANGSAMEN WURF TESTEN",
+      "es": "PROBAR TIRO LENTO",
+      "da": "PRØV LANGSOMT KAST",
+      "fr": "ESSAYER LE LANCER LENT",
+      "nl": "PROBEER LANGZAME WORP"
     },
     "Turnstile didn't load": {
       "sv": "Turnstile kunde inte läsas in",
@@ -17816,6 +17824,17 @@
     "replay": "REPLAY",
     "share": "SHARE",
     "signIn": "SIGN IN",
+    "tryBot": {
+      "cases": [
+        {
+          "args": [
+            "Club Bot"
+          ],
+          "text": "TRY CLUB BOT"
+        }
+      ]
+    },
+    "trySlow": "TRY SLOW THROW",
     "vs": "vs",
     "wins": {
       "cases": [

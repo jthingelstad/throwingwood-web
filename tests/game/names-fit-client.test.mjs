@@ -201,7 +201,7 @@ for (const [width, height] of [
           pill.classList.add("wraps");
           name.textContent = "Maple Fox";
           what.textContent =
-            "Turn 2 · baton 4 of 6 · 2 field kubbs · easy throw";
+            "Turn 2 · baton 4 of 6 · 2 field kubbs · slow throw";
           const whole = name.scrollWidth <= name.clientWidth + 1;
           pill.classList.remove("wraps");
           // the end card's line with six faces, in the card's own styles

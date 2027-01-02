@@ -277,7 +277,7 @@ function support({
     config.stage4
       ? `<h3>How do I throw?</h3>
   ${fragment("throw-hand", config)}
-  <p>For a slower swing, choose Easy under Throw in Settings before you play.</p>
+  <p>For a slower swing, choose Slow under Throw in Settings before you play.</p>
   <p><a href="${esc(config.gameBase || "")}/practice/?lesson=hand">Try the guided throw</a>. The first swing waits for you at each mark. You can repeat it from MENU under HOW TO THROW.</p>
   <h3>How do I change the language?</h3>
   <p>Open Settings, then Language. Pick ${LANGUAGE_NAMES}. Automatic uses the first language the game supports in your device’s list, or English if none match.</p>

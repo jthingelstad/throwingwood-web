@@ -8,7 +8,7 @@ import { seatLabel } from "./bot-words.ts";
 //
 // Its sheets are the Pickers board's: Change scene (the nine tiles, Done), Add a bot and
 // a bot's Level (the three bots with a line each, the last pick ticked, Cancel), Your
-// throw (Easy, Standard, Hard, for this game) and This game (first turns, raising, wind,
+// throw (Slow, Standard, Precise, kept as Settings keeps it) and This game (first turns, raising, wind,
 // throw for first, Done). A wide screen shows This game's rows open, as the lobby does.
 //
 // The test ids the Play a bot card had stay where they still mean the same thing:
@@ -52,7 +52,7 @@ export const BACKYARD_WORDS = Object.freeze(
     done: "Done",
     cancel: "Cancel",
     yourThrow: "Your throw",
-    throwNote: sentence`${THROW_NOTE} This game only.`,
+    throwNote: THROW_NOTE,
     raise: (v: string) => sentence`raise ${v.toLowerCase()}`,
     wind: (v: string) => sentence`wind ${v.toLowerCase()}`,
   }),
@@ -197,7 +197,7 @@ function choiceRows({
 // saved: the kept options (soloSaved), card: the engine's rows for its scene
 // (soloCard), sceneRow: its Scene row; you: { name, king } (king null for a guest),
 // onYou(f): f(you) when it changes;
-// throwLevel: the device's throw, this game's to start; onStart(o) plays.
+// throwLevel: the device's throw; onStart(o) plays.
 export function openBackyard(
   cards: any,
   {
@@ -360,7 +360,8 @@ export function openBackyard(
           value: throwNow,
           test: "by-throw-pick",
           onPick: (v: any) => {
-            throwNow = v;
+            // the player's own, kept: the same pick Settings shows
+            throwNow = game?.setThrowLevel?.(v) ?? v;
             drawTeams();
             close();
           },

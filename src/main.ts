@@ -56,7 +56,8 @@ import { shareable } from "./net/share.ts";
 import { openSheet } from "./ui/sheet.ts";
 import { recordMatch } from "./net/record.ts";
 import { THROWS, THROW_WORD, throwEntry } from "./game/throw-level.ts";
-import { lineupOf, matchTeams } from "./game/backyard.ts";
+import { keptLineup, lineupOf, matchTeams } from "./game/backyard.ts";
+import { nextOffer } from "./game/next-bot.ts";
 import { clientLabel, LOCATION } from "./net/sync.ts";
 import {
   MATCH_OPTIONS,
@@ -139,6 +140,7 @@ import {
 } from "./game/badge-flow.ts";
 import { soloSides, startScene } from "./game/end-sides.ts";
 import { END_TEXT } from "./ui/end-card.ts";
+import { botLevelName } from "./ui/lobby-words.ts";
 import { openBadges } from "./ui/badges-board.ts";
 import { openPlayerSheet } from "./ui/player-sheet.ts";
 import { loadName, saveName } from "./game/player-name.ts";
@@ -2570,7 +2572,8 @@ function startSolo(
       releaseSlot?.();
       releaseSlot = null;
       // the winner card of a match this device played, once a match
-      if (finished !== id) {
+      const again = finished === id;
+      if (!again) {
         finished = id;
         count.action("match_finished_solo");
       }
@@ -2611,6 +2614,7 @@ function startSolo(
         badges: null,
         chips: null,
         card: null,
+        next: again ? null : soloNext(trail, need),
       };
       soloEnd(need, { share, overSnap, overTrail, extras });
       if (badges && trail?.kind === "match") {
@@ -2656,6 +2660,42 @@ function startSolo(
       }
     }
   };
+  // The offer after one-sided games against one bot (src/game/next-bot.ts), as the end
+  // card's second row: the Backyard opens with that bot, or on the slow throw.
+  const soloNext = (trail: any, need: any) => {
+    if (trail?.kind !== "match" || !takesThrow()) return null;
+    const winner = need?.winner?.winner;
+    if (winner !== "A" && winner !== "B") return null;
+    // who played, from the match's own record
+    const sides: any = soloSides(trail.start, { name: "" });
+    const bots = (side: string) =>
+      sides[side].filter((p: any) => p.bot).map((p: any) => p.bot);
+    const offer = nextOffer(prefs, {
+      id: matchId(trail.start),
+      lineup: { sides: sides.B.length, A: bots("A"), B: bots("B") },
+      won: winner === "A",
+      throwLevel: game.throwLevel,
+    });
+    if (!offer) return null;
+    if ("bot" in offer)
+      return [
+        END_TEXT.tryBot(botLevelName(offer.bot)),
+        () => {
+          prefs.set("solo", {
+            ...prefs.get("solo", null),
+            ...keptLineup({ sides: 1, A: [], B: [offer.bot] }),
+          });
+          options();
+        },
+      ];
+    return [
+      END_TEXT.trySlow,
+      () => {
+        game.setThrowLevel(offer.throw);
+        options();
+      },
+    ];
+  };
   // The end card of a match on this device (src/ui/end-card.ts): the Backyard's head,
   // the sides from the match's start, SHARE (the share card, which makes the match's
   // link), REPLAY (the match played again here, src/replay/player.ts) and
@@ -2700,6 +2740,7 @@ function startSolo(
       share: sh ? () => sh.open() : null,
       replay: () => soloReplay(overSnap, overTrail, extras),
       again: { run: () => options() },
+      next: extras?.next ?? null,
       home,
     });
     // Late replies target the current card of this match, even after a replay.

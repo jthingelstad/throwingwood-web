@@ -103,7 +103,7 @@ test("support, throw, rules and llms.txt teach the throw in the build", () => {
   }
   for (const html of [page("/rules/", stage), llmsTxt(stage)])
     assert.match(html, /THROW.*white stripes.*POWER.*gold mark.*RELEASE/);
-  assert.match(help, /choose Easy under Throw in Settings/);
+  assert.match(help, /choose Slow under Throw in Settings/);
   assert.match(help, /first swing waits for you at each mark/);
   for (const gameBase of ["", PLAY_ORIGIN]) {
     const support = page("/support/", { ...stage, gameBase });

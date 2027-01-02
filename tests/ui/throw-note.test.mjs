@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { throwNext, throwNote } from "../../src/game/throw-level.ts";
 
-const WHAT = "Easy swings slower. Hard has smaller targets.";
+const WHAT = "Precise has smaller targets.";
 
 test("during a match on this device a picked throw is the next game's, and the row says so", () => {
   const game = { mode: "match", need: { kind: "throw" } };

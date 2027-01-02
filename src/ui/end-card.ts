@@ -24,6 +24,8 @@
 //              an account's "Kai Halvorsen"; a made name or a bot's is whole)
 //     head     { label, follow?: () => Promise } | null (setFollow adds FOLLOW later)
 //     again    { label?, run } | null: the go button
+//     next     [label, run] | null: the offer after one-sided games, a row of its own
+//              under PLAY AGAIN (src/game/next-bot.ts)
 //     extra    [[label, run, test]]: plain buttons beside REPLAY and SHARE (LOBBY)
 //     home     () => void | null: HOME, back to the game's main screen
 //   c.el; c.setBadges(changes, { open }); c.setGuest(keep); c.setFollow(run);
@@ -51,6 +53,9 @@ export const END_TEXT = wordTable({
   replay: "REPLAY",
   again: "PLAY AGAIN",
   home: "HOME",
+  // the next bot, or the slow throw, after one-sided games (src/game/next-bot.ts)
+  tryBot: (name: string) => sentence`TRY ${name.toUpperCase()}`,
+  trySlow: "TRY SLOW THROW",
   you: "You",
   chips: CHIPS_TEXT.paid,
   balance: CHIPS_TEXT.balance,
@@ -147,6 +152,7 @@ export function endCard({
   share = null,
   replay = null,
   again = null,
+  next = null,
   extra = [],
   home = null,
   note = null,
@@ -161,6 +167,7 @@ export function endCard({
   share?: any;
   replay?: any;
   again?: any;
+  next?: any;
   extra?: any[];
   home?: any;
   note?: any;
@@ -241,6 +248,7 @@ export function endCard({
   const foot = h(
     "div.end-foot",
     lead_,
+    next ? button(next[0], next[1], "wide", { "data-test": "end-next" }) : null,
     pair.length ? h("div.end-pair", { "data-n": pair.length }, pair) : null,
     home ? button(T.home, home, "end-home", { "data-test": "end-home" }) : null,
   );

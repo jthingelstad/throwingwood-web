@@ -310,7 +310,7 @@ function playdate({
     <li><h3>Play the Playdate</h3><p>Choose Beginner, Club or Pro. Watch the computer’s throws from the side.</p></li>
     <li><h3>Baseball Kubb</h3><p>Innings and runs, against the Playdate.</p></li>
     <li><h3>Pass and play</h3><p>Pass the Playdate around. One to six can play on each side.</p></li>
-    <li><h3>Saved players</h3><p>Each player keeps their own throw level, games and drill records. Easy slows the swing. Hard narrows the mark.</p></li>
+    <li><h3>Saved players</h3><p>Each player keeps their own throw level, games and drill records. Slow gives you more time. Precise has smaller targets.</p></li>
     <li><h3>Seven drills</h3><p>8 Meters, The House, King Shots, Blast, The Wall, Around the Pitch and Doubles. Or just throw on an open pitch.</p></li>
     <li><h3>Wind</h3><p>Play on grass, and add wind if you dare.</p></li>
     <li><h3>Real wood sounds</h3><p>The knock of wood on wood, recorded from a real set.</p></li>

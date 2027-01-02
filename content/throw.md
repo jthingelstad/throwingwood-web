@@ -10,9 +10,9 @@ lede: Your aim and timing decide where the wood goes.
 
 {{throwSteps}}
 
-## Easy, Standard and Hard
+## Slow, Standard and Precise
 
-Easy gives you more time. Hard makes the targets smaller. In Speed Kubb everyone throws on Standard. Choose your throw setting in Settings or the lobby. Everyone on the pitch can see each other’s setting.
+Slow gives you more time. Precise makes the targets smaller. How tough the game is comes from the bot you pick. In Speed Kubb everyone throws on Standard. Choose your throw setting in Settings or the lobby. Everyone on the pitch can see each other’s setting.
 
 ## Aim, arc and tilt
 
