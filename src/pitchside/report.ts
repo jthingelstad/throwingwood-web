@@ -18,7 +18,9 @@ const countOf = (n: number, word: string) =>
 
 function checkText(text: string) {
   if (typeof text !== "string")
-    throw new Error("Choose a UTF-8 Planet Kubb Notation file.");
+    throw new Error(
+      "That file can't be read. Choose a Planet Kubb Notation file.",
+    );
   if (text.length > MAX_BYTES) throw new Error(TOO_LARGE);
   const bytes = new TextEncoder().encode(text);
   if (bytes.length > MAX_BYTES) throw new Error(TOO_LARGE);
@@ -26,7 +28,7 @@ function checkText(text: string) {
   for (const byte of bytes) {
     if (byte === 10 || byte === 13) length = 0;
     else if (++length > MAX_LINE_BYTES)
-      throw new Error("A line exceeds the 8 KiB limit for a score sheet.");
+      throw new Error("One line in that file is too long for a score sheet.");
   }
 }
 
@@ -188,7 +190,7 @@ function metrics(a: Record<string, any>, extra: Sides<Record<string, any>>) {
       );
     }),
     metric(
-      "From 8 metres",
+      "From 8 meters",
       "Batons at a base kubb or the king from the baseline. Worked out by Pitchside from the turns.",
       (_s: Record<string, any>, side: string) => {
         const { hits, batons } = (extra as Record<string, any>)[side];
@@ -263,9 +265,7 @@ export function analyzeReport(text: string) {
   } catch (error) {
     const line = error.location?.start?.line;
     grammarWarning =
-      "The notation grammar could not read " +
-      (line ? "line " + line : "this file") +
-      ".";
+      (line ? "Line " + line : "Part of this file") + " couldn't be read.";
   }
   if (!a.rows.length || (grammarWarning && !Object.keys(a.headers).length))
     throw new Error("This file is not a Planet Kubb Notation game.");

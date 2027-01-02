@@ -252,7 +252,7 @@ test("the one field: a #tag goes to its page, a code or a link joins, a name sea
 test("an empty list says why in one line; signed out, three filters ask to sign in", () => {
   assert.deepEqual(emptyWords("need"), {
     title: "No open spots right now.",
-    text: "A house pitch always has one.",
+    text: "Try a house pitch. There's always a spot.",
   });
   assert.deepEqual(emptyWords("playing"), {
     title: "Nobody is playing right now.",

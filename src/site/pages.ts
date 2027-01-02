@@ -205,7 +205,7 @@ function privacy({
 </section>
 <section class="frame prose" aria-labelledby="newsletter">
   <h2 class="display" id="newsletter">The newsletter</h2>
-  <p>You can sign up for news on this site. If you do, your email address goes to Buttondown. Buttondown keeps the list and sends the mail. I use your address only for this newsletter. Every mail has a link to stop it.</p>
+  <p>You can sign up for news on this site. If you do, your email address goes to Buttondown. Buttondown keeps the list and sends the emails. I use your address only for this newsletter. Every email has an unsubscribe link.</p>
   <p>You can also tick “Send me the Throwing Wood newsletter” when you make an account. The box starts unticked. Your address goes to Buttondown only after you use the link or code, so nobody can sign up someone else.</p>
   <p>This website keeps nothing about a sign-up on its form and counts nothing about it.</p>
 </section>

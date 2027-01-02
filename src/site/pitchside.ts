@@ -103,7 +103,7 @@ function pitchside({
     <li><span class="feel__n" aria-hidden="true">2</span><p><strong>It knows the rules.</strong> It knows whose turn it is, how many batons are left and when the inkast is done.</p></li>
     <li><span class="feel__n" aria-hidden="true">3</span><p><strong>Fix it later.</strong> Undo a tap. Tap an old turn to change a throw.</p></li>
   </ol>
-  <p>One hand for the batons, one thumb for the score. New turn? The pitch slides to the other end. A tab at the edge opens the other half, and one button shows the whole pitch. A drilled group of kubbs? Pinch to zoom in and tap the one that fell.</p>
+  <p>When the turn changes, the pitch slides to the other end. Tap the tab at the edge to see the other half, or the button to see the whole pitch. If kubbs are close together, pinch to zoom in and tap the one that fell.</p>
 </section>
 <section class="band band--wood" aria-labelledby="after">
   <div class="frame">
@@ -123,9 +123,9 @@ function pitchside({
 <section class="frame" aria-labelledby="real-games">
   <div class="split">
     <div>
-      <h2 class="display" id="real-games">Real games in the box</h2>
-      <p>Open Pitchside for the first time and Games isn’t empty. It holds fourteen real games from the Planet Kubb archive.</p>
-      <p>A US Nationals final. The world championship on Gotland. The European Championship, where the king fell in turn 3. A semi-final on snow, a drill on a frozen lake, and 23 turns of one against one.</p>
+      <h2 class="display" id="real-games">Real games to look through</h2>
+      <p>Pitchside comes with fourteen real games from the Planet Kubb archive.</p>
+      <p>There’s a US Nationals final, the world championship on Gotland, and a European Championship game where the king fell in turn 3. There’s also a semi-final on snow, a drill on a frozen lake, and a one-on-one game that took 23 turns.</p>
       <p>Each one has its score sheet, play by play and stats, and names who scored it. See how the big teams drill. They never count in your own stats.</p>
     </div>
     <div class="phones">
@@ -139,7 +139,7 @@ function pitchside({
   <ul class="features">
     <li><h3>Your players</h3><p>Save the names of the people you play with. Make teams of one to six, in throwing order.</p></li>
     <li><h3>As much as you like</h3><p>Score just the turn. Or add who threw, where the kubbs stand and where each baton was thrown from. Turn any of it on or off between turns.</p></li>
-    <li><h3>Notes on a turn</h3><p>Big inkast? Wild king shot? Add a note to the turn.</p></li>
+    <li><h3>Notes on a turn</h3><p>Add a note to a turn, like a big inkast or a wild king shot.</p></li>
     <li><h3>In Files too</h3><p>When the king falls, the game’s file goes in the Files app, in your own iCloud Drive. Look under iCloud Drive › Pitchside.</p></li>
     <li><h3>Throwing Wood games too</h3><p>Save a score sheet in Throwing Wood. Open it in Pitchside to print it or watch it play by play.</p></li>
   </ul>
@@ -153,7 +153,7 @@ function pitchside({
     </div>
     <div class="help__one" id="privacy">
       <h2 class="display">Privacy</h2>
-      <p>No account. No game, name or score is sent to us. Your games stay on your phone, and each finished one is copied to your own iCloud Drive.</p>
+      <p>No account needed. No game, name or score is sent to us. Your games stay on your phone, and each finished one is copied to your own iCloud Drive.</p>
       <p><a class="more" href="/pitchside/privacy/">Pitchside privacy</a></p>
     </div>
   </div>
@@ -168,7 +168,7 @@ function pitchside({
     path: "/pitchside/",
     title: `${PITCHSIDE_NAME} · ${SITE_TITLE}`,
     description:
-      "Kubb: Pitchside keeps score of real kubb on your iPhone. Tap the kubbs that fell. Get a Planet Kubb score sheet, play by play and stats. Fourteen real games to start. No account.",
+      "Kubb: Pitchside keeps score of real kubb on your iPhone. Tap the kubbs that fell. Get a Planet Kubb score sheet, play by play and stats. Fourteen real games to start. No account needed.",
     body,
     tinylytics,
     // Pitchside's own banner: a different app from the game's
@@ -201,7 +201,7 @@ function support({
 <section class="frame prose" aria-labelledby="answers">
   <h2 class="display" id="answers">Quick answers</h2>
   <h3>Do I need an account?</h3>
-  <p>No. There is nothing to sign in to, and it works with no signal at all.</p>
+  <p>No account needed. Scoring works with no signal at all.</p>
   <h3>I tapped the wrong kubb.</h3>
   <p>Tap Undo. Spotted it later? Tap that turn on the score sheet and change the throw.</p>
   <h3>How do I print a game?</h3>
@@ -245,12 +245,13 @@ function privacy({
 }) {
   const body = `<section class="frame intro">
   <h1 class="display">Pitchside privacy</h1>
-  <p class="lede">Kubb: Pitchside is a hobby project. There is no company behind it, just me, Jamie Thingelstad. This page is about the Pitchside app on your iPhone. The short of it: scoring stays on your phone. The app sends me no game, name or score, only anonymous counts of the screens and buttons used. Your games stay with you, on your phone and in your own iCloud Drive.</p>
+  <p class="lede">Kubb: Pitchside is a hobby project. There is no company behind it, just me, Jamie Thingelstad. This page is about the Pitchside app on your iPhone. Scoring stays on your phone. The app never sends me your games, names or scores, only anonymous counts of the screens and buttons used. Your games stay with you, on your phone and in your own iCloud Drive.</p>
 </section>
 <section class="frame prose" aria-labelledby="sent">
   <h2 class="display" id="sent">What the app sends</h2>
-  <p>No game, name or score. Scoring needs no internet, and there is no account, no sign-in, no ads and no tracking. I can’t see your games.</p>
-  <p>The one thing Pitchside sends is anonymous counts, to Tinylytics, a small, privacy-minded counter: how often its tabs and the scorer are opened, and how often a game is started, finished or shared, a file opened or a score sheet PDF made. Only those fixed names and how many of each, with the app’s version, never a team or player name, an event, a place, a score, a note or a file. Each day the app makes up a new random number, kept only while it runs, so Tinylytics can tell roughly how many phones used it that day; Tinylytics doesn’t keep it, and nothing ties the counts to you or your phone.</p>
+  <p>No game, name or score. Scoring needs no internet, and there are no ads and no tracking. I can’t see your games.</p>
+  <p>You don’t need an account. In version 1.1.0, now in beta testing, you can choose to sign in with your Throwing Wood account to see the games you played there. If you do, your email address and the code we send you go to Throwing Wood, and Pitchside reads your games from it. Games you score in Pitchside are never sent.</p>
+  <p>Unless you sign in, the one thing Pitchside sends is anonymous counts, to Tinylytics, a small, privacy-minded counter: how often its tabs and the scorer are opened, and how often a game is started, finished or shared, a file opened or a score sheet PDF made. It sends only names from a fixed list, how many of each, and the app’s version. It never sends a team or player name, an event, a place, a score, a note or a file. Each day the app makes up a new random number, kept only while it runs, so Tinylytics can tell roughly how many phones used it that day; Tinylytics doesn’t keep it, and nothing ties the counts to you or your phone.</p>
 </section>
 <section class="frame prose" aria-labelledby="kept">
   <h2 class="display" id="kept">What stays on your phone</h2>
@@ -266,7 +267,7 @@ function privacy({
 </section>
 <section class="frame prose" aria-labelledby="share">
   <h2 class="display" id="share">When you share a file</h2>
-  <p>Sharing is how a game goes to someone else: its .txt file or its score sheet PDF. The file holds the names you typed for that game. It goes where you send it, and after that it is out of my hands.</p>
+  <p>Sharing is how a game goes to someone else: its .txt file or its score sheet PDF. The file holds the names you typed for that game. It goes where you send it. I have no control over it after that.</p>
   <p>When you open a file with Open file, Pitchside reads that one file and keeps the game on your phone.</p>
 </section>
 <section class="frame prose" aria-labelledby="links">
@@ -282,13 +283,13 @@ function privacy({
   <h2 class="display" id="ask">Questions</h2>
   <p>The <a href="/pitchside/support/">support page</a> says how to reach me.</p>
   <p>If Pitchside ever starts sending or keeping something new, this page will say so first.</p>
-  <p class="foot__small">Last updated 2 December 2026.</p>
+  <p class="foot__small">Last updated 2 January 2027.</p>
 </section>`;
   return page({
     path: "/pitchside/privacy/",
     title: `Privacy · ${PITCHSIDE_NAME}`,
     description:
-      "Kubb: Pitchside sends us no game, name or score, only anonymous counts of screens and buttons. No account. Games stay on your iPhone, and each finished one is copied to your own iCloud Drive.",
+      "Kubb: Pitchside sends us no game, name or score, only anonymous counts of screens and buttons. No account needed. Games stay on your iPhone, and each finished one is copied to your own iCloud Drive.",
     body,
     tinylytics,
     release: config.release?.text,

@@ -409,10 +409,10 @@
     "de": "Probier ein Spielfeld des Hauses. Dort gibt es immer Bots als Gegner.",
     "es": "Prueba un campo de la casa. Siempre hay bots con los que jugar."
   },
-  "A house pitch always has one.": {
-    "sv": "På husets planer finns alltid en.",
-    "de": "Auf einem Spielfeld des Hauses gibt es immer einen.",
-    "es": "En un campo de la casa siempre hay uno."
+  "Try a house pitch. There's always a spot.": {
+    "sv": "Prova en av husets planer. Där finns alltid en ledig plats.",
+    "de": "Probier ein Spielfeld des Hauses. Dort gibt es immer einen freien Platz.",
+    "es": "Prueba un campo de la casa. Siempre hay una plaza libre."
   },
   "A hungry chipper gulps down a baton and belches a mouthful of splinters.": {
     "sv": "En hungrig flishugg slukar en pinne och rapar ut flisor.",

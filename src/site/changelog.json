@@ -1,6 +1,16 @@
 [
   {
     "part": "web",
+    "version": "4.0.59",
+    "date": "2027-01-02",
+    "engine": "4.3.5",
+    "notes": [
+      "The Pitches page tells you to try a house pitch when no other pitch has an open spot.",
+      "The Kubb: Pitchside pages are clearer, and its privacy page says what happens if you sign in with your Throwing Wood account in the beta."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.58",
     "date": "2027-01-02",
     "engine": "4.3.5",
