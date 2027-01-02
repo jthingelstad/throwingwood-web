@@ -176,3 +176,27 @@ test("on a pitch a guest's name is plain text, changed in Settings", () => {
   assert.equal(byTest(row.el, "lobby-name").hidden, true);
   assert.equal(byTest(row.el, "lobby-profile-name").textContent, TYPED);
 });
+
+test("Settings has Using engine only while the account has one on trial", () => {
+  const picked = [];
+  let choices = null;
+  const engine = {
+    row: () => choices && { choices, value: picked.at(-1) ?? "" },
+    pick: (mm) => picked.push(mm),
+  };
+  const card = settingsCard(device({ engine }), { done() {} });
+  assert.equal(byTest(card.el, "menu-engine"), null);
+  choices = [
+    ["4.4", "4.4.0"],
+    ["", "4.3.5"],
+  ];
+  card.render();
+  const row = byTest(card.el, "menu-engine");
+  assert.match(row.textContent, /Using engine.*4\.4\.0.*4\.3\.5/);
+  card.destroy();
+  // MENU's card, over a match, has none
+  assert.equal(
+    byTest(settingsCard(device(), { done() {} }).el, "menu-engine"),
+    null,
+  );
+});

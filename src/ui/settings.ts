@@ -187,6 +187,7 @@ export function deviceRows(
   }: { profile?: any; nameRow?: boolean } = {},
 ) {
   const guest = !profile && withName;
+  const using = dev.engine?.row() ?? null;
   // the name picker (2.1.2: word buttons, four names to take, SHUFFLE THESE), a guest's
   const name: any =
     guest &&
@@ -285,6 +286,24 @@ export function deviceRows(
           "menu-throw-note",
         )
       : null,
+    // an account given an engine on trial (src/game/engine-choice.ts); /settings/ only:
+    // a match in MENU keeps the engine it began on
+    using
+      ? wide(
+          "menu-engine",
+          phrase("Using engine"),
+          seg(
+            using.choices,
+            using.value,
+            (v) => {
+              dev.engine.pick(v);
+              render();
+            },
+            "engine",
+            phrase("Using engine"),
+          ),
+        )
+      : null,
     row(
       "menu-side",
       phrase("Throw side"),
@@ -353,9 +372,17 @@ export function openSettingsPage(
     release = null,
     hand4 = false,
     onWrong = null,
-  }: { home?: any; names?: any; release?: any; hand4?: boolean; onWrong?: any },
+    engine = null,
+  }: {
+    home?: any;
+    names?: any;
+    release?: any;
+    hand4?: boolean;
+    onWrong?: any;
+    engine?: { row: () => any; pick: (mm: string) => void } | null;
+  },
 ) {
-  const dev = prefsDevice(prefs, names, hand4);
+  const dev = Object.assign(prefsDevice(prefs, names, hand4), { engine });
   // the card is the page: its title is the page's one h1
   const body = settingsCard(dev, {
     done: home,
@@ -555,10 +582,11 @@ export function settingsCard(
   // signed in with a profile: the guest's name row goes (the name is the profile's,
   // changed on Your profile)
   const signedIn = () => !!dev.profile;
+  const shapeNow = () => `${signedIn()} ${!!dev.engine?.row()}`;
   let shape: any = null;
   const render = () => {
     const profiled = signedIn();
-    shape = profiled;
+    shape = shapeNow();
     const title = SETTINGS_TEXT.title;
     el.setAttribute("aria-label", title);
     el.dataset.profile = profiled ? "1" : "0";
@@ -623,7 +651,7 @@ export function settingsCard(
       return;
     }
     // the same shape draws nothing new: a redraw would take the keyboard off its row
-    if (signedIn() === shape) return;
+    if (shapeNow() === shape) return;
     const focused = !!el.contains?.(globalThis.document?.activeElement);
     render();
     if (focused)

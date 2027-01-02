@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "words": "eab8d329d9f7c6449be45c6ac6c492911e84cd4ff88607382bb3462a1e4b8626",
+  "words": "a00026cbaf3dd5957c6681a611a3012943358bd02d75ae3c12de5c4c116d9350",
   "conformance": {
     "act-refused-seq-then-resync.json": "cf2c84e0a44f55843f4e8d2f5651e587f7e6be8b92961813f5e3f88db4a5f5ef",
     "act-resend-after-reconnect.json": "d1a67af28d426d4036beca6f07db6f4ac4b8b80fb77f5970714e5a5c556b2f04",
@@ -19,7 +19,7 @@
     "throw-locked.json": "b9474aafb25432a462d84573bc083671e434bbe950d1a38ce5e74d47e4bce9dc"
   },
   "references": {
-    "backend/api/API.md": "a3b8de1adcd77ac853e0dd6b750faf2746a6d9ce17f97db4a77a0dd4d893035b",
+    "backend/api/API.md": "a4ffde8a9e9aee7a73cead45140520b90074533e925f25df4b0354e98c8a7ae7",
     "backend/pitch-server/PROTOCOL.md": "9045693225179dbb08b30a16653dbe952fbec34203e58087b90729c2129ed5c8",
     "contract/about.json": "db243f3ef80c971ef80401d807e4208dadf0365947e52fbb608ab8ab5cbf232a",
     "contract/api-exchanges.json": "3822ff3a080b670004a683aad4a4be741fc2fa902fc4bf00c10279d96ac0060c",
