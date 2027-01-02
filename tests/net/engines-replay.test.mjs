@@ -201,6 +201,14 @@ test("a record names the engine that played and the bundle it came from", async 
   assert.equal(luaFor({ luaUrl: "/assets/x.json" }, "0.6.9"), "x.json");
   assert.equal(luaFor(config, "0.5.0"), "lua-sources-new.json");
   assert.equal(luaFor({}, "1.0.0"), null);
+  // an engine on trial names its own, so a tester's report says which build played
+  const trial = {
+    1.1: { luaUrl: "/assets/lua-sources-experimental-1.1-a.json" },
+  };
+  assert.equal(
+    luaFor({ ...config, experimental: trial }, "1.1.0"),
+    "lua-sources-experimental-1.1-a.json",
+  );
 });
 
 // Engine 1.0 replaced 0.18 with --drop (docs/ENGINES.md): a kept match of 0.18 says it
