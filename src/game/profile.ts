@@ -17,6 +17,8 @@
 //                                 (the api not asked, or it did not answer)
 //   profileModes()                the account's own game modes, which only the build before
 //                                 4.0 goes by (docs/MODES.md)
+//   profileEngines()              the engines on trial the account was given, ["4.4"]
+//                                 (docs/ENGINES.md "An engine on trial")
 //   setProfile(account)           an account answer (account.card.name), or null
 //   onProfile(f)                  f(name|null) on each change; returns the way to stop
 //   onSignedIn(f)                 f(account) each time the page learns someone is
@@ -31,10 +33,15 @@ let king: any = null;
 let signedIn: any = null;
 let id: any = null;
 let modes: any[] = [];
+let engines: any[] = [];
 
 // The game modes the signed-in account was given (docs/MODES.md): a 4.x page asks nobody's.
 export function profileModes() {
   return modes;
+}
+
+export function profileEngines() {
+  return engines;
 }
 
 export function profileId() {
@@ -60,6 +67,7 @@ export function setProfile(account: Record<string, any> | null) {
   const previous = id;
   id = account?.id ?? null;
   modes = Array.isArray(account?.modes) ? account.modes : [];
+  engines = Array.isArray(account?.engines) ? account.engines : [];
   signedIn = !!account;
   if (signedIn && (was !== true || previous !== id))
     for (const f of [...arrivals]) f(account);

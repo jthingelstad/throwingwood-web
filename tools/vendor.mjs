@@ -27,6 +27,12 @@
 //   node tools/vendor.mjs sync --modes --tag vX.Y.Z [--repo ../kubb-engine]
 //       the game modes' engine alone (vendor/engine-modes/, pinned as `modes`;
 //       docs/MODES.md "The engine"): none of the engines above moves
+//   node tools/vendor.mjs sync --experimental --tag try-X.Y.Z-N [--repo ../kubb-engine]
+//       an engine on trial (vendor/engine-experimental/<major.minor>/, pinned under
+//       `experimental`; docs/ENGINES.md "An engine on trial"): a bot's game for the
+//       accounts given it, apart from every engine above. Its tag may be on a branch
+//   node tools/vendor.mjs drop --experimental <major.minor>
+//       ends a trial
 //   node tools/vendor.mjs retire <major.minor>
 //       stops playing new matches on a live older engine: it stays for replays only,
 //       pinned with `replaysUntil`, 28 days on (src/replay/window.ts). Done once
@@ -73,7 +79,13 @@ const EXTRA = [
 const isRuntime = (p) => p.startsWith("native/web/");
 
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
-const minorOfTag = (tag) => majorMinor(tag.replace(/^v/, ""));
+// An engine on trial is tagged try-X.Y.Z-N: N counts its tries, and the name keeps it out
+// of the engine's own releases (v*).
+const RELEASE_TAG = /^v(\d+\.\d+\.\d+)$/;
+const TRIAL_TAG = /^try-(\d+\.\d+\.\d+)-\d+$/;
+const versionOfTag = (tag) =>
+  (RELEASE_TAG.exec(tag ?? "") ?? TRIAL_TAG.exec(tag ?? ""))?.[1] ?? null;
+const minorOfTag = (tag) => majorMinor(versionOfTag(tag) ?? tag);
 
 // Where a checkout keeps its engines.
 export function vendorPaths(root = here) {
@@ -88,6 +100,8 @@ export function vendorPaths(root = here) {
     staged: path.join(vendor, "engine-staged"),
     // the pitch server's own (docs/SERVER-GAMES.md)
     served: path.join(vendor, "engine-served"),
+    experimentalDir: path.join(vendor, "engine-experimental"),
+    experimental: (mm) => path.join(vendor, "engine-experimental", mm),
     pin: path.join(vendor, "engine.json"),
   };
 }
@@ -130,8 +144,8 @@ function filesUnder(dir) {
 
 // Writes one tag into dest (replacing it) and returns its pin entry.
 function extract(repo, tag, dest) {
-  if (!/^v\d+\.\d+\.\d+$/.test(tag ?? ""))
-    throw new Error(`a release tag like v0.2.0, not ${tag}`);
+  const version = versionOfTag(tag);
+  if (!version) throw new Error(`a release tag like v0.2.0, not ${tag}`);
   const git = (...a) =>
     execFileSync("git", ["-C", repo, ...a], {
       maxBuffer: 1 << 28,
@@ -155,7 +169,7 @@ function extract(repo, tag, dest) {
 
   // The tag's own manifest must describe exactly these files, and name the tag.
   const manifest = JSON.parse(blob("engine.json").toString("utf8"));
-  if (`v${manifest.version}` !== tag)
+  if (manifest.version !== version)
     throw new Error(`${tag}'s engine.json says version ${manifest.version}`);
   const named = Object.keys(manifest.files ?? {}).sort();
   if (named.join() !== [...lua].sort().join())
@@ -216,6 +230,7 @@ export function sync({
   modes = false,
   staged = false,
   served = false,
+  experimental = false,
   today = new Date(),
 } = {}) {
   repo = path.resolve(repo);
@@ -227,9 +242,23 @@ export function sync({
       `vendored kubb-engine ${entry.tag} (${entry.commit.slice(0, 7)}) into ${path.relative(root, dest)}: ${luaFiles} Lua files`,
     );
   if (keep && drop) throw new Error("--keep or --drop, not both");
-  if ([modes, staged, served].filter(Boolean).length > 1)
-    throw new Error("--modes, --staged or --served, not both");
-  if (tag && !/^v\d+\.\d+\.\d+$/.test(tag))
+  if ([modes, staged, served, experimental].filter(Boolean).length > 1)
+    throw new Error("--modes, --staged, --served or --experimental, not both");
+  if (experimental) {
+    if (keep || drop)
+      throw new Error("--experimental takes no --keep or --drop");
+    if (!TRIAL_TAG.test(tag ?? ""))
+      throw new Error(`a trial's tag like try-0.2.0-1, not ${tag}`);
+    const mm = minorOfTag(tag);
+    if (mine(pin).includes(mm))
+      throw new Error(`the site carries ${mm} already: a trial is a new minor`);
+    const made = extract(repo, tag, paths.experimental(mm));
+    pin.experimental = { ...pin.experimental, [mm]: made.entry };
+    did(paths.experimental(mm), made);
+    writePin(root, pin);
+    return said;
+  }
+  if (tag && !RELEASE_TAG.test(tag))
     throw new Error(`a release tag like v0.2.0, not ${tag}`);
   if (
     tag &&
@@ -280,6 +309,15 @@ export function sync({
       const made = extract(repo, pin[lane].tag, paths[lane]);
       pin[lane] = made.entry;
       did(paths[lane], made);
+    }
+    for (const mm of Object.keys(pin.experimental ?? {})) {
+      const made = extract(
+        repo,
+        pin.experimental[mm].tag,
+        paths.experimental(mm),
+      );
+      pin.experimental[mm] = made.entry;
+      did(paths.experimental(mm), made);
     }
     writePin(root, pin);
     return said;
@@ -353,6 +391,14 @@ export function sync({
   return said;
 }
 
+// Every minor the site carries for players.
+const mine = (pin) => [
+  ...[pin.tag, pin.modes?.tag, pin.staged?.tag, pin.served?.tag]
+    .filter(Boolean)
+    .map(minorOfTag),
+  ...Object.keys(pin.older),
+];
+
 // The server's engine is the newest there is here: a minor of its own, or the staged
 // one at the very same tag.
 const staleServed = (pin, tag) =>
@@ -403,6 +449,23 @@ export function drop({ root = here, mm } = {}) {
   return [`dropped kubb-engine ${tag} (vendor/engines/${mm}/)`];
 }
 
+// Ends a trial. A game kept on it says it was made on a newer version, and stays.
+export function dropExperimental({ root = here, mm } = {}) {
+  const pin = readPin(root);
+  const entry = pin.experimental?.[mm];
+  if (!entry) throw new Error(`no engine ${mm} is on trial`);
+  delete pin.experimental[mm];
+  if (!Object.keys(pin.experimental).length) delete pin.experimental;
+  const paths = vendorPaths(root);
+  fs.rmSync(paths.experimental(mm), { recursive: true, force: true });
+  if (!pin.experimental)
+    fs.rmSync(paths.experimentalDir, { recursive: true, force: true });
+  writePin(root, pin);
+  return [
+    `dropped kubb-engine ${entry.tag} (vendor/engine-experimental/${mm}/)`,
+  ];
+}
+
 // One engine folder against its pin entry: a list of problems.
 function checkEngine(dir, entry, label) {
   const bad = [];
@@ -431,7 +494,7 @@ function checkEngine(dir, entry, label) {
     if (sha(fs.readFileSync(file)) !== expected)
       bad.push(`${label}/${f} was edited`);
   }
-  if (`v${manifest.version}` !== entry.tag)
+  if (!manifest.version || manifest.version !== versionOfTag(entry.tag))
     bad.push(
       `${label}/engine.json is ${manifest.version}, the pin ${entry.tag}`,
     );
@@ -466,7 +529,24 @@ export function check({ root = here, today = new Date() } = {}) {
     ...(pin.modes ? [["vendor/engine-modes", paths.modes, pin.modes]] : []),
     ...(pin.staged ? [["vendor/engine-staged", paths.staged, pin.staged]] : []),
     ...(pin.served ? [["vendor/engine-served", paths.served, pin.served]] : []),
+    ...Object.entries(pin.experimental ?? {}).map(([mm, entry]) => [
+      `vendor/engine-experimental/${mm}`,
+      paths.experimental(mm),
+      entry,
+    ]),
   ];
+  for (const [mm, { tag }] of Object.entries(pin.experimental ?? {})) {
+    if (!TRIAL_TAG.test(tag ?? "") || minorOfTag(tag) !== mm)
+      problems.push(`the trial of ${mm} is pinned at ${tag}`);
+    if (mine(pin).includes(mm))
+      problems.push(`${mm} is on trial and carried: drop the trial`);
+  }
+  if (fs.existsSync(paths.experimentalDir))
+    for (const name of fs.readdirSync(paths.experimentalDir))
+      if (!pin.experimental?.[name])
+        problems.push(
+          `vendor/engine-experimental/${name} is not pinned in vendor/engine.json`,
+        );
   if (!pin.served && fs.existsSync(paths.served))
     problems.push("vendor/engine-served is not pinned in vendor/engine.json");
   if (pin.served && staleServed(pin, pin.served.tag ?? ""))
@@ -557,6 +637,7 @@ function main(argv) {
         modes: flag("modes"),
         staged: flag("staged"),
         served: flag("served"),
+        experimental: flag("experimental"),
       }))
         console.log(line);
       // Refresh the two native JS consumers of data from the newest engine.
@@ -573,13 +654,16 @@ function main(argv) {
     } else if (mode === "retire") {
       for (const line of retire({ mm: args[0] })) console.log(line);
     } else if (mode === "drop") {
-      for (const line of drop({ mm: args[0] })) console.log(line);
+      const mm = args.find((a) => !a.startsWith("--"));
+      const end = flag("experimental") ? dropExperimental : drop;
+      for (const line of end({ mm })) console.log(line);
     } else if (mode !== "check") {
       console.error(
         "usage: node tools/vendor.mjs sync [--tag vX.Y.Z [--keep | --drop]] [--repo <path>]\n" +
           "       node tools/vendor.mjs sync (--modes | --staged | --served) [--tag vX.Y.Z] [--repo <path>]\n" +
           "       node tools/vendor.mjs retire <major.minor>\n" +
-          "       node tools/vendor.mjs drop <major.minor>\n" +
+          "       node tools/vendor.mjs sync --experimental --tag try-X.Y.Z-N [--repo <path>]\n" +
+          "       node tools/vendor.mjs drop [--experimental] <major.minor>\n" +
           "       node tools/vendor.mjs check",
       );
       process.exit(2);

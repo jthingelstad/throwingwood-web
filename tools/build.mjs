@@ -44,7 +44,12 @@ import { makeRelease } from "../src/site/release.ts";
 import { versionsFile } from "../src/site/versions.ts";
 import { Engine } from "../src/engine/index.ts";
 import { WASM_FILE } from "../src/engine/lua.ts";
-import { bundleFile, clientEngines, modesEngine } from "./lua-bundle.mjs";
+import {
+  bundleFile,
+  clientEngines,
+  experimentalEngines,
+  modesEngine,
+} from "./lua-bundle.mjs";
 import { NOT_OPEN } from "../src/modes/index.ts";
 import { ASSET_LOADERS, JSX } from "./jsx.mjs";
 import { liveEngines } from "./vendor.mjs";
@@ -106,12 +111,11 @@ export function pitchUrl(production, env = process.env) {
 }
 
 // A file under dist/assets/, named <name>-<hash><ext>.
-async function hashedAsset(from, name) {
+async function hashedAsset(from, name, ext = path.extname(from)) {
   const read = await fs.readFile(from);
   const bytes = name.startsWith("lua-sources")
     ? Buffer.from(slimBundle(read.toString()))
     : read;
-  const ext = path.extname(from);
   const file = `assets/${name}-${hash(bytes)}${ext}`;
   await fs.writeFile(path.join("dist", file), bytes);
   return `/${file}`;
@@ -146,6 +150,32 @@ export async function configEngines(carried, asset, live = []) {
       ...(i > 0 && live.includes(mm) ? { live: true } : {}),
     };
   return engines;
+}
+
+// The engines on trial for the page config, { "4.4": { version, luaUrl, wasmUrl,
+// runtimeUrl } } (docs/ENGINES.md "An engine on trial"), or null with none: each with its
+// own module and runtime, its physics in C being newer than the page's.
+export async function experimentalConfig(trials, asset) {
+  const out = {};
+  for (const { mm, version, dir } of trials)
+    out[mm] = {
+      version,
+      luaUrl: await asset(
+        bundleFile("build", `experimental-${mm}`),
+        `lua-sources-experimental-${mm}`,
+      ),
+      wasmUrl: await asset(
+        path.join(dir, "native/web/kubb.wasm"),
+        `kubb-experimental-${mm}`,
+      ),
+      // named .js: every server here knows that type
+      runtimeUrl: await asset(
+        path.join(dir, "native/web/runtime.mjs"),
+        `kubb-runtime-experimental-${mm}`,
+        ".js",
+      ),
+    };
+  return Object.keys(out).length ? out : null;
 }
 
 // The game modes' engine for the page config ({ version, luaUrl, modes, options }, docs/MODES.md
@@ -514,6 +544,10 @@ export async function buildSite({
         file: bundleFile("build", newest),
       })
     : preview;
+  const experimental = await experimentalConfig(
+    experimentalEngines(),
+    hashedAsset,
+  );
   const release = releaseOf(pkg.version, commit, carried);
   // /engine/'s pieces in 3D (tools/pieces.mjs, public/js/pieces.js): the newest carried
   // engine's models of each set, a hashed file the page names
@@ -542,6 +576,7 @@ export async function buildSite({
     badgesUrl: assets.badges,
     engine,
     engines,
+    ...(experimental ? { experimental } : {}),
     modeEngine,
     ...(stage4 ? { stage4: true, modePreview: preview } : {}),
     release,

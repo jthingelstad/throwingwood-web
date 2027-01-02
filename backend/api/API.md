@@ -1386,6 +1386,12 @@ taken when it began before that time, for 7 days after it; "Your turn" goes on f
 began before; and `account/chips` asks again for those modes' checks too. Everything else
 answers as for an account that never had the mode.
 
+**Engines on trial.** An account given an engine that is on trial (docs/ENGINES.md "An engine on
+trial") has it in every `account` answer, `engines: ["4.4"]`, newest first; the key is absent for
+one with none. The web offers it in Settings for games against bots, which are then not sent here.
+No call of the api sets it: the operator does, with the workstream's `./tw engines`
+(`backend/api/engines-flag.ts`). Who was given one is in the table alone.
+
 **Pitches.** `POST pitches` with `variant: "<id>"` makes a mode's pitch, as a pitch of Kubb is
 made ("The pitch record"): with a session a lasting one of the account's, Invite only (`mode`
 absent or `invite`, else `400 bad-mode`), with a `name` and `pin` as any other; with `quick:

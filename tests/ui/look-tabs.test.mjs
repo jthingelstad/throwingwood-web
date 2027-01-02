@@ -474,8 +474,34 @@ test("Settings signed in: the account's rows and actions", async () => {
     newsletter: false,
     card: { name: "Ole", king: "day-king" },
   });
-  openSettingsTab(host, { dev, model, onBack: () => {} });
+  // an account given an engine on trial has a row for it; most have none
+  let using = null;
+  const engine = {
+    row: () =>
+      using && {
+        choices: [
+          ["4.4", "4.4.0"],
+          ["", "4.3.5"],
+        ],
+        value: using.at,
+      },
+    pick: (mm) => (using.at = mm),
+  };
+  openSettingsTab(host, { dev, model, engine, onBack: () => {} });
   await settle();
+  assert.equal(byTest(host, "menu-engine"), null);
+  using = { at: "" };
+  // the page draws its rows again after any pick
+  byTest(host, "mute").dispatch("click");
+  await settle();
+  choiceIn(byTest(host, "mute-pick"), "on").dispatch("click");
+  await settle();
+  assert.equal(byTest(host, "menu-engine-value").textContent, "4.3.5");
+  byTest(host, "menu-engine").dispatch("click");
+  await settle();
+  choiceIn(byTest(host, "menu-engine-pick"), "4.4").dispatch("click");
+  await settle();
+  assert.equal(byTest(host, "menu-engine-value").textContent, "4.4.0");
   assert.equal(byTest(host, "settings-name-row"), null, "the profile's name");
   assert.match(byTest(host, "account-email").textContent, /ole@example.com/);
   assert.equal(byTest(host, "account-newsletter-value").textContent, "Off");

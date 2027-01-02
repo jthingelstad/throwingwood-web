@@ -15,6 +15,10 @@
 //   await engines.loadEngine("0.6")   that engine, made once
 //   engines.loaded("0.6")     that engine if already made, else null
 //   engines.onLoad(fn)        fn(engine, mm) for each engine as it is made
+//   engines.extra()           ["4.4"]: the engines on trial (`extra`, the page config's
+//                             `experimental`; docs/ENGINES.md "An engine on trial"),
+//                             newest first. They load like any other and are in neither
+//                             carried() nor live(): no pitch ever announces one
 //   engines.pick("0.6")       the major.minor a match of 0.6 is looked back at with:
 //                             its own when carried, else the newest
 //
@@ -34,21 +38,31 @@ export function compareMinor(a: string, b: string) {
 }
 
 export function makeRegistry({
-  engines = {},
+  engines: own = {},
+  extra = {},
   newest,
   create,
 }: {
   engines?: any;
+  extra?: any;
   newest?: any;
   create?: any;
 }) {
-  const list = Object.keys(engines)
-    .filter((mm) => majorMinor(mm) === mm)
-    .sort(compareMinor)
-    .reverse();
+  const minors = (map: Record<string, any>) =>
+    Object.keys(map)
+      .filter((mm) => majorMinor(mm) === mm)
+      .sort(compareMinor)
+      .reverse();
+  const list = minors(own);
+  // one on trial never stands in for an engine the site carries
+  const trial = minors(extra ?? {}).filter((mm) => !own[mm]);
+  const engines = {
+    ...own,
+    ...Object.fromEntries(trial.map((mm) => [mm, extra[mm]])),
+  };
   // The newest is the page's engine; a map that lacks it has its own highest.
   const named = majorMinor(newest);
-  const top = named && engines[named] ? named : (list[0] ?? null);
+  const top = named && own[named] ? named : (list[0] ?? null);
   const made = new Map<any, any>(); // mm -> Promise<engine>
   const ready = new Map<any, any>(); // mm -> engine
   const listeners: any[] = [];
@@ -78,6 +92,7 @@ export function makeRegistry({
   return {
     newest: top,
     carried: () => [...list],
+    extra: () => [...trial],
     live: () =>
       top
         ? [top, ...list.filter((mm) => mm !== top && engines[mm].live === true)]

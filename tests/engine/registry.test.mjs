@@ -11,7 +11,7 @@ import { withEngines } from "../../src/site/config.ts";
 import { ENGINE, engineConstants, useRoomEngine } from "../../src/net/lobby.ts";
 import { roomCall, roomEngine } from "../../src/net/room-engine.ts";
 import { bundleLua, carriedEngines } from "../../tools/lua-bundle.mjs";
-import { configEngines } from "../../tools/build.mjs";
+import { configEngines, experimentalConfig } from "../../tools/build.mjs";
 
 const fake = (version) => ({ version, call: () => ({ value: version }) });
 
@@ -153,4 +153,41 @@ test("room calls go to the page's one engine and refuse any other", async () => 
   } finally {
     newest.close();
   }
+});
+
+test("an engine on trial loads with its own module, and no list a pitch reads has it", async () => {
+  const asset = async (from, name, ext = path.extname(from)) =>
+    `/assets/${name}-hash${ext}`;
+  assert.equal(await experimentalConfig([], asset), null);
+  const extra = await experimentalConfig(
+    [{ mm: "0.9", version: "0.9.0", dir: "vendor/engine-experimental/0.9" }],
+    asset,
+  );
+  assert.deepEqual(extra, {
+    0.9: {
+      version: "0.9.0",
+      luaUrl: "/assets/lua-sources-experimental-0.9-hash.json",
+      wasmUrl: "/assets/kubb-experimental-0.9-hash.wasm",
+      runtimeUrl: "/assets/kubb-runtime-experimental-0.9-hash.js",
+    },
+  });
+  const made = [];
+  const reg = makeRegistry({
+    engines: { 0.8: { version: "0.8.0", luaUrl: "/a" } },
+    // one the site carries is the site's, whatever a trial says
+    extra: { ...extra, 0.8: { version: "0.8.9", luaUrl: "/b" } },
+    newest: "0.8.0",
+    create: (entry) => {
+      made.push(entry);
+      return fake(entry.version);
+    },
+  });
+  assert.equal(reg.newest, "0.8");
+  assert.deepEqual(
+    [reg.carried(), reg.live(), reg.extra()],
+    [["0.8"], ["0.8"], ["0.9"]],
+  );
+  assert.equal((await reg.loadEngine("0.9")).version, "0.9.0");
+  assert.deepEqual(made, [extra["0.9"]]);
+  assert.equal((await reg.loadEngine("0.8")).version, "0.8.0");
 });

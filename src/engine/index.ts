@@ -121,6 +121,7 @@ export class Engine {
   static async create({
     sources,
     wasmUrl,
+    runtimeUrl,
     client,
     location,
     tune = "pointer",
@@ -128,6 +129,7 @@ export class Engine {
   }: {
     sources?: any;
     wasmUrl?: any;
+    runtimeUrl?: any; // an engine on trial's own (src/engine/lua.ts)
     client?: any;
     location?: any;
     tune?: string;
@@ -142,7 +144,7 @@ export class Engine {
       throw new EngineError("Engine.create needs the Lua sources map");
     // the host's clock, milliseconds: a sliced call's budget is spent on it (engine
     // 1.7.0; an older engine never reads it)
-    const lua = await makeLua({ wasmUrl, clock });
+    const lua = await makeLua({ wasmUrl, runtimeUrl, clock });
     try {
       lua.boot(sources);
     } catch (e) {
