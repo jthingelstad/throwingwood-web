@@ -1865,6 +1865,18 @@ onSignedIn((account) => {
 // The social switches, waited for at most switchWaitMs (src/net/social.ts).
 const switchWaitMs = 1500;
 const trialWaitMs = 5000; // for the account, on a device that picked an engine on trial
+
+// the engine on trial this account picked (src/game/engine-choice.ts), loaded, or null:
+// asked once the page knows who is signed in, or has waited its moment for it
+const onTrial = async () => {
+  if (!pickedEngine()) return null;
+  await Promise.race([
+    profileAsked,
+    new Promise((done) => setTimeout(done, trialWaitMs)),
+  ]);
+  const mm = trialEngine(engines);
+  return mm ? await engines.loadEngine(mm) : null;
+};
 const switches = () =>
   Promise.race([
     socialReady(),
@@ -2469,17 +2481,6 @@ function startSolo(
       actions: [[YIELD_WORDS.back, () => close(), "go"]],
       test: "kept-elsewhere",
     });
-  };
-  // the engine on trial this account picked (src/game/engine-choice.ts), loaded, or null:
-  // asked once the page knows who is signed in, or has waited its moment for it
-  const onTrial = async () => {
-    if (!pickedEngine()) return null;
-    await Promise.race([
-      profileAsked,
-      new Promise((done) => setTimeout(done, trialWaitMs)),
-    ]);
-    const mm = trialEngine(engines);
-    return mm ? await engines.loadEngine(mm) : null;
   };
   // a match on one is this device's alone: not sent, no badges, no chips, no link
   const trying = () =>
@@ -3102,7 +3103,15 @@ function startWatch(
     });
     timer = setTimeout(play, watchTune.nextMs);
   };
-  play();
+  // on the engine on trial the player picked, when there is one
+  if (!pickedEngine()) return play();
+  onTrial().then(
+    (trial) => {
+      if (trial) game.useEngine(trial);
+      play();
+    },
+    (err) => fail(err, false),
+  );
 }
 
 // The view while watching: the wide view (the default) or the thrower's, and the

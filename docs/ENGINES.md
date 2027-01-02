@@ -236,7 +236,7 @@ byte for byte, never edited by hand. The supported set is written in that one fi
 Jamie, 2027-01-02, asked for a way to play an experimental engine on the web before it is a
 release. An account given one has "Using engine" in Settings, with its versions in a
 drop-down; nobody else sees the row. The pick is kept on the device and is for games against
-bots. Everything online plays on the engines above, always.
+bots and for Watch bots. Everything online plays on the engines above, always.
 
 - **What it is:** `vendor/engine-experimental/<major.minor>/`, pinned under `experimental` in
   `vendor/engine.json`, one a minor. Its tag is `try-X.Y.Z-N` in kubb-engine, which may be on
