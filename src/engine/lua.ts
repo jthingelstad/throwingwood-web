@@ -5,6 +5,10 @@
 // The browser is given the module's address and node finds the file itself: beside the bundle
 // (the checker's package, tools/reels-bundle.mjs), or in this checkout. One download and one
 // compile a page, however many engines it loads.
+//
+// An engine on trial (docs/ENGINES.md) has changed physics, so it brings its own module and
+// the runtime that goes with it, `runtimeUrl`: that engine's native/web/runtime.mjs, loaded
+// only when a game is played on it.
 import {
   openLua,
   type Lua,
@@ -54,7 +58,16 @@ export function luaModule(url = "") {
 
 export async function makeLua({
   wasmUrl,
+  runtimeUrl,
   clock,
-}: { wasmUrl?: string | null; clock?: () => number } = {}): Promise<Lua> {
-  return openLua(await luaModule(wasmUrl ?? ""), clock ? { clock } : {});
+}: {
+  wasmUrl?: string | null;
+  runtimeUrl?: string | null;
+  clock?: () => number;
+} = {}): Promise<Lua> {
+  const [module, runtime] = await Promise.all([
+    luaModule(wasmUrl ?? ""),
+    runtimeUrl ? import(runtimeUrl) : { openLua },
+  ]);
+  return runtime.openLua(module, clock ? { clock } : {});
 }

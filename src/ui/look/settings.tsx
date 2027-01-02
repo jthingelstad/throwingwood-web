@@ -8,7 +8,8 @@ import { CHECK_LABEL, showCheck } from "../controller-check.tsx";
 //
 //   a guest     Your name: the guest's face, the generated name, SHUFFLE
 //   This device Sound, Haptics (on a device that can vibrate: web 3.1.29), Throw side
-//   Your games  Throw (the meter's bars)
+//   Your games  Throw (the meter's bars), and Using engine for an account given one on
+//               trial (src/game/engine-choice.ts)
 //   Account     signed in: who, the newsletter, DOWNLOAD MY DATA; SIGN OUT, EVERYWHERE,
 //               and DELETE ACCOUNT quiet at the end (src/ui/account.ts accountModel)
 //
@@ -16,9 +17,10 @@ import { CHECK_LABEL, showCheck } from "../controller-check.tsx";
 // /settings/ page's (src/ui/settings.ts settingsCard, deviceRows); the rows here write
 // the same prefs (prefsDevice).
 //
-//   openSettingsTab(host, { dev, model, release, onBack, onClose, onWrong })
+//   openSettingsTab(host, { dev, model, release, engine, onBack, onClose, onWrong })
 //     dev    src/ui/settings.ts prefsDevice
 //     model  the account (accountModel), or null while accounts are off
+//     engine { row(), pick(mm) }: row() is engineRow's answer, null for most accounts
 //   -> { el, close(why) }
 import { useEffect, useState } from "preact/hooks";
 import { Recovery } from "./recovery.tsx";
@@ -44,6 +46,7 @@ export const SETTINGS_TAB_TEXT = wordTable({
   haptics: "Haptics",
   side: "Throw side",
   throw: "Throw",
+  engine: "Using engine",
   signedInAs: "Signed in as",
   methods: "Sign-in methods",
   email: "Email",
@@ -178,12 +181,14 @@ export function Settings({
   dev,
   model,
   release,
+  engine,
   onBack,
   onWrong,
 }: {
   dev?: any;
   model?: any;
   release?: any;
+  engine?: any;
   onBack?: any;
   onWrong?: any;
 }) {
@@ -217,6 +222,7 @@ export function Settings({
     .filter(Boolean)
     .join(", ");
   const editing = recovery && a && a.id === manage;
+  const using = a ? engine?.row() : null;
   const rows = {
     sound: {
       label: T.sound,
@@ -248,6 +254,12 @@ export function Settings({
       // locked while a match on a pitch runs: the row says why and opens nothing
       locked: dev.throwLocked ?? null,
       onPick: set((v: any) => dev.setThrowLevel(v)),
+    },
+    engine: using && {
+      ...using,
+      label: T.engine,
+      test: "menu-engine",
+      onPick: set((v: string) => engine.pick(v)),
     },
     newsletter: a && {
       label: T.newsletter,
@@ -310,6 +322,7 @@ export function Settings({
         </Section>
         <Section title={T.games} test="settings-games">
           {row(rows.throw)}
+          {rows.engine ? row(rows.engine) : null}
           <div lang={language.code}>
             {row(lang)}
             {lang.error ? (
@@ -408,6 +421,7 @@ export function openSettingsTab(
     dev,
     model = null,
     release = null,
+    engine = null,
     onBack,
     onClose = null,
     onWrong = null,
@@ -415,6 +429,7 @@ export function openSettingsTab(
     dev?: any;
     model?: any;
     release?: any;
+    engine?: any;
     onBack?: any;
     onClose?: any;
     onWrong?: any;
@@ -427,6 +442,7 @@ export function openSettingsTab(
       dev={dev}
       model={model}
       release={release}
+      engine={engine}
       onBack={onBack}
       onWrong={onWrong}
     />,

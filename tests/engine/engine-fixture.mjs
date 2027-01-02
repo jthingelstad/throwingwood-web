@@ -6,6 +6,7 @@
 // but names itself another engine. Nothing under vendor/ is ever written.
 //
 //   const repo = makeEngineRepo(["0.7.4", "0.7.5", "0.8.0"]);
+//   makeEngineRepo([...], { "0.9.0": ["try-0.9.0-1"] })  more tags for a version
 //   repo.dir      the checkout, for tools/vendor.mjs sync --repo
 //   repo.clean()  removes it
 import { createHash } from "node:crypto";
@@ -56,7 +57,7 @@ export function writeEngineTree(dir, version) {
   );
 }
 
-export function makeEngineRepo(versions) {
+export function makeEngineRepo(versions, tags = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kubb-engine-fixture-"));
   const git = (...a) =>
     execFileSync(
@@ -81,7 +82,8 @@ export function makeEngineRepo(versions) {
     writeEngineTree(dir, version);
     git("add", "-A");
     git("commit", "-q", "-m", `v${version}`);
-    git("tag", `v${version}`);
+    for (const tag of [`v${version}`, ...(tags[version] ?? [])])
+      git("tag", tag);
   }
   return { dir, clean: () => fs.rmSync(dir, { recursive: true, force: true }) };
 }

@@ -21,6 +21,9 @@
 //             newest among them; an older one marked `live` still plays on a pitch,
 //             one without it is for replays only; a page built before there was a set
 //             has only luaUrl and engine, and readConfig gives it the set of one
+//   experimental: { "0.3": { version: "0.3.0", luaUrl, wasmUrl, runtimeUrl } }, the engines
+//             on trial (docs/ENGINES.md): a bot's game for the accounts given one; absent
+//             with none
 //   release:  { version: "0.1.0", web, engine, text }, the release this
 //             page is (src/site/release.ts); /version.json is the deployed one
 //   sounds:   "/sounds/",         knock-1.wav to knock-9.wav

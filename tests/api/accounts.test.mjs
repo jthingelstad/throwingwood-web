@@ -47,6 +47,7 @@ import {
   revokeModes,
   setModes,
 } from "../../backend/api/modes-flag.ts";
+import { listEngines, setEngines } from "../../backend/api/engines-flag.ts";
 import { CARD, readCard } from "../../backend/pitch-server/card.ts";
 import { Harness } from "../pitch-server/harness.mjs";
 import { OPEN_MODES } from "../open-modes.mjs";
@@ -1937,6 +1938,43 @@ for (const kind of ["memory", "dynamo"])
     assert.equal((await s.call("DELETE", "/account", { cookie })).status, 204);
     assert.deepEqual(await s.store.query("modes"), []);
     assert.equal((await grantModes(s.store, id, ["power"])).ok, false);
+  });
+
+for (const kind of ["memory", "dynamo"])
+  test(`${kind}: engines on trial: the operator gives them, the account says so`, async () => {
+    const s = setup({ kind });
+    const { cookie, res } = await s.signIn();
+    const id = res.json.account.id;
+    const account = async () =>
+      (await s.call("GET", "/account", { cookie })).json.account;
+    const before = await account();
+    assert.equal("engines" in before, false);
+    // nobody sets one through the api
+    await s.call("PUT", "/account/card", {
+      cookie,
+      body: { name: NAME, king: "mars", city: CITY, engines: ["4.4"] },
+    });
+    assert.equal("engines" in (await account()), false);
+
+    for (const wrong of [["4.4.0"], ["four"], [4.4], "4.4"])
+      assert.equal((await setEngines(s.store, id, wrong)).ok, false);
+    assert.deepEqual(
+      await setEngines(s.store, id, ["4.4", "4.10", "4.4"], { now: s.now }),
+      { ok: true, before: [], after: ["4.10", "4.4"] },
+    );
+    assert.deepEqual((await account()).engines, ["4.10", "4.4"]);
+    assert.deepEqual(await listEngines(s.store), [
+      { id, engines: ["4.10", "4.4"] },
+    ]);
+    await setEngines(s.store, id, [], { now: s.now });
+    assert.equal("engines" in (await account()), false);
+    assert.deepEqual(await s.store.query("engines"), []);
+
+    // a deleted account leaves none and takes none
+    await setEngines(s.store, id, ["4.4"], { now: s.now });
+    assert.equal((await s.call("DELETE", "/account", { cookie })).status, 204);
+    assert.deepEqual(await s.store.query("engines"), []);
+    assert.equal((await setEngines(s.store, id, ["4.4"])).ok, false);
   });
 
 for (const kind of ["memory", "dynamo"])

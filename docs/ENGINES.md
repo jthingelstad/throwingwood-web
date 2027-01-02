@@ -231,6 +231,34 @@ byte for byte, never edited by hand. The supported set is written in that one fi
 | `npm run vendor:sync`                        | Writes every pinned engine again at its own tag, and `backend/pitch-server/names-words.json` from the newest.                                             |
 | `npm run vendor:check`                       | Every pinned engine against its own manifest and bundle hash, nothing unpinned under `vendor/engines/`; names each live engine, warns of one due to drop. |
 
+### An engine on trial
+
+Jamie, 2027-01-02, asked for a way to play an experimental engine on the web before it is a
+release. An account given one has "Using engine" in Settings, with its versions in a
+drop-down; nobody else sees the row. The pick is kept on the device and is for games against
+bots. Everything online plays on the engines above, always.
+
+- **What it is:** `vendor/engine-experimental/<major.minor>/`, pinned under `experimental` in
+  `vendor/engine.json`, one a minor. Its tag is `try-X.Y.Z-N` in kubb-engine, which may be on
+  a branch: N counts the tries of a version that is not released yet, and the name keeps it
+  out of the engine's own releases. The minor must be one the site does not carry.
+- **Its own Lua module and runtime.** Physics in C belong to one engine version, so a trial is
+  served with its own `kubb.wasm` and `runtime.mjs` (`experimental` in the page's config,
+  `tools/build.mjs`). They are fetched when a game is started on it and never before, and the
+  installed game does not keep them for offline.
+- **No other list has it.** `carried()`, `live()`, `clientEngines` and `packagedEngines` leave
+  it out, so no pitch announces it and the checker cannot replay it. A match on it is therefore
+  not sent, earns no badges or chips and has no link (`trying` in `startSolo`). It is kept on
+  the device while it is played and goes on on its own engine. MENU shows which engine plays.
+- **Who has it** is the account's `engines` (API.md "Engines on trial"), which only
+  `./tw engines` in the workstream writes.
+
+| Command                                                   | What it does                                                                       |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `npm run vendor:sync -- --experimental --tag try-4.4.0-1` | Puts that minor on trial, or moves its trial to another try.                       |
+| `node tools/vendor.mjs drop --experimental 4.4`           | Ends the trial, before or when the site takes that minor (`vendor:check` says so). |
+| `KUBB_DEV_ENGINES=1 npm run dev`                          | Every account on this machine's api has every engine on trial.                     |
+
 ### The pitch server's engine
 
 `vendor/engine-served/` (`served` in `vendor/engine.json`) is the engine the pitch server plays

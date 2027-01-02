@@ -72,6 +72,23 @@ export function servedEngine(vendorDir = path.join(root, "vendor")) {
   return { mm: majorMinor(version), version, dir };
 }
 
+// The engines on trial (docs/ENGINES.md "An engine on trial"): a bot's game for the
+// accounts given one, and nothing else. In none of the lists here, so no pitch and no
+// checker has them. [{ mm, version, dir }], newest first.
+export function experimentalEngines(vendorDir = path.join(root, "vendor")) {
+  const all = path.join(vendorDir, "engine-experimental");
+  if (!fs.existsSync(all)) return [];
+  return fs
+    .readdirSync(all)
+    .filter((mm) => /^\d+\.\d+$/.test(mm))
+    .sort(compareMinor)
+    .reverse()
+    .map((mm) => {
+      const dir = path.join(all, mm);
+      return { mm, version: engineVersion(dir), dir };
+    });
+}
+
 export function clientEngines(vendorDir, { stage4 = false } = {}) {
   const live = carriedEngines(vendorDir);
   if (!stage4) return live;
@@ -172,6 +189,10 @@ function main() {
     ...(modes ? [{ ...modes, mm: "modes" }] : []),
     ...(staged ? [staged] : []),
     ...(served && served.mm !== staged?.mm ? [served] : []),
+    ...experimentalEngines().map((e) => ({
+      ...e,
+      mm: `experimental-${e.mm}`,
+    })),
   ]) {
     const { text, sha256 } = bundleText(dir);
     const target = path.resolve(root, bundleFile(outDir, mm));

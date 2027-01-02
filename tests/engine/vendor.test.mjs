@@ -9,6 +9,7 @@ import path from "node:path";
 import {
   check,
   drop,
+  dropExperimental,
   liveEngines,
   readPin,
   replaysUntil,
@@ -20,6 +21,7 @@ import {
   bundleLua,
   carriedEngines,
   engineVersion,
+  experimentalEngines,
   modesEngine,
   clientEngines,
   stagedEngine,
@@ -28,7 +30,10 @@ import {
 } from "../../tools/lua-bundle.mjs";
 import { makeEngineRepo, makeVendorRoot } from "./engine-fixture.mjs";
 
-const repo = makeEngineRepo(["0.6.2", "0.7.4", "0.7.5", "0.8.0", "0.9.0"]);
+const repo = makeEngineRepo(["0.6.2", "0.7.4", "0.7.5", "0.8.0", "0.9.0"], {
+  "0.8.0": ["try-0.8.0-1"],
+  "0.9.0": ["try-0.9.0-1", "try-0.9.0-2"],
+});
 test.after(() => repo.clean());
 
 function fresh(t) {
@@ -340,4 +345,50 @@ test("--served keeps the newest engine apart from the page's own", (t) => {
     check({ root }).problems.join(),
     /engine-served\/version\.lua was edited/,
   );
+});
+
+test("--experimental vendors an engine on trial apart from every engine players and the checker have", (t) => {
+  const root = fresh(t);
+  const vendor = path.join(root, "vendor");
+  const trial = (tag) =>
+    sync({ root, repo: repo.dir, tag, experimental: true });
+  sync({ root, repo: repo.dir, tag: "v0.8.0" });
+  assert.deepEqual(experimentalEngines(vendor), []);
+  // a trial has its own kind of tag, and is a minor the site does not carry
+  assert.throws(() => trial("v0.9.0"), /a trial's tag like try-0\.2\.0-1/);
+  assert.throws(() => trial("try-0.8.0-1"), /the site carries 0\.8 already/);
+  assert.throws(
+    () => sync({ root, repo: repo.dir, tag: "try-0.9.0-1", keep: true }),
+    /a release tag like v0\.2\.0/,
+  );
+  trial("try-0.9.0-1");
+  trial("try-0.9.0-2");
+  assert.deepEqual(check({ root }).problems, []);
+  assert.equal(readPin(root).experimental["0.9"].tag, "try-0.9.0-2");
+  assert.deepEqual(
+    experimentalEngines(vendor).map((e) => [e.mm, e.version]),
+    [["0.9", "0.9.0"]],
+  );
+  const own = (list) => list.map((e) => e.mm);
+  assert.deepEqual(own(carriedEngines(vendor)), ["0.8"]);
+  assert.deepEqual(own(clientEngines(vendor)), ["0.8"]);
+  assert.deepEqual(own(packagedEngines(vendor)), ["0.8"]);
+  assert.deepEqual(liveEngines(root), []);
+  // an edit is found, a plain sync writes it again
+  const dir = vendorPaths(root).experimental("0.9");
+  fs.appendFileSync(path.join(dir, "version.lua"), "-- edited");
+  assert.match(
+    check({ root }).problems.join(),
+    /engine-experimental\/0\.9\/version\.lua was edited/,
+  );
+  sync({ root, repo: repo.dir });
+  assert.deepEqual(check({ root }).problems, []);
+  // the site taking that minor ends its trial
+  sync({ root, repo: repo.dir, tag: "v0.9.0", drop: true });
+  assert.match(check({ root }).problems.join(), /0\.9 is on trial and carried/);
+  dropExperimental({ root, mm: "0.9" });
+  assert.deepEqual(check({ root }).problems, []);
+  assert.equal(readPin(root).experimental, undefined);
+  assert.equal(fs.existsSync(vendorPaths(root).experimentalDir), false);
+  assert.throws(() => dropExperimental({ root, mm: "0.9" }), /on trial/);
 });

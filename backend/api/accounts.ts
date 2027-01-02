@@ -56,6 +56,7 @@ import {
   modesEnded,
   modesOfRow,
 } from "./modes-flag.ts";
+import { ENGINES_SK, enginesIndex, enginesOf } from "./engines-flag.ts";
 import { SOCIAL_LIMITS, createSocial, socialRoute } from "./social.ts";
 import { signinMail } from "./signin-mail.ts";
 import {
@@ -1037,13 +1038,15 @@ export function createAccounts({
 
   // The account as the api answers it, from its email and card rows, or null.
   async function accountOf(id: string, includeLinks = false) {
-    const [mail, card, tagRow, flag, recovery, languages, ...links] =
+    const [mail, card, tagRow, flag, trial, recovery, languages, ...links] =
       await Promise.all([
         store.get(`acct#${id}`, "email"),
         store.get(`acct#${id}`, "card"),
         store.get(`acct#${id}`, "tag"),
         // the game modes it may play (API.md "Modes"), set only by `./tw modes`
         store.get(`acct#${id}`, MODES_SK),
+        // the engines on trial it may play, set only by `./tw engines`
+        store.get(`acct#${id}`, ENGINES_SK),
         includeLinks ? store.get("acct#" + id, "recovery") : null,
         includeLinks ? store.get("acct#" + id, "language") : null,
         ...(includeLinks
@@ -1056,6 +1059,7 @@ export function createAccounts({
     const modes = modesOfRow(effective);
     // and those it had, whose started matches may finish
     const ended = modesEnded(effective);
+    const engines = enginesOf(trial?.engines);
     const quiet =
       (modes || ended) && (await store.get(`acct#${id}`, TURN_NOTICES_SK));
     return {
@@ -1078,6 +1082,8 @@ export function createAccounts({
       // absent for an account with none, so its answer is what it was before modes
       ...(modes ? { modes } : {}),
       ...(ended ? { modesEnded: ended } : {}),
+      // absent for an account with none
+      ...(engines ? { engines } : {}),
       ...(modes || ended ? { turnNotices: quiet?.off !== true } : {}),
       created: mail.created,
       // kept beside it, never answered
@@ -2564,6 +2570,7 @@ export function createAccounts({
         ...last.map((sk) => ({ pk: `acct#${id}`, sk, remove: true })),
         // whatever this read of its rows saw: a retry may find the flag's row gone
         { ...modesIndex(id), remove: true },
+        { ...enginesIndex(id), remove: true },
         ...addresses.map((address) => ({
           pk: "email#" + address,
           sk: "acct",

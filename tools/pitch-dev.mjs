@@ -100,6 +100,8 @@ import {
   modePolicy,
 } from "../backend/pitch-server/mode-policy.ts";
 import { MODES_SK } from "../backend/api/modes-flag.ts";
+import { ENGINES_SK } from "../backend/api/engines-flag.ts";
+import { experimentalEngines } from "./lua-bundle.mjs";
 import { giftsProblems } from "../backend/api/gifts.ts";
 import { fakePlaces } from "../backend/api/accounts-services.ts";
 import { NAMES } from "../backend/pitch-server/names.ts";
@@ -221,11 +223,18 @@ export async function startPitchServer({
   const mails = [];
   const newsletter = new Set();
   const accountStore = memoryAccountsStore();
-  if (modes.length) {
+  // every account here has those modes, and with KUBB_DEV_ENGINES=1 each engine on trial
+  const given = {
+    ...(modes.length ? { [MODES_SK]: { modes } } : {}),
+    ...(process.env.KUBB_DEV_ENGINES === "1"
+      ? { [ENGINES_SK]: { engines: experimentalEngines().map((e) => e.mm) } }
+      : {}),
+  };
+  if (Object.keys(given).length) {
     const get = accountStore.get;
     accountStore.get = async (pk, sk) =>
       (await get(pk, sk)) ??
-      (sk === MODES_SK && pk.startsWith("acct#") ? { pk, sk, modes } : null);
+      (given[sk] && pk.startsWith("acct#") ? { pk, sk, ...given[sk] } : null);
   }
   const apnsSent = [];
   // Follow a pitch's browser pushes (webpush.ts) go nowhere either: each is kept in

@@ -281,6 +281,8 @@ export type ModesRow = Kept & {
   ended?: { [mode: string]: number };
   modes: string[];
 };
+// the engines on trial an account may play (engines-flag.ts)
+export type EnginesRow = Kept & { at: number; engines: string[] };
 export type RecoveryRow = Kept & { email: string };
 export type RecoveryCodeRow = Expiring & {
   ch: string;
@@ -409,6 +411,7 @@ export interface Rows {
   email: EmailRow;
   "emote-use": EmoteUseRow;
   emotes: EmotesRow;
+  engines: EnginesRow;
   language: LanguageRow;
   link: LoginRow;
   modes: ModesRow;

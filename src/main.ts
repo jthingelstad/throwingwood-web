@@ -36,6 +36,12 @@ import { timedTune } from "./game/timed.ts";
 import { LocalEmotes } from "./game/local-emotes.ts";
 import { Sound } from "./game/sound.ts";
 import { prefs } from "./game/prefs.ts";
+import {
+  engineRow,
+  pickEngine,
+  pickedEngine,
+  trialEngine,
+} from "./game/engine-choice.ts";
 import { nextOf, TARGET_SIZES } from "./game/hand-targets.ts";
 import { Cards, FIRST_MATCH, soloKept, soloSaved } from "./ui/cards.ts";
 import { Menu } from "./ui/menu.ts";
@@ -457,11 +463,18 @@ const modesHere = (account: Record<string, any> | null) =>
     .filter((id) => config.modeEngine?.modes?.includes(id));
 const engines = makeRegistry({
   engines: variant ? modeEngines : config.engines,
+  // on trial (docs/ENGINES.md): a bot's game for the accounts given one, and no other
+  extra: variant ? null : config.experimental,
   newest: variant ? modeMinor : config.engine,
-  create: ({ luaUrl }: { luaUrl?: any }) =>
+  create: ({
+    luaUrl,
+    wasmUrl = config.wasmUrl,
+    runtimeUrl = null,
+  }: Record<string, any>) =>
     Engine.create({
       sources: luaUrl,
-      wasmUrl: config.wasmUrl,
+      wasmUrl,
+      runtimeUrl,
       client: clientLabel(config.version),
       location: LOCATION,
     }),
@@ -878,6 +891,10 @@ async function bootHome() {
             release: config.release?.text
               ? { text: config.release.text }
               : null,
+            engine: {
+              row: () => engineRow(engines, config),
+              pick: pickEngine,
+            },
             onBack,
             onWrong: apiUrl() ? translationReport : null,
             onClose: (why: string) => {
@@ -1843,6 +1860,7 @@ onSignedIn((account) => {
 
 // The social switches, waited for at most switchWaitMs (src/net/social.ts).
 const switchWaitMs = 1500;
+const trialWaitMs = 5000; // for the account, on a device that picked an engine on trial
 const switches = () =>
   Promise.race([
     socialReady(),
@@ -2430,7 +2448,11 @@ function startSolo(
     // was made on (resume)
     const s = saveOf(game, majorMinor(game.engine?.version) ?? engines.newest);
     if (!s || !locks.has(s.id)) return;
-    const wrote = keepSave(s, { claim, tab, engines: engines.carried() });
+    const wrote = keepSave(s, {
+      claim,
+      tab,
+      engines: keeps(engines.carried()),
+    });
     // the slot stays a newer version's match: no other tab's, so nothing to tell
     if (wrote === "unkept") told = true;
     if (wrote || told) return;
@@ -2444,6 +2466,22 @@ function startSolo(
       test: "kept-elsewhere",
     });
   };
+  // the engine on trial this account picked (src/game/engine-choice.ts), loaded, or null:
+  // asked once the page knows who is signed in, or has waited its moment for it
+  const onTrial = async () => {
+    if (!pickedEngine()) return null;
+    await Promise.race([
+      profileAsked,
+      new Promise((done) => setTimeout(done, trialWaitMs)),
+    ]);
+    const mm = trialEngine(engines);
+    return mm ? await engines.loadEngine(mm) : null;
+  };
+  // a match on one is this device's alone: not sent, no badges, no chips, no link
+  const trying = () =>
+    engines.extra().includes(majorMinor(game.engine?.version) ?? "");
+  // every engine a kept match can go on on here
+  const keeps = (own: string[]) => [...engines.extra(), ...own];
   game.onTracked = () => {
     keepPosition(game.trail, game.engine); // for the api's check (src/net/positions.ts)
     keep(false);
@@ -2513,14 +2551,23 @@ function startSolo(
       if (releaseSlot) return;
       // a newer version's match in the slot stops no other match (NEWER_SAVE_WORDS)
       releaseSlot = await takeSlot("kubb", null, () =>
-        newerKept(engines.carried()) ? null : prefs.get(SAVE_KEY),
+        newerKept(keeps(engines.carried())) ? null : prefs.get(SAVE_KEY),
       );
       if (!releaseSlot) return occupied();
     }
+    let trial: any = null;
+    try {
+      trial = await onTrial();
+    } catch (err) {
+      releaseSlot?.();
+      releaseSlot = null;
+      return fail(err, false);
+    }
     share?.destroy();
     share = null;
-    // a new match plays on the newest engine, after a kept one on an older (resume)
-    const newest = engines.loaded(engines.newest);
+    // a new match plays on the newest engine, after a kept one on an older (resume), or
+    // on the one on trial the player picked
+    const newest = trial ?? engines.loaded(engines.newest);
     if (newest && game.engine !== newest) game.useEngine(newest);
     game.showScene(null); // the match's own view carries it now
     // signed in with a profile, the match is played under the profile's name, typed
@@ -2558,7 +2605,7 @@ function startSolo(
     });
     countStart(o);
     if (await own(playingId()))
-      keep(!config.stage4 || newerKept(engines.carried()));
+      keep(!config.stage4 || newerKept(keeps(engines.carried())));
     else if (config.stage4) occupied();
   };
   game.onNeed = (need: Record<string, any>) => {
@@ -2576,13 +2623,14 @@ function startSolo(
       }
       // the badge moment (docs/CLIENT.md "Badges"): never on an engine before badges;
       // the match goes with the sign-in cookie, so a signed-in player's earns
-      const badges = engineHasBadges(game.engine?.version)
-        ? badgesEnv(game.engine)
-        : null;
+      const badges =
+        engineHasBadges(game.engine?.version) && !trying()
+          ? badgesEnv(game.engine)
+          : null;
       const trail = game.trail;
       const { message, recorded, baseline } = finishSolo({
         id,
-        record: recording ? record : null,
+        record: recording && !trying() ? record : null,
         badges: trail?.kind === "match" ? badges : null,
         profileAsked,
         guest: (msg: any) => soloGuest(need, msg),
@@ -2590,7 +2638,7 @@ function startSolo(
       });
       share?.destroy();
       share =
-        apiUrl() && shareable({ trail: game.trail, need })
+        apiUrl() && !trying() && shareable({ trail: game.trail, need })
           ? new Share({
               root: ui,
               game,
@@ -2863,7 +2911,7 @@ function startSolo(
     }
     if (!(await own(offered!.id))) return config.stage4 ? occupied() : begin();
     // The card may have stayed open while another tab played and closed.
-    const save = readSave(engines.carried());
+    const save = readSave(keeps(engines.carried()));
     if (save?.id !== offered!.id) {
       letGo(offered!.id);
       return config.stage4 ? occupied() : begin();
@@ -2903,7 +2951,7 @@ function startSolo(
   // a match in progress kept on this device: RESUME or NEW MATCH (PLAY NOW too); never
   // one being played in another tab
   // (the newest engine or a live older one: one kept for replays alone is not played on)
-  const found = keptSave(engines.live());
+  const found = keptSave(keeps(engines.live()));
   const { old, newer, save } = found;
   // one made on an older engine than the page carries: told once, plainly, then the
   // normal start (the save is gone, so a reload does not tell it again); one made on a
