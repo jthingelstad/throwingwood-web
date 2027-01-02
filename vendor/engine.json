@@ -50,5 +50,17 @@
       "golden/drive.lua": "e56800b0c8303406d3b271af87482ba411bfd8612623ff52fb5e64341bb6106f",
       "golden/hashes.json": "aa1d838feb89aa14290d9600dd914c649bcec4fe61793898b572afa7b7d45ecd"
     }
+  },
+  "experimental": {
+    "4.4": {
+      "tag": "try-4.4.0-1",
+      "commit": "98698f4469dc12ac25bc8a027028c25710036e63",
+      "files": {
+        "engine.json": "53611c9794cfca4b4101afe37e9f57894d11ace1a9c0fb002ee7ac3f3d44561b",
+        "LICENSE": "de0c7d070681e50fdd7aa83fa32408c86867238eeedaa75ccea617fe854de4b3",
+        "golden/drive.lua": "05bda5d2e846814e6e416542ef1a97ea251383eb1005bcb599cffdd52e619673",
+        "golden/hashes.json": "b1c78cdbdb56f7e8cb178449f98965d3d6f33ca4b079a22c78444c92b590744c"
+      }
+    }
   }
 }
