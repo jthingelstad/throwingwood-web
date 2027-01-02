@@ -76,9 +76,7 @@ const RULES = (n: number) => [
 export function how(ctx: Record<string, any>) {
   rulesPage(ctx, {
     title: "Baseball Kubb",
-    lead: phrase(
-      "Kubb in turns, with innings and runs: not baseball with a bat. Same wood, same throw.",
-    ),
+    lead: phrase("Kubb with innings and runs. You throw the same way."),
     label: phrase("How Baseball Kubb plays"),
     test: "how",
     cls: "bb-how",

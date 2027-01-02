@@ -255,7 +255,7 @@ test("an expired link, code or TV code reads as expired when CloudFront sends it
   });
   await assert.rejects(
     api.confirmDevice("K7QM3RXT"),
-    (err) => err.code === "expired" && /run out/.test(accountWords(err)),
+    (err) => err.code === "expired" && /expired/.test(accountWords(err)),
   );
   // other calls keep the api's own code
   await assert.rejects(api.saveCard({ name: "x", king: "k" }), {

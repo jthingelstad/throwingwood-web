@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "4.0.58",
+    "date": "2027-01-02",
+    "engine": "4.3.5",
+    "notes": [
+      "Many lines in the game and on the website are shorter and clearer, in all seven languages."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.57",
     "date": "2027-01-01",
     "engine": "4.3.5",

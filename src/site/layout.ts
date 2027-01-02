@@ -360,7 +360,7 @@ ${preloads(script)}<script type="module" src="${script}"></script>
   <style>.loading { display: none; }</style>
   <div class="noscript">
     <h1 class="display">Kubb needs JavaScript</h1>
-    <p>The game runs in your browser: the pitch is drawn by a script and the Kubb is the Playdate game’s own code. Turn JavaScript on for this site to play.</p>
+    <p>The game needs JavaScript. Turn it on for this site to play.</p>
     <p>Meanwhile, <a href="/rules/">read the rules</a> or go <a href="/">back to the start</a>.</p>
   </div>
 </noscript>

@@ -1355,7 +1355,7 @@ browserTest(
       );
       assert.equal(
         await maker.textContent("[data-test=make-pitch-name-typed-said]"),
-        "No name? It goes by its tag.",
+        "If you leave this empty, the pitch uses its tag.",
       );
       await maker.fill("[data-test=make-pitch-name-typed]", "Ab");
       assert.equal(

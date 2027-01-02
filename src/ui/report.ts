@@ -36,7 +36,7 @@ export const TRANSLATION_SENTENCE =
 
 const FAILURES = wordTable({
   "too-many": "Too many sent at once. Try again in a moment.",
-  "too-big": "That is too long to send.",
+  "too-big": "That's too long to send.",
   timeout: "The server didn't answer.",
   closed: "The server couldn't be reached.",
   unavailable: "Feedback can't be sent from here.",

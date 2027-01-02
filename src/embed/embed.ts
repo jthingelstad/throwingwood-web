@@ -105,7 +105,7 @@ export async function startEmbed({
           "a.btn.go",
           { href: pitchUrl, target: "_blank", rel: "noopener" },
           kind === "playing"
-            ? phrase("WATCH ON KUBB.THINGELSTAD.XYZ")
+            ? phrase("WATCH ON THROWINGWOOD.COM")
             : phrase("OPEN THE PITCH"),
         ),
       ),

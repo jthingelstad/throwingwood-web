@@ -287,7 +287,9 @@ browserTest(
     await page.waitForSelector("[data-test=signin-code]");
     await page.fill("[data-test=signin-code]", "123456");
     await page.waitForFunction(() =>
-      /Kept/.test(document.querySelector(".end-guest-text")?.textContent ?? ""),
+      /Saved/.test(
+        document.querySelector(".end-guest-text")?.textContent ?? "",
+      ),
     );
     assert.equal(await page.locator("[data-test=end-signin]").count(), 0);
     assert.deepEqual(api.state.games.at(-1), {

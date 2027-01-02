@@ -49,10 +49,10 @@ export const MAKE_WORDS = wordTable({
   name: "Name",
   skip: "(optional)",
   namePlaceholder: "Like Lakeside Lawn",
-  nameNote: "No name? It goes by its tag.",
+  nameNote: "If you leave this empty, the pitch uses its tag.",
   // the api could not check a name, or typing is off: no name, its tag
   nameUnchecked:
-    "Names can't be checked right now. Leave it empty and the pitch goes by its tag.",
+    "Names can't be checked right now. Leave it empty and the pitch will use its tag.",
   mode: W.visTitle,
   // the three choices, one size each (the Make a pitch board)
   modes: wordRows([
@@ -86,8 +86,7 @@ export const MAKE_WORDS = wordTable({
     "make-signed-out": "You were signed out. Sign in again to make this pitch.",
     "make-failed": "Couldn't make the pitch. Try again.",
     "bad-pin": "A PIN is four numbers. Or turn it off.",
-    "slow-down":
-      "Lots of new pitches from here just now. Wait a while and try again.",
+    "slow-down": "Too many new pitches from here. Try again in a while.",
   }),
 });
 const M = MAKE_WORDS;

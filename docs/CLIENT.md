@@ -1230,7 +1230,7 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
   name opens that player's profile, `/t/<TAG>`; a guest and a bot open nothing), the
   badge levels this game earned in one row once the facts are in (a guest sees one wood
   strip instead: "Sign in and games like this earn badges." with SIGN IN, which keeps
-  the game: "Kept. This game is yours."), and the foot: SHARE and REPLAY quiet, PLAY
+  the game: "Saved to your account."), and the foot: SHARE and REPLAY quiet, PLAY
   AGAIN the go (on a pitch too, every player's: docs/MULTIPLAYER.md "The edges"; LOBBY
   quiet beside them for a player on a pitch; REPLAY leads for a browser that arrived after
   the end). HOME and SCORE SHEET are on MENU. SHARE on a match against the computer is the
@@ -1478,8 +1478,8 @@ and sent as its text. The one exception is typed names, below, behind `social.ty
   family-friendly check is the api's, on SAVE or MAKE (API.md "Typed names"): a
   `400 bad-name` carries `why`, up to three `suggestions` (shown as chips that fill the
   box) and `picker` (true: the api could not judge it; the field says so in the why's
-  words: on the making card "Names cannot be checked right now. Leave it empty and the
-  pitch goes by its tag."). `ApiError.body` keeps those fields; `makeError` passes them on.
+  words: on the making card "Names can't be checked right now. Leave it empty and the
+  pitch will use its tag."). `ApiError.body` keeps those fields; `makeError` passes them on.
   The device's name stays generated: a typed card name is the card's alone, never saved
   as the `name` pref. On a pitch the page sends the typed name only when `typedSafe`
   (`src/net/pitch-names.ts`): the next match is on 3.0 and every other member carries
@@ -1600,7 +1600,7 @@ works without one.
   With no profile yet You shows MAKE YOUR PROFILE. DELETE ACCOUNT and SIGN OUT EVERYWHERE ask first (`confirmSheet` in
   `src/ui/you.ts`, the Confirms board): a title, what goes and what stays, CANCEL (quiet,
   the default) and the act (plain, never marigold). Delete: "Delete your account?",
-  "Your name, profile, badges and pitches go for good.", "Games you played stay in the
+  "Your name, profile, badges and pitches will be deleted.", "Games you played stay in the
   other players' logs under your tag, <tag>.", "This can't be undone.", DELETE ACCOUNT.
   Everywhere: "Sign out everywhere?", "Every phone and browser signed in as you signs
   out. Your games and badges stay.", SIGN OUT EVERYWHERE.
@@ -1662,7 +1662,7 @@ works without one.
   after a first sign-in and from the profile's EDIT: "Your profile",
   "This is what other players see.", then Your name (while `socialOn("typedNames")` a
   field, empty on a first sign-in: "Your real name or a nickname. We check every name is
-  kind.", the api's refusal "Pick another name. That one isn't kind." with its chips;
+  kind.", the api's refusal "Pick another name. Keep it friendly." with its chips;
   with typed names off the name picker, `nameBuilder`, "Names" above), Your king (the
   28 avatars as round tiles in one row that scrolls sideways, `src/ui/king-picker.ts`;
   "<Avatar>. 28 to pick from, swipe for more."; a card kept as a scene's id shows picked
@@ -1783,7 +1783,7 @@ with the one go button. The words are `YOU_TEXT` (`src/ui/you.ts`), `ACCOUNT_TEX
 pitch/<code>/open-again`).
 - **Make a pitch** (the MakePitch board): "NEW PITCH", "New pitch", "Who can find it
   and the PIN are set for good. You pick the game when you are there.", Name (optional)
-  ("Like Lakeside Lawn"; "Leave it empty and the pitch goes by its tag. We check every name is
+  ("Like Lakeside Lawn"; "Leave it empty and the pitch will use its tag. We check every name is
   kind."), Who can find it (Invite, Open, Nearby, one size each, one line under the bar), the place
   for Nearby, PIN to get in (Off / On, then four boxes: "Anyone new needs the link and the PIN to
   play or watch, like a lock on the gate."), CANCEL and MAKE. A guest's card asks them to
@@ -2209,7 +2209,7 @@ kept replay (`GET /api/replay`) and shows "No match here" when there is none.
   no BACK TO THE PITCH or HOME, REPLAY AGAIN at the end. It starts held. An
   `IntersectionObserver` on the page holds it below half in view (`embedTune.visible`)
   and lets go above; `hold()` never undoes a pause the viewer chose.
-- **Cards.** In play: "Match in progress" with WATCH ON KUBB.THINGELSTAD.XYZ. Waiting:
+- **Cards.** In play: "Match in progress" with WATCH ON THROWINGWOOD.COM. Waiting:
   "Waiting for players", in a rematch's lobby too, though the last match is kept.
   Finished with nothing kept, or with only an earlier match kept (the state block's
   `match`, `{ n, hash }`, is checked against the replay): the final score. Unknown: "No match here". Each links to
@@ -2278,7 +2278,7 @@ and the card's states are a pure reducer in `src/net/share.ts` (`shareStart`,
   `busy` and `unavailable` each have a line, and an error `too-many` too; `too-big` reads as
   too long and `bad-message` as does-not-replay. None offers TRY AGAIN. Opened again,
   `name`, `busy`, `unavailable` and `too-many` start over at the name; the others stay. The error
-  `failed`: "This match couldn't be shared." with TRY AGAIN once, then "Not this time".
+  `failed`: "This match couldn't be shared." with TRY AGAIN once, then the same line with no TRY AGAIN.
   No connection: "No connection." with TRY AGAIN as often as pressed.
 - **A sealed pitch.** On `/p/<code>` the page checks its configured replay api before
   joining. A failed lookup offers TRY AGAIN on the same link. For a shared match,
@@ -2456,7 +2456,7 @@ was first drawn, held in metres after that); UNDO takes the last stroke off and 
 of them. Painting never scrolls the card (`touch-action: none` and the touch's default
 held on the picture only); scrolling outside it still works. Sent as `paint`, in the
 report's own frame and metres (backend/api/API.md "report"), at most 32 strokes and 800
-points; past that it says "That is as much paint as one report can carry." No piece is
+points; past that it says "That's all the paint you can use." No piece is
 picked, so the web sends no `selectedPieces` (an older app may). The paint
 is never cut to fit, and a painted report's `pieces` are the ones its picture showed, never dropped, so the strokes lie on what the player saw. `npm run reports:show` prints the pieces under the paint and a text
 map of the pitch with it.

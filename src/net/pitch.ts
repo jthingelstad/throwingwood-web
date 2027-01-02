@@ -1378,7 +1378,7 @@ export class Pitch {
         : sentence`No replay of game ${n}`,
       text: gone
         ? phrase(EXPIRED_REPLAY)
-        : phrase("This pitch keeps no replay of that game."),
+        : phrase("There's no replay of that game."),
       actions: [
         [
           phrase("OK"),

@@ -2786,7 +2786,7 @@ function startSolo(
       message: { ...message(), forAccount: profileId() },
       credentials: "same-origin",
     });
-    return ok ? phrase("Kept. This game is yours.") : null;
+    return ok ? phrase("Saved to your account.") : null;
   };
   // The badge moment of a match on this device: the person's card, with what they
   // have from the api (a guest's faded, "Sign in to keep these": signing in sends the

@@ -1173,7 +1173,7 @@ test("/privacy/ and /support/: accounts, optional, no age question", () => {
   assert.match(privacy, /on the website or in the iPhone, iPad and Mac app/);
   assert.match(
     privacy,
-    /On the website, before any mail is sent, Cloudflare Turnstile/,
+    /On the website, before any email is sent, Cloudflare Turnstile/,
   );
   assert.match(privacy, /kept in your device’s Keychain instead/);
   assert.match(privacy, /tell the game server about their own errors/);
