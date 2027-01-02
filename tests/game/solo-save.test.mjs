@@ -8,6 +8,7 @@ import {
   saveOf,
   readSave,
   keptSave,
+  engineKeeps,
   keepSave,
   clearSave,
   matchId,
@@ -327,4 +328,21 @@ test("the same match cannot be reclaimed through an earlier resume dialog after 
   const release = await takeSlot("kubb", offered, () => offered, null);
   assert.equal(typeof release, "function");
   release();
+});
+
+test("a trial of another engine never makes a newer version's match look old", () => {
+  const store = memory();
+  const found = (trials) =>
+    keptSave(engineKeeps(trials, ["4.3"], store), store);
+  keepSave(saveOf(game(), "4.4"), { claim: true }, store);
+  // its own trial over and a newer one here: left where it is, and told
+  assert.deepEqual(found(["4.5"]), { save: null, old: false, newer: true });
+  // its own here: it goes on
+  assert.equal(found(["4.5", "4.4"]).save?.engine, "4.4");
+  // another match sets it aside, never writes over it
+  const next = saveOf(game({ seed: 8 }), "4.3");
+  const engines = engineKeeps(["4.5"], ["4.3"], store);
+  keepSave(next, { claim: true, engines }, store);
+  clearSave(next.id, store);
+  assert.equal(found(["4.4"]).save?.engine, "4.4");
 });

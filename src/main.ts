@@ -92,6 +92,7 @@ import {
   saveOf,
   keepSave,
   keptSave,
+  engineKeeps,
   newerKept,
   offeredSave,
   SAVE_KEY,
@@ -2485,8 +2486,7 @@ function startSolo(
   // a match on one is this device's alone: not sent, no badges, no chips, no link
   const trying = () =>
     engines.extra().includes(majorMinor(game.engine?.version) ?? "");
-  // every engine a kept match can go on on here
-  const keeps = (own: string[]) => [...engines.extra(), ...own];
+  const keeps = (own: string[]) => engineKeeps(engines.extra(), own);
   game.onTracked = () => {
     keepPosition(game.trail, game.engine); // for the api's check (src/net/positions.ts)
     keep(false);
