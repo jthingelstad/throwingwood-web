@@ -14025,6 +14025,14 @@
       "fr": "Côté du lancer",
       "nl": "Werpkant"
     },
+    "Using engine": {
+      "sv": "Spelmotor",
+      "de": "Spielengine",
+      "es": "Motor del juego",
+      "da": "Spilmotor",
+      "fr": "Moteur du jeu",
+      "nl": "Engine"
+    },
     "Throw to go": {
       "sv": "Öppningskast",
       "de": "Eröffnungswurf",

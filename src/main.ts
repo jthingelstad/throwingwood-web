@@ -604,11 +604,18 @@ async function bootSettings() {
     names,
     release: config.release,
     onWrong: apiUrl() ? translationReport : null,
+    engine: engineChoice,
   });
   count.screen("/settings");
   if (testing) window.__kubb = { config, engine, names, counted };
   document.body.dataset.ready = "1";
 }
+
+// Settings, "Using engine" (src/game/engine-choice.ts)
+const engineChoice = {
+  row: () => engineRow(engines, config),
+  pick: pickEngine,
+};
 
 // Settings, "Does a translation sound wrong?": the feedback card, with no game open
 const translationReport = () =>
@@ -891,10 +898,7 @@ async function bootHome() {
             release: config.release?.text
               ? { text: config.release.text }
               : null,
-            engine: {
-              row: () => engineRow(engines, config),
-              pick: pickEngine,
-            },
+            engine: engineChoice,
             onBack,
             onWrong: apiUrl() ? translationReport : null,
             onClose: (why: string) => {
