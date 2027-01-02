@@ -56,7 +56,9 @@ for (const device of ["desktop", "portrait"]) {
         buffer: Buffer.from([255]),
       });
       await page
-        .getByText("Choose a UTF-8 Planet Kubb Notation text file.")
+        .getByText(
+          "That file can't be read. Choose a Planet Kubb Notation file.",
+        )
         .waitFor();
       await input.setInputFiles({
         name: "big.pkn",

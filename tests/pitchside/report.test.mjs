@@ -39,7 +39,7 @@ test("US Nationals, July 2011: the six figures keep Pitchside's scoresheet order
         "4 on average, 3 of 3 turns cleared",
         "3.7 on average, 3 of 3 turns cleared",
       ],
-      ["From 8 metres", "4 of 12 · 33%", "6 of 13 · 46%"],
+      ["From 8 meters", "4 of 12 · 33%", "6 of 13 · 46%"],
     ],
   );
   assert.equal(r.turnCount, 8);
@@ -115,9 +115,7 @@ test("the native lenient reader keeps readable older games and reports their not
   const r = analyzeReport('[Team A "A"]\n1. F- G');
   assert.equal(r.winner, "B");
   assert.ok(r.warnings.some((w) => w.includes('Read "F-" as F')));
-  assert.ok(
-    r.warnings.some((w) => w.includes("grammar could not read line 2")),
-  );
+  assert.ok(r.warnings.some((w) => w.includes("Line 2 couldn't be read")));
   assert.throws(
     () => analyzeReport("a meaningless document"),
     /not a Planet Kubb/,
@@ -132,7 +130,10 @@ test("the native lenient reader keeps readable older games and reports their not
 test("limits count UTF-8 bytes per file and per line, with CR or LF boundaries", () => {
   const line = "#" + "é".repeat(MAX_LINE_BYTES / 2 - 1) + "x"; // exactly 8192 UTF-8 bytes
   assert.equal(analyzeReport('[Team A "A"]\r\n1. G\r\n' + line).winner, "B");
-  assert.throws(() => analyzeReport("1. G\n" + line + "x"), /8 KiB/);
+  assert.throws(
+    () => analyzeReport("1. G\n" + line + "x"),
+    /too long for a score sheet/,
+  );
   assert.throws(() => analyzeReport("é".repeat(MAX_BYTES / 2 + 1)), /256 KiB/);
   const good = "1. G\n" + "\n".repeat(MAX_BYTES - 5);
   assert.equal(analyzeReport(good).winner, "B");

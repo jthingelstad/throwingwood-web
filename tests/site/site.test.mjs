@@ -1808,19 +1808,24 @@ test("/pitchside/privacy/: scoring stays on the phone, the counts, and the websi
   const html = mainOf(pitchsidePage("/pitchside/privacy/"));
   // Pitchside's anonymous counts (its docs/ANALYTICS.md, 2026-12-02): the page never
   // again says the app sends nothing or uses no internet
-  assert.match(html, /scoring stays on your phone/);
+  assert.match(html, /Scoring stays on your phone/);
   assert.match(html, /only anonymous counts of the screens and buttons used/);
   assert.match(
     html,
-    /Scoring needs no internet, and there is no account, no sign-in, no ads and no tracking\./,
+    /Scoring needs no internet, and there are no ads and no tracking\./,
   );
   assert.match(
     html,
-    /The one thing Pitchside sends is anonymous counts, to Tinylytics/,
+    /Unless you sign in, the one thing Pitchside sends is anonymous counts, to Tinylytics/,
   );
   assert.match(
     html,
-    /never a team or player name, an event, a place, a score, a note or a file/,
+    /It never sends a team or player name, an event, a place, a score, a note or a file/,
+  );
+  // 1.1.0's optional sign-in (Pitchside docs/DISTRIBUTION.md "Data that leaves the device")
+  assert.match(
+    html,
+    /your email address and the code we send you go to Throwing Wood/,
   );
   assert.doesNotMatch(
     html,

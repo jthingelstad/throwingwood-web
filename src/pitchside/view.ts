@@ -152,7 +152,9 @@ function readSelectedFile() {
     try {
       return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     } catch {
-      throw new Error("Choose a UTF-8 Planet Kubb Notation text file.");
+      throw new Error(
+        "That file can't be read. Choose a Planet Kubb Notation file.",
+      );
     }
   });
 }
