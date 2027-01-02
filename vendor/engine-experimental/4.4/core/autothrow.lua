@@ -46,6 +46,10 @@ autothrow.tune = {
 		club = { power = 50, release = 32, meter = "standard", drill = 1, king = 1 },
 		pro = { power = 24, release = 17, meter = "hard", drill = 1, king = 1 },
 	},
+	-- A drill is less sure the deeper it goes: past `from` metres out the timing errors of a
+	-- thrown kubb grow evenly, to `times` what they are near the basket at `to` metres and on
+	-- at the same rate after it. 1: the same at every depth (the core's, as before)
+	deepDrill = { from = 5, to = 7.86, times = 1 },
 	pressTries = 2, -- the most tries a throw in Kubb shows: one let down, then the throw
 	sharedHand = 0, -- all computer throws use the Standard meter and full timed stroke
 	level = "club",          -- the throw level it solves at (tw.plan.levels) when none is given
@@ -488,9 +492,14 @@ function autothrow.pressed(s, q, r, lname, scale, on)
 	local hands = s.pressHand and autothrow.tune.modePresses or autothrow.tune.presses
 	local profile = hands[lname] or hands.club
 	local meter = s.pressHand == "standard" and "standard" or profile.meter
+	local ty = q.ty -- where the kubb is meant to rest: solve makes it the landing
 	local sol = autothrow.solve(q, meter)
 	-- an inkast's and the king shot's own share of the timing errors
 	local share = q.projectile == "kubb" and profile.drill or on == "king" and profile.king or 1
+	local dd = autothrow.tune.deepDrill
+	if q.projectile == "kubb" and not s.pressHand and dd.times ~= 1 and ty - s.lineY > dd.from then
+		share = share * (1 + (dd.times - 1) * (ty - s.lineY - dd.from) / (dd.to - dd.from))
+	end
 	local sw, clock = press(sol, meter, profile, r.fork(231223), scale * share)
 	-- a mode that asks for the hand itself keeps every try: in a race the time counts
 	if not s.pressHand then clock = lastTries(clock, autothrow.tune.pressTries) end

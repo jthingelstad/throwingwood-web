@@ -67,7 +67,9 @@ cpu.tune = {
 		chase = 1,       -- 1: the baton lines the two up and leaves the pair for last
 		lay = 1,         -- 1: the inkast sets one up
 		layFrom = 1,     -- only in a turn of at least this many kubbs ...
-		layTo = 3,       -- ... and at most this many (the Gym: more than four loses games)
+		layTo = 1,       -- ... and at most this many. With a deep drill that misses as a person's
+		                 -- does, laying one in a turn of up to three lost games (45.3%), and in a
+		                 -- turn of one it neither wins nor loses (50.7%, 48.1 to 53.2, 300 seeds)
 		gap = 0.14,      -- m from the base kubb's centre to where the last kubb should rest
 		reach = 0.45,    -- m: a base kubb further behind the field kubb than this is no double
 		worth = 1,       -- what the base kubb behind adds to the lane's score, as kubbs
@@ -160,7 +162,10 @@ cpu.tune = {
 -- What the levels know in a game mode that asks for the computer's hand itself (s.pressHand;
 -- core/modes), where it differs from cpu.tune and cpu.raising: tune/faithfulplan teaches
 -- Kubb's club more, and the modes keep the club they were measured with (4.4.0).
-cpu.modes = { line = { club = 0 }, depth = { club = 0 }, foresee = { club = 0, pro = 0 }, raising = { club = "apart" } }
+cpu.modes = {
+	line = { club = 0 }, depth = { club = 0 }, double = { pro = 0 }, pack = { pro = 0 },
+	rehearse = { club = 0, pro = 0 }, foresee = { club = 0, pro = 0 }, raising = { club = "apart" },
+}
 
 -- Does level lname know play `name` of cpu.tune? s: the setup, when there is one.
 local function knows(name, lname, s)
@@ -289,7 +294,7 @@ end
 local function depthSpot(s, side, ik, t, lname)
 	local dt = cpu.tune.depth
 	local c = cpu.tune.pack
-	if not (knows("pack", lname) and (s.of or 0) >= c.group and (s.n or 0) >= c.from) then c = nil end
+	if not (knows("pack", lname, s) and (s.of or 0) >= c.group and (s.n or 0) >= c.from) then c = nil end
 	local bx = side * ((dt.x ~= 0) and dt.x or t.basketX)
 	local by = s.lineY + (ik.basketY or t.basketY) + dt.back
 	if c then bx, by = side * c.x, s.lineY + c.y end
@@ -452,7 +457,7 @@ local function decideToss(s, r, lname, t)
 	-- field.double: the turn's last kubb in front of the base kubb nearest the corner the
 	-- others went to, one with no field kubb before it already
 	local dt = cpu.tune.double
-	if knows("double", lname) and dt.lay ~= 0 and s.of and s.n == s.of and s.of >= dt.layFrom and s.of <= dt.layTo then
+	if knows("double", lname, s) and dt.lay ~= 0 and s.of and s.n == s.of and s.of >= dt.layFrom and s.of <= dt.layTo then
 		local best, bd
 		for _, p in ipairs(s.pieces) do
 			if p.role == "base" and p.half ~= s.side and not p.toppled then
@@ -547,7 +552,7 @@ local function lineChoice(s, pos, lname, t)
 	local best, bx, by, bn, blo, bhi, bscore, bboth
 	local py
 	-- field.double: the field kubbs standing, and a base kubb close behind one of them
-	local dt = knows("double", lname) and cpu.tune.double.chase ~= 0 and cpu.tune.double or nil
+	local dt = knows("double", lname, s) and cpu.tune.double.chase ~= 0 and cpu.tune.double or nil
 	local standing = 0
 	if dt then
 		for _, id in ipairs(s.targets) do
